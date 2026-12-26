@@ -10,6 +10,110 @@ use tool_present::tool_present;
 
 const FRESH: &str = include_str!("sverif/generated/fresh_points.tsv");
 
+type Table = std::collections::BTreeMap<String, Vec<Vec<String>>>;
+
+/// Checks one exclusion against its exclusion map row and returns its substitute text.
+fn check_exclusion(
+    name: &str,
+    spec: &common::Spec,
+    code: &str,
+    reason_text: &str,
+    map: &Table,
+) -> String {
+    assert!(
+        reason_text.contains("substitute coverage:"),
+        "{name} {code}: {reason_text}"
+    );
+    let (why, substitute) = reason_text.split_once("substitute coverage:").unwrap();
+    assert!(
+        why.trim().trim_end_matches(';').len() > 10,
+        "{name} {code}: reason"
+    );
+    let substitute = substitute.trim();
+    let row = map
+        .get(code)
+        .and_then(|rows| rows.iter().find(|r| r[1] == substitute))
+        .unwrap_or_else(|| panic!("{name} {code}: no exclusion map row"));
+    for assertion in row[3].split("; ") {
+        let (path, test_name) = assertion.split_once("::").unwrap();
+        let body =
+            std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        assert!(
+            body.contains(&format!("fn {test_name}()")),
+            "{code}: {assertion} missing"
+        );
+    }
+    for word in substitute.split_whitespace() {
+        let path = word.split("::").next().unwrap();
+        if std::path::Path::new(word)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("rs"))
+        {
+            assert!(row[3].contains(path), "{code}: {path} not mapped");
+        }
+    }
+    for route in ["O", "X"] {
+        if !row[4].contains(&format!("route {route}")) {
+            continue;
+        }
+        let validation = spec.raw["validation"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|v| v["kind"] == route)
+            .unwrap_or_else(|| panic!("{name} {code}: no route {route}"));
+        assert!(
+            validation["tolerance"].is_number(),
+            "{name} {code}: {route} tolerance"
+        );
+        assert!(
+            validation["f32_tolerance"]["f32_ulps"].is_number(),
+            "{name} {code}: {route} f32_ulps"
+        );
+    }
+    assert!(
+        !reason_text.contains("an f32 path is not offered"),
+        "{name} {code}"
+    );
+    substitute.to_owned()
+}
+
+#[test]
+fn generated_exclusions_name_substitute_coverage() {
+    // Given the generated specs, when exclusions are read, then each names substitute coverage.
+    let map = report_table("## Exclusion map (R3-3)");
+    let mut counts = std::collections::BTreeMap::<(String, String), usize>::new();
+    for name in common::spec_names() {
+        let spec = load_spec(&name);
+        let exclusions = spec.raw["edge_cases_excluded"].as_object().unwrap();
+        for (code, reason) in exclusions {
+            let substitute = check_exclusion(&name, &spec, code, reason.as_str().unwrap(), &map);
+            *counts.entry((code.clone(), substitute)).or_default() += 1;
+        }
+        let s13 = exclusions["S13"].as_str().unwrap();
+        assert!(s13.contains("tests/f32_api.rs") && s13.contains("tests/fixtures_replay.rs"));
+        if spec.raw["depends_on"].as_array().is_some_and(|deps| {
+            deps.iter()
+                .any(|dep| load_spec(dep.as_str().unwrap()).solver_tolerance > 0.0)
+        }) && let Some(reason) = exclusions.get("S07")
+        {
+            assert!(
+                !reason.as_str().unwrap().contains("has no solver"),
+                "{name}"
+            );
+        }
+    }
+    let rows: usize = map.values().map(Vec::len).sum::<usize>() - 1;
+    assert_eq!(rows, counts.len(), "one exclusion map row for each pair");
+    for ((code, substitute), count) in counts {
+        let row = map[code.as_str()]
+            .iter()
+            .find(|r| r[1] == substitute)
+            .unwrap();
+        assert_eq!(row[2], count.to_string(), "{code}: spec count");
+    }
+}
+
 #[test]
 fn documentation_describes_present_bindings() {
     // Given current bindings, when scope docs are read, then both Python implementations are named.
