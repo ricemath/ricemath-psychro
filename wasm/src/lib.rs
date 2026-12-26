@@ -17,6 +17,7 @@
 //! The module keeps its buffers in static memory and has no state besides them: call it from one
 //! thread, one call at a time (a WebAssembly instance is single threaded).
 mod comfort;
+mod comfort_u;
 mod process;
 mod table;
 #[macro_use]
@@ -344,6 +345,11 @@ pub extern "C" fn psy_call_u(i: u32, variant: u32) -> i32 {
     let Some(run) = uncertain::run(e.name, variant, &args, &std) else {
         return Code::UnknownFunction as i32;
     };
+    u_finish(b, run)
+}
+
+/// Writes the outputs of an uncertain call, or the error, and gives the result code.
+fn u_finish(b: &mut Buffers, run: uncertain::URun) -> i32 {
     match run {
         Ok(out) => {
             b.uout = out;
@@ -528,4 +534,84 @@ pub extern "C" fn psy_process_call(i: u32) -> i32 {
     let b = buf();
     let args = b.args;
     finish(b, (e.run)(&args), |b, v| b.out = v)
+}
+
+// Comfort indices and air processes with an uncertainty: a table of its own (see `comfort_u.rs`).
+fn cu_entry(i: u32) -> Option<&'static comfort_u::Entry> {
+    comfort_u::COMFORT_U.get(i as usize)
+}
+
+/// Number of comfort and process functions with an uncertainty.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_count() -> u32 {
+    u32::try_from(comfort_u::COMFORT_U.len()).unwrap_or(0)
+}
+
+/// Address of the name of function `i` of that table.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_name(i: u32) -> u32 {
+    cu_entry(i).map_or(0, |e| text(e.name, false))
+}
+
+/// Length of that name.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_name_len(i: u32) -> u32 {
+    cu_entry(i).map_or(0, |e| text(e.name, true))
+}
+
+/// Number of inputs of function `i` of that table.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_input_count(i: u32) -> u32 {
+    cu_entry(i).map_or(0, |e| u32::try_from(e.inputs.len()).unwrap_or(0))
+}
+
+/// Address of the name of input `k`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_input_name(i: u32, k: u32) -> u32 {
+    cu_entry(i)
+        .and_then(|e| e.inputs.get(k as usize))
+        .map_or(0, |s| text(s, false))
+}
+
+/// Length of that name.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_input_name_len(i: u32, k: u32) -> u32 {
+    cu_entry(i)
+        .and_then(|e| e.inputs.get(k as usize))
+        .map_or(0, |s| text(s, true))
+}
+
+/// Number of outputs of function `i` of that table.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_output_count(i: u32) -> u32 {
+    cu_entry(i).map_or(0, |e| u32::try_from(e.outputs.len()).unwrap_or(0))
+}
+
+/// Address of the name of output `k`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_output_name(i: u32, k: u32) -> u32 {
+    cu_entry(i)
+        .and_then(|e| e.outputs.get(k as usize))
+        .map_or(0, |s| text(s, false))
+}
+
+/// Length of that name.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_output_name_len(i: u32, k: u32) -> u32 {
+    cu_entry(i)
+        .and_then(|e| e.outputs.get(k as usize))
+        .map_or(0, |s| text(s, true))
+}
+
+/// Calls function `i` of that table: values at `psy_args_ptr()`, standard deviations at
+/// `psy_std_ptr()`; the outputs are at `psy_u_value_ptr()` and `psy_u_std_ptr()`. The result codes
+/// are those of `psy_call_u`.
+#[unsafe(no_mangle)]
+pub extern "C" fn psy_cu_call(i: u32) -> i32 {
+    let Some(e) = cu_entry(i) else {
+        return Code::UnknownFunction as i32;
+    };
+    let b = buf();
+    let (args, std) = (b.args, b.std);
+    u_finish(b, (e.run)(&args, &std))
 }

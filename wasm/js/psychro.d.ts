@@ -127,10 +127,42 @@ export type ProcessFunctions = {
   readonly [Name in ProcessRowName]: (...inputs: number[]) => readonly number[];
 };
 
+/** A measured number: a value and its standard deviation (0 when omitted). */
+export type MeasuredInput = number | { readonly value: number; readonly stdDev?: number };
+
+/** One output with its standard deviation. */
+export interface UncertainValue {
+  readonly value: number;
+  readonly stdDev: number;
+}
+
+/** The comfort indices with an uncertainty: two measured inputs and a plain `fit_uncertainty`. */
+export type ComfortUncertainFunctions = {
+  readonly [Name in "heat_index_f_u" | "heat_index_c_u" | "wind_chill_f_u" | "wind_chill_c_u" | "humidex_u" | "humidex_from_rh_u"]: (
+    a: MeasuredInput,
+    b: MeasuredInput,
+    fitUncertainty: number,
+  ) => UncertainValue;
+};
+
+/** The two air processes with an uncertainty. `fog` is 1 or 0 with a standard deviation of 0. */
+export interface ProcessUncertainFunctions {
+  mix_streams_u(
+    m1: MeasuredInput, t1: MeasuredInput, w1: MeasuredInput,
+    m2: MeasuredInput, t2: MeasuredInput, w2: MeasuredInput,
+    pressure: number,
+  ): Readonly<Record<"dry_air_flow" | "t_dry_bulb" | "hum_ratio" | "enthalpy" | "rel_hum" | "fog", UncertainValue>>;
+  coil_loads_u(
+    m: MeasuredInput, tIn: MeasuredInput, wIn: MeasuredInput,
+    tOut: MeasuredInput, wOut: MeasuredInput, tCondensate: MeasuredInput,
+  ): Readonly<Record<"condensate_flow" | "total" | "sensible" | "latent" | "sensible_heat_ratio", UncertainValue>>;
+}
+
 export interface Psychro {
   readonly f64: F64Engine;
   readonly comfort: ComfortFunctions;
   readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
+  readonly uncertain: ComfortUncertainFunctions & ProcessUncertainFunctions;
   readonly exports: WebAssembly.Exports;
   readonly names: readonly FunctionName[];
   readonly functions: Readonly<Record<FunctionName, FunctionInfo>>;

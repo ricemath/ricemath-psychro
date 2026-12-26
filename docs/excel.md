@@ -578,4 +578,23 @@ Units: IP is degF, lb/s, Btu/lb, psi. SI is degC, kg/s, J/kg, Pa.
 | `PSYCHRO.SI_BYPASS_FACTOR_OF` | `h_in`: Inlet enthalpy, in J/kg.<br>`h_out`: Outlet enthalpy, in J/kg.<br>`h_adp`: Enthalpy at the apparatus dew point, in J/kg. | `rm_psychro_bypass_factor_of_si` |
 | `PSYCHRO.SI_DRY_AIR_MASS_FLOW` | `volume_flow`: Volume flow, in m3/s.<br>`t`: Dry-bulb temperature, in degC.<br>`w`: Humidity ratio, in kg/kg.<br>`pressure`: Total pressure in Pa, above 0. | `rm_psychro_dry_air_mass_flow_si` |
 
-The functions `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u` are not in the add-in or in the XLL. The add-in has the plain functions only. Use the C library for the uncertainty forms.
+The functions `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u` are in the add-in (see the last section of this page). They are not in the XLL. Use the C library for the uncertainty forms in the XLL.
+
+## Comfort indices and air processes with an uncertainty
+
+These 8 functions are in the add-in. They use the same convention: nominal inputs first,
+then their standard deviations in the same order, and a blank cell means exact. The result spills
+into two columns: value, std_dev (no note column). `MIX_STREAMS_U` and `COIL_LOADS_U` have one row
+for each output. Only the comfort functions take a last input `fit_uncertainty`; the heat index,
+wind chill and humidex functions give an error when it is negative. `MIX_STREAMS_U` takes `pressure`
+as a plain number after the six nominal inputs. All process inputs are in SI units. An invalid
+input gives the usual Excel error. No function of this group takes a callback, so none is left out.
+
+- `PSYCHRO.HEAT_INDEX_F_U`
+- `PSYCHRO.HEAT_INDEX_C_U`
+- `PSYCHRO.WIND_CHILL_F_U`
+- `PSYCHRO.WIND_CHILL_C_U`
+- `PSYCHRO.HUMIDEX_U`
+- `PSYCHRO.HUMIDEX_FROM_RH_U`
+- `PSYCHRO.MIX_STREAMS_U`
+- `PSYCHRO.COIL_LOADS_U`

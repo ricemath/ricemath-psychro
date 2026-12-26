@@ -410,6 +410,63 @@ function tableMembers(exports, prefix) {
 }
 
 /**
+ * The comfort indices and air processes with an uncertainty (table `cu` of the module). Each member
+ * takes one input for each name of the C signature: a number or `{ value, stdDev }` for a measured
+ * input, and a plain number for `fit_uncertainty` and `pressure`. A function with one output gives
+ * `{ value, stdDev }`; `mix_streams_u` and `coil_loads_u` give an object with one such record for
+ * each output (`fog` is 1 or 0 with a standard deviation of 0). A bad input throws a PsychroError.
+ * @param {PsyExports} exports
+ * @returns {Readonly<Record<string, any>>}
+ */
+function tableU(exports) {
+  const e = /** @type {Record<string, (...a: number[]) => number>} */ (/** @type {unknown} */ (exports));
+  const count = e.psy_cu_count();
+  /** @type {Record<string, any>} */
+  const members = {};
+  for (let i = 0; i < count; i++) {
+    const name = utf8(exports.memory.buffer, e.psy_cu_name(i), e.psy_cu_name_len(i));
+    const inputs = [];
+    for (let k = 0; k < e.psy_cu_input_count(i); k++) {
+      inputs.push(utf8(exports.memory.buffer, e.psy_cu_input_name(i, k), e.psy_cu_input_name_len(i, k)));
+    }
+    const outputs = [];
+    for (let k = 0; k < e.psy_cu_output_count(i); k++) {
+      outputs.push(utf8(exports.memory.buffer, e.psy_cu_output_name(i, k), e.psy_cu_output_name_len(i, k)));
+    }
+    members[name] = (/** @type {any[]} */ ...args) => {
+      if (args.length !== inputs.length) throw new TypeError("wrong input count for " + name);
+      const slots = new Float64Array(exports.memory.buffer, exports.psy_args_ptr(), 8);
+      const std = new Float64Array(exports.memory.buffer, /** @type {() => number} */ (exports.psy_std_ptr)(), 8);
+      args.forEach((a, k) => {
+        const plain = inputs[k] === "fit_uncertainty" || inputs[k] === "pressure";
+        if (!plain && typeof a === "object" && a !== null) {
+          slots[k] = Number(a.value);
+          std[k] = a.stdDev === undefined ? 0 : Number(a.stdDev);
+        } else if (typeof a === "number") {
+          slots[k] = a;
+          std[k] = 0;
+        } else {
+          throw new TypeError("input " + inputs[k] + " of " + name + " is not a number");
+        }
+      });
+      const code = e.psy_cu_call(i);
+      if (code !== CODE.OK) {
+        const kind = utf8(exports.memory.buffer, exports.psy_error_kind(), exports.psy_error_kind_len());
+        const input = utf8(exports.memory.buffer, exports.psy_error_input(), exports.psy_error_input_len());
+        if (code === 6) throw new PsychroError(code, kind, input, name, "", "std_dev of input " + input + " is negative, infinite or NaN");
+        fail(exports, code, name, "");
+      }
+      const value = new Float64Array(exports.memory.buffer, /** @type {() => number} */ (exports.psy_u_value_ptr)(), 8);
+      const sd = new Float64Array(exports.memory.buffer, /** @type {() => number} */ (exports.psy_u_std_ptr)(), 8);
+      const records = outputs.map((_, k) => Object.freeze({ value: value[k], stdDev: sd[k] }));
+      if (records.length === 1) return records[0];
+      return Object.freeze(Object.fromEntries(outputs.map((o, k) => [o, records[k]])));
+    };
+  }
+  return Object.freeze(members);
+}
+
+/**
  * @param {WebAssembly.Instance} instance
  * @returns {object}
  */
@@ -420,6 +477,7 @@ function wrap(instance) {
     f64: members64(exports, described.functions),
     comfort: tableMembers(exports, "comfort"),
     process: tableMembers(exports, "process"),
+    uncertain: tableU(exports),
     exports: exports,
     names: described.names,
     functions: described.functions,
