@@ -21,21 +21,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.parametrize(
     "name",
-    [
-        "moist_air_enthalpy",
-        "sat_vap_pres",
-        "t_wet_bulb_from_rel_hum",
-        "calc_from_rel_hum",
-    ],
+    ["moist_air_enthalpy", "sat_vap_pres", "t_wet_bulb_from_rel_hum", "calc_from_rel_hum"],
 )
 @pytest.mark.parametrize("variant", ["si", "ip"])
 def test_fixture_bits(name: str, variant: str) -> None:
     """Given Rust fixture bits, when called, then all result and error bits agree."""
     count = 0
     info = psy.functions[name]
-    for line in (
-        Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines()
-    ):
+    for line in Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines():
         if not line.startswith(f"F64 {name} {variant} "):
             continue
         _, _, _, args, code, output, kind, input_name = line.split()
@@ -54,9 +47,7 @@ def test_fixture_bits(name: str, variant: str) -> None:
             result = psy.call(name, variant, inputs)
             expected = output.split(",")
             check(tuple(result), info.outputs)
-            check(
-                [struct.pack(">d", value).hex() for value in result.values()], expected
-            )
+            check([struct.pack(">d", value).hex() for value in result.values()], expected)
         count += 1
         if count == SAMPLE_COUNT:
             break
@@ -76,10 +67,7 @@ def test_failures() -> None:
     for inputs in ({}, {"t_dry_bulb": 20, "extra": 1}):
         with pytest.raises(TypeError, match=r"t_dry_bulb|extra"):
             psy.call("sat_vap_pres", "si", inputs)
-    for value, error in (
-        (500, psy.OutOfRangeError),
-        (float("nan"), psy.NonFiniteError),
-    ):
+    for value, error in ((500, psy.OutOfRangeError), (float("nan"), psy.NonFiniteError)):
         with pytest.raises(error) as caught:
             psy.call("sat_vap_pres", "si", {"t_dry_bulb": value})
         check(caught.value.input, "t_dry_bulb")
@@ -110,18 +98,12 @@ def test_contract(tmp_path: Path) -> None:
             check(list(inspect.signature(obj).parameters), expected)
         if isinstance(obj, type) and issubclass(obj, psy.PsychroError):
             own = [n for n in classes[name].body if isinstance(n, ast.FunctionDef)]
-            base = [
-                n
-                for n in classes["PsychroError"].body
-                if isinstance(n, ast.FunctionDef)
-            ]
+            base = [n for n in classes["PsychroError"].body if isinstance(n, ast.FunctionDef)]
             constructor = (own or base)[0]
             expected = [arg.arg for arg in constructor.args.args][1:]
             check(list(inspect.signature(obj).parameters), expected)
     version = next(
-        re.finditer(
-            r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE
-        ),
+        re.finditer(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE),
     )
     check(psy.__version__, version[1])
     check(len(psy.names), 45)
@@ -132,14 +114,8 @@ def test_contract(tmp_path: Path) -> None:
             for scalar, suffix in (("double", ""), ("float", "_f32")):
                 args = [f"{scalar} {key}" for key in info.inputs]
                 # A state result repeats the supplied humidity property; C does not return it.
-                args += [
-                    f"{scalar} *out_{key}"
-                    for key in info.outputs
-                    if key not in info.inputs
-                ]
-                signature = (
-                    f"int32_t rm_psychro_{name}_{variant}{suffix}({', '.join(args)});"
-                )
+                args += [f"{scalar} *out_{key}" for key in info.outputs if key not in info.inputs]
+                signature = f"int32_t rm_psychro_{name}_{variant}{suffix}({', '.join(args)});"
                 check(signature in header, expected=True)
 
     env = os.environ | {"RICEMATH_PSYCHRO_LIB": str(tmp_path / "missing.so")}

@@ -40,9 +40,7 @@ def _parser() -> argparse.ArgumentParser:
         add_help=False,
     )
     parser.add_argument("-h", "--help", action="store_true", help="show help")
-    parser.add_argument(
-        "--ip", action="store_true", help="use the IP unit system (default SI)"
-    )
+    parser.add_argument("--ip", action="store_true", help="use the IP unit system (default SI)")
     parser.add_argument("--json", action="store_true", help="print JSON")
     parser.add_argument("--list", action="store_true", help="list the function names")
     parser.add_argument("function", nargs="?", metavar="FUNCTION")

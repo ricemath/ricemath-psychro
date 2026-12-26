@@ -25,36 +25,26 @@ def test_wheel() -> None:
     wheel = Path(value)
     verify(wheel.name.startswith("pyrmathpsychro-"))
     verify("-cp311-abi3-" in wheel.name)
-    version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))[
-        "package"
-    ]["version"]
+    version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
         module = re.compile(r"pyrmathpsychro/_native_pyo3\.(abi3\.so|pyd)")
         verify(sum(module.fullmatch(n) is not None for n in names) == 1)
-        library = re.compile(
-            r"pyrmathpsychro/_lib/(lib)?ricemath_psychro_capi\.(so|dylib|dll)"
-        )
+        library = re.compile(r"pyrmathpsychro/_lib/(lib)?ricemath_psychro_capi\.(so|dylib|dll)")
         verify(sum(library.fullmatch(n) is not None for n in names) == 1)
         for source in (ROOT / "python/pyrmathpsychro").rglob("*.py*"):
             if source.suffix in {".py", ".pyi"}:
                 verify(source.relative_to(ROOT / "python").as_posix() in names)
         verify("pyrmathpsychro/py.typed" in names)
         metadata = Parser().parsestr(
-            archive.read(
-                next(n for n in names if n.endswith(".dist-info/METADATA"))
-            ).decode(),
+            archive.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode(),
         )
         verify(metadata["Name"] == "pyrmathpsychro")
         verify(metadata["Version"] == version)
-        verify(
-            all("extra == " in item for item in metadata.get_all("Requires-Dist", []))
-        )
+        verify(all("extra == " in item for item in metadata.get_all("Requires-Dist", [])))
         for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
             verify(any(n.endswith(f"/licenses/{licence}") for n in names))
-        tags = archive.read(
-            next(n for n in names if n.endswith(".dist-info/WHEEL"))
-        ).decode()
+        tags = archive.read(next(n for n in names if n.endswith(".dist-info/WHEEL"))).decode()
         verify("Tag: cp311-abi3-" in tags)
 
 

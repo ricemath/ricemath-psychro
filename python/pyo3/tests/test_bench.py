@@ -30,9 +30,7 @@ def test_bench() -> None:
         verify(all(float(value.strip()) > 0 for value in row.split("|")[2:5]))
     verify(
         any(
-            line.startswith("Machine: ")
-            and "Python " in line
-            and "batch_kernel()=" in line
+            line.startswith("Machine: ") and "Python " in line and "batch_kernel()=" in line
             for line in lines
         ),
     )

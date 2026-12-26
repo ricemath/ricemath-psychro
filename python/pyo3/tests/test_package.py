@@ -46,23 +46,14 @@ def test_package() -> None:
     ):
         verify(cls is getattr(public, cls.__name__))
         verify(issubclass(cls, psy.PsychroError))
-    for name in (
-        "call",
-        "call32",
-        "moist_air",
-        "moist_air32",
-        "call_batch",
-        "call32_batch",
-    ):
+    for name in ("call", "call32", "moist_air", "moist_air32", "call_batch", "call32_batch"):
         verify(getattr(public, name) is getattr(psy, name))
     verify(public.batch_kernel is psy.batch_kernel)
 
 
 def test_lockfile() -> None:
     """Given the lockfile, when listed, then registry crates stay within the allowance."""
-    allowed = {
-        p["name"] for p in tomllib.loads((ROOT / "Cargo.lock").read_text())["package"]
-    }
+    allowed = {p["name"] for p in tomllib.loads((ROOT / "Cargo.lock").read_text())["package"]}
     extra = (
         "heck libc once_cell portable-atomic proc-macro2 pyo3 pyo3-build-config "
         "pyo3-ffi pyo3-macros pyo3-macros-backend quote syn target-lexicon unicode-ident"

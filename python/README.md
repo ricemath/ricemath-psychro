@@ -199,9 +199,7 @@ print(psy.call32("sat_vap_pres", "si", {"t_dry_bulb": 25.0}))
 import pyrmathpsychro as psy
 
 air = psy.moist_air(
-    "calc_from_rel_hum",
-    "si",
-    {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
+    "calc_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0}
 )
 print(air.vap_pres)
 ```
@@ -230,9 +228,7 @@ print(air.vap_pres)
 import pyrmathpsychro as psy
 
 air = psy.moist_air32(
-    "calc_from_rel_hum",
-    "si",
-    {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
+    "calc_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0}
 )
 print(air.t_dew_point)
 ```
@@ -356,10 +352,7 @@ from array import array
 import math
 import pyrmathpsychro as psy
 
-inputs = {
-    "t_dry_bulb": array("d", [20.0, math.nan]),
-    "hum_ratio": array("d", [0.01, 0.01]),
-}
+inputs = {"t_dry_bulb": array("d", [20.0, math.nan]), "hum_ratio": array("d", [0.01, 0.01])}
 out = {"moist_air_enthalpy": array("d", [0.0, 0.0])}
 status = array("i", [-1, -1])
 psy.call_batch("moist_air_enthalpy", "si", inputs, out, status)
@@ -412,9 +405,7 @@ import numpy as np
 
 import pyrmathpsychro as psy
 
-values, status = psy.call_array(
-    "sat_vap_pres", "si", {"t_dry_bulb": np.array([10.0, 20.0, 30.0])}
-)
+values, status = psy.call_array("sat_vap_pres", "si", {"t_dry_bulb": np.array([10.0, 20.0, 30.0])})
 print(values["sat_vap_pres"].tolist())
 print(status.tolist())
 ```
@@ -598,9 +589,7 @@ print(psy.GetTDewPointFromRelHum(25.0, 0.5))
 import pyrmathpsychro as psy
 
 air = psy.moist_air(
-    "calc_from_rel_hum",
-    "si",
-    {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
+    "calc_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0}
 )
 print(air)
 ```
@@ -640,9 +629,7 @@ MoistAir(hum_ratio=0.009881043690749587, t_wet_bulb=17.889342251605253, t_dew_po
 import pyrmathpsychro as psy
 
 air = psy.moist_air(
-    "calc_from_t_dew_point",
-    "si",
-    {"t_dry_bulb": 25.0, "t_dew_point": 13.9, "pressure": 101325.0},
+    "calc_from_t_dew_point", "si", {"t_dry_bulb": 25.0, "t_dew_point": 13.9, "pressure": 101325.0}
 )
 print(air)
 ```
@@ -682,9 +669,7 @@ MoistAir(hum_ratio=0.009904567998624927, t_wet_bulb=17.908422418200157, t_dew_po
 import pyrmathpsychro as psy
 
 air = psy.moist_air(
-    "calc_from_t_wet_bulb",
-    "si",
-    {"t_dry_bulb": 25.0, "t_wet_bulb": 18.0, "pressure": 101325.0},
+    "calc_from_t_wet_bulb", "si", {"t_dry_bulb": 25.0, "t_wet_bulb": 18.0, "pressure": 101325.0}
 )
 print(air)
 ```
@@ -789,9 +774,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "degree_of_saturation",
-    "si",
-    {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0},
+    "degree_of_saturation", "si", {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0}
 )
 print(result)
 ```
@@ -932,9 +915,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "hum_ratio_from_enthalpy_and_t_dry_bulb",
-    "si",
-    {"enthalpy": 50000.0, "t_dry_bulb": 25.0},
+    "hum_ratio_from_enthalpy_and_t_dry_bulb", "si", {"enthalpy": 50000.0, "t_dry_bulb": 25.0}
 )
 print(result)
 ```
@@ -973,9 +954,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "hum_ratio_from_rel_hum",
-    "si",
-    {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
+    "hum_ratio_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0}
 )
 print(result)
 ```
@@ -1046,9 +1025,7 @@ print(result)
 ```python
 import pyrmathpsychro as psy
 
-result = psy.call(
-    "hum_ratio_from_t_dew_point", "si", {"t_dew_point": 13.9, "pressure": 101325.0}
-)
+result = psy.call("hum_ratio_from_t_dew_point", "si", {"t_dew_point": 13.9, "pressure": 101325.0})
 print(result)
 ```
 
@@ -1125,9 +1102,7 @@ print(result)
 ```python
 import pyrmathpsychro as psy
 
-result = psy.call(
-    "hum_ratio_from_vap_pres", "si", {"vap_pres": 1500.0, "pressure": 101325.0}
-)
+result = psy.call("hum_ratio_from_vap_pres", "si", {"vap_pres": 1500.0, "pressure": 101325.0})
 print(result)
 ```
 
@@ -1164,9 +1139,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "moist_air_density",
-    "si",
-    {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0},
+    "moist_air_density", "si", {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0}
 )
 print(result)
 ```
@@ -1239,9 +1212,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "moist_air_volume",
-    "si",
-    {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0},
+    "moist_air_volume", "si", {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0}
 )
 print(result)
 ```
@@ -1279,9 +1250,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "rel_hum_from_hum_ratio",
-    "si",
-    {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0},
+    "rel_hum_from_hum_ratio", "si", {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0}
 )
 print(result)
 ```
@@ -1318,9 +1287,7 @@ print(result)
 ```python
 import pyrmathpsychro as psy
 
-result = psy.call(
-    "rel_hum_from_t_dew_point", "si", {"t_dry_bulb": 25.0, "t_dew_point": 13.9}
-)
+result = psy.call("rel_hum_from_t_dew_point", "si", {"t_dry_bulb": 25.0, "t_dew_point": 13.9})
 print(result)
 ```
 
@@ -1358,9 +1325,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "rel_hum_from_t_wet_bulb",
-    "si",
-    {"t_dry_bulb": 25.0, "t_wet_bulb": 18.0, "pressure": 101325.0},
+    "rel_hum_from_t_wet_bulb", "si", {"t_dry_bulb": 25.0, "t_wet_bulb": 18.0, "pressure": 101325.0}
 )
 print(result)
 ```
@@ -1396,9 +1361,7 @@ print(result)
 ```python
 import pyrmathpsychro as psy
 
-result = psy.call(
-    "rel_hum_from_vap_pres", "si", {"t_dry_bulb": 25.0, "vap_pres": 1500.0}
-)
+result = psy.call("rel_hum_from_vap_pres", "si", {"t_dry_bulb": 25.0, "vap_pres": 1500.0})
 print(result)
 ```
 
@@ -1795,9 +1758,7 @@ print(result)
 ```python
 import pyrmathpsychro as psy
 
-result = psy.call(
-    "t_dew_point_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5}
-)
+result = psy.call("t_dew_point_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5})
 print(result)
 ```
 
@@ -1875,9 +1836,7 @@ print(result)
 ```python
 import pyrmathpsychro as psy
 
-result = psy.call(
-    "t_dew_point_from_vap_pres", "si", {"t_dry_bulb": 25.0, "vap_pres": 1500.0}
-)
+result = psy.call("t_dew_point_from_vap_pres", "si", {"t_dry_bulb": 25.0, "vap_pres": 1500.0})
 print(result)
 ```
 
@@ -1913,9 +1872,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "t_dry_bulb_from_enthalpy_and_hum_ratio",
-    "si",
-    {"enthalpy": 50000.0, "hum_ratio": 0.01},
+    "t_dry_bulb_from_enthalpy_and_hum_ratio", "si", {"enthalpy": 50000.0, "hum_ratio": 0.01}
 )
 print(result)
 ```
@@ -2095,9 +2052,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "t_wet_bulb_from_hum_ratio",
-    "si",
-    {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0},
+    "t_wet_bulb_from_hum_ratio", "si", {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0}
 )
 print(result)
 ```
@@ -2137,9 +2092,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "t_wet_bulb_from_rel_hum",
-    "si",
-    {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
+    "t_wet_bulb_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0}
 )
 print(result)
 ```
@@ -2217,9 +2170,7 @@ print(result)
 ```python
 import pyrmathpsychro as psy
 
-result = psy.call(
-    "vap_pres_from_hum_ratio", "si", {"hum_ratio": 0.01, "pressure": 101325.0}
-)
+result = psy.call("vap_pres_from_hum_ratio", "si", {"hum_ratio": 0.01, "pressure": 101325.0})
 print(result)
 ```
 
@@ -2325,9 +2276,7 @@ print(result)
 import pyrmathpsychro as psy
 
 result = psy.call(
-    "vapor_pressure_deficit",
-    "si",
-    {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0},
+    "vapor_pressure_deficit", "si", {"t_dry_bulb": 25.0, "hum_ratio": 0.01, "pressure": 101325.0}
 )
 print(result)
 ```

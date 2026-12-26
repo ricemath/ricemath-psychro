@@ -52,9 +52,7 @@ class FunctionInfo:
 
 functions = MappingProxyType(
     {
-        name: FunctionInfo(
-            i, name, ins, STATE_FIELDS if name in STATE_INPUTS else outs, units
-        )
+        name: FunctionInfo(i, name, ins, STATE_FIELDS if name in STATE_INPUTS else outs, units)
         for i, (name, ins, outs, units) in enumerate(FUNCTIONS)
     },
 )
@@ -62,9 +60,7 @@ names = tuple(functions)
 
 # Load the explicit library path, the library of the wheel, the repository release library or, last,
 # the file of the pyo3 module (a source package has no separate C library: the module holds it).
-_FILENAME = "libricemath_psychro_capi." + (
-    "dylib" if sys.platform == "darwin" else "so"
-)
+_FILENAME = "libricemath_psychro_capi." + ("dylib" if sys.platform == "darwin" else "so")
 if sys.platform == "win32":
     _FILENAME = "ricemath_psychro_capi.dll"
 WHEEL_LIBRARY = Path(__file__).resolve().parent / "_lib" / _FILENAME
@@ -125,9 +121,7 @@ def find(name: str, variant: str) -> FunctionInfo:
     return info
 
 
-def check_keys(
-    mapping: Mapping[str, object], expected: tuple[str, ...], what: str
-) -> None:
+def check_keys(mapping: Mapping[str, object], expected: tuple[str, ...], what: str) -> None:
     """Raise TypeError unless the mapping has exactly the expected names."""
     missing, extra = set(expected) - mapping.keys(), mapping.keys() - set(expected)
     if missing or extra:
@@ -140,16 +134,12 @@ def has(name: str, variant: str) -> bool:
     return name in functions and variant in functions[name].variants
 
 
-def call(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat]
-) -> dict[str, float]:
+def call(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]:
     """Evaluate a function with exactly its named inputs, converted to float."""
     return _call(name, variant, inputs, ctypes.c_double, "")
 
 
-def call32(
-    name: str, variant: str, inputs: Mapping[str, SupportsFloat]
-) -> dict[str, float]:
+def call32(name: str, variant: str, inputs: Mapping[str, SupportsFloat]) -> dict[str, float]:
     """Evaluate with inputs and outputs rounded to IEEE binary32."""
     return _call(name, variant, inputs, ctypes.c_float, "_f32")
 
@@ -178,9 +168,7 @@ def _call(
         kind = LIB.rm_psychro_error_kind_name(status).decode("utf-8")
         index = status // 256 - 1
         input_name = info.inputs[index] if 0 <= index < len(info.inputs) else ""
-        raise ERROR_TYPES.get(kind, PsychroError)(
-            status, kind, input_name, name, variant
-        )
+        raise ERROR_TYPES.get(kind, PsychroError)(status, kind, input_name, name, variant)
     if supplied is not None:
         outputs[supplied] = scalar(float(inputs[supplied]))
     return {key: outputs[key].value for key in info.outputs}

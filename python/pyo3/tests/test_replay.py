@@ -65,9 +65,7 @@ def test_every_fixture_line_pyo3() -> None:
         )
         wide = precision == "F64"
         runs = (psy.call if wide else psy.call32,) + (
-            (psy.moist_air if wide else psy.moist_air32,)
-            if name.startswith("calc_from_")
-            else ()
+            (psy.moist_air if wide else psy.moist_air32,) if name.startswith("calc_from_") else ()
         )
         for invoke in runs:
             try:
@@ -90,8 +88,7 @@ def test_every_fixture_line_pyo3() -> None:
                     else {k: getattr(result, k) for k in info.outputs}
                 )
                 actual = [
-                    struct.pack(">" + FORMATS[precision][0], values[k]).hex()
-                    for k in info.outputs
+                    struct.pack(">" + FORMATS[precision][0], values[k]).hex() for k in info.outputs
                 ]
                 if actual != outputs.split(","):
                     diffs.append(f"{tag(row)}: outputs {actual}, expected {outputs}")
@@ -115,9 +112,7 @@ def test_every_fixture_line_batch() -> None:
             [struct.unpack(">" + code, bytes.fromhex(x))[0] for x in row[3].split(",")]
             for row in rows
         ]
-        inputs = {
-            k: array(code, [v[i] for v in values]) for i, k in enumerate(info.inputs)
-        }
+        inputs = {k: array(code, [v[i] for v in values]) for i, k in enumerate(info.inputs)}
         outputs = {k: array(code, [0.0] * len(rows)) for k in info.outputs}
         statuses = array("i", [-1] * len(rows))
         invoke = psy.call_batch if precision == "F64" else psy.call32_batch
@@ -127,18 +122,11 @@ def test_every_fixture_line_batch() -> None:
             index = info.inputs.index(row[7]) + 1 if row[7] != "-" else 0
             expected_status = error_code | (index << 8) if error_code else 0
             if statuses[lane] != expected_status:
-                diffs.append(
-                    f"{tag(row)}: status {statuses[lane]}, expected {expected_status}"
-                )
+                diffs.append(f"{tag(row)}: status {statuses[lane]}, expected {expected_status}")
             if not error_code:
-                actual = [
-                    struct.pack(">" + code, outputs[k][lane]).hex()
-                    for k in info.outputs
-                ]
+                actual = [struct.pack(">" + code, outputs[k][lane]).hex() for k in info.outputs]
                 if actual != row[5].split(","):
-                    diffs.append(
-                        f"{tag(row)}: batch outputs {actual}, expected {row[5]}"
-                    )
+                    diffs.append(f"{tag(row)}: batch outputs {actual}, expected {row[5]}")
     report(diffs)
 
 
