@@ -19,7 +19,7 @@ fn inputs(n: usize) -> (Vec<f64>, Vec<f64>) {
             if i % 7 == 3 {
                 f64::NAN
             } else {
-                -10.0 + 0.37 * (i as f64)
+                -10.0 + 0.37 * f(i)
             }
         })
         .collect();
@@ -30,6 +30,14 @@ fn stored(t: &[f64], w: &[f64]) -> (Vec<f64>, Vec<i32>) {
     let (mut out, mut status) = (vec![0.0; t.len()], vec![0; t.len()]);
     moist_air_enthalpy_values(Units::Si, t, w, &mut out, &mut status).unwrap();
     (out, status)
+}
+
+fn f(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
+fn u(n: usize) -> u64 {
+    u64::try_from(n).unwrap()
 }
 
 fn close(a: f64, b: f64) -> bool {
@@ -51,7 +59,7 @@ fn statistics_equal_a_second_pass() {
     let mut limits = [LimitCount::new(LIMIT)];
     let mut counts = [0_u64; 8];
     let mut hist = Histogram::new(0.0, 80_000.0, &mut counts).unwrap();
-    let mut stats = BulkStatistics {
+    let mut opts = BulkStatistics {
         summary: Some(&mut sum),
         limits: &mut limits,
         histogram: Some(&mut hist),
@@ -62,36 +70,37 @@ fn statistics_equal_a_second_pass() {
         out: Some(&mut stored_out),
         status: None,
     };
-    moist_air_enthalpy_values_stats(Units::Si, &t, &w, store, 0, &mut stats).unwrap();
+    moist_air_enthalpy_values_stats(Units::Si, &t, &w, store, 0, &mut opts).unwrap();
     assert_eq!(
         stored_out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
         out.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
     );
     let n = good.len();
-    assert_eq!(sum.count(), n as u64);
-    assert_eq!(sum.failed(), (ROWS - n) as u64);
+    assert_eq!(sum.count(), u(n));
+    assert_eq!(sum.failed(), u(ROWS - n));
     assert!(sum.failed() > 0);
     assert!(close(
         sum.mean().unwrap(),
-        good.iter().map(|g| g.1).sum::<f64>() / n as f64
+        good.iter().map(|g| g.1).sum::<f64>() / f(n)
     ));
     let (r, v) = good
         .iter()
         .copied()
         .fold((0, f64::INFINITY), |m, g| if g.1 < m.1 { g } else { m });
-    assert_eq!(sum.min(), Some((r as u64, v)));
+    assert_eq!(sum.min(), Some((u(r), v)));
     let (r, v) = good
         .iter()
         .copied()
         .fold((0, f64::NEG_INFINITY), |m, g| if g.1 > m.1 { g } else { m });
-    assert_eq!(sum.max(), Some((r as u64, v)));
-    let above = good.iter().filter(|g| g.1 >= LIMIT).count() as u64;
+    assert_eq!(sum.max(), Some((u(r), v)));
+    let above = good.iter().filter(|g| g.1 >= LIMIT).count();
+    let above = u(above);
     assert_eq!(
         (limits[0].below, limits[0].at_or_above),
-        (n as u64 - above, above)
+        (u(n) - above, above)
     );
     let inside: u64 = hist.counts().iter().sum();
-    assert_eq!(inside + hist.below() + hist.above(), n as u64);
+    assert_eq!(inside + hist.below() + hist.above(), u(n));
 }
 
 #[test]
@@ -109,14 +118,14 @@ fn statistics_without_a_stored_column() {
     };
     moist_air_enthalpy_values_stats(Units::Si, &t, &w, both, 0, &mut with_stats).unwrap();
     let mut without = RunningSummary::new();
-    let mut stats = BulkStatistics {
+    let mut opts = BulkStatistics {
         summary: Some(&mut without),
         ..Default::default()
     };
-    moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, &mut stats).unwrap();
+    moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, &mut opts).unwrap();
     assert_eq!(with, without);
     assert_eq!(
-        without.failed() as usize,
+        usize::try_from(without.failed()).unwrap(),
         status.iter().filter(|s| **s != 0).count()
     );
     assert!(out.iter().any(|v| v.is_nan()));
@@ -181,27 +190,27 @@ fn summary_for_each_group() {
     let (out, status) = stored(&t, &w);
     let ids: Vec<u32> = (0..ROWS).map(|i| u32::try_from(i % 3).unwrap()).collect();
     let mut sums = [RunningSummary::new(); 3];
-    let mut stats = BulkStatistics {
+    let mut opts = BulkStatistics {
         groups: Some(Groups {
             ids: &ids,
             summaries: &mut sums,
         }),
         ..Default::default()
     };
-    moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, &mut stats).unwrap();
+    moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, &mut opts).unwrap();
     for (g, s) in sums.iter().enumerate() {
         let rows: Vec<f64> = (0..ROWS)
             .filter(|i| i % 3 == g && status[*i] == 0)
             .map(|i| out[i])
             .collect();
-        assert_eq!(s.count(), rows.len() as u64);
+        assert_eq!(s.count(), u(rows.len()));
         assert_eq!(
             s.failed(),
-            (0..ROWS).filter(|i| i % 3 == g && status[*i] != 0).count() as u64
+            (0..ROWS).filter(|i| i % 3 == g && status[*i] != 0).count()
         );
         assert!(close(
             s.mean().unwrap(),
-            rows.iter().sum::<f64>() / rows.len() as f64
+            rows.iter().sum::<f64>() / f(rows.len())
         ));
     }
 }
@@ -223,7 +232,7 @@ fn four_threads_with_merge() {
                 scope.spawn(move || {
                     let (lo, hi) = (k * step, if k == 3 { ROWS } else { (k + 1) * step });
                     let mut sum = RunningSummary::new();
-                    let mut stats = BulkStatistics {
+                    let mut opts = BulkStatistics {
                         summary: Some(&mut sum),
                         ..Default::default()
                     };
@@ -234,7 +243,7 @@ fn four_threads_with_merge() {
                         &w[lo..hi],
                         Store::default(),
                         first,
-                        &mut stats,
+                        &mut opts,
                     )
                     .unwrap();
                     sum
@@ -259,22 +268,22 @@ fn four_threads_with_merge() {
 #[test]
 fn zero_rows_and_all_rows_failed() {
     let mut sum = RunningSummary::new();
-    let mut stats = BulkStatistics {
+    let mut opts = BulkStatistics {
         summary: Some(&mut sum),
         ..Default::default()
     };
-    moist_air_enthalpy_values_stats(Units::Si, &[], &[], Store::default(), 0, &mut stats).unwrap();
+    moist_air_enthalpy_values_stats(Units::Si, &[], &[], Store::default(), 0, &mut opts).unwrap();
     assert_eq!(
         (sum.count(), sum.failed(), sum.mean(), sum.min(), sum.max()),
         (0, 0, None, None, None)
     );
     let (t, w) = (vec![f64::NAN; 9], vec![0.005; 9]);
     let mut sum = RunningSummary::new();
-    let mut stats = BulkStatistics {
+    let mut opts = BulkStatistics {
         summary: Some(&mut sum),
         ..Default::default()
     };
-    moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, &mut stats).unwrap();
+    moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, &mut opts).unwrap();
     assert_eq!(
         (sum.count(), sum.failed(), sum.mean(), sum.min(), sum.max()),
         (0, 9, None, None, None)
@@ -285,8 +294,8 @@ fn zero_rows_and_all_rows_failed() {
 fn each_part_alone_and_all_together() {
     let (t, w) = inputs(ROWS);
     let ids: Vec<u32> = vec![1; ROWS];
-    let run = |stats: &mut BulkStatistics<'_, '_>| {
-        moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, stats).unwrap();
+    let run = |opts: &mut BulkStatistics<'_, '_>| {
+        moist_air_enthalpy_values_stats(Units::Si, &t, &w, Store::default(), 0, opts).unwrap();
     };
     let mut limits = [LimitCount::new(LIMIT)];
     run(&mut BulkStatistics {
@@ -332,7 +341,7 @@ fn each_part_alone_and_all_together() {
 fn bad_options_are_refused_before_any_row() {
     let (t, w) = inputs(4);
     let mut sums = [RunningSummary::new(); 2];
-    let mut stats = BulkStatistics {
+    let mut opts = BulkStatistics {
         groups: Some(Groups {
             ids: &[0, 1, 2, 0],
             summaries: &mut sums,
@@ -344,7 +353,7 @@ fn bad_options_are_refused_before_any_row() {
         out: Some(&mut out),
         status: None,
     };
-    let e = moist_air_enthalpy_values_stats(Units::Si, &t, &w, store, 0, &mut stats).unwrap_err();
+    let e = moist_air_enthalpy_values_stats(Units::Si, &t, &w, store, 0, &mut opts).unwrap_err();
     assert!(matches!(e, BatchError::Statistics(_)));
     assert_eq!(out, [7.0; 4]);
     let mut short = BulkStatistics {

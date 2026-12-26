@@ -474,7 +474,7 @@ fn run_stats(
     Ok(())
 }
 macro_rules! stats_api {
-    (@example $p:ident) => { "&[101_325.0], " };
+    (@example $p:ident) => { "&[101_325.0, 101_325.0], " };
     ($op:ident => $name:ident, $fname:ident($a:ident, $b:ident $(, $p:ident)?)) => {
         #[doc = concat!("Like [`", stringify!($name), "`], and gives statistics of the results in the same pass.")]
         ///
@@ -505,7 +505,7 @@ macro_rules! stats_api {
         /// use ricemath_psychro::batch::bulk::{BulkStatistics, RunningSummary};
         /// let mut sum = RunningSummary::new();
         /// let mut stats = BulkStatistics { summary: Some(&mut sum), ..Default::default() };
-        #[doc = concat!("batch::", stringify!($fname), "(Units::Si, &[0.0, f64::NAN], &[0.01, 0.01], ", $(api!(@example $p),)? "Store::default(), 0, &mut stats)?;")]
+        #[doc = concat!("batch::", stringify!($fname), "(Units::Si, &[0.0, f64::NAN], &[0.01, 0.01], ", $(stats_api!(@example $p),)? "Store::default(), 0, &mut stats)?;")]
         /// assert_eq!((sum.count(), sum.failed()), (1, 1));
         /// # Ok::<(), batch::BatchError>(())
         /// ```
