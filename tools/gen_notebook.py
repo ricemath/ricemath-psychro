@@ -69,7 +69,7 @@ def run_code(code: str, namespace: dict) -> tuple[str, str | None]:
     value = None
     with contextlib.redirect_stdout(out):
         # The notebook is code by design: its cells run here, in one namespace.
-        exec(compile(tree, "<cell>", "exec"), namespace)  # noqa: S102
+        exec(compile(tree, "<cell>", "exec"), namespace)
         if last is not None:
             result = eval(compile(last, "<cell>", "eval"), namespace)
             if result is not None:

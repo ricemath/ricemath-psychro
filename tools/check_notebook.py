@@ -24,7 +24,8 @@ sys.path.insert(0, str(ROOT / "python"))
 
 import gen_notebook
 
-# The package comes from python/ (put on sys.path above); import_module keeps it out of static checks.
+# The package comes from python/ (put on sys.path above);
+# import_module keeps it out of static checks.
 psy = importlib.import_module("pyrmathpsychro")
 
 NOTEBOOK = ROOT / "notebooks" / "first_steps.ipynb"
