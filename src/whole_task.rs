@@ -200,6 +200,12 @@ pub struct AirStateU {
 /// # Ok::<(), ricemath_psychro::UncertainError>(())
 /// ```
 ///
+/// # See also
+///
+/// * [`air_state`]: the same state without a standard deviation.
+/// * [`si::calc_from_rel_hum_u`], [`si::calc_from_t_dew_point_u`],
+///   [`si::calc_from_t_wet_bulb_u`]: the eight main fields.
+///
 /// # References
 ///
 /// * Same method as `air_state`.
