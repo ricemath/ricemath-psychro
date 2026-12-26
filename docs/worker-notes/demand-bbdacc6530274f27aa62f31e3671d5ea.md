@@ -5,3 +5,4 @@ Plan: read AGENTS.md, Cargo.toml include, gate.sh, release-ci.yml; add package t
 - split sverif->sverif_repo, f32_api->f32_api_repo; next Cargo include, gate, ci
 - ci yml, cross.toml, gate config done; fixing failing package tests via exclude/split
 - split batch_repo, doc_examples_repo; whole-file excludes in Cargo include; rerunning package test; next capi test, docs, changelog, i8/u8
+- package test green (615+ tests), capi test, docs, changelog done; running action_pins/release_workflow_text checks
