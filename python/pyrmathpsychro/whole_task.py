@@ -46,6 +46,7 @@ class AirState:
     Example:
         >>> air_state(25.0, rel_hum=0.5, pressure=101325.0).t_dew_point  # doctest: +SKIP
         13.86397327...
+
     """
 
     t_dry_bulb: float
@@ -101,6 +102,7 @@ def air_state(
         >>> s = air_state(25.0, rel_hum=0.5, pressure=101325.0)  # doctest: +SKIP
         >>> round(s.t_dew_point, 2)  # doctest: +SKIP
         13.86
+
     """
     values = {"rel_hum": rel_hum, "t_dew_point": t_dew_point, "t_wet_bulb": t_wet_bulb}
     given = [k for k in _KINDS if values[k] is not None]

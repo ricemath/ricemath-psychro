@@ -16,8 +16,7 @@ class FunctionInfo:
 
 @dataclass(frozen=True)
 class AirState:
-    """The state of moist air from `air_state`. SI units only (degC, Pa, kg, m3, J)."""
-
+    # The state of moist air from `air_state`. SI units only (degC, Pa, kg, m3, J).
     t_dry_bulb: float
     pressure: float
     rel_hum: float
