@@ -47,7 +47,7 @@ use ricemath_psychro::batch::bulk::{BulkStatistics, Histogram, LimitCount, Runni
 use ricemath_psychro::batch::{Store, Units, moist_air_enthalpy_values_stats};
 
 /// One week of hourly air states; returns the text that the guide shows.
-pub(crate) fn guide_output() -> Result<String, Box<dyn core::error::Error>> {
+pub(crate) fn guide_output() -> Result<String, String> {
     let hours: Vec<f64> = (0..168).map(f64::from).collect();
     // Dry bulb rises from 10 degC to 30 degC and falls back each day; row 5 is a lost reading.
     let mut t_dry_bulb: Vec<f64> = hours
@@ -60,7 +60,7 @@ pub(crate) fn guide_output() -> Result<String, Box<dyn core::error::Error>> {
     let mut summary = RunningSummary::new();
     let mut limits = [LimitCount::new(50_000.0)]; // J/kg dry air
     let mut bins = [0_u64; 8];
-    let mut histogram = Histogram::new(20_000.0, 80_000.0, &mut bins)?;
+    let mut histogram = Histogram::new(20_000.0, 80_000.0, &mut bins).map_err(|e| format!("{e:?}"))?;
     let mut stats = BulkStatistics {
         summary: Some(&mut summary),
         limits: &mut limits,
@@ -75,7 +75,8 @@ pub(crate) fn guide_output() -> Result<String, Box<dyn core::error::Error>> {
         Store::default(),
         0,
         &mut stats,
-    )?;
+    )
+    .map_err(|e| format!("{e}"))?;
 
     let mut text = String::new();
     let _ = writeln!(
