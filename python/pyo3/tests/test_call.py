@@ -17,7 +17,9 @@ SAMPLE_COUNT = 20
 def test_fixture_calls() -> None:
     """Given each function's fixtures, when both bindings call, then bits and errors agree."""
     seen = Counter()
-    for line in Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines():
+    for line in (
+        Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines()
+    ):
         if not line.startswith(("F64 ", "F32 ")):
             continue
         precision, name, variant, bits, code, outputs, kind, input_name = line.split()
@@ -43,13 +45,22 @@ def test_fixture_calls() -> None:
             verify(error.input == ("" if input_name == "-" else input_name))
         else:
             actual = getattr(psy, invoke)(name, variant, inputs)
-            expected = dict(zip(psy.functions[name].outputs, outputs.split(","), strict=True))
-            verify({k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected)
+            expected = dict(
+                zip(psy.functions[name].outputs, outputs.split(","), strict=True)
+            )
+            verify(
+                {k: struct.pack(scalar, v).hex() for k, v in actual.items()} == expected
+            )
             other = getattr(reference, invoke)(name, variant, inputs)
             verify(list(actual) == list(other))
-            verify({k: struct.pack(scalar, v).hex() for k, v in other.items()} == expected)
+            verify(
+                {k: struct.pack(scalar, v).hex() for k, v in other.items()} == expected
+            )
     expected_keys = {
-        (p, n, v) for p in ("F64", "F32") for n in psy.names for v in psy.functions[n].variants
+        (p, n, v)
+        for p in ("F64", "F32")
+        for n in psy.names
+        for v in psy.functions[n].variants
     }
     verify(set(seen) == expected_keys)
 

@@ -37,8 +37,11 @@ else:
     def call_batch(name, variant, inputs, out=None, out_status=None, **statistics):  # type: ignore[no-untyped-def]
         """Evaluate over binary64 buffers; statistics parameters go to the C library (see _batch.call_batch)."""
         if statistics:
-            return _batch.call_batch(name, variant, inputs, out, out_status, **statistics)
+            return _batch.call_batch(
+                name, variant, inputs, out, out_status, **statistics
+            )
         return _plain_call_batch(name, variant, inputs, out, out_status)
+
 
 call32_batch = getattr(_native_pyo3, "call32_batch", _batch.call32_batch)
 call_array = _array.call_array

@@ -73,7 +73,10 @@ def call_array(
     if not _stats.options(statistics):
         return _run(name, variant, inputs, "float64")
     np = _numpy()
-    columns = {k: np.ascontiguousarray(np.asarray(v), dtype="float64") for k, v in inputs.items()}
+    columns = {
+        k: np.ascontiguousarray(np.asarray(v), dtype="float64")
+        for k, v in inputs.items()
+    }
     info = find(name, variant)
     count = len(columns[info.inputs[0]]) if info.inputs[0] in columns else 0
     for key, column in columns.items():

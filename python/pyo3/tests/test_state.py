@@ -26,7 +26,9 @@ FIELDS = (
 def test_state_fixtures() -> None:
     """Given the calc_from fixture lines, when moist_air runs, then all 8 fields match."""
     count = 0
-    for line in Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines():
+    for line in (
+        Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines()
+    ):
         if not line.startswith(("F64 calc_from_", "F32 calc_from_")):
             continue
         precision, name, variant, bits, code, outputs, _kind, _input = line.split()
@@ -51,7 +53,10 @@ def test_state_errors_and_equality(suffix: str) -> None:
     """Given bad names or inputs, when moist_air runs, then typed errors and equality hold."""
     state = getattr(psy, "moist_air" + suffix)
     inputs = {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0}
-    verify(state("calc_from_rel_hum", "si", inputs) == state("calc_from_rel_hum", "si", inputs))
+    verify(
+        state("calc_from_rel_hum", "si", inputs)
+        == state("calc_from_rel_hum", "si", inputs)
+    )
     with pytest.raises(psy.UnknownFunctionError):
         state("sat_vap_pres", "si", {"t_dry_bulb": 20.0})
     with pytest.raises(psy.UnknownVariantError):

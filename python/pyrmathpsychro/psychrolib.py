@@ -105,7 +105,9 @@ def GetUnitSystem() -> UnitSystem:
     """Return the unit system that SetUnitSystem chose."""
     system = _STATE["system"]
     if system is None:
-        message = "the unit system is not set: call SetUnitSystem(SI) or SetUnitSystem(IP)"
+        message = (
+            "the unit system is not set: call SetUnitSystem(SI) or SetUnitSystem(IP)"
+        )
         raise ValueError(message)
     return system
 
@@ -118,7 +120,9 @@ def isIP() -> bool:
 def _outputs(name: str, *args: float) -> dict[str, float]:
     """Call the function in the chosen unit system, or in its only unit system."""
     info = functions[name]
-    variant = info.variants[0] if len(info.variants) == 1 else GetUnitSystem().name.lower()
+    variant = (
+        info.variants[0] if len(info.variants) == 1 else GetUnitSystem().name.lower()
+    )
     return call(name, variant, dict(zip(info.inputs, args, strict=True)))
 
 
@@ -128,7 +132,9 @@ def _value(name: str, *args: float) -> float:
 
 def _state(name: str, *args: float) -> tuple[float, ...]:
     supplied = functions[name].inputs
-    return tuple(value for key, value in _outputs(name, *args).items() if key not in supplied)
+    return tuple(
+        value for key, value in _outputs(name, *args).items() if key not in supplied
+    )
 
 
 def CalcPsychrometricsFromRelHum(
@@ -179,7 +185,9 @@ def CalcPsychrometricsFromTWetBulb(
     return _state("calc_from_t_wet_bulb", t_dry_bulb, t_wet_bulb, pressure)
 
 
-def GetDegreeOfSaturation(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
+def GetDegreeOfSaturation(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float:
     """Degree of saturation.
 
     Units: SI degC, kg/kg, Pa -> 1; IP degF, lb/lb, psi -> 1.
@@ -219,7 +227,9 @@ def GetHumRatioFromEnthalpyAndTDryBulb(enthalpy: float, t_dry_bulb: float, /) ->
     return _value("hum_ratio_from_enthalpy_and_t_dry_bulb", enthalpy, t_dry_bulb)
 
 
-def GetHumRatioFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float:
+def GetHumRatioFromRelHum(
+    t_dry_bulb: float, rel_hum: float, pressure: float, /
+) -> float:
     """Humidity ratio from dry-bulb temperature, relative humidity and pressure.
 
     Units: SI degC, 1, Pa -> kg/kg; IP degF, 1, psi -> lb/lb.
@@ -243,7 +253,9 @@ def GetHumRatioFromTDewPoint(t_dew_point: float, pressure: float, /) -> float:
     return _value("hum_ratio_from_t_dew_point", t_dew_point, pressure)
 
 
-def GetHumRatioFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float:
+def GetHumRatioFromTWetBulb(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> float:
     """Humidity ratio from dry-bulb and wet-bulb temperatures and pressure.
 
     Units: SI degC, degC, Pa -> kg/kg; IP degF, degF, psi -> lb/lb.
@@ -259,7 +271,9 @@ def GetHumRatioFromVapPres(vap_pres: float, pressure: float, /) -> float:
     return _value("hum_ratio_from_vap_pres", vap_pres, pressure)
 
 
-def GetMoistAirDensity(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
+def GetMoistAirDensity(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float:
     """Density of moist air: mass of dry air plus water per volume.
 
     Units: SI degC, kg/kg, Pa -> kg/m3; IP degF, lb/lb, psi -> lb/ft3.
@@ -283,7 +297,9 @@ def GetMoistAirVolume(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -
     return _value("moist_air_volume", t_dry_bulb, hum_ratio, pressure)
 
 
-def GetRelHumFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
+def GetRelHumFromHumRatio(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float:
     """Relative humidity from dry-bulb temperature, humidity ratio and pressure.
 
     Units: SI degC, kg/kg, Pa -> 1; IP degF, lb/lb, psi -> 1.
@@ -299,7 +315,9 @@ def GetRelHumFromTDewPoint(t_dry_bulb: float, t_dew_point: float, /) -> float:
     return _value("rel_hum_from_t_dew_point", t_dry_bulb, t_dew_point)
 
 
-def GetRelHumFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float:
+def GetRelHumFromTWetBulb(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> float:
     """Relative humidity from dry-bulb and wet-bulb temperatures and pressure.
 
     Units: SI degC, degC, Pa -> 1; IP degF, degF, psi -> 1.
@@ -339,7 +357,9 @@ def GetSatVapPres(t_dry_bulb: float, /) -> float:
     return _value("sat_vap_pres", t_dry_bulb)
 
 
-def GetSeaLevelPressure(station_pressure: float, altitude: float, t_dry_bulb: float, /) -> float:
+def GetSeaLevelPressure(
+    station_pressure: float, altitude: float, t_dry_bulb: float, /
+) -> float:
     """Sea-level pressure from station pressure, altitude and dry-bulb temperature.
 
     Units: SI Pa, m, degC -> Pa; IP psi, ft, degF -> psi.
@@ -371,7 +391,9 @@ def GetStandardAtmTemperature(altitude: float, /) -> float:
     return _value("standard_atm_temperature", altitude)
 
 
-def GetStationPressure(sea_level_pressure: float, altitude: float, t_dry_bulb: float, /) -> float:
+def GetStationPressure(
+    sea_level_pressure: float, altitude: float, t_dry_bulb: float, /
+) -> float:
     """Station pressure from sea-level pressure, altitude and dry-bulb temperature.
 
     Units: SI Pa, m, degC -> Pa; IP psi, ft, degF -> psi.
@@ -388,7 +410,9 @@ def GetTCelsiusFromTKelvin(t_kelvin: float, /) -> float:
     return _value("t_celsius_from_t_kelvin", t_kelvin)
 
 
-def GetTDewPointFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
+def GetTDewPointFromHumRatio(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float:
     """Dew-point temperature from dry-bulb temperature, humidity ratio and pressure.
 
     Units: SI degC, kg/kg, Pa -> degC; IP degF, lb/lb, psi -> degF.
@@ -404,7 +428,9 @@ def GetTDewPointFromRelHum(t_dry_bulb: float, rel_hum: float, /) -> float:
     return _value("t_dew_point_from_rel_hum", t_dry_bulb, rel_hum)
 
 
-def GetTDewPointFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float:
+def GetTDewPointFromTWetBulb(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> float:
     """Dew-point temperature from dry-bulb and wet-bulb temperatures and pressure.
 
     Units: SI degC, degC, Pa -> degC; IP degF, degF, psi -> degF.
@@ -438,7 +464,9 @@ def GetTDryBulbFromMoistAirVolumeAndHumRatio(
 
     Units: SI m3/kg, kg/kg, Pa -> degC; IP ft3/lb, lb/lb, psi -> degF.
     """
-    return _value("t_dry_bulb_from_moist_air_volume_and_hum_ratio", volume, hum_ratio, pressure)
+    return _value(
+        "t_dry_bulb_from_moist_air_volume_and_hum_ratio", volume, hum_ratio, pressure
+    )
 
 
 def GetTFahrenheitFromTRankine(t_rankine: float, /) -> float:
@@ -468,7 +496,9 @@ def GetTRankineFromTFahrenheit(t_fahrenheit: float, /) -> float:
     return _value("t_rankine_from_t_fahrenheit", t_fahrenheit)
 
 
-def GetTWetBulbFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
+def GetTWetBulbFromHumRatio(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float:
     """Wet-bulb temperature from dry-bulb temperature, humidity ratio and pressure.
 
     Units: SI degC, kg/kg, Pa -> degC; IP degF, lb/lb, psi -> degF.
@@ -476,7 +506,9 @@ def GetTWetBulbFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: float
     return _value("t_wet_bulb_from_hum_ratio", t_dry_bulb, hum_ratio, pressure)
 
 
-def GetTWetBulbFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float:
+def GetTWetBulbFromRelHum(
+    t_dry_bulb: float, rel_hum: float, pressure: float, /
+) -> float:
     """Wet-bulb temperature from dry-bulb temperature, relative humidity and pressure.
 
     Units: SI degC, 1, Pa -> degC; IP degF, 1, psi -> degF.
@@ -484,7 +516,9 @@ def GetTWetBulbFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /)
     return _value("t_wet_bulb_from_rel_hum", t_dry_bulb, rel_hum, pressure)
 
 
-def GetTWetBulbFromTDewPoint(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> float:
+def GetTWetBulbFromTDewPoint(
+    t_dry_bulb: float, t_dew_point: float, pressure: float, /
+) -> float:
     """Wet-bulb temperature from dry-bulb and dew-point temperatures and pressure.
 
     Units: SI degC, degC, Pa -> degC; IP degF, degF, psi -> degF.
@@ -516,7 +550,9 @@ def GetVapPresFromTDewPoint(t_dew_point: float, /) -> float:
     return _value("vap_pres_from_t_dew_point", t_dew_point)
 
 
-def GetVaporPressureDeficit(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float:
+def GetVaporPressureDeficit(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float:
     """Vapour pressure deficit: saturation pressure minus actual vapour pressure.
 
     Units: SI degC, kg/kg, Pa -> Pa; IP degF, lb/lb, psi -> psi.

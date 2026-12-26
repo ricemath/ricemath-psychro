@@ -32,16 +32,22 @@ def test_lanes_equal_scalar_calls(precision: str) -> None:
     check({name for name, _ in groups}, set(psy.names))
     for (name, variant), lanes in groups.items():
         info = psy.functions[name]
-        inputs = {k: array(code, [v[i] for v in lanes]) for i, k in enumerate(info.inputs)}
+        inputs = {
+            k: array(code, [v[i] for v in lanes]) for i, k in enumerate(info.inputs)
+        }
         out = {k: array(code, [0.0] * len(lanes)) for k in info.outputs}
         status = array("i", [-1] * len(lanes))
         batch(name, variant, inputs, out, status)
         for lane, values in enumerate(lanes):
             try:
-                want = scalar(name, variant, dict(zip(info.inputs, values, strict=True)))
+                want = scalar(
+                    name, variant, dict(zip(info.inputs, values, strict=True))
+                )
             except psy.PsychroError as error:
                 check(status[lane], error.status)
-                check(all(math.isnan(out[k][lane]) for k in info.outputs), expected=True)
+                check(
+                    all(math.isnan(out[k][lane]) for k in info.outputs), expected=True
+                )
             else:
                 check(status[lane], 0)
                 got = {k: struct.pack(code, out[k][lane]) for k in info.outputs}
@@ -57,7 +63,15 @@ def test_empty_buffers() -> None:
 
 @pytest.mark.parametrize(
     "fault",
-    ["missing", "extra", "input_length", "status_length", "strided", "readonly", "format"],
+    [
+        "missing",
+        "extra",
+        "input_length",
+        "status_length",
+        "strided",
+        "readonly",
+        "format",
+    ],
 )
 def test_invalid_buffers_write_nothing(fault: str) -> None:
     """Given invalid buffers, when batched, then an error is raised and nothing is written."""
@@ -67,7 +81,9 @@ def test_invalid_buffers_write_nothing(fault: str) -> None:
     statuses: object = status
     error: type[Exception] = BufferError
     if fault in {"missing", "extra"}:
-        inputs = {} if fault == "missing" else inputs | {"extra": array("d", [0.0, 0.0])}
+        inputs = (
+            {} if fault == "missing" else inputs | {"extra": array("d", [0.0, 0.0])}
+        )
         error = TypeError
     elif fault == "input_length":
         inputs["t_dry_bulb"], error = array("d", [20.0]), psy.LengthMismatchError
@@ -86,12 +102,18 @@ def test_invalid_buffers_write_nothing(fault: str) -> None:
 
 def test_length_error_names_the_buffer() -> None:
     """Given a short output, when batched, then the error names it and both lengths."""
-    inputs, out = {"t_dry_bulb": array("d", [1.0, 2.0])}, {"sat_vap_pres": array("d", [0.0])}
+    inputs, out = (
+        {"t_dry_bulb": array("d", [1.0, 2.0])},
+        {"sat_vap_pres": array("d", [0.0])},
+    )
     with pytest.raises(psy.LengthMismatchError) as caught:
         psy.call_batch("sat_vap_pres", "si", inputs, out, array("i", [0, 0]))
     error = caught.value
     check((error.argument, error.expected, error.found), ("sat_vap_pres", 2, 1))
-    check((error.kind, error.code, error.function), ("length_mismatch", 102, "sat_vap_pres"))
+    check(
+        (error.kind, error.code, error.function),
+        ("length_mismatch", 102, "sat_vap_pres"),
+    )
 
 
 @pytest.mark.parametrize("code", ["d", "f"])
@@ -134,10 +156,15 @@ def test_pilot_one_c_call_with_overlapping_readonly_input(
                 {"t_dry_bulb": temperature, "hum_ratio": 0.01},
             )["moist_air_enthalpy"]
             check(status[lane], 0)
-            check(struct.pack(code, out["moist_air_enthalpy"][lane]), struct.pack(code, expected))
+            check(
+                struct.pack(code, out["moist_air_enthalpy"][lane]),
+                struct.pack(code, expected),
+            )
 
 
-def test_documented_pilot_example(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+def test_documented_pilot_example(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
     """Given the Python guide example, when run, then its output equals the printed block."""
     document = (Path(__file__).resolve().parents[2] / "docs/python.md").read_text()
     example = document.split("For `moist_air_enthalpy`,", 1)[1]

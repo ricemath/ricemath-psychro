@@ -39,10 +39,18 @@ def test_comfort_rows_replay() -> None:
         if line.startswith("#"):
             continue
         name, a, b, want = line.split("\t")[:4]
-        if name not in ("heat_index_f", "heat_index_c", "wind_chill_f", "wind_chill_c", "humidex"):
+        if name not in (
+            "heat_index_f",
+            "heat_index_c",
+            "wind_chill_f",
+            "wind_chill_c",
+            "humidex",
+        ):
             continue
         got = getattr(comfort, name)(float(a), float(b))
-        check(abs(got - float(want)) <= 1e-9 * max(abs(float(want)), 1e-3), expected=True)
+        check(
+            abs(got - float(want)) <= 1e-9 * max(abs(float(want)), 1e-3), expected=True
+        )
         counts[name] = counts.get(name, 0) + 1
     check(len(counts), PLAIN_FUNCTIONS)
     check(min(counts.values()) >= MIN_ROWS, expected=True)

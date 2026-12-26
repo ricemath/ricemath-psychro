@@ -101,7 +101,9 @@ class Histogram(NamedTuple):
 
 
 def _summary(s: _Summary) -> Summary:
-    return Summary(s.count, s.failed, s.mean, s.std_dev, s.min, s.min_row, s.max, s.max_row)
+    return Summary(
+        s.count, s.failed, s.mean, s.std_dev, s.min, s.min_row, s.max, s.max_row
+    )
 
 
 class BulkStatistics:
@@ -118,7 +120,9 @@ class BulkStatistics:
     ) -> None:
         """Make empty statistics for the parts that are asked for."""
         self._raw = _Stats()
-        status = LIB.rm_psychro_stats_init(ctypes.byref(self._raw), ctypes.sizeof(_Stats))
+        status = LIB.rm_psychro_stats_init(
+            ctypes.byref(self._raw), ctypes.sizeof(_Stats)
+        )
         if status:
             message = f"statistics structure refused, status {status}"
             raise RuntimeError(message)
@@ -139,11 +143,19 @@ class BulkStatistics:
                 raise ValueError(message)
             flags |= HISTOGRAM
             self._counts = (_U64 * bins)()
-            self._raw.bins, self._raw.low, self._raw.high = bins, float(low), float(high)
+            self._raw.bins, self._raw.low, self._raw.high = (
+                bins,
+                float(low),
+                float(high),
+            )
             self._raw.counts = self._counts
         if groups is not None:
             ids = (ctypes.c_uint32 * len(groups))(*groups)
-            n = group_count if group_count is not None else (max(groups) + 1 if len(groups) else 0)
+            n = (
+                group_count
+                if group_count is not None
+                else (max(groups) + 1 if len(groups) else 0)
+            )
             if n > MAX_GROUPS:
                 message = f"at most {MAX_GROUPS} groups"
                 raise ValueError(message)
@@ -166,7 +178,9 @@ class BulkStatistics:
     def limits(self) -> list[Limit]:
         """Good results below and at or above each limit."""
         r = self._raw
-        return [Limit(r.limit[k], r.below[k], r.at_or_above[k]) for k in range(r.n_limits)]
+        return [
+            Limit(r.limit[k], r.below[k], r.at_or_above[k]) for k in range(r.n_limits)
+        ]
 
     @property
     def histogram(self) -> Histogram | None:
@@ -183,7 +197,9 @@ class BulkStatistics:
 
     def merge(self, other: BulkStatistics) -> BulkStatistics:
         """Add the statistics of another part (same options); returns self."""
-        status = LIB.rm_psychro_stats_merge(ctypes.byref(self._raw), ctypes.byref(other._raw))
+        status = LIB.rm_psychro_stats_merge(
+            ctypes.byref(self._raw), ctypes.byref(other._raw)
+        )
         if status:
             message = f"the statistics do not have the same options (status {status})"
             raise ValueError(message)
@@ -192,9 +208,10 @@ class BulkStatistics:
 
 def options(kwargs: Mapping[str, Any]) -> bool:
     """Return True when a statistics parameter is present."""
-    return any(kwargs.get(k) not in (None, False, ()) for k in ("summary", "limits", "histogram", "groups")) or (
-        kwargs.get("values") is False
-    )
+    return any(
+        kwargs.get(k) not in (None, False, ())
+        for k in ("summary", "limits", "histogram", "groups")
+    ) or (kwargs.get("values") is False)
 
 
 def run(
@@ -217,11 +234,21 @@ def run(
         groups=kwargs.get("groups"),
         group_count=kwargs.get("group_count"),
     )
-    cols = [(ctypes.c_double * len(memoryview(inputs[k]))).from_buffer_copy(inputs[k]) for k in info.inputs]
+    cols = [
+        (ctypes.c_double * len(memoryview(inputs[k]))).from_buffer_copy(inputs[k])
+        for k in info.inputs
+    ]
     count = len(cols[0]) if cols else 0
     fn = getattr(LIB, f"rm_psychro_{name}_{variant}_batch_stats")
     ptr = ctypes.POINTER(ctypes.c_double)
-    fn.argtypes = [ctypes.c_size_t, *([ptr] * len(cols)), ptr, ctypes.POINTER(ctypes.c_int32), _U64, ctypes.POINTER(_Stats)]
+    fn.argtypes = [
+        ctypes.c_size_t,
+        *([ptr] * len(cols)),
+        ptr,
+        ctypes.POINTER(ctypes.c_int32),
+        _U64,
+        ctypes.POINTER(_Stats),
+    ]
     fn.restype = ctypes.c_int32
     values = status = None
     if out is not None:
@@ -232,6 +259,10 @@ def run(
         message = f"batch call with statistics failed with status {code}"
         raise ValueError(message)
     if out is not None:
-        memoryview(out[0]).cast("B").cast("d")[:] = memoryview(values).cast("B").cast("d")
-        memoryview(out[1]).cast("B").cast("i")[:] = memoryview(status).cast("B").cast("i")
+        memoryview(out[0]).cast("B").cast("d")[:] = (
+            memoryview(values).cast("B").cast("d")
+        )
+        memoryview(out[1]).cast("B").cast("i")[:] = (
+            memoryview(status).cast("B").cast("i")
+        )
     return stats

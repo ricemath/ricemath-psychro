@@ -35,7 +35,9 @@ def emit(text: str) -> None:
 def main() -> None:
     """Print scalar dispatch timings and batch cost relative to a Python scalar loop."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--quick", action="store_true", help="use short runs for the smoke test")
+    parser.add_argument(
+        "--quick", action="store_true", help="use short runs for the smoke test"
+    )
     args = parser.parse_args()
     number = 200 if args.quick else 20_000
     emit("| call | ctypes ns/call | pyo3 ns/call | ratio |")
@@ -43,13 +45,18 @@ def main() -> None:
     for name, inputs in (
         ("moist_air_enthalpy", {"t_dry_bulb": 25.0, "hum_ratio": 0.01}),
         ("sat_vap_pres", {"t_dry_bulb": 25.0}),
-        ("t_wet_bulb_from_rel_hum", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0}),
+        (
+            "t_wet_bulb_from_rel_hum",
+            {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
+        ),
     ):
         native = measure(
             lambda name=name, inputs=inputs: ctypes_psy.call(name, "si", inputs),
             number,
         )
-        compiled = measure(lambda name=name, inputs=inputs: psy.call(name, "si", inputs), number)
+        compiled = measure(
+            lambda name=name, inputs=inputs: psy.call(name, "si", inputs), number
+        )
         emit(f"| {name} | {native:.2f} | {compiled:.2f} | {native / compiled:.2f} |")
     inputs = {"t_dry_bulb": 25.0, "hum_ratio": 0.01}
     columns = {k: array("d", [v] * LANES) for k, v in inputs.items()}

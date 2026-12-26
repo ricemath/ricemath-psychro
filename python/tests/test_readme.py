@@ -49,7 +49,10 @@ def test_readme_sections() -> None:
     """Given the readme, when read, then the title and sections are in order."""
     document = README.read_text(encoding="utf-8")
     check(bool(document.splitlines()[0] == "# pyrmathpsychro"), expected=True)
-    check(bool("pip install pyrmathpsychro" in document.split("## Install\n", 1)[1]), expected=True)
+    check(
+        bool("pip install pyrmathpsychro" in document.split("## Install\n", 1)[1]),
+        expected=True,
+    )
     rest = document
     for heading in (
         "Install",
@@ -70,7 +73,9 @@ def test_readme_sections() -> None:
 def test_readme_links_absolute() -> None:
     """Given the readme, when its links are read, then each is absolute or inside the page."""
     document = README.read_text(encoding="utf-8")
-    links = re.findall(r"\]\(([^)]+)\)", document) + re.findall(r"<([a-z]+:[^>]+)>", document)
+    links = re.findall(r"\]\(([^)]+)\)", document) + re.findall(
+        r"<([a-z]+:[^>]+)>", document
+    )
     check(bool(links), expected=True)
     for link in links:
         check(bool(link.startswith(("https://", "#"))), expected=True)

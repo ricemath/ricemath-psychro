@@ -32,7 +32,9 @@ def test_statistics_equal_second_pass() -> None:
     vals, status = stored()
     good = vals[status == 0]
     hi = float(good.max()) + 1.0
-    _, _, stats = psy.call_array(*NAME, inputs(), summary=True, limits=[50000.0], histogram=(0.0, hi, 10))
+    _, _, stats = psy.call_array(
+        *NAME, inputs(), summary=True, limits=[50000.0], histogram=(0.0, hi, 10)
+    )
     s = stats.summary
     assert (s.count, s.failed) == (len(good), int((status != 0).sum()))
     assert s.failed > 0
@@ -69,13 +71,21 @@ def test_chunks_threads_groups_and_empty() -> None:
     parts = []
     for lo in range(0, N, 175):
         part = {k: v[lo : lo + 175] for k, v in cols.items()}
-        parts.append(psy.call_array(*NAME, part, summary=True, values=False, first_row=lo)[2])
+        parts.append(
+            psy.call_array(*NAME, part, summary=True, values=False, first_row=lo)[2]
+        )
     merged = parts[0]
     for p in parts[1:]:
         merged.merge(p)
     m = merged.summary
     assert (m.count, m.failed, m.min, m.min_row, m.max, m.max_row) == (
-        whole.count, whole.failed, whole.min, whole.min_row, whole.max, whole.max_row)
+        whole.count,
+        whole.failed,
+        whole.min,
+        whole.min_row,
+        whole.max,
+        whole.max_row,
+    )
     assert math.isclose(m.mean, whole.mean, rel_tol=1e-9)
     assert math.isclose(m.std_dev, whole.std_dev, rel_tol=1e-9)
     ids = [i % 3 for i in range(N)]
@@ -84,8 +94,12 @@ def test_chunks_threads_groups_and_empty() -> None:
         mine = vals[k::3][status[k::3] == 0]
         assert groups[k].count == len(mine)
         assert groups[k].max == mine.max()
-    zero = psy.call_array(*NAME, {k: v[:0] for k, v in cols.items()}, summary=True, values=False)[2]
+    zero = psy.call_array(
+        *NAME, {k: v[:0] for k, v in cols.items()}, summary=True, values=False
+    )[2]
     assert (zero.summary.count, zero.summary.failed) == (0, 0)
-    bad = {k: (np.full(5, np.nan) if k == "t_dry_bulb" else v[:5]) for k, v in cols.items()}
+    bad = {
+        k: (np.full(5, np.nan) if k == "t_dry_bulb" else v[:5]) for k, v in cols.items()
+    }
     allbad = psy.call_array(*NAME, bad, summary=True, values=False)[2].summary
     assert (allbad.count, allbad.failed) == (0, 5)

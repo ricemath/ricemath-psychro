@@ -38,7 +38,9 @@ def test_float_result(
 ) -> None:
     """Given a float function, when run in SI or IP, then repr of the library value prints."""
     _ok(main([*flag, "sat_vap_pres", arg]) == 0)
-    expected = psy.call("sat_vap_pres", variant, {"t_dry_bulb": float(arg)})["sat_vap_pres"]
+    expected = psy.call("sat_vap_pres", variant, {"t_dry_bulb": float(arg)})[
+        "sat_vap_pres"
+    ]
     _ok(capsys.readouterr().out == repr(expected) + "\n")
     _ok(main([*flag, "--json", "sat_vap_pres", arg]) == 0)
     _ok(json.loads(capsys.readouterr().out) == {"result": expected})
