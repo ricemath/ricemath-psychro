@@ -161,8 +161,8 @@ export interface ProcessUncertainFunctions {
 export interface Psychro {
   readonly f64: F64Engine;
   readonly comfort: ComfortFunctions;
-  readonly uncertain: ComfortUncertainFunctions & ProcessUncertainFunctions;
   readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
+  readonly uncertain: ComfortUncertainFunctions & ProcessUncertainFunctions;
   readonly exports: WebAssembly.Exports;
   readonly names: readonly FunctionName[];
   readonly functions: Readonly<Record<FunctionName, FunctionInfo>>;
