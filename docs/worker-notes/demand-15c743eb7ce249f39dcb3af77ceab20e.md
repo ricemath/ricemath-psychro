@@ -1,0 +1,1 @@
+- start: fix ruff ANN401/ANN001 findings in python/pyrmathpsychro/__init__.py (latest review)
