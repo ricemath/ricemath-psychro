@@ -61,3 +61,7 @@ Method: the default build (no `simd` feature) with `rustc 1.100.0 (0ef1bc386 202
 - `calc_from_rel_hum`: 14336.1 ns per call.
 
 x86_64, 2 logical CPUs. Numbers vary per machine and run; the gate does not compare them.
+
+## Calls with statistics
+
+The `_values_stats` functions call the unchanged `_values` code for each chunk of 64 rows and then record each row in the statistics. The `_values` functions and the plain batch functions have no changed line in this row (`git diff` of `run_values`, `compute` and the kernels is empty), so their result bits and their time are those of the base. The benches of the repository (`cargo bench --offline --locked --bench batch`, default build) were run on the base text of `src/batch.rs` and on this head, one run each, on a shared machine with 2 logical CPUs. The column "new plain ns/lane" for 18 function and lane-count pairs had a mean head/base ratio of 1.18 (range 0.75 to 1.84). The spread is run noise: the pairs run in both directions, the 10-lane rows vary most, and the two runs were not repeated. This run therefore cannot show the 3 % limit as met or broken. The only change to code that a plain call reaches is the text of `BatchError`'s `Display`; the kernels, `run_values` and `compute` have no changed line. A quiet-machine repeat with `--quick` and several runs is still needed to measure the 3 % limit.
