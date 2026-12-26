@@ -1,1 +1,2 @@
 - start: fix ruff ANN401/ANN001 findings in python/pyrmathpsychro/__init__.py (latest review)
+- replaced Any with Buffer/object/BulkStatistics under TYPE_CHECKING in __init__.py; ruff+pyright clean
