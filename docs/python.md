@@ -80,6 +80,11 @@ and named outputs. No global unit setting is needed.
 - `call_array`(name, variant, inputs) and `call32_array` (the same arguments): the same over
   NumPy arrays, a pandas Series or lists. They return the value arrays and the status array.
   They need NumPy: `pip install pyrmathpsychro[numpy]`.
+- `air_state`(t_dry_bulb, *, pressure, rel_hum=None, t_dew_point=None, t_wet_bulb=None): the whole
+  state of moist air from the dry-bulb temperature, the pressure and exactly one of the three
+  humidity values. It returns the frozen record `AirState`; an absent field is `None`. Plain
+  numbers only: a caller with measured inputs uses the uncertain forms of `calc_from_rel_hum`,
+  `calc_from_t_dew_point` and `calc_from_t_wet_bulb`.
 - `batch_kernel`(): the name of the kernel that evaluates the batch lanes.
 - `__version__`: version reported by the loaded native library.
 

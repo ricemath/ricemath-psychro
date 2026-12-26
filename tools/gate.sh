@@ -80,7 +80,7 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
-C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h capi/generated/ricemath_psychro_comfort.h capi/generated/ricemath_psychro_comfort_uncertain.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
+C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h capi/generated/ricemath_psychro_comfort.h capi/generated/ricemath_psychro_comfort_uncertain.h capi/generated/ricemath_psychro_whole_task.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 [ -n "$C_FILES" ] || fail "C lint: no C files found"
 W="-Wall -Wextra -Wpedantic -Werror"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -309,6 +309,7 @@ bash wasm/build-npm.sh --offline $J
 node --test wasm/tests/package.mjs
 node --test wasm/tests/readme.mjs
 node --test wasm/tests/comfort_uncertain.mjs
+node --test wasm/tests/air_state.mjs
 
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
