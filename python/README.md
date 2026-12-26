@@ -31,6 +31,8 @@ import pyrmathpsychro as psy
 
 How the package finds its compiled code, and how to build it from a checkout, are in the [Python guide](https://github.com/ricemath/ricemath-psychro/blob/main/docs/python.md).
 
+Try it in a notebook: [first steps with pyrmathpsychro](https://colab.research.google.com/github/ricemath/ricemath-psychro/blob/main/notebooks/first_steps.ipynb)
+
 ## Quick start
 
 This program calculates the state of air at 25 degC, 50 % relative humidity and 101325 Pa (normal sea-level pressure). Relative humidity is a fraction from 0 to 1, not a percentage.

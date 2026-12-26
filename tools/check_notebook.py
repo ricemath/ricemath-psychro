@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Run notebooks/first_steps.ipynb in plain Python and compare its stored outputs (standard library only).
 
 Run: python3 -I tools/check_notebook.py [--self-test]

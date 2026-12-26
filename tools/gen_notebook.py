@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Make notebooks/first_steps.ipynb from notebooks/first_steps.md (standard library only).
 
 Run: python3 -I tools/gen_notebook.py            (write the notebook)
