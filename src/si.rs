@@ -47,7 +47,7 @@ use crate::system::{MoistAir, SI as SYSTEM};
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `rel_hum` is outside 0 to 1, `t_dry_bulb` is outside -100 to 200,
 ///   `pressure` is zero or below, or the dew point of the state would be below -100 (this names
 ///   `rel_hum`);
@@ -98,12 +98,23 @@ use crate::system::{MoistAir, SI as SYSTEM};
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `CalcPsychrometricsFromRelHum` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#calc_from_rel_hum`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `CalcPsychrometricsFromRelHum`
+///   and its docstring; read directly.
+/// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (`paper/paper.md` of the `PsychroLib`
+///   repository at the same commit); read directly.
 pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<MoistAir, Error> {
     SYSTEM.calc_from_rel_hum(t_dry_bulb, rel_hum, pressure)
 }
@@ -145,7 +156,7 @@ pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if a temperature is outside -100 to 200, `pressure` is zero or below, or the
 ///   floored humidity ratio gives a dew point below -100 (very low pressure and moisture);
 /// * `inconsistent_inputs` if `t_dew_point` is above `t_dry_bulb`, or the saturation pressure at
@@ -194,12 +205,23 @@ pub fn calc_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `CalcPsychrometricsFromTDewPoint` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#calc_from_t_dew_point`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function
+///   `CalcPsychrometricsFromTDewPoint` and its docstring; read directly.
+/// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (`paper/paper.md` of the `PsychroLib`
+///   repository at the same commit); read directly.
 pub fn calc_from_t_dew_point(
     t_dry_bulb: f64,
     t_dew_point: f64,
@@ -246,7 +268,7 @@ pub fn calc_from_t_dew_point(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if a temperature is outside -100 to 200, `pressure` is zero or below, or the
 ///   dew point of the state would be below -100;
 /// * `inconsistent_inputs` if `t_wet_bulb` is above `t_dry_bulb`, or a saturation or vapour
@@ -295,12 +317,23 @@ pub fn calc_from_t_dew_point(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `CalcPsychrometricsFromTWetBulb` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
 ///   thermodynamic properties of air, Journal of Open Source Software 4(33), 1137, Summary (read:
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#calc_from_t_wet_bulb`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `CalcPsychrometricsFromTWetBulb`
+///   and its docstring; read directly.
+/// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (`paper/paper.md` of the `PsychroLib`
+///   repository at the same commit); read directly.
 pub fn calc_from_t_wet_bulb(
     t_dry_bulb: f64,
     t_wet_bulb: f64,
@@ -341,7 +374,7 @@ pub fn calc_from_t_wet_bulb(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dry_bulb` is outside -100 to 200, `hum_ratio` is negative, `pressure`
 ///   is zero or below, or the result overflows;
 /// * `inconsistent_inputs` if the saturation pressure at `t_dry_bulb` is not below `pressure`.
@@ -381,7 +414,7 @@ pub fn calc_from_t_wet_bulb(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDegreeOfSaturation` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -389,6 +422,16 @@ pub fn calc_from_t_wet_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2009), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#degree_of_saturation`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDegreeOfSaturation` and its
+///   docstring; read directly.
+/// * See also: ASHRAE (2009), ASHRAE Handbook - Fundamentals, chapter 1 (2009); missing; not
+///   read.
 pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.degree_of_saturation(t_dry_bulb, hum_ratio, pressure)
 }
@@ -422,7 +465,7 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `pressure` is zero or below, `t_dry_bulb` is at or below -273.15, or the
 ///   result overflows.
 ///
@@ -461,7 +504,7 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDryAirDensity` and its docstring (read:
 ///   direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -469,6 +512,14 @@ pub fn degree_of_saturation(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> R
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#dry_air_density`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDryAirDensity` and its
+///   docstring; read directly.
 pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.dry_air_density(t_dry_bulb, pressure)
 }
@@ -498,7 +549,7 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if `t_dry_bulb` is NaN or infinite;
+/// * `non_finite` if `t_dry_bulb` is `NaN` or infinite;
 /// * `out_of_range` if the result overflows.
 ///
 /// # Examples
@@ -536,7 +587,7 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDryAirEnthalpy` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -544,6 +595,14 @@ pub fn dry_air_density(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#dry_air_enthalpy`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDryAirEnthalpy` and its
+///   docstring; read directly.
 pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
     SYSTEM.dry_air_enthalpy(t_dry_bulb)
 }
@@ -576,7 +635,7 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `pressure` is zero or below, `t_dry_bulb` is at or below -273.15, or the
 ///   result overflows.
 ///
@@ -614,7 +673,7 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDryAirVolume` and its docstring (read:
 ///   direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -622,6 +681,14 @@ pub fn dry_air_enthalpy(t_dry_bulb: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#dry_air_volume`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetDryAirVolume` and its
+///   docstring; read directly.
 pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.dry_air_volume(t_dry_bulb, pressure)
 }
@@ -656,7 +723,7 @@ pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dry_bulb` is so low (below about -1344) that the latent term is not
 ///   positive, or the result overflows (names `enthalpy`).
 ///
@@ -694,7 +761,7 @@ pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromEnthalpyAndTDryBulb` and
 ///   its docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -702,6 +769,14 @@ pub fn dry_air_volume(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_enthalpy_and_t_dry_bulb`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function
+///   `GetHumRatioFromEnthalpyAndTDryBulb` and its docstring; read directly.
 pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
     enthalpy: f64,
     t_dry_bulb: f64,
@@ -741,7 +816,7 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `rel_hum` is outside 0 to 1, `pressure` is zero or below, or
 ///   `t_dry_bulb` is outside -100 to 200;
 /// * `inconsistent_inputs` if the vapour pressure is not below `pressure`.
@@ -784,7 +859,7 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromRelHum` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -792,6 +867,14 @@ pub fn hum_ratio_from_enthalpy_and_t_dry_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_rel_hum`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromRelHum` and its
+///   docstring; read directly.
 pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.hum_ratio_from_rel_hum(t_dry_bulb, rel_hum, pressure)
 }
@@ -824,7 +907,7 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> R
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if `specific_hum` is NaN or infinite;
+/// * `non_finite` if `specific_hum` is `NaN` or infinite;
 /// * `out_of_range` if `specific_hum` is below 0, or is 1 or above.
 ///
 /// # Examples
@@ -861,7 +944,7 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> R
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromSpecificHum` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -869,6 +952,14 @@ pub fn hum_ratio_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> R
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_specific_hum`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromSpecificHum` and
+///   its docstring; read directly.
 pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
     crate::system::System::hum_ratio_from_specific_hum(specific_hum)
 }
@@ -903,7 +994,7 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dew_point` is outside -100 to 200 or `pressure` is zero or below;
 /// * `inconsistent_inputs` if the saturation pressure at the dew point is not below `pressure`.
 ///
@@ -945,7 +1036,7 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromTDewPoint` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -953,6 +1044,14 @@ pub fn hum_ratio_from_specific_hum(specific_hum: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_t_dew_point`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromTDewPoint` and
+///   its docstring; read directly.
 pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.hum_ratio_from_t_dew_point(t_dew_point, pressure)
 }
@@ -989,7 +1088,7 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_wet_bulb` is outside -100 to 200, `pressure` is zero or below, or an
 ///   extreme `t_dry_bulb` makes the equation undefined or overflow;
 /// * `inconsistent_inputs` if `t_wet_bulb` is above `t_dry_bulb`, or the saturation pressure at
@@ -1033,7 +1132,7 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromTWetBulb` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1041,6 +1140,14 @@ pub fn hum_ratio_from_t_dew_point(t_dew_point: f64, pressure: f64) -> Result<f64
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_t_wet_bulb`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromTWetBulb` and
+///   its docstring; read directly.
 pub fn hum_ratio_from_t_wet_bulb(
     t_dry_bulb: f64,
     t_wet_bulb: f64,
@@ -1080,7 +1187,7 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `vap_pres` is negative, `pressure` is zero or below, or the result
 ///   overflows;
 /// * `inconsistent_inputs` if `vap_pres` is not below `pressure`.
@@ -1122,7 +1229,7 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromVapPres` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1130,6 +1237,14 @@ pub fn hum_ratio_from_t_wet_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#hum_ratio_from_vap_pres`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetHumRatioFromVapPres` and its
+///   docstring; read directly.
 pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Error> {
     crate::system::System::hum_ratio_from_vap_pres(vap_pres, pressure)
 }
@@ -1168,7 +1283,7 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Erro
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, `t_dry_bulb` is at
 ///   or below -273.15, or the result overflows.
 ///
@@ -1206,7 +1321,7 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Erro
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetMoistAirDensity` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1214,6 +1329,14 @@ pub fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Result<f64, Erro
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#moist_air_density`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetMoistAirDensity` and its
+///   docstring; read directly.
 pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.moist_air_density(t_dry_bulb, hum_ratio, pressure)
 }
@@ -1248,7 +1371,7 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative or the result overflows.
 ///
 /// # Examples
@@ -1289,7 +1412,7 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetMoistAirEnthalpy` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1297,6 +1420,14 @@ pub fn moist_air_density(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resu
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#moist_air_enthalpy`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetMoistAirEnthalpy` and its
+///   docstring; read directly.
 pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error> {
     SYSTEM.moist_air_enthalpy(t_dry_bulb, hum_ratio)
 }
@@ -1334,7 +1465,7 @@ pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, `t_dry_bulb` is at
 ///   or below absolute zero, or the result would overflow.
 ///
@@ -1365,7 +1496,7 @@ pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetMoistAirVolume` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1373,6 +1504,14 @@ pub fn moist_air_enthalpy(t_dry_bulb: f64, hum_ratio: f64) -> Result<f64, Error>
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#moist_air_volume`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetMoistAirVolume` and its
+///   docstring; read directly.
 pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.moist_air_volume(t_dry_bulb, hum_ratio, pressure)
 }
@@ -1410,7 +1549,7 @@ pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resul
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, `t_dry_bulb` is
 ///   outside -100 to 200, or the result would overflow.
 ///
@@ -1439,7 +1578,7 @@ pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resul
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromHumRatio` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1447,6 +1586,14 @@ pub fn moist_air_volume(t_dry_bulb: f64, hum_ratio: f64, pressure: f64) -> Resul
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#rel_hum_from_hum_ratio`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromHumRatio` and its
+///   docstring; read directly.
 pub fn rel_hum_from_hum_ratio(
     t_dry_bulb: f64,
     hum_ratio: f64,
@@ -1482,7 +1629,7 @@ pub fn rel_hum_from_hum_ratio(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if a temperature is outside -100 to 200;
 /// * `inconsistent_inputs` if `t_dew_point` is above `t_dry_bulb`.
 ///
@@ -1512,7 +1659,7 @@ pub fn rel_hum_from_hum_ratio(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromTDewPoint` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1520,6 +1667,14 @@ pub fn rel_hum_from_hum_ratio(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#rel_hum_from_t_dew_point`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromTDewPoint` and its
+///   docstring; read directly.
 pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64, Error> {
     SYSTEM.rel_hum_from_t_dew_point(t_dry_bulb, t_dew_point)
 }
@@ -1557,7 +1712,7 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if a temperature is outside -100 to 200 or `pressure` is zero or below;
 /// * `inconsistent_inputs` if `t_wet_bulb` is above `t_dry_bulb`, or the saturation pressure at
 ///   the wet bulb is not below `pressure`.
@@ -1588,7 +1743,7 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromTWetBulb` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1596,6 +1751,14 @@ pub fn rel_hum_from_t_dew_point(t_dry_bulb: f64, t_dew_point: f64) -> Result<f64
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#rel_hum_from_t_wet_bulb`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromTWetBulb` and its
+///   docstring; read directly.
 pub fn rel_hum_from_t_wet_bulb(
     t_dry_bulb: f64,
     t_wet_bulb: f64,
@@ -1632,7 +1795,7 @@ pub fn rel_hum_from_t_wet_bulb(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `vap_pres` is negative, `t_dry_bulb` is outside -100 to 200, or the
 ///   result would overflow.
 ///
@@ -1663,7 +1826,7 @@ pub fn rel_hum_from_t_wet_bulb(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromVapPres` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1671,6 +1834,14 @@ pub fn rel_hum_from_t_wet_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#rel_hum_from_vap_pres`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetRelHumFromVapPres` and its
+///   docstring; read directly.
 pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error> {
     SYSTEM.rel_hum_from_vap_pres(t_dry_bulb, vap_pres)
 }
@@ -1705,7 +1876,7 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Erro
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dry_bulb` is outside -100 to 200 or `pressure` is zero or below;
 /// * `inconsistent_inputs` if the saturation pressure is not below `pressure`.
 ///
@@ -1735,7 +1906,7 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Erro
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSatAirEnthalpy` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1743,6 +1914,14 @@ pub fn rel_hum_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Erro
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#sat_air_enthalpy`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSatAirEnthalpy` and its
+///   docstring; read directly.
 pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.sat_air_enthalpy(t_dry_bulb, pressure)
 }
@@ -1778,7 +1957,7 @@ pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dry_bulb` is outside -100 to 200 or `pressure` is zero or below;
 /// * `inconsistent_inputs` if the saturation pressure is not below `pressure`.
 ///
@@ -1807,7 +1986,7 @@ pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSatHumRatio` and its docstring (read:
 ///   direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1815,6 +1994,14 @@ pub fn sat_air_enthalpy(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#sat_hum_ratio`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSatHumRatio` and its
+///   docstring; read directly.
 pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.sat_hum_ratio(t_dry_bulb, pressure)
 }
@@ -1847,7 +2034,7 @@ pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if `t_dry_bulb` is NaN or infinite;
+/// * `non_finite` if `t_dry_bulb` is `NaN` or infinite;
 /// * `out_of_range` if `t_dry_bulb` is outside -100 to 200.
 ///
 /// # Examples
@@ -1878,7 +2065,7 @@ pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSatVapPres` and its docstring (read:
 ///   direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1886,6 +2073,19 @@ pub fn sat_hum_ratio(t_dry_bulb: f64, pressure: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#sat_vap_pres`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSatVapPres` and its
+///   docstring; read directly.
+/// * Meyer, D. and Thevenard, D. (2019), `PsychroLib`: a library of psychrometric functions to
+///   calculate thermodynamic properties of air; Summary (`paper/paper.md` of the `PsychroLib`
+///   repository at the same commit); read directly.
+/// * See also: ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not
+///   read.
 pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
     SYSTEM.sat_vap_pres(t_dry_bulb)
 }
@@ -1921,7 +2121,7 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if the mean temperature of the air column, found from `t_dry_bulb` and
 ///   `altitude`, is at or below absolute zero, or the result would overflow.
 ///
@@ -1951,7 +2151,7 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSeaLevelPressure` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -1960,6 +2160,16 @@ pub fn sat_vap_pres(t_dry_bulb: f64) -> Result<f64, Error> {
 ///
 /// See also: Hess, Introduction to Theoretical Meteorology (1959). Further reading only.
 /// See also: Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#sea_level_pressure`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSeaLevelPressure` and its
+///   docstring; read directly.
+/// * See also: Hess (1959), Introduction to Theoretical Meteorology; missing; not read.
+/// * See also: Stull (2000), Meteorology for Scientists and Engineers; missing; not read.
 pub fn sea_level_pressure(
     station_pressure: f64,
     altitude: f64,
@@ -1997,7 +2207,7 @@ pub fn sea_level_pressure(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if `hum_ratio` is NaN or infinite;
+/// * `non_finite` if `hum_ratio` is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative.
 ///
 /// # Examples
@@ -2026,7 +2236,7 @@ pub fn sea_level_pressure(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSpecificHumFromHumRatio` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2034,6 +2244,14 @@ pub fn sea_level_pressure(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#specific_hum_from_hum_ratio`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetSpecificHumFromHumRatio` and
+///   its docstring; read directly.
 pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
     crate::system::System::specific_hum_from_hum_ratio(hum_ratio)
 }
@@ -2065,7 +2283,7 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if `altitude` is NaN or infinite;
+/// * `non_finite` if `altitude` is `NaN` or infinite;
 /// * `out_of_range` if `altitude` is so high that the base of the formula is negative, or the
 ///   result would overflow.
 ///
@@ -2095,7 +2313,7 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetStandardAtmPressure` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2103,6 +2321,14 @@ pub fn specific_hum_from_hum_ratio(hum_ratio: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#standard_atm_pressure`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetStandardAtmPressure` and its
+///   docstring; read directly.
 pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
     SYSTEM.standard_atm_pressure(altitude)
 }
@@ -2134,7 +2360,7 @@ pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if `altitude` is NaN or infinite.
+/// * `non_finite` if `altitude` is `NaN` or infinite.
 ///
 /// # Examples
 ///
@@ -2160,7 +2386,7 @@ pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetStandardAtmTemperature` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2168,6 +2394,14 @@ pub fn standard_atm_pressure(altitude: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#standard_atm_temperature`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetStandardAtmTemperature` and
+///   its docstring; read directly.
 pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
     SYSTEM.standard_atm_temperature(altitude)
 }
@@ -2202,7 +2436,7 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if the mean temperature of the air column, found from `t_dry_bulb` and
 ///   `altitude`, is at or below absolute zero, or the result would overflow.
 ///
@@ -2233,7 +2467,7 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetStationPressure` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2242,6 +2476,14 @@ pub fn standard_atm_temperature(altitude: f64) -> Result<f64, Error> {
 ///
 /// See also: Hess, Introduction to Theoretical Meteorology (1959). Further reading only.
 /// See also: Stull, Meteorology for Scientists and Engineers, 2nd edition (2000). Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#station_pressure`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetStationPressure` and its
+///   docstring; read directly.
 pub fn station_pressure(
     sea_level_pressure: f64,
     altitude: f64,
@@ -2277,7 +2519,7 @@ pub fn station_pressure(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if `t_kelvin` is NaN or infinite.
+/// * `non_finite` if `t_kelvin` is `NaN` or infinite.
 ///
 /// # Examples
 ///
@@ -2302,7 +2544,7 @@ pub fn station_pressure(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTCelsiusFromTKelvin` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2310,6 +2552,14 @@ pub fn station_pressure(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_celsius_from_t_kelvin`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTCelsiusFromTKelvin` and its
+///   docstring; read directly.
 pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error> {
     crate::system::shift("t_kelvin", t_kelvin, -273.15)
 }
@@ -2351,7 +2601,7 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, `t_dry_bulb` is
 ///   outside -100 to 200, or the vapour pressure that follows from `hum_ratio` and `pressure`
 ///   has no dew point in -100 to 200;
@@ -2384,7 +2634,7 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromHumRatio` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2392,6 +2642,14 @@ pub fn t_celsius_from_t_kelvin(t_kelvin: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dew_point_from_hum_ratio`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromHumRatio` and
+///   its docstring; read directly.
 pub fn t_dew_point_from_hum_ratio(
     t_dry_bulb: f64,
     hum_ratio: f64,
@@ -2429,7 +2687,7 @@ pub fn t_dew_point_from_hum_ratio(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dry_bulb` or `rel_hum` is outside its range (for example 50 for
 ///   50 %), or `rel_hum` gives a vapour pressure below saturation at -100 degC;
 /// * `no_convergence` if the solver ends without meeting its tolerance (the iteration is capped).
@@ -2460,7 +2718,7 @@ pub fn t_dew_point_from_hum_ratio(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromRelHum` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2468,6 +2726,14 @@ pub fn t_dew_point_from_hum_ratio(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dew_point_from_rel_hum`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromRelHum` and its
+///   docstring; read directly.
 pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error> {
     SYSTEM.t_dew_point_from_rel_hum(t_dry_bulb, rel_hum)
 }
@@ -2507,7 +2773,7 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if a temperature the calculation needs is outside -100 to 200 degC, or
 ///   `pressure` is zero or below;
 /// * `inconsistent_inputs` if `t_wet_bulb` is above `t_dry_bulb`, or `pressure` is not above
@@ -2543,7 +2809,7 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromTWetBulb` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2551,6 +2817,14 @@ pub fn t_dew_point_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Er
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dew_point_from_t_wet_bulb`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromTWetBulb` and
+///   its docstring; read directly.
 pub fn t_dew_point_from_t_wet_bulb(
     t_dry_bulb: f64,
     t_wet_bulb: f64,
@@ -2590,7 +2864,7 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `vap_pres` or `t_dry_bulb` is outside the range given above;
 /// * `no_convergence` if the solver ends without meeting its tolerance (the iteration is capped).
 ///
@@ -2621,7 +2895,7 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromVapPres` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2629,6 +2903,14 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dew_point_from_vap_pres`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromVapPres` and
+///   its docstring; read directly.
 pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, Error> {
     SYSTEM.t_dew_point_from_vap_pres(t_dry_bulb, vap_pres)
 }
@@ -2663,7 +2945,7 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, 
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative, or the result is not finite.
 ///
 /// # Examples
@@ -2691,7 +2973,7 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, 
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDryBulbFromEnthalpyAndHumRatio` and
 ///   its docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2699,6 +2981,14 @@ pub fn t_dew_point_from_vap_pres(t_dry_bulb: f64, vap_pres: f64) -> Result<f64, 
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dry_bulb_from_enthalpy_and_hum_ratio`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function
+///   `GetTDryBulbFromEnthalpyAndHumRatio` and its docstring; read directly.
 pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> Result<f64, Error> {
     SYSTEM.t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio)
 }
@@ -2736,7 +3026,7 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> 
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, or the result is
 ///   not finite.
 ///
@@ -2763,7 +3053,7 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> 
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDryBulbFromMoistAirVolumeAndHumRatio`
 ///   and its docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2771,6 +3061,14 @@ pub fn t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy: f64, hum_ratio: f64) -> 
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_dry_bulb_from_moist_air_volume_and_hum_ratio`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function
+///   `GetTDryBulbFromMoistAirVolumeAndHumRatio` and its docstring; read directly.
 pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
     volume: f64,
     hum_ratio: f64,
@@ -2804,7 +3102,7 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if the input is NaN or infinite.
+/// * `non_finite` if the input is `NaN` or infinite.
 ///
 /// # Examples
 ///
@@ -2830,7 +3128,7 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTKelvinFromTCelsius` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2838,6 +3136,14 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_kelvin_from_t_celsius`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTKelvinFromTCelsius` and its
+///   docstring; read directly.
 pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error> {
     crate::system::shift("t_celsius", t_celsius, 273.15)
 }
@@ -2878,7 +3184,7 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative, `pressure` is zero or below, a temperature
 ///   the solver needs is outside -100 to 200 degC, or the vapour pressure has no dew point in
 ///   that range;
@@ -2911,7 +3217,7 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromHumRatio` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -2919,6 +3225,14 @@ pub fn t_kelvin_from_t_celsius(t_celsius: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_hum_ratio`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromHumRatio` and
+///   its docstring; read directly.
 pub fn t_wet_bulb_from_hum_ratio(
     t_dry_bulb: f64,
     hum_ratio: f64,
@@ -2960,7 +3274,7 @@ pub fn t_wet_bulb_from_hum_ratio(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dry_bulb` or `rel_hum` is outside its range, `pressure` is zero or
 ///   below, or the solver needs a temperature outside -100 to 200 degC;
 /// * `inconsistent_inputs` if the vapour pressure is not below `pressure`;
@@ -2995,7 +3309,7 @@ pub fn t_wet_bulb_from_hum_ratio(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromRelHum` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -3003,6 +3317,14 @@ pub fn t_wet_bulb_from_hum_ratio(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_rel_hum`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromRelHum` and its
+///   docstring; read directly.
 pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> Result<f64, Error> {
     SYSTEM.t_wet_bulb_from_rel_hum(t_dry_bulb, rel_hum, pressure)
 }
@@ -3042,7 +3364,7 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if a temperature the calculation needs is outside -100 to 200 degC, or
 ///   `pressure` is zero or below;
 /// * `inconsistent_inputs` if `t_dew_point` is above `t_dry_bulb`, or `pressure` is not above
@@ -3078,7 +3400,7 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromTDewPoint` and its
 ///   docstring (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -3086,6 +3408,14 @@ pub fn t_wet_bulb_from_rel_hum(t_dry_bulb: f64, rel_hum: f64, pressure: f64) -> 
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#t_wet_bulb_from_t_dew_point`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTWetBulbFromTDewPoint` and
+///   its docstring; read directly.
 pub fn t_wet_bulb_from_t_dew_point(
     t_dry_bulb: f64,
     t_dew_point: f64,
@@ -3125,7 +3455,7 @@ pub fn t_wet_bulb_from_t_dew_point(
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `hum_ratio` is negative or `pressure` is zero or below.
 ///
 /// # Examples
@@ -3154,7 +3484,7 @@ pub fn t_wet_bulb_from_t_dew_point(
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromHumRatio` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -3162,6 +3492,14 @@ pub fn t_wet_bulb_from_t_dew_point(
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#vap_pres_from_hum_ratio`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromHumRatio` and its
+///   docstring; read directly.
 pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Error> {
     crate::system::System::vap_pres_from_hum_ratio(hum_ratio, pressure)
 }
@@ -3191,7 +3529,7 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Err
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dry_bulb` or `rel_hum` is outside its range (for example 50 for
 ///   50 %).
 ///
@@ -3222,7 +3560,7 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Err
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromRelHum` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -3230,6 +3568,14 @@ pub fn vap_pres_from_hum_ratio(hum_ratio: f64, pressure: f64) -> Result<f64, Err
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#vap_pres_from_rel_hum`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromRelHum` and its
+///   docstring; read directly.
 pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error> {
     SYSTEM.vap_pres_from_rel_hum(t_dry_bulb, rel_hum)
 }
@@ -3258,7 +3604,7 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dew_point` is outside -100 to 200 degC.
 ///
 /// # Examples
@@ -3288,7 +3634,7 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromTDewPoint` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -3296,6 +3642,14 @@ pub fn vap_pres_from_rel_hum(t_dry_bulb: f64, rel_hum: f64) -> Result<f64, Error
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: ASHRAE Handbook - Fundamentals (2017), ch. 1. Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#vap_pres_from_t_dew_point`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVapPresFromTDewPoint` and
+///   its docstring; read directly.
 pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
     SYSTEM.vap_pres_from_t_dew_point(t_dew_point)
 }
@@ -3332,7 +3686,7 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
 ///
 /// Returns an [`Error`] of kind:
 ///
-/// * `non_finite` if an input is NaN or infinite;
+/// * `non_finite` if an input is `NaN` or infinite;
 /// * `out_of_range` if `t_dry_bulb` is outside its range, `hum_ratio` is negative, or
 ///   `pressure` is zero or below.
 ///
@@ -3363,7 +3717,7 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
 ///
 /// # Sources
 ///
-/// * `PsychroLib` 2.5.0 (MIT), src/python/psychrolib/__init__.py at commit
+/// * `PsychroLib` 2.5.0 (MIT), `src/python/psychrolib/__init__.py` at commit
 ///   3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVaporPressureDeficit` and its docstring
 ///   (read: direct)
 /// * Meyer D, Thevenard D (2019), `PsychroLib`: a library of psychrometric functions to calculate
@@ -3371,6 +3725,15 @@ pub fn vap_pres_from_t_dew_point(t_dew_point: f64) -> Result<f64, Error> {
 ///   direct); read as paper/paper.md of the `PsychroLib` repository at the commit above
 ///
 /// See also: Oke, T. R., Boundary Layer Climates (1987). Further reading only.
+///
+/// # References
+///
+/// * Method: `docs/methods/si-ip.md#vapor_pressure_deficit`.
+/// * The `PsychroLib` Contributors (2023), `PsychroLib` 2.5.0,
+///   `src/python/psychrolib/__init__.py` (MIT licence); `src/python/psychrolib/__init__.py` at
+///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetVaporPressureDeficit` and
+///   its docstring; read directly.
+/// * See also: Oke, T. R. (1987), Boundary Layer Climates; missing; not read.
 pub fn vapor_pressure_deficit(
     t_dry_bulb: f64,
     hum_ratio: f64,
