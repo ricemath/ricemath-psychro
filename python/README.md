@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
 
-Air always holds some water. `ricemath-psychro` is a library that does the sums about air and the water in it. These sums have the name psychrometrics. You give the library a few facts, such as the air temperature and the relative humidity. It gives you other facts, such as the temperature at which water starts to drop out of the air. People who design heating and cooling systems use it, and so do people who work on weather, greenhouses and drying rooms. For example, a room is at 25 degrees Celsius with 50 % relative humidity. Water starts to drop on any surface in that room that is colder than 13.9 degrees Celsius, so you know if a cold pipe will get wet.
+Air always holds some water. `ricemath-psychro` is a library that does the sums about air and the water in it. These sums have the name psychrometrics. You give the library a few facts, such as the air temperature and the relative humidity. It gives you other facts, such as the temperature at which water starts to drop out of the air. People who design heating and cooling systems use it, and so do people who work on weather, greenhouses and drying rooms. For example, a room is at 25 degrees Celsius with 50 % relative humidity. Water starts to drop on any surface in that room that is colder than 13.9 degrees Celsius, so you know if a cold pipe will get wet. The page for Python is [ricemath.com/psychro/python.html](https://ricemath.com/psychro/python.html).
 
 `pyrmathpsychro` is the Python package of this library. It has 45 functions, in SI units and in IP (inch-pound) units. You need no knowledge of Rust. The package works like any other Python package: install it with `pip`, import it, call a function.
 
@@ -534,6 +534,18 @@ print(psy.functions["sat_vap_pres"].variants)
 ### `MoistAir32`
 
 **In plain words:** The same as `MoistAir`, for `moist_air32`. It has the same eight fields. Each value is a Python `float` that came from an f32 number.
+
+### `air_state` and `AirState`
+
+**In plain words:** Gives the whole state of the air in one call. You give the dry-bulb temperature, the pressure and exactly one of `rel_hum`, `t_dew_point` or `t_wet_bulb`. You get a frozen `AirState` with 13 fields: `t_dry_bulb`, `pressure`, `rel_hum`, `hum_ratio`, `specific_hum`, `t_wet_bulb`, `t_dew_point`, `vap_pres`, `vapor_pressure_deficit`, `enthalpy`, `volume`, `density` and `degree_of_saturation`.
+
+**Inputs:** `t_dry_bulb` in degC; `pressure` in Pa (not kPa); `rel_hum` a fraction (0.5, not 50); `t_dew_point` and `t_wet_bulb` in degC. All are plain numbers: a caller with measured inputs uses the uncertain forms of `calc_from_rel_hum`, `calc_from_t_dew_point` and `calc_from_t_wet_bulb`.
+
+**Result:** `AirState`, SI units. Example: `air_state(25.0, rel_hum=0.5, pressure=101325.0).t_dew_point` is about 13.864 degC.
+
+**It fails when:** an input is not finite or out of range (a `PsychroError` whose `input` names the argument), or when none or more than one of the three second values is given (`TypeError`).
+
+**Method:** It calls the C function `rm_psychro_air_state_si`, which calls the Rust function `air_state`.
 
 ### `FunctionInfo`
 

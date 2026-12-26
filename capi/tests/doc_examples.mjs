@@ -33,6 +33,7 @@ const order = [
   "## Technical notes",
   "## Numbers with an uncertainty",
   "## Comfort indices and air processes with an uncertainty",
+  "## Whole-task functions",
 ];
 
 test("sections are in the order of the row", () => {

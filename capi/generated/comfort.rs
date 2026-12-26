@@ -61,6 +61,89 @@ pub struct RmCoilLoads {
     pub sensible_heat_ratio: f64,
 }
 
+/// The state of moist air from `air_state`. SI units.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct RmAirState {
+    /// Dry-bulb temperature (degC).
+    pub t_dry_bulb: f64,
+    /// Pressure (Pa).
+    pub pressure: f64,
+    /// Relative humidity (fraction).
+    pub rel_hum: f64,
+    /// Humidity ratio (kg/kg dry air).
+    pub hum_ratio: f64,
+    /// Specific humidity (kg/kg moist air).
+    pub specific_hum: f64,
+    /// Wet-bulb temperature (degC).
+    pub t_wet_bulb: f64,
+    /// Dew-point temperature (degC).
+    pub t_dew_point: f64,
+    /// Vapour pressure (Pa).
+    pub vap_pres: f64,
+    /// Vapour pressure deficit (Pa).
+    pub vapor_pressure_deficit: f64,
+    /// Enthalpy (J/kg dry air).
+    pub enthalpy: f64,
+    /// Specific volume (m3/kg dry air).
+    pub volume: f64,
+    /// Density (kg/m3).
+    pub density: f64,
+    /// Degree of saturation (fraction).
+    pub degree_of_saturation: f64,
+}
+
+/// The whole state of moist air in one call (SI units).
+///
+/// `kind` is 0 for relative humidity, 1 for dew point (degC), 2 for wet bulb (degC).
+/// An unknown `kind` gives code 1 + 256 * 2. On error nothing is written.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_air_state_si(
+    t_dry_bulb: f64,
+    kind: i32,
+    second: f64,
+    pressure: f64,
+    out: *mut RmAirState,
+) -> i32 {
+    use ricemath_psychro::whole_task::{AirInput, air_state};
+    if out.is_null() {
+        return 5;
+    }
+    let (input, name) = match kind {
+        0 => (AirInput::RelativeHumidity(second), "rel_hum"),
+        1 => (AirInput::DewPoint(second), "t_dew_point"),
+        2 => (AirInput::WetBulb(second), "t_wet_bulb"),
+        _ => return 1 + 256 * 2,
+    };
+    match air_state(t_dry_bulb, input, pressure) {
+        Ok(s) => {
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe {
+                out.write(RmAirState {
+                    t_dry_bulb: s.t_dry_bulb,
+                    pressure: s.pressure,
+                    rel_hum: s.rel_hum,
+                    hum_ratio: s.hum_ratio,
+                    specific_hum: s.specific_hum,
+                    t_wet_bulb: s.t_wet_bulb,
+                    t_dew_point: s.t_dew_point,
+                    vap_pres: s.vap_pres,
+                    vapor_pressure_deficit: s.vapor_pressure_deficit,
+                    enthalpy: s.enthalpy,
+                    volume: s.volume,
+                    density: s.density,
+                    degree_of_saturation: s.degree_of_saturation,
+                });
+            }
+            0
+        }
+        Err(e) => error_code(e, &["t_dry_bulb", name, "pressure"]),
+    }
+}
+
 /// Mixing result with a standard deviation for each output; `fog` is 1 or 0.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]

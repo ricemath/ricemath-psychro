@@ -3222,3 +3222,16 @@ The header `ricemath_psychro_comfort_uncertain.h` has 14 functions. Each takes o
 - The inputs are independent. These functions have no correlation argument and no `_propagate` form, because the Rust functions have none.
 - A NULL output gives code 5. A negative or non-finite standard deviation gives `6 + 256 * position`. Other errors have the code of the plain function. On error nothing is written.
 
+## Whole-task functions
+
+The header `ricemath_psychro_whole_task.h` has `rm_psychro_air_state_si`.
+
+**In plain words:** One call gives the whole state of moist air in the struct `rm_psychro_air_state`.
+
+**Inputs:** `t_dry_bulb` in degC, `kind`, `second` and `pressure` in Pa. `kind` is `RM_PSYCHRO_AIR_INPUT_REL_HUM` (0, `second` is a fraction), `RM_PSYCHRO_AIR_INPUT_T_DEW_POINT` (1, degC) or `RM_PSYCHRO_AIR_INPUT_T_WET_BULB` (2, degC). `out` points to one `rm_psychro_air_state`. The 13 fields are all `double` and always set: `t_dry_bulb`, `pressure`, `rel_hum`, `hum_ratio`, `specific_hum`, `t_wet_bulb`, `t_dew_point`, `vap_pres`, `vapor_pressure_deficit`, `enthalpy`, `volume`, `density` and `degree_of_saturation`. There is no `f32` form. All inputs are plain numbers: a caller with measured inputs uses the uncertain forms of `calc_from_rel_hum`, `calc_from_t_dew_point` and `calc_from_t_wet_bulb`.
+
+**Result:** 0 and the record in `*out`.
+
+**It fails when:** the status is the code of the neighbours: 1 (out of range), 2, 3 or 4 plus 256 times the position of the bad input (`t_dry_bulb` 1, the second value 2, `pressure` 3); an unknown `kind` gives 1 + 256 * 2; a NULL `out` gives 5. On error nothing is written.
+
+**Method:** It calls the Rust function `air_state`.

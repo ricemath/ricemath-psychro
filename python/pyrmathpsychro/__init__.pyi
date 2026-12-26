@@ -14,6 +14,32 @@ class FunctionInfo:
     outputs: tuple[str, ...]
     variants: tuple[str, ...]
 
+@dataclass(frozen=True)
+class AirState:
+    # The state of moist air from `air_state`. SI units only (degC, Pa, kg, m3, J).
+    t_dry_bulb: float
+    pressure: float
+    rel_hum: float
+    hum_ratio: float
+    specific_hum: float
+    t_wet_bulb: float
+    t_dew_point: float
+    vap_pres: float
+    vapor_pressure_deficit: float
+    enthalpy: float
+    volume: float
+    density: float
+    degree_of_saturation: float
+
+def air_state(
+    t_dry_bulb: float,
+    *,
+    pressure: float,
+    rel_hum: float | None = None,
+    t_dew_point: float | None = None,
+    t_wet_bulb: float | None = None,
+) -> AirState: ...
+
 class PsychroError(Exception):
     status: int
     code: int

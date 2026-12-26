@@ -85,7 +85,7 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
-C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h capi/generated/ricemath_psychro_comfort.h capi/generated/ricemath_psychro_comfort_uncertain.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
+C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h capi/generated/ricemath_psychro_comfort.h capi/generated/ricemath_psychro_comfort_uncertain.h capi/generated/ricemath_psychro_whole_task.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 [ -n "$C_FILES" ] || fail "C lint: no C files found"
 W="-Wall -Wextra -Wpedantic -Werror"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -314,6 +314,7 @@ bash wasm/build-npm.sh --offline $J
 node --test wasm/tests/package.mjs
 node --test wasm/tests/readme.mjs
 node --test wasm/tests/comfort_uncertain.mjs
+node --test wasm/tests/air_state.mjs
 
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
@@ -499,14 +500,22 @@ rm -r "$tmp"
 step "Python: generated function table and PsychroLib names are current"
 python3 -I tools/gen_pytable.py --check
 python3 -I tools/gen_psychrolib.py --check
+python3 -I tools/gen_help.py --check
 python3 -I tools/gen_comfort_bindings.py --check
 python3 -I tools/gen_perl_uncertain.py --check
 python3 -I tools/gen_comfort_pages.py --check
 
 step "Python: ruff check and ruff format --check (python/)"
 # psychrolib.py has the names of PsychroLib; the lint standard (ruff.toml) ignores N802 too.
-ruff check --config tools/lint/ruff.toml --select ALL --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.py:N802' python
-ruff format --config tools/lint/ruff.toml --check python
+ruff check --config tools/lint/ruff.toml --select ALL --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.py:N802' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/generated/help.py:E501' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/generated/help.py:INP001' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.pyi:E501' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.pyi:N802' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.pyi:D413' \
+  --extend-per-file-ignores 'python/pyrmathpsychro/psychrolib.pyi:PYI021' python
+# The two generated files are checked byte for byte by tools/gen_help.py --check.
+ruff format --config tools/lint/ruff.toml --check --extend-exclude 'python/pyrmathpsychro/generated,python/pyrmathpsychro/psychrolib.pyi' python
 
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python

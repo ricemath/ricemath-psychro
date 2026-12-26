@@ -1339,7 +1339,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 ### air_state
 
-**In Rust now:** this function is in the Rust crate only (module `whole_task`). The other languages do not have it yet.
+**In Rust, C, WebAssembly and Python:** this function is in the Rust crate (module `whole_task`), the C library (`rm_psychro_air_state_si`), the WebAssembly package (`air_state`) and Python (`air_state`). The other languages do not have it yet. In C, WebAssembly and Python the second value is a plain number: a caller with measured inputs uses the uncertain forms of `calc_from_rel_hum`, `calc_from_t_dew_point` and `calc_from_t_wet_bulb`.
 
 **In plain words:** Gives the whole state of the air in one record from two measured values and the pressure. You do not need to choose and join small functions.
 

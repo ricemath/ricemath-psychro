@@ -18,6 +18,7 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
             let (target, _) = suffix.split_once(')').ok_or("unclosed Markdown link")?;
             let base = "https://github.com/ricemath/ricemath-psychro/blob/main/";
             if target.starts_with("https://justanyone.com")
+                || target.starts_with("https://ricemath.com/psychro/")
                 || target.starts_with("https://github.com/ricemath/ricemath-psychro/issues")
             {
                 continue;
