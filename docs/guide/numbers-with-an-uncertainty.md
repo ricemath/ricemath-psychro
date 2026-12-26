@@ -53,7 +53,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rh = Measured::new(0.5, 0.01).map_err(UncertainError::from)?;
     let pressure = si::sat_vap_pres_u(t)?;
     let state = si::calc_from_rel_hum_u(t, rh, Measured::exact(101_325.0))?;
-    let humidity = state.hum_ratio?;
+    let humidity = state.hum_ratio.map_err(UncertainError::Unavailable)?;
     println!("{:.3} +/- {:.3} Pa; {:.6} +/- {:.6} kg/kg",
         pressure.value, pressure.std_dev, humidity.value, humidity.std_dev);
     Ok(())
@@ -676,7 +676,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let links = [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]];
     let result = si::calc_from_rel_hum_propagate(
         &[25.0, 0.5, 101_325.0], &[0.1, 0.01, 0.0], Some(&links))?;
-    println!("{:.6} kg/kg", result.state.hum_ratio?.value);
+    println!("{:.6} kg/kg", result.state.hum_ratio.map_err(ricemath_psychro::UncertainError::Unavailable)?.value);
     Ok(())
 }
 ```
