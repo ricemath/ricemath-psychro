@@ -41,7 +41,7 @@ Sources of the methods: the update of the mean and of the sum of squares is the 
 
 One week of hourly air states, with one lost reading. The program counts the hours with an enthalpy at or above 50 000 J/kg dry air and gives the median as a range. The gate runs this program and compares its output with the output below.
 
-```rust
+```rust run
 use core::fmt::Write;
 use ricemath_psychro::batch::bulk::{BulkStatistics, Histogram, LimitCount, RunningSummary};
 use ricemath_psychro::batch::{Store, Units, moist_air_enthalpy_values_stats};
@@ -68,13 +68,32 @@ pub(crate) fn guide_output() -> Result<String, Box<dyn core::error::Error>> {
         groups: None,
     };
     // No result column is stored: Store::default() asks for the statistics only.
-    moist_air_enthalpy_values_stats(Units::Si, &t_dry_bulb, &hum_ratio, Store::default(), 0, &mut stats)?;
+    moist_air_enthalpy_values_stats(
+        Units::Si,
+        &t_dry_bulb,
+        &hum_ratio,
+        Store::default(),
+        0,
+        &mut stats,
+    )?;
 
     let mut text = String::new();
-    let _ = writeln!(text, "good rows: {}, failed rows: {}", summary.count(), summary.failed());
-    let _ = writeln!(text, "hours at or above the limit: {}", limits[0].at_or_above);
+    let _ = writeln!(
+        text,
+        "good rows: {}, failed rows: {}",
+        summary.count(),
+        summary.failed()
+    );
+    let _ = writeln!(
+        text,
+        "hours at or above the limit: {}",
+        limits[0].at_or_above
+    );
     if let (Some((row, value)), Some(mean)) = (summary.max(), summary.mean()) {
-        let _ = writeln!(text, "largest: {value:.0} J/kg in row {row}; mean: {mean:.0} J/kg");
+        let _ = writeln!(
+            text,
+            "largest: {value:.0} J/kg in row {row}; mean: {mean:.0} J/kg"
+        );
     }
     if let Some((low, high)) = histogram.quantile_bounds(0.5) {
         let _ = writeln!(text, "median is between {low:.0} and {high:.0} J/kg");

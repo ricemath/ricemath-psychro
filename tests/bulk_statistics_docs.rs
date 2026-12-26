@@ -16,7 +16,7 @@ fn read(path: &str) -> String {
     std::fs::read_to_string(root().join(path)).unwrap()
 }
 
-/// The text between a line that starts with `open` and the next line "```".
+/// The text after the line `open` up to the next fence line.
 fn block<'a>(text: &'a str, open: &str) -> &'a str {
     let start = text.find(open).unwrap() + open.len();
     let end = text[start..].find("```").unwrap();
@@ -41,7 +41,7 @@ fn run_check(facts: &Path) -> (bool, String) {
 fn guide_example_runs() {
     let guide = read("docs/guide/bulk-data.md");
     assert_eq!(
-        block(&guide, "```rust\n"),
+        block(&guide, "```rust run\n"),
         read("docs/guide/bulk-data-example.rs"),
         "the guide shows the example file"
     );
@@ -97,7 +97,7 @@ fn measured_entries_are_complete() {
     let text = read("docs/bulk-facts.json");
     let facts: serde_json::Value = serde_json::from_str(&text).unwrap();
     let measured = facts["measured"].as_array().unwrap();
-    assert!(!measured.is_empty());
+    assert_ne!(measured.len(), 0);
     for entry in measured {
         assert!(entry["function"].as_str().is_some_and(|f| !f.is_empty()));
         assert!(entry["rows"].as_u64().unwrap() > 0);
