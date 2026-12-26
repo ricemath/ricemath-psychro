@@ -467,6 +467,39 @@ function tableU(exports) {
 }
 
 /**
+ * The state of moist air from the dry-bulb temperature, one more value and the pressure.
+ * Exactly one of `rel_hum` (fraction), `t_dew_point` (degC) or `t_wet_bulb` (degC) is given.
+ * @param {PsyExports} exports
+ * @param {{ t_dry_bulb: number, pressure: number, rel_hum?: number, t_dew_point?: number, t_wet_bulb?: number }} input
+ * @returns {Readonly<Record<string, number>>}
+ */
+function airState(exports, input) {
+  if (typeof input !== "object" || input === null) throw new TypeError("air_state takes one object");
+  const e = /** @type {Record<string, any>} */ (/** @type {unknown} */ (exports));
+  const kinds = ["rel_hum", "t_dew_point", "t_wet_bulb"];
+  const given = kinds.filter((k) => /** @type {Record<string, unknown>} */ (input)[k] !== undefined);
+  if (given.length !== 1) throw new TypeError("air_state needs exactly one of rel_hum, t_dew_point, t_wet_bulb");
+  const second = /** @type {unknown} */ (/** @type {Record<string, unknown>} */ (input)[given[0]]);
+  for (const [k, v] of [["t_dry_bulb", input.t_dry_bulb], [given[0], second], ["pressure", input.pressure]]) {
+    if (typeof v !== "number") throw new TypeError("input " + k + " of air_state is not a number");
+  }
+  const slots = new Float64Array(exports.memory.buffer, exports.psy_args_ptr(), 8);
+  slots[0] = input.t_dry_bulb;
+  slots[1] = /** @type {number} */ (second);
+  slots[2] = input.pressure;
+  const code = e.psy_air_state_call(kinds.indexOf(given[0]));
+  if (code !== CODE.OK) fail(exports, code, "air_state", "si");
+  const n = e.psy_air_state_count();
+  const out = new Float64Array(exports.memory.buffer, e.psy_air_state_ptr(), n);
+  /** @type {Record<string, number>} */
+  const result = {};
+  for (let k = 0; k < n; k++) {
+    result[utf8(exports.memory.buffer, e.psy_air_state_name(k), e.psy_air_state_name_len(k))] = out[k];
+  }
+  return Object.freeze(result);
+}
+
+/**
  * @param {WebAssembly.Instance} instance
  * @returns {object}
  */
@@ -477,6 +510,7 @@ function wrap(instance) {
     f64: members64(exports, described.functions),
     comfort: tableMembers(exports, "comfort"),
     process: tableMembers(exports, "process"),
+    air_state: (/** @type {Parameters<typeof airState>[1]} */ input) => airState(exports, input),
     uncertain: tableU(exports),
     exports: exports,
     names: described.names,
