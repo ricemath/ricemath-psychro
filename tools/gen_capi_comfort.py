@@ -2,7 +2,8 @@
 
 Usage: python3 -I tools/gen_capi_comfort.py [--check]
 
-Writes capi/generated/comfort.rs and capi/generated/ricemath_psychro_comfort.h.
+Writes capi/generated/comfort.rs, ricemath_psychro_comfort.h and
+ricemath_psychro_comfort_uncertain.h (the exports with a standard deviation).
 Rust names come from docs/expansion/comfort-indices-rs.md and air-processes-rs.md.
 """
 
@@ -121,6 +122,38 @@ PROCESS = [
         "Dry-air mass flow from a volume flow.",
     ),
 ]
+# Uncertain comfort functions: (name, args). Each has a fit_uncertainty argument (same unit as
+# the result). Precisions: double and float. Inputs are independent, so there is no correlation
+# argument and no array form; the `_u` function takes one measured value for each input.
+COMFORT_U = [
+    ("heat_index_f", ["t_f", "rel_hum"]),
+    ("heat_index_c", ["t_c", "rel_hum"]),
+    ("wind_chill_f", ["t_f", "v_mph"]),
+    ("wind_chill_c", ["t_c", "v_kmh"]),
+    ("humidex", ["t_c", "dew_point_c"]),
+    ("humidex_from_rh", ["t_c", "rel_hum"]),
+]
+# Uncertain process functions (double only in Rust): (name, args, pressure arg, result struct).
+PROCESS_U = [
+    (
+        "mix_streams",
+        ["m1", "t1", "w1", "m2", "t2", "w2"],
+        True,
+        "RmMixResultU",
+        "rm_psychro_mix_result_u",
+        ["dry_air_flow", "t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"],
+        "fog",
+    ),
+    (
+        "coil_loads",
+        ["m", "t_in", "w_in", "t_out", "w_out", "t_condensate"],
+        False,
+        "RmCoilLoadsU",
+        "rm_psychro_coil_loads_u",
+        ["condensate_flow", "total", "sensible", "latent", "sensible_heat_ratio"],
+        None,
+    ),
+]
 STRUCTS = {
     "mix": (
         "RmMixResult",
@@ -180,7 +213,122 @@ def c_decl(sym: str, args: list[str], cty: str, out_ty: str, doc: str) -> str:
     return f"/* {doc} */\nint32_t {sym}({params}, {out_ty} *out);\n\n"
 
 
-def build() -> tuple[str, str]:
+def rust_u_comfort(name: str, args: list[str], prec: str) -> str:
+    """Return the Rust text of one uncertain comfort export."""
+    suf = "" if prec == "f64" else "_f32"
+    mt = "RmMeasured" + ("" if prec == "f64" else "32")
+    ot = "RmMeasuredOut" + ("" if prec == "f64" else "32")
+    params = ", ".join(f"{a}: {mt}" for a in args)
+    names = ", ".join(f'"{a}"' for a in args)
+    lets = "".join(
+        f"""    let {a}_m = match u_checked({a}.value, {a}.std_dev, {i}) {{
+        Ok(m) => m,
+        Err(code) => return code,
+    }};
+"""
+        for i, a in enumerate(args)
+    )
+    call = ", ".join(f"{a}_m" for a in args)
+    fit = "fit_uncertainty: f64"
+    unit = "the unit of the result"
+    return f"""/// `{name}` with a standard deviation. `fit_uncertainty` is in {unit}.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_{name}_u{suf}({params}, {fit}, out: *mut {ot}) -> i32 {{
+    if out.is_null() {{
+        return 5;
+    }}
+    let names = [{names}];
+{lets}    match comfort::{name}_u::<{prec}>({call}, fit_uncertainty) {{
+        Ok(r) => {{
+            let (value, std_dev, note) = u_field(r, &names);
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe {{ out.write({ot} {{ value, std_dev, note }}) }};
+            0
+        }}
+        Err(e) => u_error_code(e, &names),
+    }}
+}}
+
+"""
+
+
+def rust_u_process(entry: tuple) -> str:
+    """Return the Rust text of one uncertain process export."""
+    name, args, has_p, sname, _cname, fields, extra = entry
+    params = ", ".join(f"{a}: RmMeasured" for a in args)
+    all_args = [*args, "pressure"] if has_p else args
+    names = ", ".join(f'"{a}"' for a in all_args)
+    lets = "".join(
+        f"""    let {a}_m = match u_checked({a}.value, {a}.std_dev, {i}) {{
+        Ok(m) => m,
+        Err(code) => return code,
+    }};
+"""
+        for i, a in enumerate(args)
+    )
+    call = ", ".join([f"{a}_m" for a in args] + (["pressure"] if has_p else []))
+    if has_p:
+        params += ", pressure: f64"
+    body = ", ".join(
+        f"{f}: {{ let (value, std_dev, note) = u_field(r.{f}, &names); "
+        "RmMeasuredOut { value, std_dev, note } }"
+        for f in fields
+    )
+    if extra:
+        body += f", {extra}: i32::from(r.{extra})"
+    return f"""/// `{name}` with a standard deviation for each output.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_{name}_si_u({params}, out: *mut {sname}) -> i32 {{
+    if out.is_null() {{
+        return 5;
+    }}
+    let names = [{names}];
+{lets}    match process::{name}_u({call}) {{
+        Ok(r) => {{
+            // SAFETY: checked non-null; the caller guarantees alignment and writable storage.
+            unsafe {{ out.write({sname} {{ {body} }}) }};
+            0
+        }}
+        Err(e) => u_error_code(e, &names),
+    }}
+}}
+
+"""
+
+
+def _uncertain(rs: list[str], hu: list[str]) -> None:
+    """Append the Rust text and the header text of the uncertain exports."""
+    for prec in ("f64", "f32"):
+        suf = "" if prec == "f64" else "_f32"
+        cm = "rm_measured" + ("" if prec == "f64" else "_f32")
+        co = "rm_measured_out" + ("" if prec == "f64" else "_f32")
+        for name, args in COMFORT_U:
+            rs.append(rust_u_comfort(name, args, prec))
+            params = ", ".join(f"{cm} {a}" for a in args)
+            hu.append(
+                f"/* {name} with a standard deviation; fit_uncertainty in the result unit. */\n"
+                f"int32_t rm_psychro_{name}_u{suf}({params}, "
+                f"double fit_uncertainty, {co} *out);\n\n"
+            )
+    for entry in PROCESS_U:
+        rs.append(rust_u_process(entry))
+        name, args, has_p, _s, cname, _f, _e = entry
+        params = ", ".join(f"rm_measured {a}" for a in args)
+        if has_p:
+            params += ", double pressure"
+        hu.append(
+            f"/* {name} with a standard deviation for each output (SI units). */\n"
+            f"int32_t rm_psychro_{name}_si_u({params}, {cname} *out);\n\n"
+        )
+
+
+def build() -> tuple[str, str, str]:
     """Return the Rust text and the C header text."""
     rs = [
         "// Generated by python3 -I tools/gen_capi_comfort.py. Do not edit by hand.\n\n"
@@ -270,6 +418,40 @@ pub struct RmCoilLoads {
     pub sensible_heat_ratio: f64,
 }
 
+/// Mixing result with a standard deviation for each output; `fog` is 1 or 0.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct RmMixResultU {
+    /// Dry-air flow.
+    pub dry_air_flow: RmMeasuredOut,
+    /// Dry-bulb temperature.
+    pub t_dry_bulb: RmMeasuredOut,
+    /// Humidity ratio.
+    pub hum_ratio: RmMeasuredOut,
+    /// Enthalpy.
+    pub enthalpy: RmMeasuredOut,
+    /// Relative humidity.
+    pub rel_hum: RmMeasuredOut,
+    /// Fog flag of the central values.
+    pub fog: i32,
+}
+
+/// Coil loads with a standard deviation for each output.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct RmCoilLoadsU {
+    /// Condensate flow.
+    pub condensate_flow: RmMeasuredOut,
+    /// Total heat removed.
+    pub total: RmMeasuredOut,
+    /// Sensible part.
+    pub sensible: RmMeasuredOut,
+    /// Latent part.
+    pub latent: RmMeasuredOut,
+    /// Sensible heat ratio.
+    pub sensible_heat_ratio: RmMeasuredOut,
+}
+
 """)
     for prec in ("f64", "f32"):
         suf = "" if prec == "f64" else "_f32"
@@ -337,16 +519,41 @@ pub unsafe extern "C" fn {sym}(h: {prec}, out: *mut i32) -> i32 {{
                 body += " }"
                 rs.append(rust_fn(sym, path, args, ("f64", sname, body, doc)))
                 hd.append(c_decl(sym, args, "double", cname, doc))
+    hu = [
+        (
+            "/* Generated by python3 -I tools/gen_capi_comfort.py. Do not edit by hand. */\n"
+            "#ifndef RICEMATH_PSYCHRO_COMFORT_UNCERTAIN_H\n"
+            "#define RICEMATH_PSYCHRO_COMFORT_UNCERTAIN_H\n"
+            '#include "ricemath_psychro_uncertain.h"\n'
+            '#include "ricemath_psychro_comfort.h"\n'
+            '#ifdef __cplusplus\nextern "C" {\n#endif\n'
+            "/* Comfort indices and air processes with a standard deviation for each input.\n"
+            " * The inputs are independent: there is no correlation argument. fit_uncertainty\n"
+            " * is in the unit of the result. Status codes as ricemath_psychro_uncertain.h:\n"
+            " * the code of the plain function, 6 + 256 * position for a negative or non-finite\n"
+            " * standard deviation, 5 for a NULL output. On error nothing is written. */\n"
+            "typedef struct {\n"
+            "    rm_measured_out dry_air_flow, t_dry_bulb, hum_ratio, enthalpy, rel_hum;\n"
+            "    int32_t fog;\n"
+            "} rm_psychro_mix_result_u;\n"
+            "typedef struct {\n"
+            "    rm_measured_out condensate_flow, total, sensible, latent, sensible_heat_ratio;\n"
+            "} rm_psychro_coil_loads_u;\n\n"
+        )
+    ]
+    _uncertain(rs, hu)
     hd.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
-    return "".join(rs), "".join(hd)
+    hu.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
+    return "".join(rs), "".join(hd), "".join(hu)
 
 
 def main() -> None:
     """Write or check the generated files."""
-    rs, hd = build()
+    rs, hd, hu = build()
     files = {
         ROOT / "capi/generated/comfort.rs": rs,
         ROOT / "capi/generated/ricemath_psychro_comfort.h": hd,
+        ROOT / "capi/generated/ricemath_psychro_comfort_uncertain.h": hu,
     }
     for p, text in files.items():
         if "--check" in sys.argv:

@@ -1196,3 +1196,7 @@ This language has the 44 comfort and air process functions of the C library. A C
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 FOOTER_HERE
+
+## Comfort and air process functions with an uncertainty
+
+COBOL does not have `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u`. The C functions take the measured inputs as structs by value (`rm_measured`). A CALL ... BY VALUE in COBOL passes only one elementary item, not a group. These C functions have no `_propagate` form with arrays, because the Rust functions have none. Use the C library.

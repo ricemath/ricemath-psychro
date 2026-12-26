@@ -8,6 +8,7 @@ Before version 1.0, a change of the minor number can change the API.
 ## Unreleased
 
 - Python: `notebooks/first_steps.ipynb` is a first-steps notebook for `pyrmathpsychro`: install, dew point, moist-air state, standard atmosphere, an error, a loop table and an exercise. Its outputs are checked against the package by `tools/check_notebook.py`.
+- C library, Python, C#, Java, R, Fortran and MATLAB/Octave: the 8 comfort and air process functions with an uncertainty (`mix_streams_u`, `coil_loads_u`, `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`) are in the header `ricemath_psychro_comfort_uncertain.h` (`_f32` forms for the six comfort functions) and in each language. COBOL does not have them (reason on its page); Perl and Excel do not have them (reasons on their pages).
 - The gate step "Ada: gnatcheck" prints each finding (file, line, column and rule text) from `gnatcheck.out` when it fails, and deletes an old `gnatcheck.out` before it runs.
 - MATLAB and Octave have the forms with an uncertainty of all 172 functions of the C header `ricemath_psychro_uncertain.h` (`ricemath.psychro.sat_vap_pres_si_u` and others, written by `tools/matlab/gen_mex.py`; the correlated `_propagate` forms are not bound). A new Octave coverage test reads the C header and fails with the name of a missing function.
 - Java: `java/README.md` now gives both the SI and IP units for each two-form function; previously it listed IP units (`degF`, `psi`, `lb/lb`, `Btu/lb`, `ft3/lb`, `ft`) as "(SI form)".

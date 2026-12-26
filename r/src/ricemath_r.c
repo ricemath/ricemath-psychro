@@ -9,6 +9,8 @@
 #include "uncertain_table.h"
 #include "comfort_table.h"
 
+SEXP rm_r_comfort_u(SEXP name, SEXP value, SEXP sd, SEXP fit);
+
 #define N_ENTRIES (sizeof rm_replay_table / sizeof rm_replay_table[0])
 
 static const struct rm_replay_entry *find_entry(const char *name, const char *unit, const char *prec)
@@ -178,6 +180,7 @@ SEXP rm_r_version(void) { return Rf_mkString(rm_psychro_version()); }
 static const R_CallMethodDef call_methods[] = {
     {"rm_r_call", (DL_FUNC)&rm_r_call, 4},
     {"rm_r_comfort", (DL_FUNC)&rm_r_comfort, 2},
+    {"rm_r_comfort_u", (DL_FUNC)&rm_r_comfort_u, 4},
     {"rm_r_propagate", (DL_FUNC)&rm_r_propagate, 6},
     {"rm_r_error_kind_name", (DL_FUNC)&rm_r_error_kind_name, 1},
     {"rm_r_version", (DL_FUNC)&rm_r_version, 0},

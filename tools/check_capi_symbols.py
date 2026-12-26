@@ -3,9 +3,10 @@ r"""Header declarations against the exported symbols of C static libraries.
 
 Usage: python3 -I tools/check_capi_symbols.py <header> <archive.a> [<archive.a> ...]
 
-The header must declare exactly 588 names across the plain, optional and comfort headers, each
-matching ``^(?:int32_t |const char \*)(rm_psychro_\w+)\(`` at the start of a
-line, with no repeated name. Each archive is GNU ar (``!<arch>\n``). The
+The header must declare exactly 602 names across the plain, optional, comfort and
+comfort uncertainty headers, each matching
+``^(?:int32_t |const char \*)(rm_psychro_\w+)\(`` at the start of a line,
+with no repeated name. Each archive is GNU ar (``!<arch>\n``). The
 symbol index is the first member, named ``/`` (32-bit big-endian count and
 offsets) or ``/SYM64/`` (64-bit). Exported names are the index names that
 start with ``rm_psychro_``. They must equal the header names. The ELF
@@ -23,8 +24,8 @@ from pathlib import Path
 from typing import NoReturn
 
 # 4 helpers, 172 plain functions, 24 batches, 344 optional uncertainty functions and 44
-# comfort and process functions.
-EXPECTED = 588
+# comfort and process functions and 14 comfort and process functions with an uncertainty.
+EXPECTED = 602
 HEADER_DECL = re.compile(r"^(?:int32_t |const char \*)(rm_psychro_\w+)\(", re.MULTILINE)
 AR_MAGIC = b"!<arch>\n"
 HEADER_LEN = 60
@@ -51,6 +52,8 @@ def header_names(path: str) -> tuple[list[str], bool]:
     optional = Path(path).with_name("ricemath_psychro_uncertain.h")
     text += optional.read_text(encoding="utf-8")
     text += path_comfort(path).read_text(encoding="utf-8")
+    comfort_u = path_comfort(path).with_name("ricemath_psychro_comfort_uncertain.h")
+    text += comfort_u.read_text(encoding="utf-8")
     names = HEADER_DECL.findall(text)
     seen: set[str] = set()
     repeats: list[str] = []

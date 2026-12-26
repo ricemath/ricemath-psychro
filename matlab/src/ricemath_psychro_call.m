@@ -59,10 +59,18 @@ function result = group_measured(result)
         return
     end
     grouped = struct();
-    for k = 1:3:numel(names)
+    k = 1;
+    while k <= numel(names)
+        if k + 2 > numel(names) || isempty(regexp(names{k}, '_value$', 'once'))
+            % A plain field (the fog flag of mix_streams_u) stays as it is.
+            grouped.(names{k}) = result.(names{k});
+            k = k + 1;
+            continue
+        end
         base = names{k}(1:end - numel('_value'));
         grouped.(base) = struct('value', result.(names{k}), 'std_dev', result.(names{k + 1}), ...
                                 'note', result.(names{k + 2}));
+        k = k + 3;
     end
     result = grouped;
 end

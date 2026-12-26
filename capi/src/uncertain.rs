@@ -57,6 +57,26 @@ fn uncertain_field<T: Real>(field: Field<T>, inputs: &[&str]) -> (T, T, i32) {
     }
 }
 
+/// Error code of an uncertain call (for the generated comfort exports).
+pub(crate) fn u_error_code(error: UncertainError, inputs: &[&str]) -> i32 {
+    uncertain_error_code(error, inputs)
+}
+
+/// Value, standard deviation and note of a successful output.
+pub(crate) fn u_field<T: Real>(r: ricemath_psychro::Uncertain<T>, inputs: &[&str]) -> (T, T, i32) {
+    uncertain_field(Ok(r), inputs)
+}
+
+/// Build a measured input, or the error code 6 + 256 * (index + 1) for a bad standard deviation.
+pub(crate) fn u_checked<T: Real>(
+    value: T,
+    std_dev: T,
+    index: usize,
+) -> Result<ricemath_psychro::Measured<T>, i32> {
+    ricemath_psychro::Measured::new(value, std_dev)
+        .map_err(|_| 6 + 256 * i32::try_from(index + 1).unwrap_or(0))
+}
+
 /// Static text for an output note. Input positions follow the function declaration.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_psychro_note_text(note: i32) -> *const c_char {

@@ -29,6 +29,8 @@ def parse() -> tuple[dict[str, list[tuple[str, str]]], list[dict]]:
     text = HEADER.read_text()
     structs: dict[str, list[tuple[str, str]]] = {}
     for body, name in re.findall(r"typedef struct \{(.*?)\} (rm_psychro_\w+);", text, re.DOTALL):
+        if name.endswith("_u"):
+            continue  # the uncertain structs have their own bindings (comfort_u)
         fields = []
         for decl in body.split(";"):
             parts = decl.split(None, 1)
@@ -38,6 +40,8 @@ def parse() -> tuple[dict[str, list[tuple[str, str]]], list[dict]]:
     funcs = []
     pat = re.compile(r"/\* ([^*]*?) \*/\nint32_t (rm_psychro_\w+)\(([^)]*)\);")
     for desc, name, params in pat.findall(text):
+        if name.endswith(("_u", "_u_f32")):
+            continue  # the uncertain exports have their own bindings (comfort_u)
         args, out = [], None
         for p in (x.strip() for x in params.split(",")):
             if "*" in p:

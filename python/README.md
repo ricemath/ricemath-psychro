@@ -735,6 +735,10 @@ This language has the 44 comfort and air process functions of the C library. Eac
 
 <!-- comfort-functions:end -->
 
+### Comfort indices and air processes with an uncertainty
+
+The module `pyrmathpsychro.comfort_u` has `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`, `mix_streams_u` and `coil_loads_u`. Give each input as a `(value, std_dev)` pair. The six comfort functions also have an `_f32` form and take `fit_uncertainty` in the unit of the result. A function returns `Measured(value, std_dev, note)`, or a dict of `Measured` for a process. Invalid input raises the usual `ValueError`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

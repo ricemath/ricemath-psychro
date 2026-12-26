@@ -72,7 +72,7 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
-C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h capi/generated/ricemath_psychro_comfort.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
+C_INC="-I capi/generated"; C_HEADERS="capi/generated/ricemath_psychro.h capi/generated/ricemath_psychro_uncertain.h capi/generated/ricemath_psychro_comfort.h capi/generated/ricemath_psychro_comfort_uncertain.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 [ -n "$C_FILES" ] || fail "C lint: no C files found"
 W="-Wall -Wextra -Wpedantic -Werror"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -265,6 +265,9 @@ target/gate/capi-smoke
 step "native C comfort and process exports: reference replay and invalid input"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated tests/c/capi_comfort.c \
   target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-comfort
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/generated tests/c/capi_comfort_u.c \
+  target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-comfort-u
+target/gate/capi-comfort-u
 target/gate/capi-comfort
 
 step "native C uncertainty: reference replay, pointer contracts, warnings, threads and shared layouts"
@@ -760,6 +763,7 @@ java_run ReplayTest target/gate/capi-replay-table.txt
 java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
 java_run UncertainTest tests/data/uncertain_reference.tsv
 java_run ComfortTest .
+java_run ComfortUncertainTest .
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
 step "uncertainty guide: every example matches its displayed output"
