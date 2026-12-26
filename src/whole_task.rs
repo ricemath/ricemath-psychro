@@ -103,6 +103,10 @@ pub struct AirState {
 /// # Sources
 ///
 /// * Method: `docs/methods/whole_task.md#air_state`.
+///
+/// # References
+///
+/// * Method: `docs/methods/whole_task.md#air_state`.
 pub fn air_state(t_dry_bulb: f64, second: AirInput, pressure: f64) -> Result<AirState, Error> {
     let m = match second {
         AirInput::RelativeHumidity(x) => si::calc_from_rel_hum(t_dry_bulb, x, pressure)?,
@@ -195,6 +199,10 @@ pub struct AirStateU {
 /// assert!(s.density.is_ok());
 /// # Ok::<(), ricemath_psychro::UncertainError>(())
 /// ```
+///
+/// # References
+///
+/// * Same method as `air_state`.
 pub fn air_state_u(
     t_dry_bulb: Measured<f64>,
     second: AirInputU,

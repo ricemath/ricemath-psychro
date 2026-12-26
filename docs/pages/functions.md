@@ -1333,6 +1333,31 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **Sources:** method `docs/methods/si-ip.md#calc_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTWetBulb and its docstring; read directly; Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib repository at the same commit); read directly.
 
+### air_state
+
+**In Rust now:** this function is in the Rust crate only (module `whole_task`). The other languages do not have it yet.
+
+**In plain words:** Gives the whole state of the air in one record from two measured values and the pressure. You do not need to choose and join small functions.
+
+**Inputs:**
+
+- `t_dry_bulb`: dry-bulb temperature, in degC. Allowed: -100 to 200.
+- `second`: one of `RelativeHumidity` (a fraction from 0 to 1: write 0.5, not 50), `DewPoint` (degC) or `WetBulb` (degC).
+- `pressure`: total air pressure, in Pa (not kPa). Allowed: above 0.
+
+**Result:** An `AirState` with `t_dry_bulb`, `pressure`, `rel_hum`, `hum_ratio` (kg/kg dry air), `specific_hum` (kg/kg moist air), `t_wet_bulb`, `t_dew_point`, `vap_pres` (Pa), `vapor_pressure_deficit` (Pa), `enthalpy` (J/kg dry air), `volume` (m3/kg dry air), `density` (kg moist air/m3) and `degree_of_saturation`.
+
+**It fails when:**
+
+- An input is NaN (not a number) or infinite. The error kind is `non_finite`.
+- An input is outside its range. The error kind is `out_of_range`, and the error names the input.
+
+**Method:** It calls `calc_from_rel_hum`, `calc_from_t_dew_point` or `calc_from_t_wet_bulb`, then `specific_hum_from_hum_ratio`, `vapor_pressure_deficit` and `moist_air_density`.
+
+**With an uncertainty:** `air_state_u` takes a `Measured` for each input and gives a standard deviation for each field.
+
+**Sources:** method `docs/methods/whole_task.md#air_state`.
+
 ## Comfort indices
 
 Languages with these functions: Rust, C, Go, Ada, WebAssembly (the wasm module has them as exports; see `docs/wasm.md`) and Excel (the 12 double precision functions; see `docs/excel.md`; the `_f32` forms and `_u` forms are not in Excel).
