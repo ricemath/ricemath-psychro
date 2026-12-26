@@ -2,14 +2,17 @@
 
 The Excel add-in is a set of worksheet functions over the WebAssembly module of the crate. It has no formula of its own, and it is not published.
 
-## Status
+## Install
 
-Nothing is published: not on AppSource and not on npm. The add-in runs under Office.js (a web page that Excel loads). The XLL chain (a native add-in for Excel on Windows) follows in later rows.
+Nothing is published: not on AppSource and not on npm. The add-in runs under Office.js (a web page that Excel loads). A native add-in for Excel on Windows is not available yet. It is a different file: see the XLL page.
 
-| Part | Content | Status |
-|---|---|---|
-| 1 to 8 | functions, errors, `functions.json`, manifest, runtime page, build | done |
-| 9 | this document, a checked example, the README line | done |
+Do these steps by hand on your computer.
+
+1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
+2. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`. Excel needs a certificate that it trusts.
+3. In Excel, use Insert > Add-ins > Upload My Add-in, and choose `manifest.xml` of that folder.
+
+The URLs in the manifest are placeholders for this local test. The online `office-addin-manifest validate` is a check that you can run.
 
 ## Functions
 
@@ -413,41 +416,8 @@ The message of the error is the text of the module, for example `hum_ratio_from_
 
 - One shared runtime page, `excel/src/functions.html`, loads `excel/src/register.ts`. The page fetches the wasm module `ricemath_psychro_wasm.wasm` that sits next to it, and calls `setEngine`.
 - `excel/src/functions.ts` holds one exported function for each id. Each one calls the wasm wrapper `wasm/js/psychro.js`, which calls the Rust crate. There is no formula in TypeScript.
-- `excel/generated/functions.json` is made from the JSDoc of `excel/src/functions.ts` by `node excel/tools/addin.mjs functions-json`. The gate step checks that the file is current.
+- `excel/generated/functions.json` is made from the JSDoc of `excel/src/functions.ts` by `node excel/tools/addin.mjs functions-json`. A check makes sure that the file is current.
 - The Rust bits are the wasm module of `wasm/` (a plain C ABI, no imports) and the core crate. See `docs/wasm.md`.
-
-## Build and sideload
-
-These are owner steps. The gate does not run them, except the build.
-
-1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
-2. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`. Excel needs a certificate that it trusts.
-3. In Excel, use Insert > Add-ins > Upload My Add-in, and choose `manifest.xml` of that folder.
-
-The URLs in the manifest are placeholders for this local test. The online `office-addin-manifest validate` is an owner check. The gate does not run it.
-
-## Lint and tests
-
-The gate runs these Excel steps. They need no Excel:
-
-- `node excel/tools/addin.mjs functions-json --check`: the JSON matches the JSDoc.
-- `tsc --strict --noEmit` over `excel/` and over `excel/tests/*.test.ts`.
-- `eslint` (typescript-eslint strict) and `prettier --check`.
-- `node excel/tools/addin.mjs check-manifest`.
-- `node --experimental-strip-types --test excel/tests/*.test.ts` with `RICEMATH_PSYCHRO_WASM` set to the wasm module.
-- `node excel/tools/addin.mjs build target/excel/dist`.
-
-The gate never runs `npm install`. Install the tools once on the host:
-
-```sh
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-A lint exception names the rule and gives a reason:
-
-```ts
-// eslint-disable-next-line <rule> -- <reason>
-```
 
 ## Example
 
@@ -598,3 +568,28 @@ input gives the usual Excel error. No function of this group takes a callback, s
 - `PSYCHRO.HUMIDEX_FROM_RH_U`
 - `PSYCHRO.MIX_STREAMS_U`
 - `PSYCHRO.COIL_LOADS_U`
+
+## Technical notes
+
+### Lint and tests
+
+The gate runs these Excel steps. They need no Excel:
+
+- `node excel/tools/addin.mjs functions-json --check`: the JSON matches the JSDoc.
+- `tsc --strict --noEmit` over `excel/` and over `excel/tests/*.test.ts`.
+- `eslint` (typescript-eslint strict) and `prettier --check`.
+- `node excel/tools/addin.mjs check-manifest`.
+- `node --experimental-strip-types --test excel/tests/*.test.ts` with `RICEMATH_PSYCHRO_WASM` set to the wasm module.
+- `node excel/tools/addin.mjs build target/excel/dist`.
+
+The gate never runs `npm install`. Install the tools once on the host:
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+A lint exception names the rule and gives a reason:
+
+```ts
+// eslint-disable-next-line <rule> -- <reason>
+```
