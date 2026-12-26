@@ -2,8 +2,8 @@
 """Bulk statistics of call_array and call_batch against a second pass over the stored results."""
 
 import math
-from typing import Any
 from array import array
+from typing import Any
 
 import pyrmathpsychro as psy
 import pytest
