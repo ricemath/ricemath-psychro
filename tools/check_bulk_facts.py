@@ -98,7 +98,7 @@ def self_test() -> int:
     if check(good, code):
         print("self-test: the real file must pass", file=sys.stderr)
         return 1
-    bad = dict(good, functions=good["functions"] + 1)
+    bad = good | {"functions": good["functions"] + 1}
     if not any("expected" in m and "found" in m for m in check(bad, code)):
         print("self-test: a wrong count must fail", file=sys.stderr)
         return 1
