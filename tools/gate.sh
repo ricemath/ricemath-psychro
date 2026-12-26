@@ -89,6 +89,11 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "notebook: first_steps.ipynb is generated from its .md text and runs against the package"
+python3 -I tools/gen_notebook.py --check
+python3 -I tools/check_notebook.py --self-test
+python3 -I tools/check_notebook.py
+
 step "cargo test (library and spec checker)"
 cargo test --offline $J --workspace
 

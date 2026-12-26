@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Python: `notebooks/first_steps.ipynb` is a first-steps notebook for `pyrmathpsychro`: install, dew point, moist-air state, standard atmosphere, an error, a loop table and an exercise. Its outputs are checked against the package by `tools/check_notebook.py`.
 - LibreOffice Calc: the new folder `libreoffice/` makes one extension file (`.oxt`) with 43 Calc functions (`PSYCHRO_...`, IP units) over the C library. `tools/gen_libreoffice.py` writes the sources; `tools/build_oxt.py` makes the file with fixed times, so two builds are equal.
 - C library, Python, C#, Java, R, Fortran and MATLAB/Octave: the 8 comfort and air process functions with an uncertainty (`mix_streams_u`, `coil_loads_u`, `heat_index_f_u`, `heat_index_c_u`, `wind_chill_f_u`, `wind_chill_c_u`, `humidex_u`, `humidex_from_rh_u`) are in the header `ricemath_psychro_comfort_uncertain.h` (`_f32` forms for the six comfort functions) and in each language. COBOL does not have them (reason on its page); Perl and Excel do not have them (reasons on their pages).
 - The gate step "Ada: gnatcheck" prints each finding (file, line, column and rule text) from `gnatcheck.out` when it fails, and deletes an old `gnatcheck.out` before it runs.
