@@ -17,6 +17,8 @@ package body Ricemath_Psychro.Uncertainty is
       First : Positive := Name'First;
       Last  : Natural;
    begin
+      goto Done;
+      <<Done>> null;
       for I in 1 .. Position loop
          Last := Ada.Strings.Fixed.Index (Name (First .. Name'Last), ",");
          if I = Position then
