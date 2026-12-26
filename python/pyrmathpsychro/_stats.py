@@ -156,7 +156,7 @@ class BulkStatistics:
 
     def _set_groups(self, groups: Sequence[int], group_count: int | None) -> None:
         ids = (ctypes.c_uint32 * len(groups))(*groups)
-        n = group_count if group_count is not None else (max(groups) + 1 if len(groups) else 0)
+        n = group_count if group_count is not None else max(groups, default=-1) + 1
         if n > MAX_GROUPS:
             message = f"at most {MAX_GROUPS} groups"
             raise ValueError(message)
