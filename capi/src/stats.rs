@@ -6,11 +6,11 @@ use ricemath_psychro::batch::bulk::{BulkStatistics, Groups, Histogram, LimitCoun
 use ricemath_psychro::batch::{BatchError, Store};
 
 /// Most limits in one structure.
-pub const MAX_LIMITS: usize = 8;
+pub(crate) const MAX_LIMITS: usize = 8;
 /// Most groups in one structure.
-pub const MAX_GROUPS: usize = 64;
+pub(crate) const MAX_GROUPS: usize = 64;
 /// Most histogram bins in one structure.
-pub const MAX_BINS: usize = 256;
+pub(crate) const MAX_BINS: usize = 256;
 const BAD_SIZE: i32 = 10;
 const BAD_OPTION: i32 = 11;
 
