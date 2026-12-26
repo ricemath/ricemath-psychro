@@ -96,7 +96,13 @@ def test_contract(tmp_path: Path) -> None:
         obj = getattr(psy, name)
         if inspect.isfunction(obj):
             expected = [arg.arg for arg in nodes[name].args.args]
-            check(list(inspect.signature(obj).parameters), expected)
+            # The stub lists positional names; `**statistics` is a catch-all, so it is left out.
+            named = [
+                key
+                for key, par in inspect.signature(obj).parameters.items()
+                if par.kind is not inspect.Parameter.VAR_KEYWORD
+            ]
+            check(named, expected)
         if name == "FunctionInfo":
             expected = [
                 n.target.id
