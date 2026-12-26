@@ -8,11 +8,11 @@ The XLL is not signed and it is not published. You build it from this repository
 
 ## Install
 
-Install is an owner step. Do it on the Windows computer that runs Excel.
+Do these steps by hand on the Windows computer that runs Excel.
 
 1. Build the file `target/xll/ricemath_psychro.xll` (see "Build" in the technical notes).
 2. Copy the file to a trusted folder, for example a folder you own that no other user can write to.
-3. The XLL is never code-signed (owner decision D55). Windows marks a downloaded file as blocked. Unblock it: right-click the file, choose **Properties**, tick **Unblock**, and choose **OK**.
+3. The XLL is never code-signed. Windows marks a downloaded file as blocked. Unblock it: right-click the file, choose **Properties**, tick **Unblock**, and choose **OK**.
 4. In Excel, choose **File > Options > Add-ins**. In the list **Manage**, choose **Excel Add-ins** and choose **Go**. Choose **Browse**, select the XLL, and choose **OK**.
 5. Windows SmartScreen or Excel can show a warning that the add-in is not signed. This is normal for an unsigned add-in. Continue only if you built the file yourself or you trust its source.
 
