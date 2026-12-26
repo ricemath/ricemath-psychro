@@ -62,7 +62,7 @@ fn each_python_function_has_units_example_and_page() {
     assert_eq!(table.matches("Result:").count(), 45);
     assert_eq!(stub.matches("Inputs:").count(), 45);
     let module = read("python/pyrmathpsychro/psychrolib.py");
-    assert!(module.contains("globals()[name].__doc__ = text"));
+    assert!(module.contains("setattr(globals()[name], \"__doc__\", text)"));
 }
 
 /// Given the JavaScript types, when each export is read, then a comment block comes first, and each function has units and an example.
