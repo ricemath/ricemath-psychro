@@ -8,6 +8,7 @@ import struct
 from array import array
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pyrmathpsychro as psy
 import pytest
@@ -77,7 +78,7 @@ def test_invalid_buffers_write_nothing(fault: str) -> None:
     """Given invalid buffers, when batched, then an error is raised and nothing is written."""
     result, status = array("d", [-1.0, -1.0]), array("i", [-1, -1])
     inputs: dict[str, object] = {"t_dry_bulb": array("d", [20.0, 21.0])}
-    out: dict[str, object] = {"sat_vap_pres": result}
+    out: dict[str, Any] = {"sat_vap_pres": result}
     statuses: object = status
     error: type[Exception] = BufferError
     if fault in {"missing", "extra"}:
