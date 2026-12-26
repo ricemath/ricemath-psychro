@@ -15,6 +15,11 @@ from psychro_methods import METHODS, Methods  # pyright: ignore[reportMissingImp
 class AddIn(unohelper.Base, XPsychro):
     """Implementation of com.ricemath.psychro.XPsychro."""
 
+    def __init__(self, ctx=None):
+        """Take the component context that the implementation helper passes."""
+        super().__init__()
+        self.ctx = ctx
+
 
 # The methods go on the class itself, not through a base class: Calc finds them by name there.
 for _name, _id in METHODS:
