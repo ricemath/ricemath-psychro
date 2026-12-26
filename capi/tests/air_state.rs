@@ -42,10 +42,10 @@ fn examples_match_rust_bits_and_task_values() {
         }
     }
     let (_, c) = call(25.0, 0, 0.5, 101_325.0);
-    assert!((c.t_dew_point - 13.86397327).abs() <= 1e-9 * 13.86397327);
-    assert!((c.hum_ratio - 0.00988104369).abs() <= 1e-9 * 0.00988104369);
+    assert!((c.t_dew_point - 13.863_973_27).abs() <= 1e-9 * 13.863_973_27);
+    assert!((c.hum_ratio - 0.009_881_043_69).abs() <= 1e-9 * 0.009_881_043_69);
     let (_, w) = call(30.0, 2, 20.0, 95_000.0);
-    assert!((w.rel_hum - 0.4066153704).abs() <= 1e-9 * 0.4066153704);
+    assert!((w.rel_hum - 0.406_615_370_4).abs() <= 1e-9 * 0.406_615_370_4);
 }
 
 #[test]

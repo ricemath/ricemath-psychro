@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Test air_state: the worked examples, the C bits and the errors."""
 
@@ -32,7 +31,11 @@ def test_same_bits_as_the_c_call() -> None:
     a = air_state(25.0, rel_hum=0.5, pressure=101325.0)
     assert out.hum_ratio.hex() == a.hum_ratio.hex()
     assert out.density.hex() == a.density.hex()
-    plain = call("hum_ratio_from_rel_hum", "si", {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0})
+    plain = call(
+        "hum_ratio_from_rel_hum",
+        "si",
+        {"t_dry_bulb": 25.0, "rel_hum": 0.5, "pressure": 101325.0},
+    )
     assert plain["hum_ratio"].hex() == a.hum_ratio.hex()
 
 

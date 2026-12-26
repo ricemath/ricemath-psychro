@@ -4,3 +4,4 @@ wasm: whole.rs + psy_air_state_* exports + JS air_state + d.ts done; next wasm t
 C header moved to ricemath_psychro_whole_task.h (keeps other generators untouched). next python module + test, docs, changelog
 python module+test pass; wasm test pass; next docs (functions.md, c-api.md, readmes, CHANGELOG), run check_pages
 docs done; running focused tests
+final: C, wasm, python done and tested; other-language generators not extended (separate header)
