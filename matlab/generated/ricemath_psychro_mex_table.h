@@ -17,6 +17,29 @@ typedef struct {
     const char *const *outs;
 } rm_entry;
 
+static const char *const rm_outs_stats_init[] = {"s"};
+static int32_t rm_call_stats_init(const double *in, double *out)
+{
+    double o[1] = {0};
+    const int32_t st = rm_psychro_stats_init(in[0], &o[0]);
+    if (st == 0) {
+        out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_stats_merge[] = {"", ""};
+static int32_t rm_call_stats_merge(const double *in, double *out)
+{
+    double o[2] = {0, 0};
+    const int32_t st = rm_psychro_stats_merge(&o[0], &o[1]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+    }
+    return st;
+}
+
 static const char *const rm_outs_calc_from_rel_hum_si[] = {"hum_ratio", "t_wet_bulb", "t_dew_point", "vap_pres", "moist_air_enthalpy", "moist_air_volume", "degree_of_saturation"};
 static int32_t rm_call_calc_from_rel_hum_si(const double *in, double *out)
 {
@@ -276,6 +299,21 @@ static int32_t rm_call_dry_air_density_si(const double *in, double *out)
     return st;
 }
 
+static const char *const rm_outs_dry_air_density_si_batch_stats[] = {"y_bulb", "sure", "", "us", "s"};
+static int32_t rm_call_dry_air_density_si_batch_stats(const double *in, double *out)
+{
+    double o[5] = {0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_dry_air_density_si_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
+    }
+    return st;
+}
+
 static const char *const rm_outs_dry_air_density_si_f32[] = {"dry_air_density"};
 static int32_t rm_call_dry_air_density_si_f32(const double *in, double *out)
 {
@@ -294,6 +332,21 @@ static int32_t rm_call_dry_air_density_ip(const double *in, double *out)
     const int32_t st = rm_psychro_dry_air_density_ip(in[0], in[1], &o[0]);
     if (st == 0) {
         out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_dry_air_density_ip_batch_stats[] = {"y_bulb", "sure", "", "us", "s"};
+static int32_t rm_call_dry_air_density_ip_batch_stats(const double *in, double *out)
+{
+    double o[5] = {0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_dry_air_density_ip_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
     }
     return st;
 }
@@ -628,6 +681,21 @@ static int32_t rm_call_hum_ratio_from_vap_pres_si(const double *in, double *out)
     return st;
 }
 
+static const char *const rm_outs_hum_ratio_from_vap_pres_si_batch_stats[] = {"pres", "sure", "", "us", "s"};
+static int32_t rm_call_hum_ratio_from_vap_pres_si_batch_stats(const double *in, double *out)
+{
+    double o[5] = {0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_hum_ratio_from_vap_pres_si_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
+    }
+    return st;
+}
+
 static const char *const rm_outs_hum_ratio_from_vap_pres_si_f32[] = {"hum_ratio"};
 static int32_t rm_call_hum_ratio_from_vap_pres_si_f32(const double *in, double *out)
 {
@@ -646,6 +714,21 @@ static int32_t rm_call_hum_ratio_from_vap_pres_ip(const double *in, double *out)
     const int32_t st = rm_psychro_hum_ratio_from_vap_pres_ip(in[0], in[1], &o[0]);
     if (st == 0) {
         out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_hum_ratio_from_vap_pres_ip_batch_stats[] = {"pres", "sure", "", "us", "s"};
+static int32_t rm_call_hum_ratio_from_vap_pres_ip_batch_stats(const double *in, double *out)
+{
+    double o[5] = {0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_hum_ratio_from_vap_pres_ip_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
     }
     return st;
 }
@@ -672,6 +755,22 @@ static int32_t rm_call_moist_air_density_si(const double *in, double *out)
     return st;
 }
 
+static const char *const rm_outs_moist_air_density_si_batch_stats[] = {"y_bulb", "ratio", "sure", "", "us", "s"};
+static int32_t rm_call_moist_air_density_si_batch_stats(const double *in, double *out)
+{
+    double o[6] = {0, 0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_moist_air_density_si_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4], &o[5]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
+        out[5] = o[5];
+    }
+    return st;
+}
+
 static const char *const rm_outs_moist_air_density_si_f32[] = {"moist_air_density"};
 static int32_t rm_call_moist_air_density_si_f32(const double *in, double *out)
 {
@@ -690,6 +789,22 @@ static int32_t rm_call_moist_air_density_ip(const double *in, double *out)
     const int32_t st = rm_psychro_moist_air_density_ip(in[0], in[1], in[2], &o[0]);
     if (st == 0) {
         out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_density_ip_batch_stats[] = {"y_bulb", "ratio", "sure", "", "us", "s"};
+static int32_t rm_call_moist_air_density_ip_batch_stats(const double *in, double *out)
+{
+    double o[6] = {0, 0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_moist_air_density_ip_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4], &o[5]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
+        out[5] = o[5];
     }
     return st;
 }
@@ -716,6 +831,21 @@ static int32_t rm_call_moist_air_enthalpy_si(const double *in, double *out)
     return st;
 }
 
+static const char *const rm_outs_moist_air_enthalpy_si_batch_stats[] = {"y_bulb", "ratio", "", "us", "s"};
+static int32_t rm_call_moist_air_enthalpy_si_batch_stats(const double *in, double *out)
+{
+    double o[5] = {0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_moist_air_enthalpy_si_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
+    }
+    return st;
+}
+
 static const char *const rm_outs_moist_air_enthalpy_si_f32[] = {"moist_air_enthalpy"};
 static int32_t rm_call_moist_air_enthalpy_si_f32(const double *in, double *out)
 {
@@ -734,6 +864,21 @@ static int32_t rm_call_moist_air_enthalpy_ip(const double *in, double *out)
     const int32_t st = rm_psychro_moist_air_enthalpy_ip(in[0], in[1], &o[0]);
     if (st == 0) {
         out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_enthalpy_ip_batch_stats[] = {"y_bulb", "ratio", "", "us", "s"};
+static int32_t rm_call_moist_air_enthalpy_ip_batch_stats(const double *in, double *out)
+{
+    double o[5] = {0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_moist_air_enthalpy_ip_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
     }
     return st;
 }
@@ -760,6 +905,22 @@ static int32_t rm_call_moist_air_volume_si(const double *in, double *out)
     return st;
 }
 
+static const char *const rm_outs_moist_air_volume_si_batch_stats[] = {"y_bulb", "ratio", "sure", "", "us", "s"};
+static int32_t rm_call_moist_air_volume_si_batch_stats(const double *in, double *out)
+{
+    double o[6] = {0, 0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_moist_air_volume_si_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4], &o[5]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
+        out[5] = o[5];
+    }
+    return st;
+}
+
 static const char *const rm_outs_moist_air_volume_si_f32[] = {"moist_air_volume"};
 static int32_t rm_call_moist_air_volume_si_f32(const double *in, double *out)
 {
@@ -778,6 +939,22 @@ static int32_t rm_call_moist_air_volume_ip(const double *in, double *out)
     const int32_t st = rm_psychro_moist_air_volume_ip(in[0], in[1], in[2], &o[0]);
     if (st == 0) {
         out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_moist_air_volume_ip_batch_stats[] = {"y_bulb", "ratio", "sure", "", "us", "s"};
+static int32_t rm_call_moist_air_volume_ip_batch_stats(const double *in, double *out)
+{
+    double o[6] = {0, 0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_moist_air_volume_ip_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4], &o[5]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
+        out[5] = o[5];
     }
     return st;
 }
@@ -1530,6 +1707,21 @@ static int32_t rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si(const double *i
     return st;
 }
 
+static const char *const rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch_stats[] = {"alpy", "ratio", "", "us", "s"};
+static int32_t rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch_stats(const double *in, double *out)
+{
+    double o[5] = {0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
+    }
+    return st;
+}
+
 static const char *const rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32[] = {"t_dry_bulb"};
 static int32_t rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32(const double *in, double *out)
 {
@@ -1548,6 +1740,21 @@ static int32_t rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(const double *i
     const int32_t st = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(in[0], in[1], &o[0]);
     if (st == 0) {
         out[0] = o[0];
+    }
+    return st;
+}
+
+static const char *const rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch_stats[] = {"alpy", "ratio", "", "us", "s"};
+static int32_t rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch_stats(const double *in, double *out)
+{
+    double o[5] = {0, 0, 0, 0, 0};
+    const int32_t st = rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch_stats(in[0], in[1], &o[0], &o[1], &o[2], &o[3], &o[4]);
+    if (st == 0) {
+        out[0] = o[0];
+        out[1] = o[1];
+        out[2] = o[2];
+        out[3] = o[3];
+        out[4] = o[4];
     }
     return st;
 }
@@ -5026,6 +5233,8 @@ static int32_t rm_call_vapor_pressure_deficit_ip_f32_u(const double *in, double 
 }
 
 static const rm_entry rm_table[] = {
+    {"stats_init", 1, 1, 0, rm_call_stats_init, rm_outs_stats_init},
+    {"stats_merge", 0, 2, 0, rm_call_stats_merge, rm_outs_stats_merge},
     {"calc_from_rel_hum_si", 3, 7, 0, rm_call_calc_from_rel_hum_si, rm_outs_calc_from_rel_hum_si},
     {"calc_from_rel_hum_si_f32", 3, 7, 1, rm_call_calc_from_rel_hum_si_f32, rm_outs_calc_from_rel_hum_si_f32},
     {"calc_from_rel_hum_ip", 3, 7, 0, rm_call_calc_from_rel_hum_ip, rm_outs_calc_from_rel_hum_ip},
@@ -5043,8 +5252,10 @@ static const rm_entry rm_table[] = {
     {"degree_of_saturation_ip", 3, 1, 0, rm_call_degree_of_saturation_ip, rm_outs_degree_of_saturation_ip},
     {"degree_of_saturation_ip_f32", 3, 1, 1, rm_call_degree_of_saturation_ip_f32, rm_outs_degree_of_saturation_ip_f32},
     {"dry_air_density_si", 2, 1, 0, rm_call_dry_air_density_si, rm_outs_dry_air_density_si},
+    {"dry_air_density_si_batch_stats", 2, 5, 0, rm_call_dry_air_density_si_batch_stats, rm_outs_dry_air_density_si_batch_stats},
     {"dry_air_density_si_f32", 2, 1, 1, rm_call_dry_air_density_si_f32, rm_outs_dry_air_density_si_f32},
     {"dry_air_density_ip", 2, 1, 0, rm_call_dry_air_density_ip, rm_outs_dry_air_density_ip},
+    {"dry_air_density_ip_batch_stats", 2, 5, 0, rm_call_dry_air_density_ip_batch_stats, rm_outs_dry_air_density_ip_batch_stats},
     {"dry_air_density_ip_f32", 2, 1, 1, rm_call_dry_air_density_ip_f32, rm_outs_dry_air_density_ip_f32},
     {"dry_air_enthalpy_si", 1, 1, 0, rm_call_dry_air_enthalpy_si, rm_outs_dry_air_enthalpy_si},
     {"dry_air_enthalpy_si_f32", 1, 1, 1, rm_call_dry_air_enthalpy_si_f32, rm_outs_dry_air_enthalpy_si_f32},
@@ -5075,20 +5286,28 @@ static const rm_entry rm_table[] = {
     {"hum_ratio_from_t_wet_bulb_ip", 3, 1, 0, rm_call_hum_ratio_from_t_wet_bulb_ip, rm_outs_hum_ratio_from_t_wet_bulb_ip},
     {"hum_ratio_from_t_wet_bulb_ip_f32", 3, 1, 1, rm_call_hum_ratio_from_t_wet_bulb_ip_f32, rm_outs_hum_ratio_from_t_wet_bulb_ip_f32},
     {"hum_ratio_from_vap_pres_si", 2, 1, 0, rm_call_hum_ratio_from_vap_pres_si, rm_outs_hum_ratio_from_vap_pres_si},
+    {"hum_ratio_from_vap_pres_si_batch_stats", 2, 5, 0, rm_call_hum_ratio_from_vap_pres_si_batch_stats, rm_outs_hum_ratio_from_vap_pres_si_batch_stats},
     {"hum_ratio_from_vap_pres_si_f32", 2, 1, 1, rm_call_hum_ratio_from_vap_pres_si_f32, rm_outs_hum_ratio_from_vap_pres_si_f32},
     {"hum_ratio_from_vap_pres_ip", 2, 1, 0, rm_call_hum_ratio_from_vap_pres_ip, rm_outs_hum_ratio_from_vap_pres_ip},
+    {"hum_ratio_from_vap_pres_ip_batch_stats", 2, 5, 0, rm_call_hum_ratio_from_vap_pres_ip_batch_stats, rm_outs_hum_ratio_from_vap_pres_ip_batch_stats},
     {"hum_ratio_from_vap_pres_ip_f32", 2, 1, 1, rm_call_hum_ratio_from_vap_pres_ip_f32, rm_outs_hum_ratio_from_vap_pres_ip_f32},
     {"moist_air_density_si", 3, 1, 0, rm_call_moist_air_density_si, rm_outs_moist_air_density_si},
+    {"moist_air_density_si_batch_stats", 2, 6, 0, rm_call_moist_air_density_si_batch_stats, rm_outs_moist_air_density_si_batch_stats},
     {"moist_air_density_si_f32", 3, 1, 1, rm_call_moist_air_density_si_f32, rm_outs_moist_air_density_si_f32},
     {"moist_air_density_ip", 3, 1, 0, rm_call_moist_air_density_ip, rm_outs_moist_air_density_ip},
+    {"moist_air_density_ip_batch_stats", 2, 6, 0, rm_call_moist_air_density_ip_batch_stats, rm_outs_moist_air_density_ip_batch_stats},
     {"moist_air_density_ip_f32", 3, 1, 1, rm_call_moist_air_density_ip_f32, rm_outs_moist_air_density_ip_f32},
     {"moist_air_enthalpy_si", 2, 1, 0, rm_call_moist_air_enthalpy_si, rm_outs_moist_air_enthalpy_si},
+    {"moist_air_enthalpy_si_batch_stats", 2, 5, 0, rm_call_moist_air_enthalpy_si_batch_stats, rm_outs_moist_air_enthalpy_si_batch_stats},
     {"moist_air_enthalpy_si_f32", 2, 1, 1, rm_call_moist_air_enthalpy_si_f32, rm_outs_moist_air_enthalpy_si_f32},
     {"moist_air_enthalpy_ip", 2, 1, 0, rm_call_moist_air_enthalpy_ip, rm_outs_moist_air_enthalpy_ip},
+    {"moist_air_enthalpy_ip_batch_stats", 2, 5, 0, rm_call_moist_air_enthalpy_ip_batch_stats, rm_outs_moist_air_enthalpy_ip_batch_stats},
     {"moist_air_enthalpy_ip_f32", 2, 1, 1, rm_call_moist_air_enthalpy_ip_f32, rm_outs_moist_air_enthalpy_ip_f32},
     {"moist_air_volume_si", 3, 1, 0, rm_call_moist_air_volume_si, rm_outs_moist_air_volume_si},
+    {"moist_air_volume_si_batch_stats", 2, 6, 0, rm_call_moist_air_volume_si_batch_stats, rm_outs_moist_air_volume_si_batch_stats},
     {"moist_air_volume_si_f32", 3, 1, 1, rm_call_moist_air_volume_si_f32, rm_outs_moist_air_volume_si_f32},
     {"moist_air_volume_ip", 3, 1, 0, rm_call_moist_air_volume_ip, rm_outs_moist_air_volume_ip},
+    {"moist_air_volume_ip_batch_stats", 2, 6, 0, rm_call_moist_air_volume_ip_batch_stats, rm_outs_moist_air_volume_ip_batch_stats},
     {"moist_air_volume_ip_f32", 3, 1, 1, rm_call_moist_air_volume_ip_f32, rm_outs_moist_air_volume_ip_f32},
     {"rel_hum_from_hum_ratio_si", 3, 1, 0, rm_call_rel_hum_from_hum_ratio_si, rm_outs_rel_hum_from_hum_ratio_si},
     {"rel_hum_from_hum_ratio_si_f32", 3, 1, 1, rm_call_rel_hum_from_hum_ratio_si_f32, rm_outs_rel_hum_from_hum_ratio_si_f32},
@@ -5157,8 +5376,10 @@ static const rm_entry rm_table[] = {
     {"t_dew_point_from_vap_pres_ip", 2, 1, 0, rm_call_t_dew_point_from_vap_pres_ip, rm_outs_t_dew_point_from_vap_pres_ip},
     {"t_dew_point_from_vap_pres_ip_f32", 2, 1, 1, rm_call_t_dew_point_from_vap_pres_ip_f32, rm_outs_t_dew_point_from_vap_pres_ip_f32},
     {"t_dry_bulb_from_enthalpy_and_hum_ratio_si", 2, 1, 0, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_si},
+    {"t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch_stats", 2, 5, 0, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch_stats, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch_stats},
     {"t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32", 2, 1, 1, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32},
     {"t_dry_bulb_from_enthalpy_and_hum_ratio_ip", 2, 1, 0, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_ip, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_ip},
+    {"t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch_stats", 2, 5, 0, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch_stats, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch_stats},
     {"t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32", 2, 1, 1, rm_call_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32, rm_outs_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32},
     {"t_dry_bulb_from_moist_air_volume_and_hum_ratio_si", 3, 1, 0, rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si, rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si},
     {"t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32", 3, 1, 1, rm_call_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32, rm_outs_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32},
