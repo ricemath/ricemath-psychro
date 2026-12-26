@@ -238,7 +238,7 @@ package body Ricemath_Psychro.Differentials is
    procedure Group_1
      (Name     : String;
       A, B, P  : Dual;
-      R, W, Sh : in out Dual;
+      R, W : in out Dual;
       Found    : out Boolean)
    is
    begin
@@ -272,7 +272,7 @@ package body Ricemath_Psychro.Differentials is
    procedure Group_2
      (Name     : String;
       A, B, P  : Dual;
-      R, W, Sh : in out Dual;
+      R : in out Dual;
       Found    : out Boolean)
    is
    begin
@@ -304,7 +304,7 @@ package body Ricemath_Psychro.Differentials is
    procedure Group_3
      (Name     : String;
       A, B, P  : Dual;
-      R, W, Sh : in out Dual;
+      R, W : in out Dual;
       Found    : out Boolean)
    is
    begin
@@ -427,12 +427,12 @@ package body Ricemath_Psychro.Differentials is
       Found            : Boolean;
       Gradients        : Matrix;
    begin
-      Group_1 (Name, A, B, P, R, W, Sh, Found);
+      Group_1 (Name, A, B, P, R, W, Found);
       if not Found then
-         Group_2 (Name, A, B, P, R, W, Sh, Found);
+         Group_2 (Name, A, B, P, R, Found);
       end if;
       if not Found then
-         Group_3 (Name, A, B, P, R, W, Sh, Found);
+         Group_3 (Name, A, B, P, R, W, Found);
       end if;
       if not Found then
          Group_4 (Name, A, B, P, R, W, Sh, Found);

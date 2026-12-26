@@ -45,6 +45,8 @@ package body Ricemath_Psychro.Uncertainty is
        elsif Kind = 8
        then "unavailable: jump at formula seam"
        else Interfaces.C.Strings.Value (Kind_Text (Kind)));
+   function Identity (J, K : Positive) return Long_Float
+   is (if J = K then 1.0 else 0.0);
    function Apply
      (Call    : Handler;
       Name    : String;
@@ -164,7 +166,7 @@ package body Ricemath_Psychro.Uncertainty is
                          * Long_Float (S (J))
                          * Long_Float (S (K))
                          * (if Links'Length (1) = 0
-                            then (if J = K then 1.0 else 0.0)
+                            then Identity (J, K)
                             else Long_Float (R ((J - 1) * N + K)));
                   end loop;
                end loop;
