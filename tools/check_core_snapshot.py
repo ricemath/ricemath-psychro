@@ -9,46 +9,60 @@ import hashlib
 import os
 import shutil
 import sys
+from pathlib import Path
 
 DEFAULT = "vendor/generated/num-core"
 
 
-def check(folder):
-    """Return a list of problems (empty when the folder matches SNAPSHOT)."""
-    problems = []
-    snap = os.path.join(folder, "SNAPSHOT")
-    if not os.path.isfile(snap) or os.path.islink(snap):
-        return ["SNAPSHOT: missing"]
+def read_snapshot(snap):
+    """Return {path: sha256} from the file lines of SNAPSHOT."""
     want = {}
     with open(snap, encoding="utf-8") as f:
         for line in f:
             parts = line.rstrip("\n").split(" ", 2)
             if parts[0] == "file" and len(parts) == 3:
-                sha, rel = parts[1].split(" ")[0], parts[2]
-                want[rel] = sha
+                want[parts[2]] = parts[1]
+    return want
+
+
+def scan(folder):
+    """Return (regular files as relative paths, linked entries as problems)."""
+    links = []
     have = set()
     for root, dirs, files in os.walk(folder):
         for name in dirs + files:
             full = os.path.join(root, name)
+            rel = os.path.relpath(full, folder)
             if os.path.islink(full):
-                problems.append(os.path.relpath(full, folder) + ": linked")
-        for name in files:
-            full = os.path.join(root, name)
-            if not os.path.islink(full):
-                have.add(os.path.relpath(full, folder).replace(os.sep, "/"))
+                links.append(rel + ": linked")
+            elif name in files:
+                have.add(rel.replace(os.sep, "/"))
     have.discard("SNAPSHOT")
+    return have, links
+
+
+def compare(folder, want, have):
+    """Return the missing, changed and extra problems."""
+    problems = []
     for rel in sorted(want):
         full = os.path.join(folder, rel)
-        if rel not in have:
-            if not os.path.islink(full):
-                problems.append(rel + ": missing")
-            continue
-        with open(full, "rb") as f:
-            if hashlib.sha256(f.read()).hexdigest() != want[rel]:
-                problems.append(rel + ": changed")
-    for rel in sorted(have - set(want)):
-        problems.append(rel + ": extra")
+        if rel in have:
+            with open(full, "rb") as f:
+                if hashlib.sha256(f.read()).hexdigest() != want[rel]:
+                    problems.append(rel + ": changed")
+        elif not os.path.islink(full):
+            problems.append(rel + ": missing")
+    problems += [rel + ": extra" for rel in sorted(have - set(want))]
     return problems
+
+
+def check(folder):
+    """Return a list of problems (empty when the folder matches SNAPSHOT)."""
+    snap = os.path.join(folder, "SNAPSHOT")
+    if not os.path.isfile(snap) or os.path.islink(snap):
+        return ["SNAPSHOT: missing"]
+    have, links = scan(folder)
+    return links + compare(folder, read_snapshot(snap), have)
 
 
 def report(folder):
@@ -78,7 +92,7 @@ def self_test():
         print("self-test: changed byte not named", file=sys.stderr)
         ok = False
     d = fresh("missing")
-    os.remove(os.path.join(d, "NOTICE"))
+    Path(d, "NOTICE").unlink()
     if check(d) != ["NOTICE: missing"]:
         print("self-test: missing file not named", file=sys.stderr)
         ok = False
@@ -89,7 +103,7 @@ def self_test():
         print("self-test: extra file not named", file=sys.stderr)
         ok = False
     d = fresh("linked")
-    os.remove(os.path.join(d, "NOTICE"))
+    Path(d, "NOTICE").unlink()
     os.symlink("LICENSE-MIT", os.path.join(d, "NOTICE"))
     if not any("NOTICE" in p for p in check(d)):
         print("self-test: linked file not refused", file=sys.stderr)
