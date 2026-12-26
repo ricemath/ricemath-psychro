@@ -89,7 +89,8 @@ async function main() {
   const wasmPath = process.argv[2];
   if (!wasmPath) fail("usage: node tools/wasm-replay/check-types.mjs <path of the .wasm file>");
   const jsText = readFileSync(jsPath, "utf8");
-  const dtsText = readFileSync(dtsPath, "utf8");
+  // Comment blocks (the generated help text) are not part of the declarations.
+  const dtsText = readFileSync(dtsPath, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   for (const line of jsText.split("\n")) {
     if (line.startsWith("export {") || line.startsWith("export default")) fail("unsupported export form: " + line);
   }
