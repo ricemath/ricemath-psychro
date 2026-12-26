@@ -13,20 +13,18 @@ fn job<'a>(text: &'a str, name: &str) -> Result<&'a str, String> {
     let head = format!("\n  {name}:\n");
     let start = text.find(&head).ok_or_else(|| format!("no job {name}"))?;
     let rest = &text[start + 1..];
-    let end = rest[head.len() - 1..]
-        .find("\n  ")
-        .map_or(rest.len(), |_| {
-            rest[head.len() - 1..]
-                .lines()
-                .skip(1)
-                .scan(head.len() - 1, |pos, line| {
-                    let at = *pos;
-                    *pos += line.len() + 1;
-                    Some((at, line))
-                })
-                .find(|(_, l)| l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':'))
-                .map_or(rest.len(), |(at, _)| at + head.len() - 1)
-        });
+    let end = rest[head.len() - 1..].find("\n  ").map_or(rest.len(), |_| {
+        rest[head.len() - 1..]
+            .lines()
+            .skip(1)
+            .scan(head.len() - 1, |pos, line| {
+                let at = *pos;
+                *pos += line.len() + 1;
+                Some((at, line))
+            })
+            .find(|(_, l)| l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':'))
+            .map_or(rest.len(), |(at, _)| at + head.len() - 1)
+    });
     Ok(&rest[..end.min(rest.len())])
 }
 
