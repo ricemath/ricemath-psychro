@@ -178,7 +178,9 @@ fn hi_range_err(in_range: bool, t_name: &'static str, t_ok: bool) -> Result<(), 
 /// # References
 ///
 /// * Method: `docs/methods/comfort.md#heat_index_f`.
-/// * US National Weather Service (n.d.), NWS heat index page; heat-index equation in degF and the fit error of 1.3 degF; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
+/// * US National Weather Service (n.d.), NWS heat index page; heat-index equation in degF and
+///   the fit error of 1.3 degF; known through an unnamed copy of the page (src/comfort.rs does
+///   not name it).
 pub fn heat_index_f(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
     hi_args(t_f, rel_hum, "t_f")?;
     hi_range_err(in_range_f(t_f, rel_hum), "t_f", t_f >= HI_MIN_T_F)?;
@@ -216,7 +218,8 @@ pub fn heat_index_f(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/comfort.md#heat_index_c`.
-/// * Wikipedia contributors (n.d.), Heat index; fitted range and the coefficients for degrees Celsius; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
+/// * Wikipedia contributors (n.d.), Heat index; fitted range and the coefficients for degrees
+///   Celsius; known through an unnamed copy of the page (src/comfort.rs does not name it).
 pub fn heat_index_c(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
     hi_args(t_c, rel_hum, "t_c")?;
     hi_range_err(
@@ -377,7 +380,8 @@ fn wc_range_err(t_f: f64, v_mph: f64, tn: &'static str, vn: &'static str) -> Res
 /// # References
 ///
 /// * Method: `docs/methods/comfort.md#wind_chill_f`.
-/// * US National Weather Service (n.d.), NWS wind chill chart page; wind chill equation; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
+/// * US National Weather Service (n.d.), NWS wind chill chart page; wind chill equation; known
+///   through an unnamed copy of the page (src/comfort.rs does not name it).
 pub fn wind_chill_f(t_f: f64, v_mph: f64) -> Result<f64, Error> {
     wc_args(t_f, v_mph, "t_f", "v_mph")?;
     wc_range_err(t_f, v_mph, "t_f", "v_mph")?;
@@ -447,7 +451,8 @@ pub fn wind_chill_f_or_air(t_f: f64, v_mph: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/comfort.md#wind_chill_c`.
-/// * US National Weather Service (n.d.), NWS wind chill chart page; wind chill equation; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
+/// * US National Weather Service (n.d.), NWS wind chill chart page; wind chill equation; known
+///   through an unnamed copy of the page (src/comfort.rs does not name it).
 pub fn wind_chill_c(t_c: f64, v_kmh: f64) -> Result<f64, Error> {
     wc_args(t_c, v_kmh, "t_c", "v_kmh")?;
     let (t_f, v) = (c_to_f(t_c), v_kmh / MPH_IN_KMH);
@@ -538,8 +543,10 @@ fn humidex_args(t_c: f64, dew_c: f64) -> Result<(), Error> {
 /// # References
 ///
 /// * Method: `docs/methods/comfort.md#humidex`.
-/// * Wikipedia contributors (n.d.), Humidex; humidex equation; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
-/// * Masterton et al. (1979), Title not recorded here; the work is named only by the Wikipedia article Humidex; missing; not read.
+/// * Wikipedia contributors (n.d.), Humidex; humidex equation; known through an unnamed copy of
+///   the page (src/comfort.rs does not name it).
+/// * Masterton and Richardson (1979), Title not recorded here; the work is named only by the
+///   Wikipedia article Humidex; missing; not read.
 pub fn humidex(t_c: f64, dew_point_c: f64) -> Result<f64, Error> {
     humidex_args(t_c, dew_point_c)?;
     Ok(t_c + 0.5555 * (humidex_e(dew_point_c).0 - 10.0))
@@ -602,7 +609,8 @@ pub fn humidex_from_rh(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
 /// # References
 ///
 /// * Method: `docs/methods/comfort.md#humidex_band`.
-/// * Wikipedia contributors (n.d.), Humidex; humidex bands; known through no author (n.d.), The copy of a web page that was read in place of the page itself (src/comfort.rs does not name it).
+/// * Wikipedia contributors (n.d.), Humidex; humidex bands; known through an unnamed copy of
+///   the page (src/comfort.rs does not name it).
 #[must_use]
 pub fn humidex_band(h: f64) -> HumidexBand {
     if h >= 20.0 {

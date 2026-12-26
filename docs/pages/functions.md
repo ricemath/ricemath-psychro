@@ -1277,7 +1277,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [heat_index_c](#heat_index_c), [heat_index_f_or_air](#heat_index_f_or_air).
 
-**Sources:** method `docs/methods/comfort.md#heat_index_f`.
+**Sources:** method `docs/methods/comfort.md#heat_index_f`; US National Weather Service (n.d.), NWS heat index page; heat-index equation in degF and the fit error of 1.3 degF; known through an unnamed copy of the page (src/comfort.rs does not name it).
 
 ### heat_index_c
 
@@ -1301,7 +1301,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [heat_index_f](#heat_index_f), [heat_index_c_or_air](#heat_index_c_or_air).
 
-**Sources:** method `docs/methods/comfort.md#heat_index_c`.
+**Sources:** method `docs/methods/comfort.md#heat_index_c`; Wikipedia contributors (n.d.), Heat index; fitted range and the coefficients for degrees Celsius; known through an unnamed copy of the page (src/comfort.rs does not name it).
 
 ### heat_index_f_or_air
 
@@ -1394,7 +1394,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [wind_chill_c](#wind_chill_c), [wind_chill_f_or_air](#wind_chill_f_or_air).
 
-**Sources:** method `docs/methods/comfort.md#wind_chill_f`.
+**Sources:** method `docs/methods/comfort.md#wind_chill_f`; US National Weather Service (n.d.), NWS wind chill chart page; wind chill equation; known through an unnamed copy of the page (src/comfort.rs does not name it).
 
 ### wind_chill_f_or_air
 
@@ -1441,7 +1441,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [wind_chill_f](#wind_chill_f), [wind_chill_c_or_air](#wind_chill_c_or_air).
 
-**Sources:** method `docs/methods/comfort.md#wind_chill_c`.
+**Sources:** method `docs/methods/comfort.md#wind_chill_c`; US National Weather Service (n.d.), NWS wind chill chart page; wind chill equation; known through an unnamed copy of the page (src/comfort.rs does not name it).
 
 ### wind_chill_c_or_air
 
@@ -1489,7 +1489,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [humidex_from_rh](#humidex_from_rh), [humidex_band](#humidex_band).
 
-**Sources:** method `docs/methods/comfort.md#humidex`.
+**Sources:** method `docs/methods/comfort.md#humidex`; Wikipedia contributors (n.d.), Humidex; humidex equation; known through an unnamed copy of the page (src/comfort.rs does not name it); Masterton and Richardson (1979), Title not recorded here; the work is named only by the Wikipedia article Humidex; missing; not read.
 
 ### humidex_from_rh
 
@@ -1534,7 +1534,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [humidex](#humidex).
 
-**Sources:** method `docs/methods/comfort.md#humidex_band`.
+**Sources:** method `docs/methods/comfort.md#humidex_band`; Wikipedia contributors (n.d.), Humidex; humidex bands; known through an unnamed copy of the page (src/comfort.rs does not name it).
 
 ## Air-conditioning processes
 
