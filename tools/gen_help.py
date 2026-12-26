@@ -54,6 +54,11 @@ def example(name: str, variant: str) -> tuple[dict[str, float], dict[str, float]
     raise SystemExit(message)
 
 
+def unit_name(unit: object) -> str:
+    """Return the unit text; the unit 1 is written as dimensionless."""
+    return "dimensionless" if str(unit) == "1" else str(unit)
+
+
 def span(item: dict) -> str:
     """Return the range of an input as text."""
     bounds = item.get("range")
@@ -72,7 +77,7 @@ def describe(spec: dict) -> dict:
     inputs = []
     for item in variants[first]["inputs"]:
         per = [
-            f"{v.upper()} {next(i for i in vs['inputs'] if i['name'] == item['name'])['unit']}, "
+            f"{v.upper()} {unit_name(next(i for i in vs['inputs'] if i['name'] == item['name'])['unit'])}, "
             f"{span(next(i for i in vs['inputs'] if i['name'] == item['name']))}"
             for v, vs in variants.items()
         ]
@@ -80,7 +85,7 @@ def describe(spec: dict) -> dict:
     outputs = []
     for item in variants[first]["outputs"]:
         per = [
-            f"{v.upper()} {next(o for o in vs['outputs'] if o['name'] == item['name'])['unit']}"
+            f"{v.upper()} {unit_name(next(o for o in vs['outputs'] if o['name'] == item['name'])['unit'])}"
             for v, vs in variants.items()
         ]
         outputs.append((item["name"], item["description"], "; ".join(per)))
@@ -96,6 +101,7 @@ def python_text(name: str, spec: dict) -> str:
     """Return the help text of the Python function."""
     info = describe(spec)
     inputs, result = example(name, info["variant"])
+    inputs = {n: inputs[n] for n, _, _ in info["inputs"]}
     upstream = spec["upstream"]["name"]
     lines = [info["summary"], "", "Inputs:"]
     lines += [f"    {n}: {d} ({u})." for n, d, u in info["inputs"]]
@@ -125,6 +131,7 @@ def js_text(name: str, spec: dict) -> list[str]:
     """Return the lines of the comment block of the JavaScript function."""
     info = describe(spec)
     inputs, result = example(name, info["variant"])
+    inputs = {n: inputs[n] for n, _, _ in info["inputs"]}
     args = ", ".join(f"{k}: {number(v)}" for k, v in inputs.items())
     shown = ", ".join(f"{k}: {number(v)}" for k, v in result.items())
     lines = [f"/** Generated: {info['summary']}", " *", " * Inputs:"]

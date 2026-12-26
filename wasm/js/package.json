@@ -12,7 +12,7 @@
     "webassembly",
     "wasm"
   ],
-  "homepage": "https://github.com/ricemath/ricemath-psychro/blob/HEAD/docs/wasm.md",
+  "homepage": "https://ricemath.com/psychro/wasm.html",
   "bugs": {
     "url": "https://github.com/ricemath/ricemath-psychro/issues"
   },

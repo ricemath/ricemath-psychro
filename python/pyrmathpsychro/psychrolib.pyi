@@ -19,7 +19,7 @@ def CalcPsychrometricsFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: fl
 
     Inputs:
         t_dry_bulb: Dry-bulb temperature (SI degC, -100.0 to 200.0; IP degF, -148.0 to 392.0).
-        rel_hum: Relative humidity, fraction (SI 1, 0.0 to 1.0; IP 1, 0.0 to 1.0).
+        rel_hum: Relative humidity, fraction (SI dimensionless, 0.0 to 1.0; IP dimensionless, 0.0 to 1.0).
         pressure: Total (atmospheric) pressure (SI Pa, no range stated; IP psi, no range stated).
 
     Result:
@@ -29,11 +29,11 @@ def CalcPsychrometricsFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: fl
         vap_pres: Partial pressure of water vapour in moist air (SI Pa; IP psi).
         moist_air_enthalpy: Enthalpy of moist air per mass of dry air (SI J/kg; IP Btu/lb).
         moist_air_volume: Specific volume of moist air per mass of dry air (SI m3/kg; IP ft3/lb).
-        degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio (SI 1; IP 1).
+        degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio (SI dimensionless; IP dimensionless).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.CalcPsychrometricsFromRelHum(60000.0, 0.05, -60.0)
+        >>> psychrolib.CalcPsychrometricsFromRelHum(-60.0, 0.05, 60000.0)
         (5.606181866014698e-07, -60.02998934694205, -80.07819167619856, 0.05408365832317284, -60358.66045890493, 1.0197176241669645, 0.049999143674638)
 
     More: https://ricemath.com/psychro/fn/calc_from_rel_hum.html
@@ -51,15 +51,15 @@ def CalcPsychrometricsFromTDewPoint(t_dry_bulb: float, t_dew_point: float, press
     Result:
         hum_ratio: Humidity ratio, mass of water per mass of dry air (SI kg/kg; IP lb/lb).
         t_wet_bulb: Wet-bulb temperature (SI degC; IP degF).
-        rel_hum: Relative humidity, fraction (SI 1; IP 1).
+        rel_hum: Relative humidity, fraction (SI dimensionless; IP dimensionless).
         vap_pres: Partial pressure of water vapour in moist air (SI Pa; IP psi).
         moist_air_enthalpy: Enthalpy of moist air per mass of dry air (SI J/kg; IP Btu/lb).
         moist_air_volume: Specific volume of moist air per mass of dry air (SI m3/kg; IP ft3/lb).
-        degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio (SI 1; IP 1).
+        degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio (SI dimensionless; IP dimensionless).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.CalcPsychrometricsFromTDewPoint(60000.0, -70.0, -60.0)
+        >>> psychrolib.CalcPsychrometricsFromTDewPoint(-60.0, -70.0, 60000.0)
         (2.713713576726321e-06, -60.023927400098515, 0.24202784061313593, 0.26179502072832356, -60353.51585277977, 1.0197211542953142, 0.24202453337641933)
 
     More: https://ricemath.com/psychro/fn/calc_from_t_dew_point.html
@@ -77,15 +77,15 @@ def CalcPsychrometricsFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressur
     Result:
         hum_ratio: Humidity ratio, mass of water per mass of dry air (SI kg/kg; IP lb/lb).
         t_dew_point: Dew-point temperature (SI degC; IP degF).
-        rel_hum: Relative humidity, fraction (SI 1; IP 1).
+        rel_hum: Relative humidity, fraction (SI dimensionless; IP dimensionless).
         vap_pres: Partial pressure of water vapour in moist air (SI Pa; IP psi).
         moist_air_enthalpy: Enthalpy of moist air per mass of dry air (SI J/kg; IP Btu/lb).
         moist_air_volume: Specific volume of moist air per mass of dry air (SI m3/kg; IP ft3/lb).
-        degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio (SI 1; IP 1).
+        degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio (SI dimensionless; IP dimensionless).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.CalcPsychrometricsFromTWetBulb(60000.0, -60.0, -65.0)
+        >>> psychrolib.CalcPsychrometricsFromTWetBulb(-60.0, -65.0, 60000.0)
         (1e-07, -90.02074356334025, 0.008918732610791614, 0.009647153743955857, -60359.76106, 1.0197168689559661, 0.008918573258876671)
 
     More: https://ricemath.com/psychro/fn/calc_from_t_wet_bulb.html
@@ -101,11 +101,11 @@ def GetDegreeOfSaturation(t_dry_bulb: float, hum_ratio: float, pressure: float, 
         pressure: Total (atmospheric) pressure (SI Pa, no range stated; IP psi, no range stated).
 
     Result:
-        degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio (SI 1; IP 1).
+        degree_of_saturation: Degree of saturation, humidity ratio over saturated humidity ratio (SI dimensionless; IP dimensionless).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetDegreeOfSaturation(1e-05, 60000.0, -60.0)
+        >>> psychrolib.GetDegreeOfSaturation(-60.0, 1e-05, 60000.0)
         0.8918573258876672
 
     More: https://ricemath.com/psychro/fn/degree_of_saturation.html
@@ -124,7 +124,7 @@ def GetDryAirDensity(t_dry_bulb: float, pressure: float, /) -> float:
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetDryAirDensity(60000.0, -60.0)
+        >>> psychrolib.GetDryAirDensity(-60.0, 60000.0)
         0.9806645268207115
 
     More: https://ricemath.com/psychro/fn/dry_air_density.html
@@ -161,7 +161,7 @@ def GetDryAirVolume(t_dry_bulb: float, pressure: float, /) -> float:
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetDryAirVolume(60000.0, -60.0)
+        >>> psychrolib.GetDryAirVolume(-60.0, 60000.0)
         1.019716705
 
     More: https://ricemath.com/psychro/fn/dry_air_volume.html
@@ -192,7 +192,7 @@ def GetHumRatioFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /)
 
     Inputs:
         t_dry_bulb: Dry-bulb temperature (SI degC, -100.0 to 200.0; IP degF, -148.0 to 392.0).
-        rel_hum: Relative humidity, fraction (SI 1, 0.0 to 1.0; IP 1, 0.0 to 1.0).
+        rel_hum: Relative humidity, fraction (SI dimensionless, 0.0 to 1.0; IP dimensionless, 0.0 to 1.0).
         pressure: Total (atmospheric) pressure (SI Pa, no range stated; IP psi, no range stated).
 
     Result:
@@ -200,7 +200,7 @@ def GetHumRatioFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /)
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetHumRatioFromRelHum(60000.0, 0.05, -60.0)
+        >>> psychrolib.GetHumRatioFromRelHum(-60.0, 0.05, 60000.0)
         5.606181866014698e-07
 
     More: https://ricemath.com/psychro/fn/hum_ratio_from_rel_hum.html
@@ -237,7 +237,7 @@ def GetHumRatioFromTDewPoint(t_dew_point: float, pressure: float, /) -> float:
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetHumRatioFromTDewPoint(60000.0, -70.0)
+        >>> psychrolib.GetHumRatioFromTDewPoint(-70.0, 60000.0)
         2.713713576726321e-06
 
     More: https://ricemath.com/psychro/fn/hum_ratio_from_t_dew_point.html
@@ -257,7 +257,7 @@ def GetHumRatioFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: floa
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetHumRatioFromTWetBulb(60000.0, -60.0, -65.0)
+        >>> psychrolib.GetHumRatioFromTWetBulb(-60.0, -65.0, 60000.0)
         1e-07
 
     More: https://ricemath.com/psychro/fn/hum_ratio_from_t_wet_bulb.html
@@ -276,7 +276,7 @@ def GetHumRatioFromVapPres(vap_pres: float, pressure: float, /) -> float:
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetHumRatioFromVapPres(60000.0, 5.0)
+        >>> psychrolib.GetHumRatioFromVapPres(5.0, 60000.0)
         5.1833069422451874e-05
 
     More: https://ricemath.com/psychro/fn/hum_ratio_from_vap_pres.html
@@ -296,7 +296,7 @@ def GetMoistAirDensity(t_dry_bulb: float, hum_ratio: float, pressure: float, /) 
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetMoistAirDensity(1e-05, 60000.0, -60.0)
+        >>> psychrolib.GetMoistAirDensity(-60.0, 1e-05, 60000.0)
         0.9806585658687756
 
     More: https://ricemath.com/psychro/fn/moist_air_density.html
@@ -315,7 +315,7 @@ def GetMoistAirEnthalpy(t_dry_bulb: float, hum_ratio: float, /) -> float:
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetMoistAirEnthalpy(1e-05, -60.0)
+        >>> psychrolib.GetMoistAirEnthalpy(-60.0, 1e-05)
         -60336.106
 
     More: https://ricemath.com/psychro/fn/moist_air_enthalpy.html
@@ -335,7 +335,7 @@ def GetMoistAirVolume(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetMoistAirVolume(1e-05, 60000.0, -60.0)
+        >>> psychrolib.GetMoistAirVolume(-60.0, 1e-05, 60000.0)
         1.0197331005966186
 
     More: https://ricemath.com/psychro/fn/moist_air_volume.html
@@ -351,11 +351,11 @@ def GetRelHumFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: float, 
         pressure: Total (atmospheric) pressure (SI Pa, no range stated; IP psi, no range stated).
 
     Result:
-        rel_hum: Relative humidity, fraction (SI 1; IP 1).
+        rel_hum: Relative humidity, fraction (SI dimensionless; IP dimensionless).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetRelHumFromHumRatio(1e-05, 60000.0, -60.0)
+        >>> psychrolib.GetRelHumFromHumRatio(-60.0, 1e-05, 60000.0)
         0.8918590646416624
 
     More: https://ricemath.com/psychro/fn/rel_hum_from_hum_ratio.html
@@ -370,11 +370,11 @@ def GetRelHumFromTDewPoint(t_dry_bulb: float, t_dew_point: float, /) -> float:
         t_dew_point: Dew-point temperature (SI degC, -100.0 to 200.0; IP degF, -148.0 to 392.0).
 
     Result:
-        rel_hum: Relative humidity, fraction (SI 1; IP 1).
+        rel_hum: Relative humidity, fraction (SI dimensionless; IP dimensionless).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetRelHumFromTDewPoint(-70.0, -60.0)
+        >>> psychrolib.GetRelHumFromTDewPoint(-60.0, -70.0)
         0.24202784061313593
 
     More: https://ricemath.com/psychro/fn/rel_hum_from_t_dew_point.html
@@ -390,11 +390,11 @@ def GetRelHumFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: float,
         pressure: Total (atmospheric) pressure (SI Pa, no range stated; IP psi, no range stated).
 
     Result:
-        rel_hum: Relative humidity, fraction (SI 1; IP 1).
+        rel_hum: Relative humidity, fraction (SI dimensionless; IP dimensionless).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetRelHumFromTWetBulb(60000.0, -60.0, -65.0)
+        >>> psychrolib.GetRelHumFromTWetBulb(-60.0, -65.0, 60000.0)
         0.008918732610791614
 
     More: https://ricemath.com/psychro/fn/rel_hum_from_t_wet_bulb.html
@@ -409,7 +409,7 @@ def GetRelHumFromVapPres(t_dry_bulb: float, vap_pres: float, /) -> float:
         vap_pres: Partial pressure of water vapour in moist air (SI Pa, 0.0 to inf; IP psi, 0.0 to inf).
 
     Result:
-        rel_hum: Relative humidity, fraction (SI 1; IP 1).
+        rel_hum: Relative humidity, fraction (SI dimensionless; IP dimensionless).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
@@ -432,7 +432,7 @@ def GetSatAirEnthalpy(t_dry_bulb: float, pressure: float, /) -> float:
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetSatAirEnthalpy(60000.0, -60.0)
+        >>> psychrolib.GetSatAirEnthalpy(-60.0, 60000.0)
         -60333.20871925762
 
     More: https://ricemath.com/psychro/fn/sat_air_enthalpy.html
@@ -451,7 +451,7 @@ def GetSatHumRatio(t_dry_bulb: float, pressure: float, /) -> float:
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetSatHumRatio(60000.0, -60.0)
+        >>> psychrolib.GetSatHumRatio(-60.0, 60000.0)
         1.1212555763946866e-05
 
     More: https://ricemath.com/psychro/fn/sat_hum_ratio.html
@@ -489,7 +489,7 @@ def GetSeaLevelPressure(station_pressure: float, altitude: float, t_dry_bulb: fl
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetSeaLevelPressure(-500.0, 90000.0, -60.0)
+        >>> psychrolib.GetSeaLevelPressure(90000.0, -500.0, -60.0)
         83017.61567193868
 
     More: https://ricemath.com/psychro/fn/sea_level_pressure.html
@@ -563,7 +563,7 @@ def GetStationPressure(sea_level_pressure: float, altitude: float, t_dry_bulb: f
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetStationPressure(-500.0, 90000.0, -60.0)
+        >>> psychrolib.GetStationPressure(90000.0, -500.0, -60.0)
         97569.65355411831
 
     More: https://ricemath.com/psychro/fn/station_pressure.html
@@ -601,7 +601,7 @@ def GetTDewPointFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: floa
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetTDewPointFromHumRatio(1e-05, 60000.0, -60.0)
+        >>> psychrolib.GetTDewPointFromHumRatio(-60.0, 1e-05, 60000.0)
         -60.842769201151484
 
     More: https://ricemath.com/psychro/fn/t_dew_point_from_hum_ratio.html
@@ -613,14 +613,14 @@ def GetTDewPointFromRelHum(t_dry_bulb: float, rel_hum: float, /) -> float:
 
     Inputs:
         t_dry_bulb: Dry-bulb temperature (SI degC, -100.0 to 200.0; IP degF, -148.0 to 392.0).
-        rel_hum: Relative humidity, fraction (SI 1, 0.0 to 1.0; IP 1, 0.0 to 1.0).
+        rel_hum: Relative humidity, fraction (SI dimensionless, 0.0 to 1.0; IP dimensionless, 0.0 to 1.0).
 
     Result:
         t_dew_point: Dew-point temperature (SI degC; IP degF).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetTDewPointFromRelHum(0.05, -60.0)
+        >>> psychrolib.GetTDewPointFromRelHum(-60.0, 0.05)
         -80.07819167619856
 
     More: https://ricemath.com/psychro/fn/t_dew_point_from_rel_hum.html
@@ -640,7 +640,7 @@ def GetTDewPointFromTWetBulb(t_dry_bulb: float, t_wet_bulb: float, pressure: flo
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetTDewPointFromTWetBulb(60000.0, -60.0, -65.0)
+        >>> psychrolib.GetTDewPointFromTWetBulb(-60.0, -65.0, 60000.0)
         -90.02074356334025
 
     More: https://ricemath.com/psychro/fn/t_dew_point_from_t_wet_bulb.html
@@ -698,7 +698,7 @@ def GetTDryBulbFromMoistAirVolumeAndHumRatio(volume: float, hum_ratio: float, pr
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetTDryBulbFromMoistAirVolumeAndHumRatio(1e-05, 60000.0, 0.8)
+        >>> psychrolib.GetTDryBulbFromMoistAirVolumeAndHumRatio(0.8, 1e-05, 60000.0)
         -105.92977355032086
 
     More: https://ricemath.com/psychro/fn/t_dry_bulb_from_moist_air_volume_and_hum_ratio.html
@@ -772,7 +772,7 @@ def GetTWetBulbFromHumRatio(t_dry_bulb: float, hum_ratio: float, pressure: float
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetTWetBulbFromHumRatio(1e-05, 60000.0, -60.0)
+        >>> psychrolib.GetTWetBulbFromHumRatio(-60.0, 1e-05, 60000.0)
         -60.003413724740746
 
     More: https://ricemath.com/psychro/fn/t_wet_bulb_from_hum_ratio.html
@@ -784,7 +784,7 @@ def GetTWetBulbFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /)
 
     Inputs:
         t_dry_bulb: Dry-bulb temperature (SI degC, -100.0 to 200.0; IP degF, -148.0 to 392.0).
-        rel_hum: Relative humidity, fraction (SI 1, 0.0 to 1.0; IP 1, 0.0 to 1.0).
+        rel_hum: Relative humidity, fraction (SI dimensionless, 0.0 to 1.0; IP dimensionless, 0.0 to 1.0).
         pressure: Total (atmospheric) pressure (SI Pa, no range stated; IP psi, no range stated).
 
     Result:
@@ -792,7 +792,7 @@ def GetTWetBulbFromRelHum(t_dry_bulb: float, rel_hum: float, pressure: float, /)
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetTWetBulbFromRelHum(60000.0, 0.05, -60.0)
+        >>> psychrolib.GetTWetBulbFromRelHum(-60.0, 0.05, 60000.0)
         -60.02998934694205
 
     More: https://ricemath.com/psychro/fn/t_wet_bulb_from_rel_hum.html
@@ -812,7 +812,7 @@ def GetTWetBulbFromTDewPoint(t_dry_bulb: float, t_dew_point: float, pressure: fl
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetTWetBulbFromTDewPoint(60000.0, -70.0, -60.0)
+        >>> psychrolib.GetTWetBulbFromTDewPoint(-60.0, -70.0, 60000.0)
         -60.023927400098515
 
     More: https://ricemath.com/psychro/fn/t_wet_bulb_from_t_dew_point.html
@@ -843,14 +843,14 @@ def GetVapPresFromRelHum(t_dry_bulb: float, rel_hum: float, /) -> float:
 
     Inputs:
         t_dry_bulb: Dry-bulb temperature (SI degC, -100.0 to 200.0; IP degF, -148.0 to 392.0).
-        rel_hum: Relative humidity, fraction (SI 1, 0.0 to 1.0; IP 1, 0.0 to 1.0).
+        rel_hum: Relative humidity, fraction (SI dimensionless, 0.0 to 1.0; IP dimensionless, 0.0 to 1.0).
 
     Result:
         vap_pres: Partial pressure of water vapour in moist air (SI Pa; IP psi).
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetVapPresFromRelHum(0.05, -60.0)
+        >>> psychrolib.GetVapPresFromRelHum(-60.0, 0.05)
         0.05408365832317284
 
     More: https://ricemath.com/psychro/fn/vap_pres_from_rel_hum.html
@@ -888,7 +888,7 @@ def GetVaporPressureDeficit(t_dry_bulb: float, hum_ratio: float, pressure: float
 
     Example:
         >>> psychrolib.SetUnitSystem(psychrolib.SI)
-        >>> psychrolib.GetVaporPressureDeficit(1e-05, 60000.0, -60.0)
+        >>> psychrolib.GetVaporPressureDeficit(-60.0, 1e-05, 60000.0)
         0.11697314797337298
 
     More: https://ricemath.com/psychro/fn/vapor_pressure_deficit.html

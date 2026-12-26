@@ -29,8 +29,8 @@ classifiers = [
 numpy = ["numpy>=1.26"]
 
 [project.urls]
-Homepage = "https://github.com/ricemath/ricemath-psychro"
-Documentation = "https://github.com/ricemath/ricemath-psychro/blob/main/docs/python.md"
+Homepage = "https://ricemath.com/psychro/"
+Documentation = "https://ricemath.com/psychro/python.html"
 Repository = "https://github.com/ricemath/ricemath-psychro"
 Issues = "https://github.com/ricemath/ricemath-psychro/issues"
 Install = "https://github.com/ricemath/ricemath-psychro/blob/main/docs/python-install.md"
