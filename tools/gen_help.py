@@ -32,7 +32,7 @@ PY_STUB = ROOT / "python/pyrmathpsychro/psychrolib.pyi"
 DTS = Path(os.environ.get("GEN_HELP_DTS", ROOT / "wasm/js/psychro.d.ts"))
 
 
-def number(value: float | int) -> str:
+def number(value: float) -> str:
     """Return a number as the shortest text that reads back to the same value."""
     return repr(float(value))
 
