@@ -53,7 +53,11 @@ fn errors_name_the_argument_and_null_is_refused() {
     // Given bad input, when called, then the code is the one of the neighbours.
     let (code, _) = call(25.0, 0, 50.0, 101_325.0);
     assert_eq!(code & 255, 1);
-    assert_eq!(code >> 8, 2, "position of rel_hum is the 3rd argument of the core call");
+    assert_eq!(
+        code >> 8,
+        2,
+        "position of rel_hum is the 3rd argument of the core call"
+    );
     let (code, _) = call(f64::NAN, 0, 0.5, 101_325.0);
     assert_ne!(code, 0);
     let (code, _) = call(25.0, 9, 0.5, 101_325.0);
