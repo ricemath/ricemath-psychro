@@ -14,6 +14,7 @@
 3. Allowed licences for code you read or port from: MIT, BSD, Apache-2.0, Boost, ISC, public
    domain. Dependencies of the library: none (a dependency needs the owner's approval).
 4. Code and comments name no build box and no development branch.
+5. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 
 ## 2. Fixture rule
 
@@ -59,6 +60,8 @@
 9. The core crate keeps `forbid(unsafe_code)` in the default build; only the opt-in feature `simd` compiles `src/simd/`, each unsafe block with `// SAFETY:`.
 10. The Perl dist `perl/` (Math::RiceMath::Psychro) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
 11. The Ada crate `ada/` (`ricemath_psychro`, Ada 2022, generic over `Real`) ports the public API; Ada rows edit only `ada/` (the gate step and this item belong to row ADA-1; the document row also `docs/ada.md` and `README.md`), keep the Ada steps of `tools/gate.sh` green, return errors as values (never exceptions), and write a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason")` (or `pragma Warnings (Off, ...; reason)`) with a one-line reason.
+
+17. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`, or a line in `docs/missing-citations.txt` (never a new name in `first-gaps.txt`). `python3 -I tools/bibliography.py --check` runs in `tools/gate.sh`; `--write` makes the generated files (`works.bib`, `docs/pages/bibliography.md`, the `# References` part of each rustdoc, the Sources lines of `docs/pages/functions.md` and one README line). The form is in `docs/bibliography/README.md`.
 
 12. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `PSYCHRO`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 

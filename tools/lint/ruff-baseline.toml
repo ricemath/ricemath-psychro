@@ -4,3 +4,5 @@ extend = "ruff.toml"
 "tools/check_notebook.py" = ["E402"]
 "tools/build_oxt.py" = ["E501", "EM101", "TRY003"]
 "tools/gen_libreoffice.py" = ["E501"]
+"tools/bibliography.py" = ["ANN001", "ANN201", "ARG001", "C901", "E501", "FURB167", "FURB188", "PERF401", "PLC0207", "PLR0912", "PLR0915", "Q003", "RUF005"]
+"tests/bibliography/test_bibliography.py" = ["E501", "PT009", "S603"]

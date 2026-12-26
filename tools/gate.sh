@@ -62,6 +62,10 @@ cargo run --offline $J --quiet -p docsgen -- check-wording
 step "function docs: Usage, Examples, See also (and Errors) on every public function"
 python3 -I tools/lint/check_fn_docs.py
 
+step "sources and methods of the public functions (tests first, then the check)"
+python3 -I -m unittest discover -s tests/bibliography
+python3 -I tools/bibliography.py --check
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
