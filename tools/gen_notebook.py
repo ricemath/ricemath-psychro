@@ -62,19 +62,29 @@ def run_code(code: str, namespace: dict) -> tuple[str, str | None]:
     tree = ast.parse(runnable(code))
     last = None
     if tree.body and isinstance(tree.body[-1], ast.Expr):
-        last_stmt = tree.body.pop()
-        if isinstance(last_stmt, ast.Expr):
-            last = ast.Expression(last_stmt.value)
+        last = tree.body.pop()
+    shown: list[object] = []
+    old_hook = sys.displayhook
+    sys.displayhook = lambda value: shown.append(value) if value is not None else None
     out = io.StringIO()
-    value = None
-    with contextlib.redirect_stdout(out):
-        # The notebook is code by design: its cells run here, in one namespace.
-        exec(compile(tree, "<cell>", "exec"), namespace)
-        if last is not None:
-            result = eval(compile(last, "<cell>", "eval"), namespace)
-            if result is not None:
-                value = repr(result)
+    try:
+        with contextlib.redirect_stdout(out):
+            # The interpreter runs each part in the one namespace; errors are re-raised.
+            runner = _CellRunner(locals=namespace)
+            runner.runcode(compile(ast.Module(body=tree.body, type_ignores=[]), "<cell>", "exec"))
+            if last is not None:
+                runner.runcode(compile(ast.Interactive(body=[last]), "<cell>", "single"))
+    finally:
+        sys.displayhook = old_hook
+    value = repr(shown[0]) if shown else None
     return out.getvalue(), value
+
+
+class _CellRunner(code.InteractiveInterpreter):
+    """Interpreter that re-raises cell errors instead of printing them."""
+
+    def showtraceback(self, *args: object, **kwargs: object) -> None:
+        raise
 
 
 def run_cells(cells: list[tuple[str, str]]) -> list[tuple[str, str | None]]:

@@ -2,4 +2,3 @@ extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
 "tools/check_notebook.py" = ["E402"]
-"tools/gen_notebook.py" = ["S102", "S307"]
