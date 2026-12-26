@@ -80,7 +80,7 @@ and named outputs. No global unit setting is needed.
 - `call_array`(name, variant, inputs) and `call32_array` (the same arguments): the same over
   NumPy arrays, a pandas Series or lists. They return the value arrays and the status array.
   They need NumPy: `pip install pyrmathpsychro[numpy]`.
-  Statistics: `call_array` and `call_batch` (binary64) take `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=...`, `first_row=` and `values=False` (statistics only, no result array). With one of them the call also returns a `BulkStatistics` object with `merge`; with none the return value is the same as before. The library calculates the statistics, not a Python loop. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges. See the [bulk data guide](guide/guide/bulk-data.md).
+  Statistics: `call_array` and `call_batch` (binary64) take `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=...`, `first_row=` and `values=False` (statistics only, no result array). With one of them the call also returns a `BulkStatistics` object with `merge`; with none the return value is the same as before. The library calculates the statistics, not a Python loop. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges. See the [bulk data guide](guide/bulk-data.md).
 - `batch_kernel`(): the name of the kernel that evaluates the batch lanes.
 - `__version__`: version reported by the loaded native library.
 
