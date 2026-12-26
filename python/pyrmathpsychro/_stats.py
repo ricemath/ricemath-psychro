@@ -97,7 +97,7 @@ class Histogram(NamedTuple):
     high: float
     counts: tuple[int, ...]
     below: int
-    above: int  # noqa: V107
+    above: int
 
 
 def _summary(s: _Summary) -> Summary:
@@ -119,9 +119,9 @@ class BulkStatistics:
         group_count: int | None = None,
     ) -> None:
         """Make empty statistics for the parts that are asked for."""
-        self._raw = _Stats()
+        self.raw = _Stats()
         status = LIB.rm_psychro_stats_init(
-            ctypes.byref(self._raw), ctypes.sizeof(_Stats)
+            ctypes.byref(self.raw), ctypes.sizeof(_Stats)
         )
         if status:
             message = f"statistics structure refused, status {status}"
@@ -134,9 +134,9 @@ class BulkStatistics:
                 message = f"at most {MAX_LIMITS} limits"
                 raise ValueError(message)
             flags |= LIMITS
-            self._raw.n_limits = len(limits)
+            self.raw.n_limits = len(limits)
             for k, limit in enumerate(limits):
-                self._raw.limit[k] = limit
+                self.raw.limit[k] = limit
         if histogram is not None:
             low, high, bins = histogram
             if not 0 < bins <= MAX_BINS:
@@ -144,12 +144,12 @@ class BulkStatistics:
                 raise ValueError(message)
             flags |= HISTOGRAM
             self._counts = (_U64 * bins)()
-            self._raw.bins, self._raw.low, self._raw.high = (
+            self.raw.bins, self.raw.low, self.raw.high = (
                 bins,
                 low,
                 high,
             )
-            self._raw.counts = self._counts  # noqa: V107
+            self.raw.counts = self._counts
         if groups is not None:
             ids = (ctypes.c_uint32 * len(groups))(*groups)
             n = (
@@ -167,21 +167,21 @@ class BulkStatistics:
             LIB.rm_psychro_stats_init(ctypes.byref(fresh), ctypes.sizeof(_Stats))
             for k in range(n):
                 self._groups[k] = fresh.summary
-            self._raw.n_groups = n  # noqa: V107
-            self._raw.group_ids = ids  # noqa: V107
-            self._raw.n_group_ids = len(ids)  # noqa: V107
-            self._raw.groups = self._groups  # noqa: V107
-        self._raw.flags = flags
+            self.raw.n_groups = n
+            self.raw.group_ids = ids
+            self.raw.n_group_ids = len(ids)
+            self.raw.groups = self._groups
+        self.raw.flags = flags
 
     @property
     def summary(self) -> Summary | None:
         """The summary of all rows, or None when it was not asked for."""
-        return _summary(self._raw.summary) if self._raw.flags & SUMMARY else None
+        return _summary(self.raw.summary) if self.raw.flags & SUMMARY else None
 
     @property
     def limits(self) -> list[Limit]:
         """Good results below and at or above each limit."""
-        r = self._raw
+        r = self.raw
         return [
             Limit(r.limit[k], r.below[k], r.at_or_above[k]) for k in range(r.n_limits)
         ]
@@ -189,7 +189,7 @@ class BulkStatistics:
     @property
     def histogram(self) -> Histogram | None:
         """The histogram, or None when it was not asked for."""
-        r = self._raw
+        r = self.raw
         if self._counts is None:
             return None
         return Histogram(
@@ -204,7 +204,7 @@ class BulkStatistics:
     def merge(self, other: BulkStatistics) -> BulkStatistics:
         """Add the statistics of another part (same options); returns self."""
         status = LIB.rm_psychro_stats_merge(
-            ctypes.byref(self._raw), ctypes.byref(other._raw)
+            ctypes.byref(self.raw), ctypes.byref(other.raw)
         )
         if status:
             message = f"the statistics do not have the same options (status {status})"
@@ -261,7 +261,7 @@ def run(
     if out is not None:
         values = (ctypes.c_double * count)()
         status = (ctypes.c_int32 * count)()
-    code = fn(count, *cols, values, status, first_row, ctypes.byref(stats._raw))
+    code = fn(count, *cols, values, status, first_row, ctypes.byref(stats.raw))
     if code:
         message = f"batch call with statistics failed with status {code}"
         raise ValueError(message)

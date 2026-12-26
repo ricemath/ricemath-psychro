@@ -229,7 +229,8 @@ def funcs_file(funcs: list[str]) -> list[str]:
 STATS_TYPES = [
     "/* Statistics of a batch call. Set size with rm_psychro_stats_init (it is the first field,",
     " * so that the structure can grow). Parts asked for in flags: 1 summary, 2 limits (at most 8),",
-    " * 4 histogram (at most 256 bins, caller array counts), 8 groups (at most 64, caller array",
+    " * 4 histogram (at most 256 bins, caller array counts), "
+    "8 groups (at most 64, caller array",
     " * groups and the group number of each row in group_ids). state_ is private. */",
     "typedef struct RmSummary {",
     "    uint64_t count; uint64_t failed; double mean; double std_dev;",

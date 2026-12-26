@@ -23,8 +23,9 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 
-# 4 helpers, 172 plain functions, 24 batches, 12 batches with statistics, 2 statistics helpers, 344 optional uncertainty functions and 44
-# comfort and process functions and 14 comfort and process functions with an uncertainty.
+# 4 helpers, 172 plain functions, 24 batches, 12 batches with statistics, 2 statistics helpers,
+# 344 optional uncertainty functions and 44 comfort and process functions and 14 comfort and
+# process functions with an uncertainty.
 EXPECTED = 616
 HEADER_DECL = re.compile(r"^(?:int32_t |const char \*)(rm_psychro_\w+)\(", re.MULTILINE)
 AR_MAGIC = b"!<arch>\n"
