@@ -97,13 +97,10 @@ def _state(name: str, *args: float) -> tuple[float, ...]:
     return tuple(value for key, value in _outputs(name, *args).items() if key not in supplied)
 '''
 
-FOOT = '''_DOC_ATTR = "__doc__"
-
-
-def _attach_help() -> None:
+FOOT = '''def _attach_help() -> None:
     """Give each function the help text of the generated table (tools/gen_help.py)."""
     for name, text in HELP.items():
-        setattr(globals()[name], _DOC_ATTR, text)
+        globals()[name].__doc__ = text
 
 
 _attach_help()
