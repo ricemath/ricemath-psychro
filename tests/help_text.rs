@@ -1,6 +1,6 @@
 //! Help text of the public functions: the generator is current, each Python function and each
 //! export of the JavaScript types has text with a unit and an example, and a hand change of a
-//! generated part is caught by the check mode of tools/gen_help.py.
+//! generated part is caught by the check mode of `tools/gen_help.py`.
 
 use std::fs;
 use std::path::PathBuf;
