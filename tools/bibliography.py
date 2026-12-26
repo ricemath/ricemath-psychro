@@ -281,6 +281,12 @@ def counts(root: Path):
     return names, done, [n for n in names if n not in done]
 
 
+def tick(text: str) -> str:
+    """Put backticks round code-like words (clippy doc_markdown): PsychroLib, paths, CamelCase names."""
+    return re.sub(r"(?<![`\w/])(PsychroLib|[\w.]+(?:/[\w.]+)+|[A-Z][a-z]+(?:[A-Z][a-z0-9]+)+)(?![`\w/])",
+                  lambda m: f"`{m.group(1)}`", text)
+
+
 def references_block(name: str, e: dict, works: dict, indent: str) -> list:
     """Return the `# References` rustdoc lines of a function."""
     out = [f"{indent}/// # References", f"{indent}///"]
@@ -289,7 +295,7 @@ def references_block(name: str, e: dict, works: dict, indent: str) -> list:
     if "method" in e:
         out.append(f"{indent}/// * Method: `{e['method']}`.")
     for r in e.get("refs", []):
-        out += textwrap.wrap(f"* {ref_line(r, works)}.", 96 - len(indent), initial_indent=f"{indent}/// ",
+        out += textwrap.wrap(tick(f"* {ref_line(r, works)}."), 96 - len(indent), initial_indent=f"{indent}/// ",
                              subsequent_indent=f"{indent}///   ", break_on_hyphens=False,
                              break_long_words=False)
     return out
