@@ -10,7 +10,7 @@ The C library is `ricemath-psychro-capi` (folder `capi/`). It has every function
 
 The library is in this repository only. It is in no package registry. Build it from a checkout.
 
-- Needs: a Rust toolchain, version 1.85 or later, and a C compiler. The gate builds and tests it on Linux.
+- Needs: a Rust toolchain, version 1.85 or later, and a C compiler. It is built and tested on Linux.
 - The library has no dependencies.
 
 ```sh
