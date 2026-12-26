@@ -46,7 +46,8 @@ def cite_text(c: dict) -> str:
     if c.get("doi"):
         parts.append("doi " + c["doi"])
     text = ", ".join(parts)
-    # The reader and the date of a reading stay in the spec files and PROVENANCE.md, not in the header.
+    # The reader and the date of a reading stay in the spec files and PROVENANCE.md,
+    # not in the header.
     if c["read"] != "direct":
         text += f" (as given in {c.get('via', '')})"
     if c.get("note"):
