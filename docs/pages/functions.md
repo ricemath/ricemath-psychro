@@ -139,6 +139,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_kelvin_from_t_celsius_u` (or `t_kelvin_from_t_celsius_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#t_kelvin_from_t_celsius`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTKelvinFromTCelsius and its docstring; read directly.
+
 ### t_celsius_from_t_kelvin
 
 **In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
@@ -160,6 +162,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It undoes [t_kelvin_from_t_celsius](#t_kelvin_from_t_celsius). Use it to show a kelvin value, for example from a gas-law step, in degrees Celsius. The air functions, such as [sat_vap_pres](#sat_vap_pres), take degrees Celsius.
 
 **With an uncertainty:** `t_celsius_from_t_kelvin_u` (or `t_celsius_from_t_kelvin_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
+
+**Sources:** method `docs/methods/si-ip.md#t_celsius_from_t_kelvin`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTCelsiusFromTKelvin and its docstring; read directly.
 
 ### t_rankine_from_t_fahrenheit
 
@@ -184,6 +188,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_rankine_from_t_fahrenheit_u` (or `t_rankine_from_t_fahrenheit_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#t_rankine_from_t_fahrenheit`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTRankineFromTFahrenheit and its docstring; read directly.
+
 ### t_fahrenheit_from_t_rankine
 
 **In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
@@ -207,6 +213,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_fahrenheit_from_t_rankine_u` (or `t_fahrenheit_from_t_rankine_propagate` for correlated inputs). Limits: no finite input limits for this conversion; nominal inputs must be finite. Corners: none. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#t_fahrenheit_from_t_rankine`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTFahrenheitFromTRankine and its docstring; read directly.
 
 ## Saturation and vapour pressure
 
@@ -233,6 +240,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `sat_vap_pres_u` (or `sat_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
+**Sources:** method `docs/methods/si-ip.md#sat_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring; read directly; Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib repository at the same commit); read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read. (See also: further reading only)
+
 ### vap_pres_from_rel_hum
 
 **In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
@@ -256,6 +265,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It calls the saturation step of [sat_vap_pres](#sat_vap_pres). Reverse it with [rel_hum_from_vap_pres](#rel_hum_from_vap_pres). To get the dew point from the result, call [t_dew_point_from_vap_pres](#t_dew_point_from_vap_pres). To get a mass of water, call [hum_ratio_from_vap_pres](#hum_ratio_from_vap_pres).
 
 **With an uncertainty:** `vap_pres_from_rel_hum_u` (or `vap_pres_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
+**Sources:** method `docs/methods/si-ip.md#vap_pres_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromRelHum and its docstring; read directly.
 
 ### rel_hum_from_vap_pres
 
@@ -281,6 +292,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `rel_hum_from_vap_pres_u` (or `rel_hum_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
+**Sources:** method `docs/methods/si-ip.md#rel_hum_from_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromVapPres and its docstring; read directly.
+
 ### vap_pres_from_t_dew_point
 
 **In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
@@ -303,6 +316,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It reuses the formula of [sat_vap_pres](#sat_vap_pres) at the dew point. The reverse step is [t_dew_point_from_vap_pres](#t_dew_point_from_vap_pres). To get a humidity ratio at once, call [hum_ratio_from_t_dew_point](#hum_ratio_from_t_dew_point).
 
 **With an uncertainty:** `vap_pres_from_t_dew_point_u` (or `vap_pres_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
+**Sources:** method `docs/methods/si-ip.md#vap_pres_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromTDewPoint and its docstring; read directly.
 
 ### vap_pres_from_hum_ratio
 
@@ -327,6 +342,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It is the reverse of [hum_ratio_from_vap_pres](#hum_ratio_from_vap_pres). The result feeds [rel_hum_from_vap_pres](#rel_hum_from_vap_pres) and [t_dew_point_from_vap_pres](#t_dew_point_from_vap_pres).
 
 **With an uncertainty:** `vap_pres_from_hum_ratio_u` (or `vap_pres_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
+**Sources:** method `docs/methods/si-ip.md#vap_pres_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVapPresFromHumRatio and its docstring; read directly.
 
 ### vapor_pressure_deficit
 
@@ -353,6 +370,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `vapor_pressure_deficit_u` (or `vapor_pressure_deficit_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
+**Sources:** method `docs/methods/si-ip.md#vapor_pressure_deficit`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its docstring; read directly; Oke, T. R. (1987), Boundary Layer Climates; missing; not read. (See also: further reading only)
 
 ## Humidity conversions
 
@@ -381,6 +399,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `hum_ratio_from_vap_pres_u` (or `hum_ratio_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromVapPres and its docstring; read directly.
+
 ### hum_ratio_from_rel_hum
 
 **In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
@@ -407,6 +427,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `hum_ratio_from_rel_hum_u` (or `hum_ratio_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromRelHum and its docstring; read directly.
+
 ### rel_hum_from_hum_ratio
 
 **In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
@@ -432,6 +454,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `rel_hum_from_hum_ratio_u` (or `rel_hum_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
+**Sources:** method `docs/methods/si-ip.md#rel_hum_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromHumRatio and its docstring; read directly.
+
 ### hum_ratio_from_t_dew_point
 
 **In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
@@ -456,6 +480,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It chains [vap_pres_from_t_dew_point](#vap_pres_from_t_dew_point) and [hum_ratio_from_vap_pres](#hum_ratio_from_vap_pres). The reverse is [t_dew_point_from_hum_ratio](#t_dew_point_from_hum_ratio).
 
 **With an uncertainty:** `hum_ratio_from_t_dew_point_u` (or `hum_ratio_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTDewPoint and its docstring; read directly.
 
 ### hum_ratio_from_t_wet_bulb
 
@@ -483,6 +509,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `hum_ratio_from_t_wet_bulb_u` (or `hum_ratio_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromTWetBulb and its docstring; read directly.
+
 ### specific_hum_from_hum_ratio
 
 **In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
@@ -506,6 +534,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `specific_hum_from_hum_ratio_u` (or `specific_hum_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#specific_hum_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSpecificHumFromHumRatio and its docstring; read directly.
+
 ### hum_ratio_from_specific_hum
 
 **In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
@@ -528,6 +558,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It is the reverse of [specific_hum_from_hum_ratio](#specific_hum_from_hum_ratio). Its result feeds functions such as [moist_air_enthalpy](#moist_air_enthalpy) and [t_wet_bulb_from_hum_ratio](#t_wet_bulb_from_hum_ratio).
 
 **With an uncertainty:** `hum_ratio_from_specific_hum_u` (or `hum_ratio_from_specific_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_specific_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromSpecificHum and its docstring; read directly.
 
 ### sat_hum_ratio
 
@@ -553,6 +585,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It chains [sat_vap_pres](#sat_vap_pres) and [hum_ratio_from_vap_pres](#hum_ratio_from_vap_pres). [degree_of_saturation](#degree_of_saturation) divides a humidity ratio by it. [sat_air_enthalpy](#sat_air_enthalpy) uses it.
 
 **With an uncertainty:** `sat_hum_ratio_u` (or `sat_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
+**Sources:** method `docs/methods/si-ip.md#sat_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatHumRatio and its docstring; read directly.
 
 ### degree_of_saturation
 
@@ -580,6 +614,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `degree_of_saturation_u` (or `degree_of_saturation_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
+**Sources:** method `docs/methods/si-ip.md#degree_of_saturation`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its docstring; read directly; ASHRAE (2009), ASHRAE Handbook - Fundamentals, chapter 1 (2009); missing; not read. (See also: further reading only)
 
 ## Dew point
 
@@ -608,6 +643,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_dew_point_from_rel_hum_u` (or `t_dew_point_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
+**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromRelHum and its docstring; read directly.
+
 ### t_dew_point_from_vap_pres
 
 **In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
@@ -632,6 +669,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It is the reverse of [vap_pres_from_t_dew_point](#vap_pres_from_t_dew_point). Other dew-point functions, such as [t_dew_point_from_rel_hum](#t_dew_point_from_rel_hum) and [t_dew_point_from_hum_ratio](#t_dew_point_from_hum_ratio), end with this search.
 
 **With an uncertainty:** `t_dew_point_from_vap_pres_u` (or `t_dew_point_from_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
+**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromVapPres and its docstring; read directly.
 
 ### t_dew_point_from_hum_ratio
 
@@ -658,6 +697,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It chains [vap_pres_from_hum_ratio](#vap_pres_from_hum_ratio) and [t_dew_point_from_vap_pres](#t_dew_point_from_vap_pres). The reverse is [hum_ratio_from_t_dew_point](#hum_ratio_from_t_dew_point).
 
 **With an uncertainty:** `t_dew_point_from_hum_ratio_u` (or `t_dew_point_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
+
+**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromHumRatio and its docstring; read directly.
 
 ### t_dew_point_from_t_wet_bulb
 
@@ -686,6 +727,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_dew_point_from_t_wet_bulb_u` (or `t_dew_point_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
+**Sources:** method `docs/methods/si-ip.md#t_dew_point_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDewPointFromTWetBulb and its docstring; read directly.
 
 ## Wet bulb
 
@@ -716,6 +758,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_wet_bulb_from_rel_hum_u` (or `t_wet_bulb_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
+**Sources:** method `docs/methods/si-ip.md#t_wet_bulb_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromRelHum and its docstring; read directly.
+
 ### t_wet_bulb_from_hum_ratio
 
 **In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
@@ -741,6 +785,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It is the reverse of [hum_ratio_from_t_wet_bulb](#hum_ratio_from_t_wet_bulb). The other wet-bulb functions, [t_wet_bulb_from_rel_hum](#t_wet_bulb_from_rel_hum) and [t_wet_bulb_from_t_dew_point](#t_wet_bulb_from_t_dew_point), call it.
 
 **With an uncertainty:** `t_wet_bulb_from_hum_ratio_u` (or `t_wet_bulb_from_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
+**Sources:** method `docs/methods/si-ip.md#t_wet_bulb_from_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromHumRatio and its docstring; read directly.
 
 ### t_wet_bulb_from_t_dew_point
 
@@ -769,6 +815,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_wet_bulb_from_t_dew_point_u` (or `t_wet_bulb_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
+**Sources:** method `docs/methods/si-ip.md#t_wet_bulb_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTWetBulbFromTDewPoint and its docstring; read directly.
 
 ## Relative humidity
 
@@ -797,6 +844,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `rel_hum_from_t_dew_point_u` (or `rel_hum_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
+**Sources:** method `docs/methods/si-ip.md#rel_hum_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTDewPoint and its docstring; read directly.
+
 ### rel_hum_from_t_wet_bulb
 
 **In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
@@ -823,6 +872,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `rel_hum_from_t_wet_bulb_u` (or `rel_hum_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
+**Sources:** method `docs/methods/si-ip.md#rel_hum_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetRelHumFromTWetBulb and its docstring; read directly.
 
 ## Moist-air properties
 
@@ -849,6 +899,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `dry_air_enthalpy_u` (or `dry_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#dry_air_enthalpy`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirEnthalpy and its docstring; read directly.
+
 ### dry_air_volume
 
 **In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
@@ -872,6 +924,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** Its inverse is [dry_air_density](#dry_air_density). For humid air use [moist_air_volume](#moist_air_volume), which adds the effect of the water.
 
 **With an uncertainty:** `dry_air_volume_u` (or `dry_air_volume_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
+
+**Sources:** method `docs/methods/si-ip.md#dry_air_volume`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirVolume and its docstring; read directly.
 
 ### dry_air_density
 
@@ -897,6 +951,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `dry_air_density_u` (or `dry_air_density_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#dry_air_density`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDryAirDensity and its docstring; read directly.
+
 ### moist_air_enthalpy
 
 **In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
@@ -920,6 +976,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It builds on [dry_air_enthalpy](#dry_air_enthalpy). Solve it for temperature with [t_dry_bulb_from_enthalpy_and_hum_ratio](#t_dry_bulb_from_enthalpy_and_hum_ratio), or for the humidity ratio with [hum_ratio_from_enthalpy_and_t_dry_bulb](#hum_ratio_from_enthalpy_and_t_dry_bulb). For full air use [sat_air_enthalpy](#sat_air_enthalpy).
 
 **With an uncertainty:** `moist_air_enthalpy_u` (or `moist_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
+**Sources:** method `docs/methods/si-ip.md#moist_air_enthalpy`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirEnthalpy and its docstring; read directly.
 
 ### t_dry_bulb_from_enthalpy_and_hum_ratio
 
@@ -945,6 +1003,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `t_dry_bulb_from_enthalpy_and_hum_ratio_u` (or `t_dry_bulb_from_enthalpy_and_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#t_dry_bulb_from_enthalpy_and_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromEnthalpyAndHumRatio and its docstring; read directly.
+
 ### hum_ratio_from_enthalpy_and_t_dry_bulb
 
 **In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
@@ -968,6 +1028,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It is the reverse of [moist_air_enthalpy](#moist_air_enthalpy) for the humidity ratio. The sibling [t_dry_bulb_from_enthalpy_and_hum_ratio](#t_dry_bulb_from_enthalpy_and_hum_ratio) solves for the temperature.
 
 **With an uncertainty:** `hum_ratio_from_enthalpy_and_t_dry_bulb_u` (or `hum_ratio_from_enthalpy_and_t_dry_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
+**Sources:** method `docs/methods/si-ip.md#hum_ratio_from_enthalpy_and_t_dry_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetHumRatioFromEnthalpyAndTDryBulb and its docstring; read directly.
 
 ### moist_air_volume
 
@@ -994,6 +1056,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `moist_air_volume_u` (or `moist_air_volume_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#moist_air_volume`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirVolume and its docstring; read directly.
+
 ### t_dry_bulb_from_moist_air_volume_and_hum_ratio
 
 **In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
@@ -1018,6 +1082,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It is the reverse of [moist_air_volume](#moist_air_volume) for the temperature.
 
 **With an uncertainty:** `t_dry_bulb_from_moist_air_volume_and_hum_ratio_u` (or `t_dry_bulb_from_moist_air_volume_and_hum_ratio_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
+
+**Sources:** method `docs/methods/si-ip.md#t_dry_bulb_from_moist_air_volume_and_hum_ratio`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetTDryBulbFromMoistAirVolumeAndHumRatio and its docstring; read directly.
 
 ### moist_air_density
 
@@ -1044,6 +1110,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `moist_air_density_u` (or `moist_air_density_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#moist_air_density`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetMoistAirDensity and its docstring; read directly.
+
 ### sat_air_enthalpy
 
 **In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
@@ -1069,6 +1137,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `sat_air_enthalpy_u` (or `sat_air_enthalpy_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
+**Sources:** method `docs/methods/si-ip.md#sat_air_enthalpy`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatAirEnthalpy and its docstring; read directly.
 
 ## Atmosphere and station pressure
 
@@ -1095,6 +1164,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `standard_atm_pressure_u` (or `standard_atm_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#standard_atm_pressure`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmPressure and its docstring; read directly.
+
 ### standard_atm_temperature
 
 **In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
@@ -1116,6 +1187,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It pairs with [standard_atm_pressure](#standard_atm_pressure). Both describe the same model atmosphere.
 
 **With an uncertainty:** `standard_atm_temperature_u` (or `standard_atm_temperature_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
+
+**Sources:** method `docs/methods/si-ip.md#standard_atm_temperature`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStandardAtmTemperature and its docstring; read directly.
 
 ### station_pressure
 
@@ -1142,6 +1215,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `station_pressure_u` (or `station_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#station_pressure`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetStationPressure and its docstring; read directly.
+
 ### sea_level_pressure
 
 **In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
@@ -1167,6 +1242,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `sea_level_pressure_u` (or `sea_level_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
+**Sources:** method `docs/methods/si-ip.md#sea_level_pressure`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring; read directly; Hess (1959), Introduction to Theoretical Meteorology; missing; not read; Stull (2000), Meteorology for Scientists and Engineers; missing; not read. (See also: further reading only)
 
 ## Complete states
 
@@ -1197,6 +1273,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `calc_from_rel_hum_u` (or `calc_from_rel_hum_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
+**Sources:** method `docs/methods/si-ip.md#calc_from_rel_hum`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromRelHum and its docstring; read directly; Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib repository at the same commit); read directly.
+
 ### calc_from_t_dew_point
 
 **In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
@@ -1224,6 +1302,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `calc_from_t_dew_point_u` (or `calc_from_t_dew_point_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
 
+**Sources:** method `docs/methods/si-ip.md#calc_from_t_dew_point`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTDewPoint and its docstring; read directly; Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib repository at the same commit); read directly.
+
 ### calc_from_t_wet_bulb
 
 **In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
@@ -1250,6 +1330,8 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 **How it fits:** It calls [hum_ratio_from_t_wet_bulb](#hum_ratio_from_t_wet_bulb) and then the same steps as [calc_from_rel_hum](#calc_from_rel_hum). The other entry points are [calc_from_t_dew_point](#calc_from_t_dew_point) and [calc_from_rel_hum](#calc_from_rel_hum).
 
 **With an uncertainty:** `calc_from_t_wet_bulb_u` (or `calc_from_t_wet_bulb_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7, dew point limited to dry bulb give `near_limit` with the larger +/-. Jumps: the wet-bulb equation at freezing (0 degC / 32 degF), including the band where two wet bulbs fit; affected outputs are unavailable with a reason, while other bundle fields stay available.
+
+**Sources:** method `docs/methods/si-ip.md#calc_from_t_wet_bulb`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function CalcPsychrometricsFromTWetBulb and its docstring; read directly; Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib repository at the same commit); read directly.
 
 ## Comfort indices
 
@@ -1516,7 +1598,7 @@ These functions are in the module `comfort`. Relative humidity is a fraction fro
 
 **How it fits:** See also [humidex](#humidex), [t_dew_point_from_rel_hum](#t_dew_point_from_rel_hum).
 
-**Sources:** method `docs/methods/comfort.md#humidex_from_rh`. Open: uses si::t_dew_point_from_rel_hum, whose source and method are in the next part.
+**Sources:** method `docs/methods/comfort.md#humidex_from_rh`.
 
 ### humidex_band
 
@@ -1564,6 +1646,8 @@ assert!((r.hum_ratio - 0.007).abs() < 1e-15);
 
 **With an uncertainty:** `mix_streams_u` (inputs independent; first-order, central differences).
 
+**Sources:** method `docs/methods/process.md#mix_streams`.
+
 ### mix_fraction_for_temperature
 
 **In plain words:** Finds the share of stream 1 in the mixture that gives a wanted temperature.
@@ -1582,6 +1666,8 @@ let f = process::mix_fraction_for_temperature(30.0, 0.012, 10.0, 0.004, 20.0, 10
 assert!(f > 0.4 && f < 0.6);
 ```
 
+**Sources:** method `docs/methods/process.md#mix_fraction_for_temperature`.
+
 ### mix_fraction_for_humidity
 
 **In plain words:** Finds the share of stream 1 that gives a wanted humidity ratio: `(w_target - w2) / (w1 - w2)`.
@@ -1598,6 +1684,8 @@ assert!(f > 0.4 && f < 0.6);
 use ricemath_psychro::process;
 assert!((process::mix_fraction_for_humidity(0.010, 0.004, 0.008)? - 2.0 / 3.0).abs() < 1e-15);
 ```
+
+**Sources:** method `docs/methods/process.md#mix_fraction_for_humidity`.
 
 ### sensible_heat
 
@@ -1616,6 +1704,8 @@ use ricemath_psychro::process;
 let q = process::sensible_heat(1.0, 10.0, 20.0, 0.005, 101_325.0)?;
 assert!(q > 10_000.0);
 ```
+
+**Sources:** method `docs/methods/process.md#sensible_heat`.
 
 ### coil_loads
 
@@ -1637,6 +1727,8 @@ assert!((c.condensate_flow - 0.0055).abs() < 1e-15);
 
 **With an uncertainty:** `coil_loads_u`.
 
+**Sources:** method `docs/methods/process.md#coil_loads`.
+
 ### humidify_steam
 
 **In plain words:** The state of the air after steam is added. You give the specific enthalpy of the steam in the reference state of the crate (liquid water at 0 degC is 0); the crate has no steam table.
@@ -1654,6 +1746,8 @@ use ricemath_psychro::process;
 let s = process::humidify_steam(1.0, 20.0, 0.005, 0.002, 2.676e6, 101_325.0)?;
 assert!((s.hum_ratio - 0.007).abs() < 1e-15);
 ```
+
+**Sources:** method `docs/methods/process.md#humidify_steam`.
 
 ### humidify_adiabatic
 
@@ -1673,6 +1767,8 @@ let s = process::humidify_adiabatic(35.0, 0.010, 0.8, 101_325.0)?;
 assert!(s.t_dry_bulb < 35.0);
 ```
 
+**Sources:** method `docs/methods/process.md#humidify_adiabatic`.
+
 ### coil_bypass
 
 **In plain words:** The air state after a coil with a bypass factor: a share of the air passes the coil unchanged, the rest leaves saturated at the apparatus dew point. Textbooks often define the factor with temperatures, and then the values differ a little.
@@ -1691,6 +1787,8 @@ let s = process::coil_bypass(28.0, 0.012, 8.0, 0.2, 101_325.0)?;
 assert!(s.t_dry_bulb > 8.0 && s.t_dry_bulb < 28.0);
 ```
 
+**Sources:** method `docs/methods/process.md#coil_bypass`.
+
 ### bypass_factor_of
 
 **In plain words:** The bypass factor from enthalpies: `(h_out - h_adp) / (h_in - h_adp)`.
@@ -1707,6 +1805,8 @@ assert!(s.t_dry_bulb > 8.0 && s.t_dry_bulb < 28.0);
 use ricemath_psychro::process;
 assert_eq!(process::bypass_factor_of(80_000.0, 40_000.0, 30_000.0)?, 0.2);
 ```
+
+**Sources:** method `docs/methods/process.md#bypass_factor_of`.
 
 ### dry_air_mass_flow
 
@@ -1732,3 +1832,5 @@ assert!(m > 1.1 && m < 1.2);
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** method `docs/methods/process.md#dry_air_mass_flow`.

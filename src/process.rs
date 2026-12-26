@@ -488,6 +488,10 @@ fn mass_flow_with(
 ///
 /// - [`mix_fraction_for_temperature`], [`mix_fraction_for_humidity`]: the fraction for a target.
 /// - [`mix_streams_u`]: the same with standard uncertainties.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#mix_streams`.
 pub fn mix_streams(
     m1: f64,
     t1: f64,
@@ -529,6 +533,10 @@ pub fn mix_streams(
 /// # See also
 ///
 /// - [`mix_fraction_for_humidity`]: the fraction for a target humidity ratio.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#mix_fraction_for_temperature`.
 pub fn mix_fraction_for_temperature(
     t1: f64,
     w1: f64,
@@ -567,6 +575,10 @@ pub fn mix_fraction_for_temperature(
 /// # See also
 ///
 /// - [`mix_fraction_for_temperature`]: the fraction for a target temperature.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#mix_fraction_for_humidity`.
 pub fn mix_fraction_for_humidity(w1: f64, w2: f64, w_target: f64) -> Result<f64, Error> {
     fraction_for_humidity(w1, w2, w_target)
 }
@@ -598,6 +610,10 @@ pub fn mix_fraction_for_humidity(w1: f64, w2: f64, w_target: f64) -> Result<f64,
 /// # See also
 ///
 /// - [`coil_loads`]: cooling with dehumidification.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#sensible_heat`.
 pub fn sensible_heat(m: f64, t_in: f64, t_out: f64, w: f64, pressure: f64) -> Result<f64, Error> {
     sensible_with(&SI_TABLE, m, t_in, t_out, w, pressure)
 }
@@ -636,6 +652,10 @@ pub fn sensible_heat(m: f64, t_in: f64, t_out: f64, w: f64, pressure: f64) -> Re
 ///
 /// - [`coil_loads_u`]: the same with standard uncertainties.
 /// - [`sensible_heat`]: cooling with no condensate.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#coil_loads`.
 pub fn coil_loads(
     m: f64,
     t_in: f64,
@@ -677,6 +697,10 @@ pub fn coil_loads(
 /// # See also
 ///
 /// - [`humidify_adiabatic`]: spray or pad humidifier.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#humidify_steam`.
 pub fn humidify_steam(
     m: f64,
     t_in: f64,
@@ -722,6 +746,10 @@ pub fn humidify_steam(
 /// # See also
 ///
 /// - [`humidify_steam`]: steam injection.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#humidify_adiabatic`.
 pub fn humidify_adiabatic(
     t_in: f64,
     w_in: f64,
@@ -762,6 +790,10 @@ pub fn humidify_adiabatic(
 /// # See also
 ///
 /// - [`bypass_factor_of`]: the factor from enthalpies.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#coil_bypass`.
 pub fn coil_bypass(
     t_in: f64,
     w_in: f64,
@@ -802,6 +834,10 @@ pub fn coil_bypass(
 /// # See also
 ///
 /// - [`coil_bypass`]: the outlet state from the factor.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#bypass_factor_of`.
 pub fn bypass_factor_of(h_in: f64, h_out: f64, h_adp: f64) -> Result<f64, Error> {
     bypass_factor_core(h_in, h_out, h_adp)
 }
@@ -832,6 +868,10 @@ pub fn bypass_factor_of(h_in: f64, h_out: f64, h_adp: f64) -> Result<f64, Error>
 /// # See also
 ///
 /// - [`mix_streams`]: uses the dry-air flow.
+///
+/// # References
+///
+/// * Method: `docs/methods/process.md#dry_air_mass_flow`.
 pub fn dry_air_mass_flow(volume_flow: f64, t: f64, w: f64, pressure: f64) -> Result<f64, Error> {
     mass_flow_with(&SI_TABLE, volume_flow, t, w, pressure)
 }
@@ -921,6 +961,10 @@ fn unc(value: f64, std_dev: f64) -> Uncertain<f64> {
 /// # See also
 ///
 /// - [`mix_streams`]: the plain function.
+///
+/// # References
+///
+/// * Same method as `mix_streams`.
 pub fn mix_streams_u(
     m1: Measured<f64>,
     t1: Measured<f64>,
@@ -991,6 +1035,10 @@ pub fn mix_streams_u(
 /// # See also
 ///
 /// - [`coil_loads`]: the plain function.
+///
+/// # References
+///
+/// * Same method as `coil_loads`.
 pub fn coil_loads_u(
     m: Measured<f64>,
     t_in: Measured<f64>,

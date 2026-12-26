@@ -137,8 +137,8 @@ Richardson (1979); that paper was not read (work `masterton1979`, read none).
 **Steps in the code:** compute the dew point with `si::t_dew_point_from_rel_hum(t_c, rel_hum)`
 (its errors pass through, `rel_hum` outside 0 to 1 is `OutOfRange`); if that dew point is
 above `t_c` (it can be, by rounding, at `rel_hum = 1`) use `t_c`; then call `humidex`.
-**Source:** a composition of two functions; its source and method are open until the dew
-point function is done (next part).
+**Source:** a composition of two functions (`si::t_dew_point_from_rel_hum`, see
+`docs/methods/si-ip.md`, and `humidex`); it is a helper and has no source of its own.
 
 ## humidex_band
 
