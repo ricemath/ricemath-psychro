@@ -68,6 +68,8 @@
 
 15. The C# assembly `csharp/` (`RiceMath.Psychro`, `net10.0`, `LibraryImport` over the C library; the NuGet package `RiceMath.Psychro` is built by `.github/workflows/nuget.yml` and has no package dependency) is written by `csharp/gen_csharp.py` from the C header (never edit `csharp/src/Psychro.g.cs` by hand); C# rows edit only `csharp/` (the document row also `README.md`), add at most 6 new files, keep the C# steps of `tools/gate.sh` green, put build output under `target/`, and write a lint exception only as `#pragma warning disable <id> // reason`.
 
+16. The LibreOffice extension `libreoffice/` (identifier `com.ricemath.psychro`, Python UNO component over the C library with ctypes, standard library only) is written by `tools/gen_libreoffice.py` from `excel/generated/functions.json` and the C header (never edit `libreoffice/XAddIn.idl`, `addin.xcu` or `libreoffice/generated/` by hand); `tools/build_oxt.py` makes the `.oxt` with fixed times; LibreOffice rows edit only `libreoffice/`, those two tools and `tests/`, offer at most 50 functions, and keep the LibreOffice step of `tools/gate.sh` green (the headless test is skipped with one printed line when `soffice` is not installed).
+
 ## 5. Where things are
 
 | Path | Content |
