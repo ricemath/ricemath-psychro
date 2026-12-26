@@ -18,7 +18,7 @@
 use crate::error::Error;
 use crate::si;
 use crate::uncertain::{
-    Field, Measured, MoistAirU, Uncertain, UncertainError, Unavailable, analyze_air_extra,
+    Field, Measured, MoistAirU, Unavailable, Uncertain, UncertainError, analyze_air_extra,
 };
 
 /// The second measured value of [`air_state`], with the dry-bulb temperature and the pressure.
@@ -231,7 +231,7 @@ pub fn air_state_u(
     let sd = [t_dry_bulb.std_dev(), m.std_dev(), pressure.std_dev()];
     let extra = analyze_air_extra(name, &names, &values, &sd)?;
     let field = |k: usize, value: f64| -> Field<f64> {
-        match extra[k] {
+        match extra.get(k).copied().unwrap_or(Err("not an output")) {
             Ok(o) => Ok(Uncertain {
                 value,
                 std_dev: o.std_dev,

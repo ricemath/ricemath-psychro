@@ -16,29 +16,34 @@ fn near(got: f64, want: f64, rel: f64, what: &str) {
 #[test]
 fn example_rel_hum() {
     let s = air_state(25.0, AirInput::RelativeHumidity(0.5), 101_325.0).unwrap();
-    near(s.hum_ratio, 0.00988104369, 1e-9, "hum_ratio");
-    near(s.t_wet_bulb, 17.88934225, 1e-9, "t_wet_bulb");
-    near(s.t_dew_point, 13.86397327, 1e-9, "t_dew_point");
-    near(s.vap_pres, 1584.608235, 1e-9, "vap_pres");
-    near(s.enthalpy, 50321.9588, 1e-9, "enthalpy");
-    near(s.volume, 0.858043264, 1e-9, "volume");
-    near(s.degree_of_saturation, 0.492056336, 1e-9, "degree_of_saturation");
-    near(s.density, 1.176958186, 1e-9, "density");
-    near(s.specific_hum, 0.009784363963, 1e-8, "specific_hum");
-    near(s.vapor_pressure_deficit, 1584.608235, 1e-8, "vpd");
+    near(s.hum_ratio, 0.009_881_043_69, 1e-9, "hum_ratio");
+    near(s.t_wet_bulb, 17.889_342_25, 1e-9, "t_wet_bulb");
+    near(s.t_dew_point, 13.863_973_27, 1e-9, "t_dew_point");
+    near(s.vap_pres, 1_584.608_235, 1e-9, "vap_pres");
+    near(s.enthalpy, 50_321.958_8, 1e-9, "enthalpy");
+    near(s.volume, 0.858_043_264, 1e-9, "volume");
+    near(
+        s.degree_of_saturation,
+        0.492_056_336,
+        1e-9,
+        "degree_of_saturation",
+    );
+    near(s.density, 1.176_958_186, 1e-9, "density");
+    near(s.specific_hum, 0.009_784_363_963, 1e-8, "specific_hum");
+    near(s.vapor_pressure_deficit, 1_584.608_235, 1e-8, "vpd");
     assert_eq!(s.rel_hum.to_bits(), 0.5_f64.to_bits());
 }
 
 #[test]
 fn example_wet_bulb() {
     let s = air_state(30.0, AirInput::WetBulb(20.0), 95_000.0).unwrap();
-    near(s.rel_hum, 0.4066153704, 1e-9, "rel_hum");
-    near(s.hum_ratio, 0.01151225994, 1e-9, "hum_ratio");
-    near(s.t_dew_point, 15.19064996, 1e-9, "t_dew_point");
-    near(s.enthalpy, 59614.54621, 1e-9, "enthalpy");
-    near(s.volume, 0.932920735, 1e-9, "volume");
-    near(s.density, 1.084242446, 1e-9, "density");
-    near(s.vapor_pressure_deficit, 2519.529083, 1e-9, "vpd");
+    near(s.rel_hum, 0.406_615_370_4, 1e-9, "rel_hum");
+    near(s.hum_ratio, 0.011_512_259_94, 1e-9, "hum_ratio");
+    near(s.t_dew_point, 15.190_649_96, 1e-9, "t_dew_point");
+    near(s.enthalpy, 59_614.546_21, 1e-9, "enthalpy");
+    near(s.volume, 0.932_920_735, 1e-9, "volume");
+    near(s.density, 1.084_242_446, 1e-9, "density");
+    near(s.vapor_pressure_deficit, 2_519.529_083, 1e-9, "vpd");
 }
 
 #[test]
@@ -66,7 +71,10 @@ fn fields_equal_direct_calls() {
         same(s.enthalpy, m.moist_air_enthalpy);
         same(s.volume, m.moist_air_volume);
         same(s.degree_of_saturation, m.degree_of_saturation);
-        same(s.specific_hum, si::specific_hum_from_hum_ratio(m.hum_ratio).unwrap());
+        same(
+            s.specific_hum,
+            si::specific_hum_from_hum_ratio(m.hum_ratio).unwrap(),
+        );
         same(
             s.vapor_pressure_deficit,
             si::vapor_pressure_deficit(t, m.hum_ratio, p).unwrap(),
@@ -117,7 +125,10 @@ fn uncertain_values_match_plain_and_std_dev_matches_finite_difference() {
     let plain = air_state(t, AirInput::RelativeHumidity(rh), p).unwrap();
     let got = |f: &Result<ricemath_psychro::Uncertain<f64>, _>| f.as_ref().ok().copied().unwrap();
     assert_eq!(got(&u.density).value.to_bits(), plain.density.to_bits());
-    assert_eq!(got(&u.specific_hum).value.to_bits(), plain.specific_hum.to_bits());
+    assert_eq!(
+        got(&u.specific_hum).value.to_bits(),
+        plain.specific_hum.to_bits()
+    );
     assert_eq!(
         got(&u.vapor_pressure_deficit).value.to_bits(),
         plain.vapor_pressure_deficit.to_bits()
@@ -128,26 +139,6 @@ fn uncertain_values_match_plain_and_std_dev_matches_finite_difference() {
     let sd = [ut, urh, up];
     let x = [t, rh, p];
     let f = |x: [f64; 3]| air_state(x[0], AirInput::RelativeHumidity(x[1]), x[2]).unwrap();
-    let mut var = [0.0_f64; 3];
-    for i in 0..3 {
-        let (mut a, mut b) = (x, x);
-        a[i] += h[i];
-        b[i] -= h[i];
-        let (fa, fb) = (f(a), f(b));
-        let d = [
-            (fa.specific_hum - fb.specific_hum) / (2.0 * h[i]),
-            (fa.vapor_pressure_deficit - fb.vapor_pressure_deficit) / (2.0 * h[i]),
-            (fa.density - fb.density) / (2.0 * h[i]),
-        ];
-        for k in 0..3 {
-            if i == 0 {
-                var[k] = 0.0;
-            }
-            let _ = d[k];
-        }
-        let _ = sd[i];
-        let _ = &mut var;
-    }
     // Per-field variance from independent inputs.
     let mut want = [0.0_f64; 3];
     for i in 0..3 {
