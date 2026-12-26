@@ -2341,6 +2341,8 @@ Give input slices of `f64` and your own output slice of `Result<f64, Error>`.
 The units are the same as for the scalar functions.
 The results have the same bits as the scalar results.
 
+Statistics in the same pass (Rust only): each `_values` function has a `_values_stats` form, for example `batch::moist_air_enthalpy_values_stats`. It takes a `Store` (the optional result column and the optional status column), a first row number and a `batch::bulk::BulkStatistics` with any of: a summary (count, failed rows, mean, standard deviation, smallest and largest with their row), counts below and above limits, a histogram, and a summary for each group. With `Store::default()` the result column is not stored and the call allocates nothing. The first row number lets a file read in chunks keep correct row numbers; use the same statistics over the chunks. Statistics from threads can be merged with the `merge` methods of `bulk`. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges. Without statistics the `_values` functions are unchanged.
+
 - `batch::batch_kernel`: returns Kernel name (`&'static str`, no units); inputs None. Reports the active lane kernel.
 - `batch::moist_air_enthalpy`: returns Enthalpy lanes (J/kg / Btu/lb); inputs Units, dry bulb (degC / degF), humidity ratio (kg/kg / lb/lb), output. Same scalar input rules.
 - `batch::t_dry_bulb_from_enthalpy_and_hum_ratio`: returns Dry-bulb lanes (degC / degF); inputs Units, enthalpy (J/kg / Btu/lb), humidity ratio (kg/kg / lb/lb), output. Inverts enthalpy per lane.

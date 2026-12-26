@@ -86,6 +86,10 @@ functions below. They write f64 values and a separate i32 status array:
 C offers `_batch` and `_f32_batch` forms for SI and IP. Python uses these columns
 through `call_batch` and `call32_batch`.
 
+Rust also offers a `_values_stats` form of each `_values` function. It gives a summary, counts at limits, a histogram and a summary for each group of the results in the same pass, and the result column need not be stored. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges.
+
+Sources: Welford, B. P. (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022 (update of the mean and the sum of squares); Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115 (merge of two parts). Locator: missing; read: none. The code is in the shared number crate (`ricemath_core::bulk`).
+
 For example, `moist_air_enthalpy_values` with SI temperatures `[20.0, NaN]`
 and humidity ratios `[0.01, 0.01]` gives the first enthalpy as `45502.00 J/kg`
 (to two decimal places) and statuses `[0, 260]`. The second enthalpy is NaN.
