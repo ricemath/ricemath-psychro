@@ -605,13 +605,6 @@ First version of the Ada package. It has the public functions of the Rust crate,
 
 MIT or Apache-2.0, at your option.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Comfort indices and air processes
 
 The packages `Ricemath_Psychro.Comfort` and `Ricemath_Psychro.Process` translate the Rust modules. Ada functions return a `Value` or a record, and raise the package exceptions on an invalid input. Relative humidity is a fraction from 0 to 1. The comfort functions use no heap allocation. The processes are in IP units.
@@ -621,3 +614,10 @@ V : constant Value := Ricemath_Psychro.Comfort.Heat_Index_F (90.0, 0.85); --  11
 ```
 
 `Humidex_From_Rh` finds the dew point with the same bisection as the Rust crate. The `_u` forms are in the generic package `Ricemath_Psychro.Comfort_Uncertain`: `Heat_Index_F_U`, `Heat_Index_C_U`, `Wind_Chill_F_U`, `Wind_Chill_C_U`, `Humidex_U`, `Humidex_From_Rh_U`, `Mix_Streams_U` and `Coil_Loads_U`. The inputs are `Measured` (value and `Std_Dev`) and are independent. The processes use the IP units and central differences. An error is a value, never an exception. Not offered in Ada: the SI process forms (`mix_streams_si` and the other `_si` process functions). The reason: the Ada SI package has no enthalpy, wet-bulb or volume function, which these forms need. The IP process forms are in `Ricemath_Psychro.Process` without the `_ip` suffix. The 32-bit forms are the `Float` instance of each generic package. `Humidex_Band` is `Comfort.Band`. Use the plain functions of the Rust note `docs/expansion/air-processes-rs.md` for the list. `ada/tests/comfort_process_tests.adb` runs the checks, and `Run_Uncertain` replays the `_u` rows of the comfort reference data file.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
