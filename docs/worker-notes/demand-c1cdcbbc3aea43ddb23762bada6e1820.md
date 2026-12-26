@@ -1,0 +1,2 @@
+- start: gate fact has no traceback; inspect last commit 699fdd19c diff and statistics/bulk code to find the failure (likely clippy/fmt or a test).
+- checks pass so far: bulk_statistics_docs, check_bulk_facts, check_pages, check_user_text, fmt, clippy(psychro), lints, fn_docs, bibliography. Next: docsgen check-wording, notebook, workspace tests touching docs.
