@@ -1,5 +1,6 @@
 //! The documented value/status example checked against the repository pages; the package leaves the pages out.
 #![cfg(test)]
+use ricemath_psychro::batch::{self, Units};
 
 #[test]
 fn documented_value_status_example() {
