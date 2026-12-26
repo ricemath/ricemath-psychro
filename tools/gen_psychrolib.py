@@ -5,6 +5,7 @@ Run with python3 -I; --check fails when the committed file is not current. Needs
 
 import sys
 import textwrap
+from itertools import starmap
 from pathlib import Path
 
 import yaml
@@ -39,6 +40,7 @@ functions return a tuple in the order of PsychroLib.
 from enum import Enum
 
 from . import call, functions
+from .generated.help import HELP
 
 __all__ = (
 @ALL@)
@@ -95,6 +97,15 @@ def _state(name: str, *args: float) -> tuple[float, ...]:
     return tuple(value for key, value in _outputs(name, *args).items() if key not in supplied)
 '''
 
+FOOT = '''def _attach_help() -> None:
+    """Give each function the help text of the generated table (tools/gen_help.py)."""
+    for name, text in HELP.items():
+        globals()[name].__doc__ = text
+
+
+_attach_help()
+'''
+
 
 def units(variant: dict) -> str:
     """Return the units of the inputs and the outputs of one variant."""
@@ -147,7 +158,7 @@ def generate() -> str:
     names = [*fixed, *(spec["upstream"]["name"] for spec in specs.values())]
     listed = "".join(f'    "{name}",\n' for name in sorted(names, key=sort_key))
     head = HEAD.replace("@ALL@", listed)
-    return "\n\n".join([head, *(function(name, spec) for name, spec in specs.items())])
+    return "\n\n".join([head, *starmap(function, specs.items()), FOOT])
 
 
 def sort_key(name: str) -> tuple[int, str]:
