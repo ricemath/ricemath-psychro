@@ -30,6 +30,7 @@ function context(withWasm = true) {
   const box = { Utilities: { sleep: (ms) => slept.push(ms) } };
   if (withWasm) box.WebAssembly = WebAssembly;
   const ctx = vm.createContext(box);
+  if (!withWasm) vm.runInContext("delete globalThis.WebAssembly", ctx);
   vm.runInContext(source, ctx);
   return { ctx, slept, run: (code) => vm.runInContext(code, ctx) };
 }
@@ -62,7 +63,9 @@ test("global names are the custom functions and RM_PSY_ helpers ending in an und
 
 test("example value, 1000 inputs one at a time and as a range, same bits as psychro.js", () => {
   const { run, ctx } = context();
-  assert.equal(run(`${NAME}(25, 0.5, 101325)`), 0.00988104369074959);
+  const example = run(`${NAME}(25, 0.5, 101325)`);
+  assert.equal(bitsOf(example), bitsOf(reference(25, 0.5, 101325)));
+  assert.ok(Math.abs(example - 0.00988104369074959) < 1e-17); // the number of the task text, rounded
   ctx.I = inputs;
   for (const [t, r, p] of inputs) {
     ctx.a = [t, r, p];
