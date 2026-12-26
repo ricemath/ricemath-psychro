@@ -13,6 +13,7 @@ Every number of an example is read from tests/fixtures/oracle/<function>.jsonl, 
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -27,7 +28,8 @@ SPEC_DIR = ROOT / "spec" / LIBRARY
 FIXTURES = ROOT / "tests/fixtures/oracle"
 PY_TABLE = ROOT / "python/pyrmathpsychro/generated/help.py"
 PY_STUB = ROOT / "python/pyrmathpsychro/psychrolib.pyi"
-DTS = ROOT / "wasm/js/psychro.d.ts"
+# The test of the check mode points GEN_HELP_DTS at a changed copy.
+DTS = Path(os.environ.get("GEN_HELP_DTS", ROOT / "wasm/js/psychro.d.ts"))
 
 
 def number(value: float) -> str:
@@ -139,7 +141,7 @@ def js_text(name: str, spec: dict) -> list[str]:
     lines += [" * Result:"]
     lines += [f" * - {n}: {d} ({u})." for n, d, u in info["outputs"]]
     lines += [
-        f" * @example psychro.call(\"{name}\", \"{info['variant']}\", {{ {args} }}) // {{ {shown} }}",
+        f' * @example psychro.call("{name}", "{info["variant"]}", {{ {args} }}) // {{ {shown} }}',
         f" * @see {url(name)}",
         f" * {MARK}.",
         " */",
@@ -156,7 +158,7 @@ def table_source(specs: dict[str, dict]) -> str:
     return (
         "# Copyright (c) 2026 ricemath contributors\n"
         f'"""{MARK}. Do not edit by hand.\n\n'
-        'The help text of each PsychroLib-named function: units, ranges, one example from the\n'
+        "The help text of each PsychroLib-named function: units, ranges, one example from the\n"
         'oracle fixtures and the page of the function.\n"""\n\n'
         f"SITE = {SITE!r}\n\n"
         f"HELP: dict[str, str] = {{\n{rows}}}\n"
@@ -181,9 +183,7 @@ def stub_source(specs: dict[str, dict]) -> str:
         params = ", ".join([*(f"{i['name']}: float" for i in first["inputs"]), "/"])
         count = len(first["outputs"])
         result = f"tuple[{', '.join(['float'] * count)}]" if count > 1 else "float"
-        doc = "\n".join(
-            ("    " + line).rstrip() for line in python_text(name, spec).splitlines()
-        )
+        doc = "\n".join(("    " + line).rstrip() for line in python_text(name, spec).splitlines())
         parts.append(
             f'def {spec["upstream"]["name"]}({params}) -> {result}:\n    """{doc.lstrip()}\n    """\n'
         )

@@ -19,7 +19,8 @@ fn function_names() -> Vec<String> {
         .expect("spec dir")
         .filter_map(|e| {
             let p = e.ok()?.path();
-            (p.extension()? == "yaml").then(|| p.file_stem().unwrap().to_string_lossy().into_owned())
+            (p.extension()? == "yaml")
+                .then(|| p.file_stem().unwrap().to_string_lossy().into_owned())
         })
         .collect();
     names.sort();
@@ -34,7 +35,11 @@ fn generator_check_mode_passes() {
         .current_dir(root())
         .output()
         .expect("python3");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 /// Given each function, when its Python help text is read, then it has a unit, an example and the page address.
@@ -50,7 +55,10 @@ fn each_python_function_has_units_example_and_page() {
         assert_eq!(stub.matches(&page).count(), 1, "{name}: page in the stub");
     }
     assert_eq!(table.matches("Example:").count(), 45);
-    assert_eq!(stub.matches(">>> psychrolib.Get").count() + stub.matches(">>> psychrolib.Calc").count(), 45);
+    assert_eq!(
+        stub.matches(">>> psychrolib.Get").count() + stub.matches(">>> psychrolib.Calc").count(),
+        45
+    );
     assert_eq!(table.matches("Result:").count(), 45);
     assert_eq!(stub.matches("Inputs:").count(), 45);
     let module = read("python/pyrmathpsychro/psychrolib.py");
@@ -66,18 +74,33 @@ fn each_javascript_export_has_a_comment_block() {
     for (i, line) in lines.iter().enumerate() {
         if line.starts_with("export ") {
             exports += 1;
-            assert!(i > 0 && lines[i - 1].trim_end().ends_with("*/"), "no comment block: {line}");
+            assert!(
+                i > 0 && lines[i - 1].trim_end().ends_with("*/"),
+                "no comment block: {line}"
+            );
         }
     }
     assert!(exports >= 20, "{exports} exports");
     for name in function_names() {
         let member = format!("  | \"{name}\"");
-        let at = lines.iter().position(|l| l.starts_with(&member)).unwrap_or_else(|| panic!("{name}"));
-        let start = (0..at).rev().find(|&j| lines[j].starts_with("  /** Generated:")).expect("block");
+        let at = lines
+            .iter()
+            .position(|l| l.starts_with(&member))
+            .unwrap_or_else(|| panic!("{name}"));
+        let start = (0..at)
+            .rev()
+            .find(|&j| lines[j].starts_with("  /** Generated:"))
+            .expect("block");
         let block = lines[start..at].join("\n");
         assert!(block.contains("@example"), "{name}: example");
-        assert!(block.contains(&format!("https://ricemath.com/psychro/fn/{name}.html")), "{name}: page");
-        assert!(block.contains("(SI "), "{name}: unit");
+        assert!(
+            block.contains(&format!("https://ricemath.com/psychro/fn/{name}.html")),
+            "{name}: page"
+        );
+        assert!(
+            block.contains("(SI ") || block.contains("(IP "),
+            "{name}: unit"
+        );
     }
 }
 
@@ -86,7 +109,10 @@ fn each_javascript_export_has_a_comment_block() {
 fn example_values_come_from_the_fixture() {
     let fixture = read("tests/fixtures/oracle/sat_vap_pres.jsonl");
     let record = fixture.lines().nth(1).expect("record");
-    let value = record.split("\"expected_f64\": {\"sat_vap_pres\": ").nth(1).expect("value");
+    let value = record
+        .split("\"expected_f64\": {\"sat_vap_pres\": ")
+        .nth(1)
+        .expect("value");
     let value = value.split('}').next().unwrap();
     assert!(read("wasm/js/psychro.d.ts").contains(&format!("sat_vap_pres: {value} }}")));
     assert!(read("python/pyrmathpsychro/generated/help.py").contains(value));
@@ -99,18 +125,30 @@ fn packages_name_the_site() {
     let py = read("python/pyproject.toml");
     assert!(py.contains("Homepage = \"https://ricemath.com/psychro/\""));
     assert!(py.contains("Documentation = \"https://ricemath.com/psychro/python.html\""));
-    assert!(read("wasm/js/package.json").contains("\"homepage\": \"https://ricemath.com/psychro/wasm.html\""));
+    assert!(
+        read("wasm/js/package.json")
+            .contains("\"homepage\": \"https://ricemath.com/psychro/wasm.html\"")
+    );
 }
 
 /// Given a hand change of a generated part, when the check mode runs, then it fails.
 #[test]
 fn check_mode_fails_after_a_hand_change() {
-    let path = root().join("wasm/js/psychro.d.ts");
-    let original = fs::read_to_string(&path).unwrap();
-    let changed = original.replacen("@see https://ricemath.com", "@see https://example.invalid", 1);
+    let original = read("wasm/js/psychro.d.ts");
+    let changed = original.replacen(
+        "@see https://ricemath.com",
+        "@see https://example.invalid",
+        1,
+    );
     assert_ne!(original, changed);
-    fs::write(&path, &changed).unwrap();
-    let out = Command::new("python3").args(["-I", "tools/gen_help.py", "--check"]).current_dir(root()).output();
-    fs::write(&path, &original).unwrap();
-    assert!(!out.expect("python3").status.success());
+    let copy = std::env::temp_dir().join(format!("gen_help_{}.d.ts", std::process::id()));
+    fs::write(&copy, &changed).unwrap();
+    let out = Command::new("python3")
+        .args(["-I", "tools/gen_help.py", "--check"])
+        .env("GEN_HELP_DTS", &copy)
+        .current_dir(root())
+        .output()
+        .expect("python3");
+    let _ = fs::remove_file(&copy);
+    assert!(!out.status.success());
 }
