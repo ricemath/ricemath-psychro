@@ -1,0 +1,7 @@
+PSYCHRO-C-HEADER-HAS-NO-NOTE-ABOUT-WHO-READ-A-SOURCE: rustfmt the header no-reader-notes test
+
+cargo fmt --check failed on tests/header_no_reader_notes.rs (an assert! split
+over lines). The header and cite_text already carry no reader or date text;
+this only fixes the formatting so the gate is green.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
