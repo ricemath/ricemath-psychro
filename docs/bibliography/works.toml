@@ -68,30 +68,30 @@ pages = "1137"
 doi = "10.21105/joss.01137"
 checked = "Crossref register, 2026-12-25 (publication data only; the Summary was read as paper/paper.md of the PsychroLib repository)"
 
-[ashrae-handbook-2017]
+[ashrae-handbook-2017] # See also: further reading only
 kind = "book"
-authors = ["ASHRAE"]
-title = "ASHRAE Handbook - Fundamentals, chapter 1 (2017)"
+authors = ["ASHRAE"] # See also: further reading only
+title = "ASHRAE Handbook - Fundamentals, chapter 1 (2017)" # See also: further reading only
 year = 2017
 checked = "no (a paid book; nobody here has read it; named by the doc comments of the functions)"
 
-[ashrae-handbook-2009]
+[ashrae-handbook-2009] # See also: further reading only
 kind = "book"
-authors = ["ASHRAE"]
-title = "ASHRAE Handbook - Fundamentals, chapter 1 (2009)"
+authors = ["ASHRAE"] # See also: further reading only
+title = "ASHRAE Handbook - Fundamentals, chapter 1 (2009)" # See also: further reading only
 year = 2009
 checked = "no (a paid book; nobody here has read it; named by the doc comment of degree_of_saturation)"
 
-[hess1959]
+[hess1959] # See also: further reading only
 kind = "book"
-authors = ["Hess"]
+authors = ["Hess"] # See also: further reading only
 title = "Introduction to Theoretical Meteorology"
 year = 1959
 checked = "no (named by the doc comments of sea_level_pressure and station_pressure; not read)"
 
-[stull2000]
+[stull2000] # See also: further reading only
 kind = "book"
-authors = ["Stull"]
+authors = ["Stull"] # See also: further reading only
 title = "Meteorology for Scientists and Engineers"
 year = 2000
 edition = "2nd"
@@ -100,7 +100,7 @@ checked = "no (named by the doc comments of sea_level_pressure and station_press
 [oke1987]
 kind = "book"
 authors = ["Oke, T. R."]
-title = "Boundary Layer Climates"
+title = "Boundary Layer Climates" # See also: further reading only
 year = 1987
 checked = "no (named by the doc comment of vapor_pressure_deficit; not read)"
 

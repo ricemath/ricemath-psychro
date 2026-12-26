@@ -135,11 +135,11 @@ note = "Adds the exact partial derivatives and the fit_uncertainty term in quadr
 ["sat_vap_pres"]
 kind = "published"
 method = "docs/methods/si-ip.md#sat_vap_pres"
-note = "The formula is read in the PsychroLib code. Its original source is the ASHRAE Handbook (see-also, not read)."
+note = "The formula is read in the PsychroLib code. Its original source is the ASHRAE Handbook (see-also, not read)." # See also: further reading only
 refs = [
   { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring", read = "direct", role = "formula" },
   { work = "meyer2019", locator = "Summary (paper/paper.md of the PsychroLib repository at the same commit)", read = "direct", role = "see-also" },
-  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" },
+  { work = "ashrae-handbook-2017", locator = "missing", read = "none", role = "see-also" }, # See also: further reading only
 ]
 
 ["vap_pres_from_rel_hum"]
@@ -303,7 +303,7 @@ kind = "definition"
 method = "docs/methods/si-ip.md#degree_of_saturation"
 refs = [
   { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its docstring", read = "direct", role = "formula" },
-  { work = "ashrae-handbook-2009", locator = "missing", read = "none", role = "see-also" },
+  { work = "ashrae-handbook-2009", locator = "missing", read = "none", role = "see-also" }, # See also: further reading only
 ]
 
 ["vapor_pressure_deficit"]
@@ -396,8 +396,8 @@ kind = "published"
 method = "docs/methods/si-ip.md#sea_level_pressure"
 refs = [
   { work = "psychrolib", locator = "src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring", read = "direct", role = "formula" },
-  { work = "hess1959", locator = "missing", read = "none", role = "see-also" },
-  { work = "stull2000", locator = "missing", read = "none", role = "see-also" },
+  { work = "hess1959", locator = "missing", read = "none", role = "see-also" }, # See also: further reading only
+  { work = "stull2000", locator = "missing", read = "none", role = "see-also" }, # See also: further reading only
 ]
 
 ["station_pressure"]

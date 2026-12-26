@@ -2,7 +2,7 @@
 
 The `si` and `ip` modules have the same functions. Both call the one core in `src/system.rs`; the two modules differ only in the constants of the unit system (SI: degC, Pa, kg/kg, J/kg, m3/kg; IP: degF, psi, lb/lb, Btu/lb, ft3/lb). Each function first checks that its inputs are finite (`NonFinite`, naming the first bad input in the order of the parameters), then the ranges, then the relations between the inputs. The humidity ratio W is floored at 1e-7 where it is used as a result or input. `MOLAR_MASS_RATIO` = 0.621945 and `VOLUME_FACTOR` = 1.607858. The solvers use bisection with a bracket width of 1e-14 and at most 200 halvings.
 
-The formulas were read in the code of PsychroLib (see `PROVENANCE.md`). The ASHRAE Handbook is a paid book that nobody here has read; it appears only as a see-also source, as cited by PsychroLib.
+The formulas were read in the code of PsychroLib (see `PROVENANCE.md`). The ASHRAE Handbook is a paid book that nobody here has read; it appears only as a see-also source, as cited by PsychroLib. (See also: further reading only)
 
 ## sat_vap_pres
 
@@ -16,7 +16,7 @@ The formulas were read in the code of PsychroLib (see `PROVENANCE.md`). The ASHR
 4. Evaluate the polynomial by Horner's rule, add `a/T` and `g ln T`, and take the exponential (portable `math::exp`, `math::ln`). No iteration.
 
 **Range and errors:** `NonFinite`; `OutOfRange` outside the range above.  
-**Source:** PsychroLib function `GetSatVapPres` and its docstring (work `psychrolib`, read directly). The formula is read in the PsychroLib code. Its original source is the ASHRAE Handbook (see-also, not read).
+**Source:** PsychroLib function `GetSatVapPres` and its docstring (work `psychrolib`, read directly). The formula is read in the PsychroLib code. Its original source is the ASHRAE Handbook (see-also, not read). (See also: further reading only)
 
 ## vap_pres_from_rel_hum
 
