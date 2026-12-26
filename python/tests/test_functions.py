@@ -75,7 +75,10 @@ def check_error(error: psy.PsychroError, row: list[str], name: str, variant: str
     check(error.kind, kind)
     check(error.input, expected_input)
     check((error.function, error.variant), (name, variant))
-    check(type(error) is getattr(psy, kind.title().replace("_", "") + "Error"), expected=True)
+    check(
+        type(error) is getattr(psy, kind.title().replace("_", "") + "Error"),
+        expected=True,
+    )
 
 
 @pytest.mark.parametrize(("name", "variant"), CASES)
@@ -129,7 +132,10 @@ def test_states(rows: Rows, name: str, variant: str, precision: str) -> None:
         state = invoke(name, variant, inputs)
         check(type(state) is state_type, expected=True)
         check(tuple(field.name for field in fields(state)), STATE_FIELDS)
-        check([pack(getattr(state, field), precision) for field in STATE_FIELDS], row[2].split(","))
+        check(
+            [pack(getattr(state, field), precision) for field in STATE_FIELDS],
+            row[2].split(","),
+        )
         with pytest.raises(FrozenInstanceError):
             state.hum_ratio = 0
         successes += 1

@@ -3,7 +3,7 @@ r"""Header declarations against the exported symbols of C static libraries.
 
 Usage: python3 -I tools/check_capi_symbols.py <header> <archive.a> [<archive.a> ...]
 
-The header must declare exactly 603 names across the plain, optional, comfort and
+The header must declare exactly 617 names across the plain, optional, comfort and
 comfort uncertainty headers, each matching
 ``^(?:int32_t |const char \*)(rm_psychro_\w+)\(`` at the start of a line,
 with no repeated name. Each archive is GNU ar (``!<arch>\n``). The
@@ -23,10 +23,10 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 
-# 4 helpers, 172 plain functions, 24 batches, 344 optional uncertainty functions and 44
-# comfort and process functions, 1 whole-task function and 14 comfort and process
-# functions with an uncertainty.
-EXPECTED = 603
+# 4 helpers, 172 plain functions, 24 batches, 12 batches with statistics, 2 statistics helpers,
+# 344 optional uncertainty functions, 44 comfort and process functions, 1 whole-task function
+# and 14 comfort and process functions with an uncertainty.
+EXPECTED = 617
 HEADER_DECL = re.compile(r"^(?:int32_t |const char \*)(rm_psychro_\w+)\(", re.MULTILINE)
 AR_MAGIC = b"!<arch>\n"
 HEADER_LEN = 60
