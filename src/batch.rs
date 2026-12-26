@@ -9,6 +9,8 @@ use crate::system::{
 };
 use crate::{Error, ErrorKind};
 use core::fmt;
+pub use num_core::bulk;
+use num_core::bulk::{BulkError, BulkStatistics};
 /// Unit system used by a batch. This selector has no numeric range; each variant
 /// names its units. Values, ranges and source locators follow the corresponding
 /// [`crate::si`] or [`crate::ip`] function.
@@ -59,15 +61,20 @@ pub enum BatchError {
         /// Length of this parameter.
         found: usize,
     },
+    /// The statistics options were refused before any row was calculated, for example a
+    /// group number that is out of range. No output is written.
+    Statistics(BulkError),
 }
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let Self::LengthMismatch {
-            argument,
-            expected,
-            found,
-        } = self;
-        write!(f, "length of `{argument}` is {found}, expected {expected}")
+        match self {
+            Self::LengthMismatch {
+                argument,
+                expected,
+                found,
+            } => write!(f, "length of `{argument}` is {found}, expected {expected}"),
+            Self::Statistics(e) => write!(f, "statistics refused: {e}"),
+        }
     }
 }
 #[cfg(feature = "std")]
@@ -388,3 +395,140 @@ api!(Volume => moist_air_volume, moist_air_volume_values(t_dry_bulb, hum_ratio, 
 api!(Density => moist_air_density, moist_air_density_values(t_dry_bulb, hum_ratio, pressure));
 api!(DryDensity => dry_air_density, dry_air_density_values(t_dry_bulb, pressure));
 api!(Humidity => hum_ratio_from_vap_pres, hum_ratio_from_vap_pres_values(vap_pres, pressure));
+/// The optional stored columns of a call with statistics. `Default` stores nothing: the call then
+/// uses a small buffer on the stack, with no allocation.
+#[derive(Debug, Default)]
+pub struct Store<'a> {
+    /// The result column, or `None` when only its statistics are wanted.
+    pub out: Option<&'a mut [f64]>,
+    /// The status codes, or `None`; the codes are those of the plain `_values` call.
+    pub status: Option<&'a mut [i32]>,
+}
+/// Calculates one operation in chunks of [`BATCH_CHUNK`] rows and records each row in `stats`.
+/// The calculation itself is [`run_values`], so the values and status codes are those of the
+/// plain call. A missing `out` or `status` column uses a stack buffer.
+fn run_stats(
+    op: Op,
+    units: Units,
+    (a, b, p): (&[f64], &[f64], Option<&[f64]>),
+    Store {
+        mut out,
+        mut status,
+    }: Store<'_>,
+    first_row: u64,
+    stats: &mut BulkStatistics<'_, '_>,
+) -> Result<(), BatchError> {
+    shape(
+        op,
+        a,
+        b,
+        p,
+        out.as_deref().map_or(a.len(), <[f64]>::len),
+        status.as_deref().map_or(a.len(), <[i32]>::len),
+    )?;
+    stats.check().map_err(BatchError::Statistics)?;
+    let rows = u64::try_from(a.len()).unwrap_or(u64::MAX);
+    let last = first_row
+        .checked_add(rows)
+        .ok_or(BatchError::Statistics(BulkError::RowOutOfRange {
+            row: first_row,
+        }))?;
+    if let Some(g) = &stats.groups
+        && u64::try_from(g.ids.len()).unwrap_or(0) < last
+    {
+        return Err(BatchError::Statistics(BulkError::RowOutOfRange {
+            row: u64::try_from(g.ids.len()).unwrap_or(0).max(first_row),
+        }));
+    }
+    let (mut values, mut codes) = ([0.0; BATCH_CHUNK], [0; BATCH_CHUNK]);
+    let mut start = 0;
+    while start < a.len() {
+        let end = (start + BATCH_CHUNK).min(a.len());
+        let n = end - start;
+        let v = match out.as_deref_mut() {
+            Some(o) => o.get_mut(start..end).unwrap_or(&mut []),
+            None => values.get_mut(..n).unwrap_or(&mut []),
+        };
+        let c = match status.as_deref_mut() {
+            Some(s) => s.get_mut(start..end).unwrap_or(&mut []),
+            None => codes.get_mut(..n).unwrap_or(&mut []),
+        };
+        run_values(
+            op,
+            units,
+            a.get(start..end).unwrap_or(&[]),
+            b.get(start..end).unwrap_or(&[]),
+            p.map(|p| p.get(start..end).unwrap_or(&[])),
+            v,
+            c,
+        )?;
+        for (k, (&value, &code)) in v.iter().zip(c.iter()).enumerate() {
+            let row = first_row.saturating_add(u64::try_from(start + k).unwrap_or(u64::MAX));
+            stats
+                .record(row, (code == 0).then_some(value))
+                .map_err(BatchError::Statistics)?;
+        }
+        start = end;
+    }
+    Ok(())
+}
+macro_rules! stats_api {
+    (@example $p:ident) => { "&[101_325.0], " };
+    ($op:ident => $name:ident, $fname:ident($a:ident, $b:ident $(, $p:ident)?)) => {
+        #[doc = concat!("Like [`", stringify!($name), "`], and gives statistics of the results in the same pass.")]
+        ///
+        /// # Usage
+        /// The values and status codes are those of the plain `_values` call, which this function
+        /// runs for each chunk of rows. `store.out` and `store.status` are optional: with `None` the column
+        /// is not stored and a small buffer on the stack is used, with no allocation. `first_row`
+        /// is the row number of the first lane, so that a file read in chunks has correct row
+        /// numbers and the same `stats` continue over the chunks. With groups, `ids` holds one
+        /// number for each row of the whole file, and row `r` uses `ids[r]`.
+        ///
+        /// The statistics describe the results of the formula, not the uncertainty of the
+        /// inputs. A failed row is counted and left out of the mean, the extreme values, the
+        /// limits and the histogram. A percentile from a histogram is a range between two bin
+        /// edges.
+        ///
+        /// # See also
+        /// [`bulk::BulkStatistics`] holds the parts that are asked for.
+        ///
+        /// # Errors
+        /// Returns [`BatchError`] on unequal lengths or on refused statistics options; both are
+        /// checked before the first row, so nothing is written.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_psychro::batch::{self, Units};
+        /// use ricemath_psychro::batch::Store;
+        /// use ricemath_psychro::batch::bulk::{BulkStatistics, RunningSummary};
+        /// let mut sum = RunningSummary::new();
+        /// let mut stats = BulkStatistics { summary: Some(&mut sum), ..Default::default() };
+        #[doc = concat!("batch::", stringify!($fname), "(Units::Si, &[0.0, f64::NAN], &[0.01, 0.01], ", $(api!(@example $p),)? "Store::default(), 0, &mut stats)?;")]
+        /// assert_eq!((sum.count(), sum.failed()), (1, 1));
+        /// # Ok::<(), batch::BatchError>(())
+        /// ```
+        ///
+        /// # References
+        /// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
+        ///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022.
+        ///   Locator: missing. Read: none. Cited for the one-value update of the mean and of the
+        ///   sum of squares.
+        /// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the
+        ///   Sample Variance: Analysis and Recommendations. The American Statistician 37(3),
+        ///   242-247. doi:10.1080/00031305.1983.10483115. Locator: missing. Read: none. Cited for
+        ///   the pairwise merge of two parts.
+        ///
+        /// The code of both methods is in the shared number crate (`num_core::bulk`), whose
+        /// documents hold the derivation. This function adds no method of its own.
+        pub fn $fname(units: Units, $a: &[f64], $b: &[f64], $($p: &[f64],)? store: Store<'_>, first_row: u64, stats: &mut BulkStatistics<'_, '_>) -> Result<(), BatchError> {
+            run_stats(Op::$op, units, ($a, $b, api!(@pressure $($p)?)), store, first_row, stats)
+        }
+    };
+}
+stats_api!(Enthalpy => moist_air_enthalpy_values, moist_air_enthalpy_values_stats(t_dry_bulb, hum_ratio));
+stats_api!(Temperature => t_dry_bulb_from_enthalpy_and_hum_ratio_values, t_dry_bulb_from_enthalpy_and_hum_ratio_values_stats(enthalpy, hum_ratio));
+stats_api!(Volume => moist_air_volume_values, moist_air_volume_values_stats(t_dry_bulb, hum_ratio, pressure));
+stats_api!(Density => moist_air_density_values, moist_air_density_values_stats(t_dry_bulb, hum_ratio, pressure));
+stats_api!(DryDensity => dry_air_density_values, dry_air_density_values_stats(t_dry_bulb, pressure));
+stats_api!(Humidity => hum_ratio_from_vap_pres_values, hum_ratio_from_vap_pres_values_stats(vap_pres, pressure));
