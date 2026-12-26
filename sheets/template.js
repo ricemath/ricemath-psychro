@@ -158,7 +158,7 @@ function RM_HUM_RATIO_FROM_REL_HUM(t_dry_bulb, rel_hum, pressure) {
 
 /** Input of fixed case n, from 0 to 199. */
 function RM_PSY_case_(n) {
-  return [-90 + n * 1.45, (n % 21) / 20, 30000 + n * 3500];
+  return [-90 + n * 0.85, (n % 21) / 20, 60000 + n * 350];
 }
 
 /** 16 hexadecimal digits of the bits of a number. */

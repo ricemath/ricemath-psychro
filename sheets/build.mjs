@@ -15,7 +15,7 @@ const template = readFileSync(resolve(here, "template.js"), "utf8");
 
 // Same formula as RM_PSY_case_ in template.js.
 const cases = [];
-for (let n = 0; n < 200; n++) cases.push([-90 + n * 1.45, (n % 21) / 20, 30000 + n * 3500]);
+for (let n = 0; n < 200; n++) cases.push([-90 + n * 0.85, (n % 21) / 20, 60000 + n * 350]);
 
 const { load } = await import(pathToFileURL(resolve(here, "../wasm/js/psychro.js")).href);
 const psy = await load(wasm);
@@ -36,7 +36,7 @@ out = fill(out, "__EXPECTED_HEX__", expected);
 out = fill(out, "__WASM_BYTES__", String(wasm.length));
 // The size field has a fixed width, so the size of the file does not change when it is filled in.
 const withSize = (n) => out.split("__FILE_BYTES__").join(String(n).padStart(9, "0"));
-out = withSize(out.length);
+out = withSize(withSize(0).length);
 if (Buffer.byteLength(out) !== out.length) throw new Error("script file must be ASCII");
 mkdirSync(dirname(resolve(outPath)), { recursive: true });
 writeFileSync(outPath, out);
