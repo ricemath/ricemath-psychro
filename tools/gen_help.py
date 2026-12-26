@@ -32,7 +32,7 @@ PY_STUB = ROOT / "python/pyrmathpsychro/psychrolib.pyi"
 DTS = Path(os.environ.get("GEN_HELP_DTS", ROOT / "wasm/js/psychro.d.ts"))
 
 
-def number(value: float) -> str:
+def number(value: float | int) -> str:
     """Return a number as the shortest text that reads back to the same value."""
     return repr(float(value))
 
@@ -67,7 +67,7 @@ def span(item: dict) -> str:
     if not isinstance(bounds, dict):
         return "no range stated"
     low, high = bounds.get("min"), bounds.get("max")
-    if low is None and high is None:
+    if low is high is None:
         return "no range stated"
     low_text = number(low) if low is not None else "-inf"
     high_text = number(high) if high is not None else "inf"

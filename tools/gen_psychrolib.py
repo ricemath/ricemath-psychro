@@ -6,6 +6,7 @@ Run with python3 -I; --check fails when the committed file is not current. Needs
 import sys
 import textwrap
 from pathlib import Path
+from itertools import starmap
 
 import yaml
 
@@ -157,7 +158,7 @@ def generate() -> str:
     names = [*fixed, *(spec["upstream"]["name"] for spec in specs.values())]
     listed = "".join(f'    "{name}",\n' for name in sorted(names, key=sort_key))
     head = HEAD.replace("@ALL@", listed)
-    return "\n\n".join([head, *(function(name, spec) for name, spec in specs.items()), FOOT])
+    return "\n\n".join([head, *starmap(function, specs.items()), FOOT])
 
 
 def sort_key(name: str) -> tuple[int, str]:
