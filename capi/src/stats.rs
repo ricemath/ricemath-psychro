@@ -35,7 +35,7 @@ pub struct RmSummary {
     pub max: f64,
     /// Row number of the largest result in the whole file.
     pub max_row: u64,
-    state: [u64; 10],
+    state: RunningSummary,
 }
 
 /// Statistics structure. Set `size` to `sizeof(RmBatchStats)` with `rm_psychro_stats_init`.
@@ -78,15 +78,302 @@ pub struct RmBatchStats {
     pub groups: *mut RmSummary,
 }
 
-const fn pack(s: &RunningSummary) -> [u64; 10] {
-    // The state is kept as a copy in a side table of the structure, see `state_of`.
-    let _ = s;
-    [0; 10]
-}
+// The C header declares `state` as ten 64-bit words; this keeps the two sizes equal.
+const _: () = assert!(size_of::<RunningSummary>() == 80 && align_of::<RunningSummary>() == 8);
 
 impl RmSummary {
     const fn blank() -> Self {
-        Self { count: 0, failed: 0, mean: f64::NAN, std_dev: f64::NAN, min: f64::NAN, min_row: 0,
-            max: f64::NAN, max_row: 0, state: pack(&RunningSummary::new()) }
+        Self {
+            count: 0,
+            failed: 0,
+            mean: f64::NAN,
+            std_dev: f64::NAN,
+            min: f64::NAN,
+            min_row: 0,
+            max: f64::NAN,
+            max_row: 0,
+            state: RunningSummary::new(),
+        }
     }
+    fn set(&mut self, state: RunningSummary) {
+        self.count = state.count();
+        self.failed = state.failed();
+        self.mean = state.mean().unwrap_or(f64::NAN);
+        self.std_dev = state.std_dev().unwrap_or(f64::NAN);
+        let (min_row, min) = state.min().unwrap_or((0, f64::NAN));
+        let (max_row, max) = state.max().unwrap_or((0, f64::NAN));
+        (self.min_row, self.min, self.max_row, self.max) = (min_row, min, max_row, max);
+        self.state = state;
+    }
+}
+
+impl RmBatchStats {
+    const fn blank() -> Self {
+        Self {
+            size: size_of::<Self>(),
+            flags: 0,
+            n_limits: 0,
+            summary: RmSummary::blank(),
+            limit: [0.0; MAX_LIMITS],
+            below: [0; MAX_LIMITS],
+            at_or_above: [0; MAX_LIMITS],
+            bins: 0,
+            low: 0.0,
+            high: 0.0,
+            counts: ptr::null_mut(),
+            hist_below: 0,
+            hist_above: 0,
+            n_groups: 0,
+            group_ids: ptr::null(),
+            n_group_ids: 0,
+            groups: ptr::null_mut(),
+        }
+    }
+}
+
+/// Makes an empty statistics structure with its `size` field set.
+///
+/// # Safety
+/// `stats` must be null or valid for writes of `size` bytes, aligned.
+/// Returns 5 for a null pointer, 10 when `size` is not a supported size (nothing is written).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_stats_init(stats: *mut RmBatchStats, size: usize) -> i32 {
+    if stats.is_null() {
+        return 5;
+    }
+    if size != size_of::<RmBatchStats>() {
+        return BAD_SIZE;
+    }
+    // SAFETY: non-null, aligned and valid for `size` bytes by the caller; the size is ours.
+    unsafe { stats.write(RmBatchStats::blank()) };
+    0
+}
+
+/// Reads the `size` field only; the rest of the structure may be shorter than ours.
+///
+/// # Safety
+/// `stats` must be non-null and valid for reading one `usize`.
+pub(crate) unsafe fn size_field(stats: *const RmBatchStats) -> usize {
+    // SAFETY: the first field is a `usize`; the caller guarantees it can be read.
+    unsafe { ptr::addr_of!((*stats).size).read() }
+}
+
+fn limits_equal(a: &RmBatchStats, b: &RmBatchStats) -> bool {
+    a.n_limits == b.n_limits
+        && a.limit.iter().zip(&b.limit).take(a.n_limits as usize).all(|(x, y)| x.to_bits() == y.to_bits())
+}
+
+/// Adds the statistics of `src` to `dst`, as if both parts were one call.
+///
+/// # Safety
+/// Both pointers must be null or valid, aligned structures; `counts` and `groups` arrays of
+/// each structure must be valid for their lengths. Returns 5 for null, 10 for a wrong size and 11 when
+/// the two structures ask for different parts, limits, bins or groups. On an error `dst` is not changed.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_psychro_stats_merge(dst: *mut RmBatchStats, src: *const RmBatchStats) -> i32 {
+    if dst.is_null() || src.is_null() {
+        return 5;
+    }
+    // SAFETY: non-null; the size field is read first.
+    if unsafe { size_field(dst) } != size_of::<RmBatchStats>() || unsafe { size_field(src) } != size_of::<RmBatchStats>() {
+        return BAD_SIZE;
+    }
+    // SAFETY: the sizes match, so both are whole structures.
+    let (d, s) = unsafe { (&mut *dst, &*src) };
+    let same = d.flags == s.flags
+        && limits_equal(d, s)
+        && d.bins == s.bins
+        && d.low.to_bits() == s.low.to_bits()
+        && d.high.to_bits() == s.high.to_bits()
+        && d.n_groups == s.n_groups;
+    let hist = d.flags & 4 != 0;
+    let grouped = d.flags & 8 != 0;
+    if !same || d.bins > MAX_BINS || d.n_groups > MAX_GROUPS || d.n_limits as usize > MAX_LIMITS
+        || (hist && (d.counts.is_null() || s.counts.is_null()))
+        || (grouped && (d.groups.is_null() || s.groups.is_null()))
+        || ptr::eq(dst.cast_const(), src)
+    {
+        return BAD_OPTION;
+    }
+    let mut merged = d.summary.state;
+    merged.merge(&s.summary.state);
+    d.summary.set(merged);
+    for k in 0..d.n_limits as usize {
+        d.below[k] = d.below[k].saturating_add(s.below[k]);
+        d.at_or_above[k] = d.at_or_above[k].saturating_add(s.at_or_above[k]);
+    }
+    if hist {
+        // SAFETY: both arrays hold `bins` counts, checked above and guaranteed by the caller.
+        let (dc, sc) = unsafe { (core::slice::from_raw_parts_mut(d.counts, d.bins), core::slice::from_raw_parts(s.counts, d.bins)) };
+        for (x, y) in dc.iter_mut().zip(sc) {
+            *x = x.saturating_add(*y);
+        }
+        d.hist_below = d.hist_below.saturating_add(s.hist_below);
+        d.hist_above = d.hist_above.saturating_add(s.hist_above);
+    }
+    if grouped {
+        // SAFETY: both arrays hold `n_groups` summaries, guaranteed by the caller.
+        let (dg, sg) = unsafe { (core::slice::from_raw_parts_mut(d.groups, d.n_groups), core::slice::from_raw_parts(s.groups, d.n_groups)) };
+        for (x, y) in dg.iter_mut().zip(sg) {
+            let mut m = x.state;
+            m.merge(&y.state);
+            x.set(m);
+        }
+    }
+    0
+}
+
+/// Runs `call` with the statistics asked for in `stats`, and writes them back on success.
+///
+/// # Safety
+/// `stats` must be null or valid for the size in its first field; its arrays must be valid.
+pub(crate) unsafe fn run(
+    stats: *mut RmBatchStats,
+    store: Store<'_>,
+    first_row: u64,
+    call: impl FnOnce(Store<'_>, u64, &mut BulkStatistics<'_, '_>) -> Result<(), BatchError>,
+) -> i32 {
+    if stats.is_null() {
+        return match call(store, first_row, &mut BulkStatistics::default()) {
+            Ok(()) => 0,
+            Err(_) => BAD_OPTION,
+        };
+    }
+    // SAFETY: non-null; the size field is read first.
+    if unsafe { size_field(stats) } != size_of::<RmBatchStats>() {
+        return BAD_SIZE;
+    }
+    // SAFETY: the size matches, so this is a whole structure.
+    let st = unsafe { &mut *stats };
+    let (n_lim, bins, n_grp) = (st.n_limits as usize, st.bins, st.n_groups);
+    let (use_sum, use_lim, use_hist, use_grp) = (st.flags & 1 != 0, st.flags & 2 != 0, st.flags & 4 != 0, st.flags & 8 != 0);
+    if n_lim > MAX_LIMITS || bins > MAX_BINS || n_grp > MAX_GROUPS || st.flags > 15 {
+        return BAD_OPTION;
+    }
+    if (use_hist && st.counts.is_null()) || (use_grp && (st.groups.is_null() || (st.n_group_ids > 0 && st.group_ids.is_null()))) {
+        return 5;
+    }
+    let mut summary = st.summary.state;
+    let mut limits = [LimitCount::new(0.0); MAX_LIMITS];
+    for (k, l) in limits.iter_mut().enumerate().take(n_lim) {
+        *l = LimitCount::new(st.limit[k]);
+    }
+    let mut scratch = [0_u64; MAX_BINS];
+    let mut hist = if use_hist {
+        match Histogram::new(st.low, st.high, scratch.get_mut(..bins).unwrap_or(&mut [])) {
+            Ok(h) => Some(h),
+            Err(_) => return BAD_OPTION,
+        }
+    } else {
+        None
+    };
+    let mut summaries = [RunningSummary::new(); MAX_GROUPS];
+    let ids: &[u32] = if use_grp && st.n_group_ids > 0 {
+        // SAFETY: non-null above; the caller guarantees `n_group_ids` readable values.
+        unsafe { core::slice::from_raw_parts(st.group_ids, st.n_group_ids) }
+    } else {
+        &[]
+    };
+    if use_grp {
+        // SAFETY: non-null above; the caller guarantees `n_groups` readable summaries.
+        let given = unsafe { core::slice::from_raw_parts(st.groups, n_grp) };
+        for (slot, g) in summaries.iter_mut().zip(given) {
+            *slot = g.state;
+        }
+    }
+    let mut bulk = BulkStatistics {
+        summary: use_sum.then_some(&mut summary),
+        limits: if use_lim { limits.get_mut(..n_lim).unwrap_or(&mut []) } else { &mut [] },
+        histogram: hist.as_mut(),
+        groups: use_grp.then(|| Groups { ids, summaries: summaries.get_mut(..n_grp).unwrap_or(&mut []) }),
+    };
+    if call(store, first_row, &mut bulk).is_err() {
+        return BAD_OPTION;
+    }
+    let (h_below, h_above) = hist.as_ref().map_or((0, 0), |h| (h.below(), h.above()));
+    let added: [u64; MAX_BINS] = {
+        let mut a = [0; MAX_BINS];
+        if let Some(h) = &hist {
+            for (x, y) in a.iter_mut().zip(h.counts()) {
+                *x = *y;
+            }
+        }
+        a
+    };
+    if use_sum {
+        st.summary.set(summary);
+    }
+    if use_lim {
+        for (k, l) in limits.iter().enumerate().take(n_lim) {
+            st.below[k] = st.below[k].saturating_add(l.below);
+            st.at_or_above[k] = st.at_or_above[k].saturating_add(l.at_or_above);
+        }
+    }
+    if use_hist {
+        // SAFETY: non-null above; the caller guarantees `bins` writable counts.
+        let counts = unsafe { core::slice::from_raw_parts_mut(st.counts, bins) };
+        for (x, y) in counts.iter_mut().zip(&added) {
+            *x = x.saturating_add(*y);
+        }
+        st.hist_below = st.hist_below.saturating_add(h_below);
+        st.hist_above = st.hist_above.saturating_add(h_above);
+    }
+    if use_grp {
+        // SAFETY: non-null above; the caller guarantees `n_groups` writable summaries.
+        let given = unsafe { core::slice::from_raw_parts_mut(st.groups, n_grp) };
+        for (g, s) in given.iter_mut().zip(&summaries) {
+            g.set(*s);
+        }
+    }
+    0
+}
+
+macro_rules! stats_batch_api {
+    ($symbol:ident, $run:ident, $units:ident, $($input:ident),+) => {
+        /// Like the plain batch call, and gives statistics of the results in the same pass.
+        ///
+        /// `out` and `status` may be NULL: the column is then not stored. `first_row` is the row
+        /// number of the first lane. A NULL `stats` gives the plain call. The statistics describe
+        /// the results of the formula, not the uncertainty of the inputs. A failed row is counted
+        /// and left out of the mean, extremes, limits and histogram. A percentile from a
+        /// histogram is a range between two bin edges. Returns 10 for a `stats->size` that is
+        /// not supported (nothing is written), 11 for refused options.
+        ///
+        /// # Safety
+        /// For nonzero `count`, input pointers must be valid for `count` elements; `out` and
+        /// `status` are null or valid for `count`. `stats` is null or valid for its `size`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $symbol(count: usize, $($input: *const f64,)+ out: *mut f64, status: *mut i32, first_row: u64, stats: *mut crate::stats::RmBatchStats) -> i32 {
+            if !stats.is_null() {
+                // SAFETY: non-null; only the first field is read.
+                if unsafe { crate::stats::size_field(stats) } != size_of::<crate::stats::RmBatchStats>() {
+                    return 10;
+                }
+            }
+            if count == 0 {
+                // SAFETY: the stats pointer is as the caller guarantees.
+                return unsafe { crate::stats::run(stats, ricemath_psychro::batch::Store::default(), first_row, |_, _, _| Ok(())) };
+            }
+            if $( $input.is_null() || )+ false { return 5; }
+            if count > isize::MAX as usize / size_of::<f64>() { return 9; }
+            $(
+                // SAFETY: non-null above; caller guarantees valid aligned input storage.
+                let $input = unsafe { core::slice::from_raw_parts($input, count) };
+            )+
+            let out = if out.is_null() { None } else {
+                // SAFETY: caller guarantees writable, aligned, disjoint storage.
+                Some(unsafe { core::slice::from_raw_parts_mut(out, count) })
+            };
+            let status = if status.is_null() { None } else {
+                // SAFETY: caller guarantees writable, aligned, disjoint storage.
+                Some(unsafe { core::slice::from_raw_parts_mut(status, count) })
+            };
+            // SAFETY: the stats pointer is as the caller guarantees.
+            unsafe {
+                crate::stats::run(stats, ricemath_psychro::batch::Store { out, status }, first_row, |store, row, bulk| {
+                    ricemath_psychro::batch::$run(ricemath_psychro::batch::Units::$units, $($input,)+ store, row, bulk)
+                })
+            }
+        }
+    };
 }

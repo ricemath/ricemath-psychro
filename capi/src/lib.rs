@@ -12,7 +12,10 @@
 
 #[macro_use]
 mod batch;
+#[macro_use]
+mod stats;
 mod uncertain;
+pub use stats::{RmBatchStats, RmSummary, rm_psychro_stats_init, rm_psychro_stats_merge};
 pub use uncertain::*;
 
 use core::ffi::c_char;

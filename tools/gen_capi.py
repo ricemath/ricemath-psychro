@@ -226,6 +226,30 @@ def funcs_file(funcs: list[str]) -> list[str]:
     ]
 
 
+STATS_TYPES = [
+    "/* Statistics of a batch call. Set size with rm_psychro_stats_init (it is the first field,",
+    " * so that the structure can grow). Parts asked for in flags: 1 summary, 2 limits (at most 8),",
+    " * 4 histogram (at most 256 bins, caller array counts), 8 groups (at most 64, caller array",
+    " * groups and the group number of each row in group_ids). state_ is private. */",
+    "typedef struct RmSummary {",
+    "    uint64_t count; uint64_t failed; double mean; double std_dev;",
+    "    double min; uint64_t min_row; double max; uint64_t max_row;",
+    "    uint64_t state_[10];",
+    "} RmSummary;",
+    "typedef struct RmBatchStats {",
+    "    size_t size; uint32_t flags; uint32_t n_limits; RmSummary summary;",
+    "    double limit[8]; uint64_t below[8]; uint64_t at_or_above[8];",
+    "    size_t bins; double low; double high; uint64_t *counts;",
+    "    uint64_t hist_below; uint64_t hist_above;",
+    "    size_t n_groups; const uint32_t *group_ids; size_t n_group_ids; RmSummary *groups;",
+    "} RmBatchStats;",
+    "/* Return 0, 5 (null) or 10 (size is not sizeof(RmBatchStats); nothing is written). */",
+    "int32_t rm_psychro_stats_init(RmBatchStats *stats, size_t size);",
+    "/* Adds src to dst as if both parts were one call; 11 when the options differ. */",
+    "int32_t rm_psychro_stats_merge(RmBatchStats *dst, const RmBatchStats *src);",
+    "",
+]
+
 PILOT = {
     "moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio",
     "moist_air_volume", "moist_air_density", "dry_air_density", "hum_ratio_from_vap_pres",
@@ -259,6 +283,34 @@ def batch_symbol(fn: Fn, kind: tuple[str, str, str, str]) -> dict[str, list[str]
     }
 
 
+def stats_symbol(fn: Fn) -> dict[str, list[str]]:
+    """Generate the batch export with statistics (binary64 only)."""
+    symbol = f"rm_psychro_{fn.name}_{fn.variant}_batch_stats"
+    params = ", ".join(fn.params)
+    cargs = ["size_t count", *(f"const double *{p}" for p in fn.params),
+             "double *out", "int32_t *status", "uint64_t first_row", "RmBatchStats *stats"]
+    return {
+        "rust": [
+            f"stats_batch_api!({symbol}, {fn.name}_values_stats, {fn.variant.title()}, {params});",
+            "",
+        ],
+        "header": [
+            "/* Batch with statistics. Same values and status as the plain batch call; out and",
+            " * status may be NULL (not stored); NULL stats gives the plain call. first_row is",
+            " * the row number of the first lane. The statistics describe the results of the",
+            " * formula, not the uncertainty of the inputs. A failed row is counted and left out",
+            " * of the mean, extremes, limits and histogram. A percentile from a histogram is a",
+            " * range between two bin edges. Returns 10 for an unsupported stats->size (nothing",
+            " * is written), 11 for refused options, 5 and 9 as for the plain call. */",
+            f"int32_t {symbol}({', '.join(cargs)});", "",
+        ],
+        "funcs": [
+            (f"| `{symbol}` | {fn.variant.upper()} | double | count, {params}, first_row, stats "
+             "(scalar units per lane) | out (scalar unit), status (code), stats |"),
+        ],
+    }
+
+
 def build() -> dict[str, str]:
     """Return the text of every generated file, by repository path."""
     specs = load_specs()
@@ -270,8 +322,12 @@ def build() -> dict[str, str]:
         f'const CORE_VERSION: &core::ffi::CStr = c"{version}";',
         "",
     ]
-    header = HEADER_TOP.copy()
-    replay, table, funcs = [], [], []
+    header = HEADER_TOP.copy() + STATS_TYPES
+    replay, table = [], []
+    funcs = [
+        "| `rm_psychro_stats_init` | any | none | stats, size | stats (empty, size set) |",
+        "| `rm_psychro_stats_merge` | any | none | dst, src | dst (merged statistics) |",
+    ]
     for v, sigs in signatures.items():
         assert set(sigs) == {n for n, s in specs.items() if v in s["variants"]}
     for name, spec in specs.items():
@@ -293,6 +349,11 @@ def build() -> dict[str, str]:
                     rust += batch["rust"]
                     header += batch["header"]
                     funcs += batch["funcs"]
+                    if kind[0] == "f64":
+                        more = stats_symbol(Fn(name, spec, variant, data, params))
+                        rust += more["rust"]
+                        header += more["header"]
+                        funcs += more["funcs"]
     header += ["#ifdef __cplusplus", "}", "#endif", "", "#endif", ""]
     funcs = funcs_file(funcs)
     assert sum(line.startswith("| `rm_psychro_") for line in funcs) == sum(
