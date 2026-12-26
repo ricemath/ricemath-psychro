@@ -210,7 +210,7 @@ def stub_source(specs: dict[str, dict]) -> str:
         "_Seven: TypeAlias = tuple[float, float, float, float, float, float, float]\n\n"
         "SetUnitSystem: Callable[[UnitSystem], None]\n"
         "GetUnitSystem: Callable[[], UnitSystem]\n"
-        "def __getattr__(name: str) -> Callable[..., object]: ...\n"
+        "\ndef __getattr__(name: str) -> Callable[..., object]: ...\n"
     )
     parts = [head]
     for name, spec in specs.items():
