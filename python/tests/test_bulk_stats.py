@@ -23,7 +23,7 @@ def inputs() -> dict[str, Any]:
 
 
 def stored() -> tuple[Any, Any]:
-    """The results and statuses stored by the plain call."""
+    """Return the results and statuses stored by the plain call."""
     values, status = psy.call_array(*NAME, inputs())
     return values["moist_air_enthalpy"], status
 
@@ -50,7 +50,7 @@ def test_statistics_equal_second_pass() -> None:
 
 
 def test_values_false_and_unchanged_return() -> None:
-    """values=False makes no array and equals the stored call; no parameter keeps the return value."""
+    """Check values=False makes no array and equals the stored call; plain call is unchanged."""
     vals, status = stored()
     values, st, stats = psy.call_array(*NAME, inputs(), summary=True, values=False)
     assert values is None

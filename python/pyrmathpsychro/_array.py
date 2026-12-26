@@ -9,11 +9,12 @@ from typing import TYPE_CHECKING, Any
 from . import _stats
 from ._call import find
 from ._errors import LengthMismatchError
-from ._stats import BulkStatistics
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from types import ModuleType
+
+    from ._stats import BulkStatistics
 
 MESSAGE = "array calls need NumPy: install it with `pip install pyrmathpsychro[numpy]`"
 
@@ -58,7 +59,7 @@ def call_array(
     name: str,
     variant: str,
     inputs: Mapping[str, Any],
-    **statistics: Any,
+    **statistics: Any,  # noqa: ANN401
 ) -> tuple[dict[str, Any], Any] | tuple[Any, Any, BulkStatistics]:
     """Evaluate a function over array-likes; return float64 value arrays and int32 status.
 
