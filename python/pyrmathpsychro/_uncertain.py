@@ -104,7 +104,12 @@ def propagate(name: str, variant: str, inputs: Mapping, *, single: bool = False)
     scalar = ctypes.c_float if single else ctypes.c_double
     n, m = len(values), len(keys)
     vector, output = scalar * n, scalar * m
-    out, sd, notes, gradient = output(), output(), (ctypes.c_int32 * m)(), (scalar * (m * n))()
+    out, sd, notes, gradient = (
+        output(),
+        output(),
+        (ctypes.c_int32 * m)(),
+        (scalar * (m * n))(),
+    )
     corr = (scalar * (n * n))(*_correlation(objects, deviations))
     suffix = "_f32" if single else ""
     fn = getattr(lib, f"rm_psychro_{name}_{variant}{suffix}_propagate")

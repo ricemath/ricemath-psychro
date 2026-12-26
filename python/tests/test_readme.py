@@ -49,7 +49,10 @@ def test_readme_sections() -> None:
     """Given the readme, when read, then the title and sections are in order."""
     document = README.read_text(encoding="utf-8")
     check(bool(document.splitlines()[0] == "# pyrmathpsychro"), expected=True)
-    check(bool("pip install pyrmathpsychro" in document.split("## Install\n", 1)[1]), expected=True)
+    check(
+        bool("pip install pyrmathpsychro" in document.split("## Install\n", 1)[1]),
+        expected=True,
+    )
     rest = document
     for heading in (
         "Install",

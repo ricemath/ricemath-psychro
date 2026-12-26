@@ -8,6 +8,7 @@ import struct
 from array import array
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pyrmathpsychro as psy
 import pytest
@@ -57,13 +58,21 @@ def test_empty_buffers() -> None:
 
 @pytest.mark.parametrize(
     "fault",
-    ["missing", "extra", "input_length", "status_length", "strided", "readonly", "format"],
+    [
+        "missing",
+        "extra",
+        "input_length",
+        "status_length",
+        "strided",
+        "readonly",
+        "format",
+    ],
 )
 def test_invalid_buffers_write_nothing(fault: str) -> None:
     """Given invalid buffers, when batched, then an error is raised and nothing is written."""
     result, status = array("d", [-1.0, -1.0]), array("i", [-1, -1])
     inputs: dict[str, object] = {"t_dry_bulb": array("d", [20.0, 21.0])}
-    out: dict[str, object] = {"sat_vap_pres": result}
+    out: dict[str, Any] = {"sat_vap_pres": result}
     statuses: object = status
     error: type[Exception] = BufferError
     if fault in {"missing", "extra"}:
@@ -86,12 +95,18 @@ def test_invalid_buffers_write_nothing(fault: str) -> None:
 
 def test_length_error_names_the_buffer() -> None:
     """Given a short output, when batched, then the error names it and both lengths."""
-    inputs, out = {"t_dry_bulb": array("d", [1.0, 2.0])}, {"sat_vap_pres": array("d", [0.0])}
+    inputs, out = (
+        {"t_dry_bulb": array("d", [1.0, 2.0])},
+        {"sat_vap_pres": array("d", [0.0])},
+    )
     with pytest.raises(psy.LengthMismatchError) as caught:
         psy.call_batch("sat_vap_pres", "si", inputs, out, array("i", [0, 0]))
     error = caught.value
     check((error.argument, error.expected, error.found), ("sat_vap_pres", 2, 1))
-    check((error.kind, error.code, error.function), ("length_mismatch", 102, "sat_vap_pres"))
+    check(
+        (error.kind, error.code, error.function),
+        ("length_mismatch", 102, "sat_vap_pres"),
+    )
 
 
 @pytest.mark.parametrize("code", ["d", "f"])
@@ -134,7 +149,10 @@ def test_pilot_one_c_call_with_overlapping_readonly_input(
                 {"t_dry_bulb": temperature, "hum_ratio": 0.01},
             )["moist_air_enthalpy"]
             check(status[lane], 0)
-            check(struct.pack(code, out["moist_air_enthalpy"][lane]), struct.pack(code, expected))
+            check(
+                struct.pack(code, out["moist_air_enthalpy"][lane]),
+                struct.pack(code, expected),
+            )
 
 
 def test_documented_pilot_example(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
