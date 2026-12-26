@@ -3,7 +3,7 @@
 # Differences between the given facts and the code (part 2):
 # - src/uncertain.rs has no public function that the tool counts (the `_u` forms are made by macros);
 #   the task text says 4. mix_streams_u and coil_loads_u of src/process.rs are the open `_u` names.
-# - The doc comments of si and ip also name Meyer and Thevenard (2019), the ASHRAE Handbook, Hess, Stull and Oke. The register keeps these only where they add a fact: Meyer on sat_vap_pres and the calc_from_* functions; ASHRAE 2017 on sat_vap_pres and 2009 on degree_of_saturation (not read); Hess and Stull on sea_level_pressure; Oke on vapor_pressure_deficit. The other functions keep the see-also text in their own doc comments.
+# - See also: the doc comments of si and ip also name Meyer and Thevenard (2019), the ASHRAE Handbook, Hess, Stull and Oke. The register keeps these only where they add a fact: Meyer on sat_vap_pres and the calc_from_* functions; ASHRAE 2017 on sat_vap_pres and 2009 on degree_of_saturation (not read); Hess and Stull on sea_level_pressure; Oke on vapor_pressure_deficit. The other functions keep the see-also text in their own doc comments.
 # Differences between the given facts and the code:
 # - The module doc of src/comfort.rs says "read: via" for each web source but does not name the
 #   copy that was read. The via key is `unnamed-copy`; the locator is the part that the doc names.

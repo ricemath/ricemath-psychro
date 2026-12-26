@@ -240,7 +240,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `sat_vap_pres_u` (or `sat_vap_pres_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF) give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#sat_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring; read directly; Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib repository at the same commit); read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#sat_vap_pres`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSatVapPres and its docstring; read directly; Meyer, D. and Thevenard, D. (2019), PsychroLib: a library of psychrometric functions to calculate thermodynamic properties of air; Summary (paper/paper.md of the PsychroLib repository at the same commit); read directly; ASHRAE (2017), ASHRAE Handbook - Fundamentals, chapter 1 (2017); missing; not read. (See also: further reading only)
 
 ### vap_pres_from_rel_hum
 
@@ -370,7 +370,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `vapor_pressure_deficit_u` (or `vapor_pressure_deficit_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#vapor_pressure_deficit`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its docstring; read directly; Oke, T. R. (1987), Boundary Layer Climates; missing; not read.
+**Sources:** method `docs/methods/si-ip.md#vapor_pressure_deficit`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetVaporPressureDeficit and its docstring; read directly; Oke, T. R. (1987), Boundary Layer Climates; missing; not read. (See also: further reading only)
 
 ## Humidity conversions
 
@@ -614,7 +614,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `degree_of_saturation_u` (or `degree_of_saturation_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: ice/water saturation at 0.01 degC (32.018 degF), the humidity-ratio floor at 1e-7 give `near_limit` with the larger +/-. Jumps: a saturation seam is unavailable if its run-time step exceeds 0.01 times the largest side standard deviation.
 
-**Sources:** method `docs/methods/si-ip.md#degree_of_saturation`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its docstring; read directly; ASHRAE (2009), ASHRAE Handbook - Fundamentals, chapter 1 (2009); missing; not read.
+**Sources:** method `docs/methods/si-ip.md#degree_of_saturation`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetDegreeOfSaturation and its docstring; read directly; ASHRAE (2009), ASHRAE Handbook - Fundamentals, chapter 1 (2009); missing; not read. (See also: further reading only)
 
 ## Dew point
 
@@ -1242,7 +1242,7 @@ To skip these steps, call one of [calc_from_rel_hum](#calc_from_rel_hum), [calc_
 
 **With an uncertainty:** `sea_level_pressure_u` (or `sea_level_pressure_propagate` for correlated inputs). Limits: nominal +/- 2 standard deviations outside the input ranges listed above gives `near_limit`. Corners: none. Jumps: none.
 
-**Sources:** method `docs/methods/si-ip.md#sea_level_pressure`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring; read directly; Hess (1959), Introduction to Theoretical Meteorology; missing; not read; Stull (2000), Meteorology for Scientists and Engineers; missing; not read.
+**Sources:** method `docs/methods/si-ip.md#sea_level_pressure`; The PsychroLib Contributors (2023), PsychroLib 2.5.0, src/python/psychrolib/__init__.py (MIT licence); src/python/psychrolib/__init__.py at commit 3066345dc8cf91bf59134147cf917f982c1fce13, function GetSeaLevelPressure and its docstring; read directly; Hess (1959), Introduction to Theoretical Meteorology; missing; not read; Stull (2000), Meteorology for Scientists and Engineers; missing; not read. (See also: further reading only)
 
 ## Complete states
 

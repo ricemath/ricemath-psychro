@@ -3,24 +3,24 @@
 Each work below is listed with the functions that use it and with what we know of it.
 A work with the state "not read" is a gap: its functions stay in the open list.
 
-## ASHRAE Handbook - Fundamentals, chapter 1 (2009)
+## ASHRAE Handbook - Fundamentals, chapter 1 (2009) (See also: further reading only)
 
-- Key: `ashrae-handbook-2009` (book, 2009)
-- Authors: ASHRAE
+- Key: `ashrae-handbook-2009` (book, 2009) (See also: further reading only)
+- Authors: ASHRAE (See also: further reading only)
 - Checked: no (a paid book; nobody here has read it; named by the doc comment of degree_of_saturation)
 - Used by `degree_of_saturation`: see-also; missing; not read
 
-## ASHRAE Handbook - Fundamentals, chapter 1 (2017)
+## ASHRAE Handbook - Fundamentals, chapter 1 (2017) (See also: further reading only)
 
-- Key: `ashrae-handbook-2017` (book, 2017)
-- Authors: ASHRAE
+- Key: `ashrae-handbook-2017` (book, 2017) (See also: further reading only)
+- Authors: ASHRAE (See also: further reading only)
 - Checked: no (a paid book; nobody here has read it; named by the doc comments of the functions)
 - Used by `sat_vap_pres`: see-also; missing; not read
 
 ## Introduction to Theoretical Meteorology
 
-- Key: `hess1959` (book, 1959)
-- Authors: Hess
+- Key: `hess1959` (book, 1959) (See also: further reading only)
+- Authors: Hess (See also: further reading only)
 - Checked: no (named by the doc comments of sea_level_pressure and station_pressure; not read)
 - Used by `sea_level_pressure`: see-also; missing; not read
 
@@ -63,7 +63,7 @@ A work with the state "not read" is a gap: its functions stay in the open list.
 - Used by `wind_chill_c`: see-also; wind chill equation; known through an unnamed copy of the page (src/comfort.rs does not name it)
 - Used by `wind_chill_f`: formula; wind chill equation; known through an unnamed copy of the page (src/comfort.rs does not name it)
 
-## Boundary Layer Climates
+## Boundary Layer Climates (See also: further reading only)
 
 - Key: `oke1987` (book, 1987)
 - Authors: Oke, T. R.
@@ -124,8 +124,8 @@ A work with the state "not read" is a gap: its functions stay in the open list.
 
 ## Meteorology for Scientists and Engineers
 
-- Key: `stull2000` (book, 2000)
-- Authors: Stull
+- Key: `stull2000` (book, 2000) (See also: further reading only)
+- Authors: Stull (See also: further reading only)
 - Edition: 2nd
 - Checked: no (named by the doc comments of sea_level_pressure and station_pressure; not read)
 - Used by `sea_level_pressure`: see-also; missing; not read
