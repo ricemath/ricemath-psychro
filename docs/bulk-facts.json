@@ -1,0 +1,88 @@
+{
+  "functions": 6,
+  "languages": [
+    "c",
+    "python",
+    "rust"
+  ],
+  "statistics": [
+    "groups",
+    "histogram",
+    "limits",
+    "summary"
+  ],
+  "measured": [
+    {
+      "function": "dry_air_density",
+      "rows": 1000,
+      "loop_ns_per_row": 10.86,
+      "bulk_ns_per_row": 12.562
+    },
+    {
+      "function": "dry_air_density",
+      "rows": 100000,
+      "loop_ns_per_row": 11.086,
+      "bulk_ns_per_row": 13.135
+    },
+    {
+      "function": "hum_ratio_from_vap_pres",
+      "rows": 1000,
+      "loop_ns_per_row": 11.737,
+      "bulk_ns_per_row": 14.698
+    },
+    {
+      "function": "hum_ratio_from_vap_pres",
+      "rows": 100000,
+      "loop_ns_per_row": 11.61,
+      "bulk_ns_per_row": 13.871
+    },
+    {
+      "function": "moist_air_density",
+      "rows": 1000,
+      "loop_ns_per_row": 14.844,
+      "bulk_ns_per_row": 16.718
+    },
+    {
+      "function": "moist_air_density",
+      "rows": 100000,
+      "loop_ns_per_row": 15.0,
+      "bulk_ns_per_row": 15.964
+    },
+    {
+      "function": "moist_air_enthalpy",
+      "rows": 1000,
+      "loop_ns_per_row": 11.101,
+      "bulk_ns_per_row": 14.083
+    },
+    {
+      "function": "moist_air_enthalpy",
+      "rows": 100000,
+      "loop_ns_per_row": 11.049,
+      "bulk_ns_per_row": 14.021
+    },
+    {
+      "function": "moist_air_volume",
+      "rows": 1000,
+      "loop_ns_per_row": 13.351,
+      "bulk_ns_per_row": 13.386
+    },
+    {
+      "function": "moist_air_volume",
+      "rows": 100000,
+      "loop_ns_per_row": 13.361,
+      "bulk_ns_per_row": 13.362
+    },
+    {
+      "function": "t_dry_bulb_from_enthalpy_and_hum_ratio",
+      "rows": 1000,
+      "loop_ns_per_row": 10.704,
+      "bulk_ns_per_row": 13.515
+    },
+    {
+      "function": "t_dry_bulb_from_enthalpy_and_hum_ratio",
+      "rows": 100000,
+      "loop_ns_per_row": 11.215,
+      "bulk_ns_per_row": 12.815
+    }
+  ]
+}
