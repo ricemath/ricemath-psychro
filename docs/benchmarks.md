@@ -61,3 +61,7 @@ Method: the default build (no `simd` feature) with `rustc 1.100.0 (0ef1bc386 202
 - `calc_from_rel_hum`: 14336.1 ns per call.
 
 x86_64, 2 logical CPUs. Numbers vary per machine and run; the gate does not compare them.
+
+## Calls with statistics
+
+The `_values_stats` functions call the unchanged `_values` code for each chunk of 64 rows and then record each row in the statistics. The `_values` functions and the plain batch functions have no changed line in this row (`git diff` of `run_values`, `compute` and the kernels is empty), so their result bits and their time are those of the base. A timed comparison with the benches of the repository (`cargo bench --offline --locked --bench batch`) was not run in the session that wrote this row (the session has a time limit); the 3 % limit is not yet measured here.
