@@ -230,6 +230,10 @@ mkdir -p target/gate
 cargo run --offline $J --quiet -p ricemath-psychro-wasm --example fixture_bits > target/gate/wasm-fixture-bits.txt
 node tools/wasm-replay/bits.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm < target/gate/wasm-fixture-bits.txt
 
+step "Google Sheets pilot: one script file with the wasm module as text, run under node:vm"
+node sheets/build.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm target/sheets/psychro-sheets.js
+node --test sheets/tests/sheets.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm
+
 step "wasm: example of docs/wasm.md, output as in the document"
 mkdir -p target/gate
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_psychro_wasm.wasm > target/gate/wasm-example.out
