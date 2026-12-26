@@ -434,6 +434,8 @@ print(frame["pws"].tolist())
 
 **Method:** It makes the arrays contiguous, then makes one call to `call_batch`. It does no arithmetic of its own.
 
+**Statistics:** `call_array` and `call_batch` (binary64) take `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=...`, `first_row=` and `values=False` (statistics only, no result array). With one of them the call also returns a `BulkStatistics` object with `merge`; with none the return value is the same as before. The library calculates the statistics, not a Python loop. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges. See the [bulk data guide](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/bulk-data.md).
+
 ### `call32_array`
 
 **In plain words:** The same as `call_array`, with f32 (32-bit) arrays.
