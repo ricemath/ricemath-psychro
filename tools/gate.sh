@@ -60,6 +60,11 @@ step "user pages: plain words, Languages line, footer, banned text (self-test fi
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "bulk data guide: facts file agrees with the code, guide example runs"
+python3 -I tools/check_bulk_facts.py --self-test
+python3 -I tools/check_bulk_facts.py
+cargo test --offline $J --test bulk_statistics_docs
+
 step "site and generator templates: decision D40 wording check"
 cargo run --offline $J --quiet -p docsgen -- check-wording
 
