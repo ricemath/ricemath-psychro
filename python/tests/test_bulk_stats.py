@@ -76,8 +76,8 @@ def test_values_false_and_unchanged_return() -> None:
     ok(np.array_equal(plain[0]["moist_air_enthalpy"], vals, equal_nan=True))
     # call_batch with statistics only: no output buffers.
     cols = {k: array("d", v.tolist()) for k, v in inputs().items()}
-    stats = psy.call_batch(*NAME, cols, None, None, summary=True, values=False)
-    ok(stats.summary.count == int((status == 0).sum()))
+    only: Any = psy.call_batch(*NAME, cols, None, None, summary=True, values=False)
+    ok(only.summary.count == int((status == 0).sum()))
 
 
 def test_chunks_threads_groups_and_empty() -> None:
