@@ -63,7 +63,8 @@ def run_code(code: str, namespace: dict) -> tuple[str, str | None]:
     last = None
     if tree.body and isinstance(tree.body[-1], ast.Expr):
         last_stmt = tree.body.pop()
-        last = ast.Expression(last_stmt.value)
+        if isinstance(last_stmt, ast.Expr):
+            last = ast.Expression(last_stmt.value)
     out = io.StringIO()
     value = None
     with contextlib.redirect_stdout(out):
