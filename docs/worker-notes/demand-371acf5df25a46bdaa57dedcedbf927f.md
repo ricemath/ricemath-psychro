@@ -1,1 +1,3 @@
 - Plan: make perl/LICENSE carry full Apache text from LICENSE-APACHE, fix perl/t/23-licence.t perlcritic issues, add CHANGELOG line, run focused perl tests.
+- Rewrote perl/t/23-licence.t (perlcritic fixes); perl/LICENSE Apache text already equals LICENSE-APACHE. Running perlcritic/perltidy/prove.
+- CHANGELOG line already present under Unreleased (no change). perlcritic/perltidy/prove green on 23-licence.t and 21-dist.t. Committing.
