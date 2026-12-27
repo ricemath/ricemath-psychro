@@ -43,7 +43,8 @@ for _name, _id in METHODS:
 
 
 # UNO looks this module-level name up by this exact spelling.
-g_ImplementationHelper = unohelper.ImplementationHelper()
-g_ImplementationHelper.addImplementation(
+_helper = unohelper.ImplementationHelper()
+globals()["g_ImplementationHelper"] = _helper
+_helper.addImplementation(
     AddIn, "com.ricemath.psychro.AddIn",
     ("com.sun.star.sheet.AddIn", "com.ricemath.psychro.AddIn"))

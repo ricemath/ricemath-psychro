@@ -78,6 +78,10 @@ def error_of(name: str, have: float, want: float) -> float:
     return abs(have - want) / (abs(want) + 1.0)
 
 
+UNOPKG = shutil.which("unopkg") or "unopkg"
+SOFFICE = shutil.which("soffice") or "soffice"
+
+
 def parse_xml(text: str | bytes) -> ET.Element:
     """Parse XML text of this repository with the parser class and return the root element."""
     parser = ET.XMLParser()
@@ -257,11 +261,11 @@ class LibreOfficeTest(unittest.TestCase):
                             str(oxt), "--lib", f"{bridge.platform_tag()}={LIB}"],
                            check=True, capture_output=True)
             profile = f"-env:UserInstallation={(tmp / 'profile').as_uri()}"
-            subprocess.run([shutil.which("unopkg") or "unopkg", "add", "-f", "-s", profile, str(oxt)], check=True,
+            subprocess.run([UNOPKG, "add", "-f", "-s", profile, str(oxt)], check=True,
                            capture_output=True, timeout=300)
             doc = tmp / "cells.fods"
             doc.write_text(fods_for([(f, a, n) for f, a, n, _ in cases]), encoding="utf-8")
-            subprocess.run([shutil.which("soffice") or "soffice", profile, "--headless", "--convert-to", "csv",
+            subprocess.run([SOFFICE, profile, "--headless", "--convert-to", "csv",
                             "--outdir", str(tmp), str(doc)], check=True, capture_output=True,
                            timeout=300)
             table = list(csv.reader((tmp / "cells.csv").read_text(encoding="utf-8").splitlines()))
