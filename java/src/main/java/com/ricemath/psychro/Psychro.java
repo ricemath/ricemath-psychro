@@ -26,7 +26,7 @@ public final class Psychro {
     }
 
     @SuppressWarnings("restricted")
-    private static MethodHandle handle(String symbol, FunctionDescriptor fd) {
+    static MethodHandle handle(String symbol, FunctionDescriptor fd) {
         return Library.linker().downcallHandle(Library.find(symbol), fd);
     }
 
