@@ -28,7 +28,8 @@ def version() -> str:
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
     if not match:
-        raise SystemExit("build_oxt: no version in Cargo.toml")
+        msg = "build_oxt: no version in Cargo.toml"
+        raise SystemExit(msg)
     return match.group(1)
 
 
@@ -39,7 +40,8 @@ def description() -> str:
             ' xmlns:xlink="http://www.w3.org/1999/xlink">\n'
             '  <identifier value="com.ricemath.psychro"/>\n'
             f'  <version value="{version()}"/>\n'
-            '  <display-name><name lang="en">psychro: psychrometric functions</name></display-name>\n'
+            '  <display-name><name lang="en">'
+            'psychro: psychrometric functions</name></display-name>\n'
             '</description>\n')
 
 

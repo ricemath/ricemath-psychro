@@ -22,10 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "python"))
 
-import gen_notebook
-
-# The package comes from python/ (put on sys.path above);
-# import_module keeps it out of static checks.
+# Both modules come from the paths put on sys.path above;
+# import_module keeps them out of static checks.
+gen_notebook = importlib.import_module("gen_notebook")
 psy = importlib.import_module("pyrmathpsychro")
 
 NOTEBOOK = ROOT / "notebooks" / "first_steps.ipynb"

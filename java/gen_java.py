@@ -284,7 +284,8 @@ def main() -> None:
     words = plain_words()
     base = sorted(
         n for n in funcs
-        if n not in SKIP and not n.endswith("_f32") and "_batch" not in n and not n.startswith("rm_psychro_stats_")
+        if n not in SKIP and not n.endswith("_f32") and "_batch" not in n
+        and not n.startswith("rm_psychro_stats_")
     )
     out = [HEAD]
     w = out.append

@@ -80,7 +80,8 @@ def namespace(recs: list[dict]) -> str:
     o += [f"export({rname(r)})" for r in recs]
     o += [f"export({c['short']})" for c in comfort_header.parse()]
     o += [f"export({n}_u)" for n in COMFORT_U]
-    o += ["export(psychro_bulk)", "export(psychro_bulk_merge)", "export(psychro_version)", "S3method(print, ricemath_psychro_error)",
+    o += ["export(psychro_bulk)", "export(psychro_bulk_merge)", "export(psychro_version)",
+          "S3method(print, ricemath_psychro_error)",
           "S3method(print, ricemath_psychro_uncertain)"]
     return "\n".join(o) + "\n"
 

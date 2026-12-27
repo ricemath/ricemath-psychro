@@ -20,7 +20,7 @@ func fitCheck(fit float64) error {
 
 // packComfort builds the result: the standard deviation is the quadrature sum of the fit and of
 // each (derivative * standard deviation).
-func packComfort(value float64, grad [2]float64, sd [2]float64, fit float64) Result {
+func packComfort(value float64, grad, sd [2]float64, fit float64) Result {
 	variance := fit * fit
 	for i := range grad {
 		variance += float64(float64(grad[i]*grad[i])*sd[i]) * sd[i]
@@ -132,7 +132,7 @@ func WindChillCU(tC, vKmh Measured, fitUncertainty float64) (Result, error) {
 	return packComfort(v, [2]float64{dt, dv / mphInKmh / 1.8}, [2]float64{tC.StdDev, vKmh.StdDev}, fitUncertainty), nil
 }
 
-// humidexVapourSlope gives the derivative of the humidex vapour pressure by the dew point.
+// humidexVapourSlope gives the derivative of the humidex vapor pressure by the dew point.
 func humidexVapourSlope(dewC float64) float64 {
 	td := dewC + kelvinZero
 	e := humidexVapour(dewC)
@@ -205,17 +205,17 @@ type CoilLoadsU struct {
 	CondensateFlow, Total, Sensible, Latent, SensibleHeatRatio Result
 }
 
-// propagateCentral gives the centre and the standard deviations of k outputs from the inputs by
+// propagateCentral gives the center and the standard deviations of k outputs from the inputs by
 // central differences of f (step 1e-6 of the input, at least 1e-8). The inputs are independent.
-func propagateCentral(x []Measured, k int, f func(v []float64) ([]float64, error)) (centre, sd []float64, err error) {
+func propagateCentral(x []Measured, k int, f func(v []float64) ([]float64, error)) (center, sd []float64, err error) {
 	v := make([]float64, len(x))
 	for i, m := range x {
-		if err = checkStdDev("", m.StdDev); err != nil {
+		if err := checkStdDev("", m.StdDev); err != nil {
 			return nil, nil, err
 		}
 		v[i] = m.Value
 	}
-	if centre, err = f(v); err != nil {
+	if center, err = f(v); err != nil {
 		return nil, nil, err
 	}
 	variance := make([]float64, k)
@@ -244,7 +244,7 @@ func propagateCentral(x []Measured, k int, f func(v []float64) ([]float64, error
 	for j := range sd {
 		sd[j] = math.Sqrt(variance[j])
 	}
-	return centre, sd, nil
+	return center, sd, nil
 }
 
 func uncertainResult(value, sd float64) Result { return Result{Value: value, StdDev: sd} }

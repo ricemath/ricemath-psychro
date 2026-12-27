@@ -35,7 +35,8 @@ func TestHeatIndexCUAddsFitInQuadrature(t *testing.T) {
 	if !closeRel(b.StdDev, math.Hypot(a.StdDev, 1.3), 1e-12) {
 		t.Fatalf("quadrature: %v %v", a.StdDev, b.StdDev)
 	}
-	plain, _ := HeatIndexC(35, 0.6)
+	plain, err := HeatIndexC(35, 0.6)
+	failIf(t, err)
 	if a.Value != plain {
 		t.Fatalf("value %v want %v", a.Value, plain)
 	}
@@ -45,7 +46,11 @@ func TestHumidexFromRHUMatchesFiniteDifferences(t *testing.T) {
 	tc, h := 28.0, 0.55
 	r, err := HumidexFromRHU(Measured{tc, 0.7}, Measured{h, 0.04}, 0)
 	failIf(t, err)
-	f := func(a, b float64) float64 { v, _ := HumidexFromRH(a, b); return v }
+	f := func(a, b float64) float64 {
+		v, err := HumidexFromRH(a, b)
+		failIf(t, err)
+		return v
+	}
 	gt := (f(tc+1e-4, h) - f(tc-1e-4, h)) / 2e-4
 	gh := (f(tc, h+1e-6) - f(tc, h-1e-6)) / 2e-6
 	want := math.Hypot(gt*0.7, gh*0.04)
