@@ -718,9 +718,47 @@ export type AirStateInput = {
   | { readonly t_wet_bulb: number; readonly rel_hum?: never; readonly t_dew_point?: never }
 );
 
+/** Statistics to collect: a summary, limit counts, histogram bins and groups. */
+export interface BulkOptions {
+  summary?: boolean;
+  limits?: ArrayLike<number>;
+  histogram?: readonly [number, number, number] | null;
+  groups?: ArrayLike<number> | null;
+  nGroups?: number;
+}
+/** Successful and failed row counts, mean, sample standard deviation and extrema with row indices. */
+export interface BulkSummary {
+  count: number; failed: number; mean: number; std_dev: number;
+  min: number; min_row: number; max: number; max_row: number;
+}
+/** Named statistics copied from the library, in the units of the bulk function's output. */
+export interface BulkSnapshot {
+  summary: BulkSummary; limits: number[]; below: number[]; at_or_above: number[];
+  low: number; high: number; counts: number[]; hist_below: number; hist_above: number;
+  groups: BulkSummary[];
+}
+/** Library-owned statistics that can be read, merged with compatible statistics and closed. */
+export interface BulkStatistics {
+  result(): BulkSnapshot;
+  merge(other: BulkStatistics): BulkStatistics;
+  close(): void;
+}
+/** Bulk options: reuse statistics, set the first row index or omit values and row statuses. */
+export interface BulkCallOptions extends BulkOptions {
+  stats?: BulkStatistics;
+  firstRow?: number;
+  values?: boolean;
+}
+/** The call status code, optional output and row status arrays, and named statistics. */
+export interface BulkResult {
+  code: number; values: Float64Array | null; status: Int32Array | null; stats: BulkSnapshot;
+}
+
 /** The loaded module: the function tables, the call helpers and the raw wasm exports. */
 export interface Psychro {
   readonly f64: F64Engine;
+  statistics(options?: BulkOptions): BulkStatistics;
+  bulk(name: FunctionName, variant: Variant, inputs: Record<string, ArrayLike<number>>, options?: BulkCallOptions): BulkResult;
   readonly comfort: ComfortFunctions;
   readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
   /** The whole state of moist air in one call. Throws `PsychroError` for a value out of range and `TypeError` when not exactly one second value is given. */

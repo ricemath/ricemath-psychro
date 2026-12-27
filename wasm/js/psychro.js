@@ -499,6 +499,111 @@ function airState(exports, input) {
   return Object.freeze(result);
 }
 
+const bulkNames = ["moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio",
+  "moist_air_volume", "moist_air_density", "dry_air_density", "hum_ratio_from_vap_pres"];
+
+/** Owned native statistics. Use the loaded module's statistics(options) factory. */
+class BulkStatistics {
+  /** @param {PsyExports} exports @param {import("./psychro.js").BulkOptions} options */
+  constructor(exports, options = {}) {
+    this.exports = exports;
+    this.options = { ...options, limits: Array.from(options.limits ?? []),
+      histogram: options.histogram == null ? null : [...options.histogram],
+      groups: options.groups == null ? null : Array.from(options.groups) };
+    const { summary = false, limits = [], histogram = null, groups = null, nGroups = 0 } = this.options;
+    if (limits.length > 8 || !Number.isInteger(nGroups) || nGroups < 0 || nGroups > 64 ||
+        (groups !== null && nGroups === 0) ||
+        (histogram !== null && (histogram.length !== 3 || !Number.isInteger(histogram[2]) || histogram[2] < 1 || histogram[2] > 256))) {
+      throw new PsychroError(11, "bad_option", "", "bulk", "");
+    }
+    this.handle = this.transfer(0, [Number(summary), limits.length, histogram?.[2] ?? 0, nGroups,
+      histogram?.[0] ?? 0, histogram?.[1] ?? 0, ...limits, ...(groups ?? [])]);
+  }
+
+  /** @param {number} action @param {number[]} data @param {number} [op] @param {number} [unit] @param {number} [first] */
+  transfer(action, data, op = 0, unit = 0, first = 0) {
+    const e = /** @type {any} */ (this.exports);
+    if (action !== 0 && this.handle === 0) throw new PsychroError(11, "bad_option", "closed statistics", "bulk", "");
+    const ptr = e.psy_bulk_buffer(data.length);
+    new Float64Array(e.memory.buffer, ptr, data.length).set(data);
+    const code = e.psy_bulk(action, this.handle ?? 0, op, unit, BigInt(first));
+    if (code < 0) throw new PsychroError(-code, "bad_option", "", "bulk", "");
+    return code;
+  }
+
+  /** Copy the named statistics fields. */
+  result() {
+    this.transfer(3, []);
+    const e = /** @type {any} */ (this.exports);
+    const { limits = [], histogram = null, nGroups = 0 } = this.options;
+    const length = 10 + limits.length * 2 + (histogram?.[2] ?? 0) + nGroups * 8;
+    const data = Array.from(new Float64Array(e.memory.buffer, e.psy_bulk_buffer(0), length));
+    const fields = ["count", "failed", "mean", "std_dev", "min", "min_row", "max", "max_row"];
+    const summary = Object.fromEntries(fields.map((name, i) => [name, data[i]]));
+    let offset = 8;
+    const below = [], at_or_above = [];
+    for (let i = 0; i < limits.length; i++) { below.push(data[offset++]); at_or_above.push(data[offset++]); }
+    const counts = data.slice(offset, offset + (histogram?.[2] ?? 0));
+    offset += counts.length;
+    const hist_below = data[offset++], hist_above = data[offset++];
+    const groups = Array.from({ length: nGroups }, () => Object.fromEntries(fields.map(name => [name, data[offset++]])));
+    return { summary, limits: [...limits], below, at_or_above, low: histogram?.[0] ?? 0,
+      high: histogram?.[1] ?? 0, counts, hist_below, hist_above, groups };
+  }
+
+  /** Merge a completed part from this same wasm instance. @param {BulkStatistics} other */
+  merge(other) {
+    if (!(other instanceof BulkStatistics) || other.exports !== this.exports || other.handle === 0) {
+      throw new PsychroError(11, "bad_option", "statistics instance", "bulk", "");
+    }
+    this.transfer(2, [], other.handle);
+    return this;
+  }
+
+  /** Release native storage. */
+  close() {
+    if (this.handle !== 0) { this.transfer(4, []); this.handle = 0; }
+  }
+}
+
+/**
+ * @param {PsyExports} exports @param {Readonly<Record<string, FunctionInfo>>} functions
+ * @param {string} name @param {string} variant
+ * @param {Record<string, ArrayLike<number>>} inputs
+ * @param {import("./psychro.js").BulkOptions & { stats?: BulkStatistics, firstRow?: number, values?: boolean }} options
+ */
+function bulkCall(exports, functions, name, variant, inputs, options = {}) {
+  const op = bulkNames.indexOf(name), info = functions[name];
+  if (op < 0 || info === undefined) throw new TypeError("unknown bulk function " + name);
+  if (variant !== "si" && variant !== "ip") throw new TypeError('variant must be "si" or "ip"');
+  const first = options.firstRow ?? 0;
+  if (!Number.isSafeInteger(first) || first < 0) throw new PsychroError(11, "bad_option", "firstRow", name, variant);
+  const columns = info.inputs.map(key => inputs[key]);
+  const n = columns[0]?.length;
+  if (!Number.isSafeInteger(n) || n < 0 || !Number.isSafeInteger(first + n) ||
+      columns.some(column => column == null || column.length !== n) || Object.keys(inputs).length !== columns.length) {
+    throw new PsychroError(11, "bad_option", "input lengths", name, variant);
+  }
+  const stats = options.stats ?? new BulkStatistics(exports, options);
+  const owns = options.stats === undefined;
+  if (stats.exports !== exports) throw new PsychroError(11, "bad_option", "statistics instance", name, variant);
+  try {
+    const store = options.values !== false;
+    const data = [n, Number(store)];
+    for (const column of columns) {
+      for (let i = 0; i < n; i++) {
+        if (typeof column[i] !== "number") throw new TypeError("bulk inputs must be numbers");
+        data.push(column[i]);
+      }
+    }
+    stats.transfer(1, data, op, variant === "ip" ? 1 : 0, first);
+    const e = /** @type {any} */ (exports);
+    const output = store ? new Float64Array(e.memory.buffer, e.psy_bulk_buffer(0), 2 * n).slice() : [];
+    return { code: 0, values: store ? Float64Array.from(output.slice(0, n)) : null,
+      status: store ? Int32Array.from(output.slice(n)) : null, stats: stats.result() };
+  } finally { if (owns) stats.close(); }
+}
+
 /**
  * @param {WebAssembly.Instance} instance
  * @returns {object}
@@ -508,6 +613,11 @@ function wrap(instance) {
   const described = describe(exports);
   return Object.freeze({
     f64: members64(exports, described.functions),
+    /** @param {import("./psychro.js").BulkOptions} [options] */
+    statistics: (options = {}) => new BulkStatistics(exports, options),
+    /** @param {string} name @param {string} variant @param {Record<string, ArrayLike<number>>} inputs
+     * @param {import("./psychro.js").BulkCallOptions} [options] */
+    bulk: (name, variant, inputs, options = {}) => bulkCall(exports, described.functions, name, variant, inputs, options),
     comfort: tableMembers(exports, "comfort"),
     process: tableMembers(exports, "process"),
     air_state: (/** @type {Parameters<typeof airState>[1]} */ input) => airState(exports, input),

@@ -281,3 +281,62 @@ mod bulk_statistics_optional {
         );
     }
 }
+
+#[test]
+fn all_seven_statistics_bindings_and_missing_lists_agree() {
+    let facts: serde_json::Value = serde_json::from_str(&read("docs/bulk-facts.json")).unwrap();
+    for language in [
+        "r",
+        "matlab",
+        "go",
+        "javascript",
+        "java",
+        "csharp",
+        "fortran",
+    ] {
+        assert!(
+            facts["languages"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v == language)
+        );
+    }
+    for page in [
+        "docs/guide/bulk-data.md",
+        "docs/pages/functions.md",
+        "README.md",
+        "CHANGELOG.md",
+    ] {
+        assert!(read(page).contains("JavaScript"), "{page}");
+    }
+    let names = [
+        "moist_air_enthalpy",
+        "t_dry_bulb_from_enthalpy_and_hum_ratio",
+        "moist_air_volume",
+        "moist_air_density",
+        "dry_air_density",
+        "hum_ratio_from_vap_pres",
+    ];
+    for page in [
+        "docs/ada.md",
+        "docs/perl.md",
+        "cobol/README.md",
+        "docs/excel.md",
+    ] {
+        let text = read(page);
+        assert!(text.contains("Missing bulk statistics"), "{page}");
+        for name in names {
+            assert!(text.contains(name), "{page}: {name}");
+        }
+    }
+    let wasm_tests = read("wasm/tests/bulk_statistics.mjs");
+    for scenario in [
+        "Statistics agree with Rust",
+        "Present bulk call is unchanged",
+        "Merge of two parts",
+        "Status codes of the C library",
+    ] {
+        assert!(wasm_tests.contains(scenario), "{scenario}");
+    }
+}
