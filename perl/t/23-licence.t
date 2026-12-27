@@ -10,14 +10,15 @@ my $file = "$root/LICENSE";
 ok( -f $file, 'LICENSE is in the distribution' ) or bail_out('no LICENSE');
 
 open my $fh, '<', $file or bail_out("cannot read $file: $!");
-my $text = do { local $/ = undef; <$fh> };
+my @lines = <$fh>;
 close $fh;
+chomp @lines;
 
-my $apache_heading = qr/^TERMS\s AND\s CONDITIONS\s FOR\s USE,\s REPRODUCTION,\s AND\s DISTRIBUTION$/xms;
-my $mit_permission = qr/^Permission\s is\s hereby\s granted,\s free\s of\s charge,/xms;
+my $apache_heading = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
+my $mit_permission = qr/\A Permission \s is \s hereby \s granted, \s free \s of \s charge,/x;
 
-like( $text, $apache_heading, 'LICENSE has the Apache-2.0 terms heading' );
-like( $text, $mit_permission, 'LICENSE has the MIT permission text' );
+ok( ( grep { $_ eq $apache_heading } @lines ) ? 1 : 0, 'LICENSE has the Apache-2.0 terms heading' );
+ok( ( grep { $_ =~ $mit_permission } @lines ) ? 1 : 0, 'LICENSE has the MIT permission text' );
 
 done_testing;
 

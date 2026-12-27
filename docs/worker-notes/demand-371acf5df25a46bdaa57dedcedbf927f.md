@@ -1,0 +1,1 @@
+- Plan: make perl/LICENSE carry full Apache text from LICENSE-APACHE, fix perl/t/23-licence.t perlcritic issues, add CHANGELOG line, run focused perl tests.
