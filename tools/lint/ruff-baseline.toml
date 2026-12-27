@@ -1,8 +1,4 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/check_notebook.py" = ["E402"]
-"tools/build_oxt.py" = ["E501", "EM101", "TRY003"]
-"tools/gen_libreoffice.py" = ["E501"]
-"tools/bibliography.py" = ["ANN001", "ANN201", "ARG001", "E501", "PLC0207", "Q003", "RUF005"]
-"tests/bibliography/test_bibliography.py" = ["E501", "PT009", "S603"]
+"tests/bibliography/test_bibliography.py" = ["S603"]

@@ -13,6 +13,7 @@ import re
 import sys
 import textwrap
 import tomllib
+from collections.abc import Iterator
 from pathlib import Path
 
 READ_RANK = {"none": 0, "via": 1, "direct": 2}
@@ -53,11 +54,12 @@ def public_fns(root: Path) -> dict:
     return found
 
 
-def load(root: Path):
+def load(root: Path) -> tuple[dict, dict, dict, set]:
     """Return (works, functions, gaps, first_gaps, method files text)."""
     b = root / "docs/bibliography"
     works = tomllib.loads((b / "works.toml").read_text()) if (b / "works.toml").exists() else {}
-    funcs = tomllib.loads((b / "functions.toml").read_text()) if (b / "functions.toml").exists() else {}
+    funcs = (tomllib.loads((b / "functions.toml").read_text())
+             if (b / "functions.toml").exists() else {})
     gaps = {}
     p = root / "docs/missing-citations.txt"
     if p.exists():
@@ -72,7 +74,7 @@ def load(root: Path):
     return works, funcs, gaps, first
 
 
-def headings(root: Path, rel: str):
+def headings(root: Path, rel: str) -> set | None:
     """Return the set of anchors of a method file, or None when the file is missing."""
     p = root / rel
     if not p.exists():
@@ -81,29 +83,30 @@ def headings(root: Path, rel: str):
     return {slug(m.group(1)) for m in pattern.finditer(p.read_text())}
 
 
-def split_method(method: str):
+def split_method(method: str) -> tuple[str, str]:
     """Return (file, anchor) of 'docs/methods/x.md#h'."""
     f, _, a = method.partition("#")
     return f, a
 
 
-def entry_for(funcs: dict, name: str):
+def entry_for(funcs: dict, name: str) -> dict | None:
     """Return the entry of a function name, or the `Type::*` entry that covers it."""
     if name in funcs:
         return funcs[name]
     if "::" in name:
-        return funcs.get(name.split("::")[0] + "::*")
+        return funcs.get(name.split("::", maxsplit=1)[0] + "::*")
     return None
 
 
-def is_complete(root: Path, funcs: dict, name: str, seen=()) -> bool:
+def is_complete(root: Path, funcs: dict, name: str,
+                seen: tuple = ()) -> bool:
     """Say whether a function is complete under the rule of the register."""
     e = entry_for(funcs, name)
     if e is None or name in seen:
         return False
     kind = e.get("kind")
     if kind == "same-as":
-        return bool(e.get("of")) and is_complete(root, funcs, e["of"], seen + (name,))
+        return bool(e.get("of")) and is_complete(root, funcs, e["of"], (*seen, name))
     if kind in ("definition", "derived"):
         f, a = split_method(e.get("method", ""))
         h = headings(root, f) if f else None
@@ -112,7 +115,7 @@ def is_complete(root: Path, funcs: dict, name: str, seen=()) -> bool:
                and r.get("read") in ("direct", "via") for r in e.get("refs", []))
 
 
-def spec_citations(root: Path):
+def spec_citations(root: Path) -> Iterator[tuple[str, str, str]]:
     """Yield (file, work key, read value) for each spec citation that has a `work:` line."""
     for p in sorted((root / "spec").glob("**/*.yaml")):
         lines = p.read_text().splitlines()
@@ -149,7 +152,7 @@ def check_method(root: Path, name: str, e: dict) -> list:
     """Return the failures of the method key of a function."""
     if "method" not in e:
         if e.get("kind") != "same-as":
-            return [f"{name}: write method = \"docs/methods/<module>.md#<heading>\""]
+            return [f'{name}: write method = "docs/methods/<module>.md#<heading>"']
         return []
     f, a = split_method(e["method"])
     h = headings(root, f)
@@ -173,7 +176,7 @@ def check_entry(root: Path, name: str, e: dict, ctx: tuple) -> list:
         errs.append(f"{name}: not complete; add it to docs/missing-citations.txt with the reason")
     errs += check_method(root, name, e)
     if e.get("kind") == "same-as" and e.get("of") not in funcs and e.get("of") not in fns:
-        errs.append(f"{name}: same-as names no function; write of = \"<plain function>\"")
+        errs.append(f'{name}: same-as names no function; write of = "<plain function>"')
     for r in e.get("refs", []):
         errs += check_ref(name, r, works)
     return errs
@@ -182,7 +185,7 @@ def check_entry(root: Path, name: str, e: dict, ctx: tuple) -> list:
 def check_gaps(root: Path, ctx: tuple, first: set) -> list:
     """Return the failures of the gap list and of the missing entries."""
     _, funcs, gaps, fns = ctx
-    errs = [f"{n}: public function has no entry and is not in the gap list; add [\"{n}\"] to "
+    errs = [f'{n}: public function has no entry and is not in the gap list; add ["{n}"] to '
             f"docs/bibliography/functions.toml or a line '{n}<TAB>reason' to "
             f"docs/missing-citations.txt"
             for n in sorted(fns) if entry_for(funcs, n) is None and n not in gaps]
@@ -246,7 +249,8 @@ def read_words(r: dict, works: dict) -> str:
 
 def ref_line(r: dict, works: dict) -> str:
     """Return one reference line (plain words)."""
-    return f"{cite(works, r.get('work', ''))}; {r.get('locator', 'missing')}; {read_words(r, works)}"
+    return (f"{cite(works, r.get('work', ''))}; {r.get('locator', 'missing')}; "
+            f"{read_words(r, works)}")
 
 
 def bibtex(key: str, w: dict) -> str:
@@ -262,7 +266,8 @@ def bibtex(key: str, w: dict) -> str:
         f["howpublished"] = w["container"]
     if is_paid(f"{key} {w.get('title', '')} {' '.join(w.get('authors', []))}"):
         f["note"] = "See also: further reading only, not read"
-        return f"@{typ}{{{key}, " + ", ".join(f"{k} = {{{v}}}" for k, v in f.items() if v not in (None, "")) + "}\n"
+        fields = ", ".join(f"{k} = {{{v}}}" for k, v in f.items() if v not in (None, ""))
+        return f"@{typ}{{{key}, " + fields + "}\n"
     body = ",\n".join(f"  {k} = {{{v}}}" for k, v in f.items() if v not in (None, ""))
     return f"@{typ}{{{key},\n{body}\n}}\n"
 
@@ -276,7 +281,7 @@ def users(funcs: dict) -> dict:
     return out
 
 
-def counts(root: Path):
+def counts(root: Path) -> tuple[list, list, list]:
     """Return (public names, complete names, open names)."""
     _, funcs, gaps, _ = load(root)
     names = sorted(public_fns(root))
@@ -294,17 +299,22 @@ def is_paid(text: str) -> bool:
 
 def mark_paid(text: str) -> str:
     """End each line that names a paid work, and has no See also, with a See also note."""
-    return "\n".join(f"{x} (See also: further reading only)" if is_paid(x) and "See also:" not in x else x
-                      for x in text.split("\n"))
+    return "\n".join(
+        f"{x} (See also: further reading only)" if is_paid(x) and "See also:" not in x else x
+        for x in text.split("\n"))
 
 
 def tick(text: str) -> str:
-    """Put backticks round code-like words (clippy doc_markdown): PsychroLib, paths, CamelCase names."""
-    return re.sub(r"(?<![`\w/])(PsychroLib|[\w.]+(?:/[\w.]+)+|[A-Z][a-z]+(?:[A-Z][A-Za-z0-9]*)+)(?![`\w/])",
-                  lambda m: f"`{m.group(1)}`", text)
+    """Put backticks round code-like words (clippy doc_markdown).
+
+    The words are PsychroLib, paths and CamelCase names.
+    """
+    return re.sub(
+        r"(?<![`\w/])(PsychroLib|[\w.]+(?:/[\w.]+)+|[A-Z][a-z]+(?:[A-Z][A-Za-z0-9]*)+)(?![`\w/])",
+        lambda m: f"`{m.group(1)}`", text)
 
 
-def references_block(name: str, e: dict, works: dict, indent: str) -> list:
+def references_block(e: dict, works: dict, indent: str) -> list:
     """Return the `# References` rustdoc lines of a function."""
     out = [f"{indent}/// # References", f"{indent}///"]
     if e.get("kind") == "same-as":
@@ -313,7 +323,8 @@ def references_block(name: str, e: dict, works: dict, indent: str) -> list:
         out.append(f"{indent}/// * Method: `{e['method']}`.")
     for r in e.get("refs", []):
         paid = any(n in ref_line(r, works).lower() for n in PAID)
-        out += textwrap.wrap(tick(f"* {'See also: ' if paid else ''}{ref_line(r, works)}."), 96 - len(indent), initial_indent=f"{indent}/// ",
+        text = tick(f"* {'See also: ' if paid else ''}{ref_line(r, works)}.")
+        out += textwrap.wrap(text, 96 - len(indent), initial_indent=f"{indent}/// ",
                              subsequent_indent=f"{indent}///   ", break_on_hyphens=False,
                              break_long_words=False)
     return out
@@ -324,7 +335,7 @@ def bib_page(works: dict, funcs: dict) -> str:
     use = users(funcs)
     page = ["# Sources of the functions", "",
             "Each work below is listed with the functions that use it and with what we know of it.",
-            "A work with the state \"not read\" is a gap: its functions stay in the open list.", ""]
+            'A work with the state "not read" is a gap: its functions stay in the open list.', ""]
     for k in sorted(works):
         w = works[k]
         page += [f"## {w.get('title', k)}", "", f"- Key: `{k}` ({w.get('kind')}, {w.get('year')})",
@@ -341,7 +352,7 @@ def bib_page(works: dict, funcs: dict) -> str:
     return "\n".join(page)
 
 
-def doc_start(lines: list, i: int):
+def doc_start(lines: list, i: int) -> tuple[int, int] | None:
     """Return (last doc line index, first doc line index) above line i, or None."""
     j = i - 1
     while lines[j].strip().startswith("#["):
@@ -380,7 +391,7 @@ def rustdoc_files(root: Path, works: dict, funcs: dict) -> dict:
             e = funcs.get(name)
             if e is not None:
                 indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
-                patch_doc(lines, i, [f"{indent}///"] + references_block(name, e, works, indent))
+                patch_doc(lines, i, [f"{indent}///", *references_block(e, works, indent)])
         out[str(path.relative_to(root))] = "\n".join(lines)
     return out
 
@@ -409,7 +420,7 @@ def functions_page(root: Path, works: dict, funcs: dict, gaps: dict) -> str:
         sec = [x for x in lines[s:t] if not x.startswith("**Sources:**")]
         while sec and not sec[-1].strip():
             sec.pop()
-        lines[s:t] = sec + ["", sources_line(name, e, works, gaps), ""]
+        lines[s:t] = [*sec, "", sources_line(name, e, works, gaps), ""]
     return "\n".join(lines)
 
 
@@ -451,8 +462,10 @@ def main(argv: list) -> int:
         for n in sorted(public_fns(root)):
             if not is_complete(root, funcs, n):
                 e = entry_for(funcs, n) or {}
-                reason = e.get("gap") or (f"same as {e.get('of')}, which is open" if e else "next part")
-                print(f"{n}\t{reason}" if argv[argv.index("--bootstrap") + 1] == "gaps" else n)
+                reason = e.get("gap") or (
+                    f"same as {e.get('of')}, which is open" if e else "next part")
+                gaps_mode = argv[argv.index("--bootstrap") + 1] == "gaps"
+                print(f"{n}\t{reason}" if gaps_mode else n)
         return 0
     if "--write" in argv:
         for rel, text in render(root).items():

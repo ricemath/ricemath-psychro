@@ -25,8 +25,9 @@ METHODS = "# Methods\n\n## alpha\n\ntext\n\n## beta\n\ntext\n"
 
 def run(root: Path, flag: str) -> subprocess.CompletedProcess:
     """Run the tool on a sample root."""
-    return subprocess.run([sys.executable, "-I", str(TOOL), flag, "--root", str(root)],
-                          capture_output=True, text=True, check=False)
+    # The command is this interpreter and the tool of this repository: no outside input.
+    command = [sys.executable, "-I", str(TOOL), flag, "--root", str(root)]
+    return subprocess.run(command, capture_output=True, text=True, check=False)
 
 
 __all__ = ["Sample"]
@@ -45,7 +46,7 @@ class Sample(unittest.TestCase):
         self.put("docs/methods/m.md", METHODS)
         self.put("docs/missing-citations.txt", "")
         self.put("docs/bibliography/first-gaps.txt", "")
-        self.assertEqual(run(self.root, "--write").returncode, 0)
+        assert run(self.root, "--write").returncode == 0
 
     def tearDown(self) -> None:
         """Remove the sample tree."""
@@ -60,21 +61,21 @@ class Sample(unittest.TestCase):
     def fails(self, *words: str) -> None:
         """Assert that the check fails and names every word."""
         r = run(self.root, "--check")
-        self.assertEqual(r.returncode, 1, r.stdout)
+        assert r.returncode == 1, r.stdout
         for w in words:
-            self.assertIn(w, r.stdout)
+            assert w in r.stdout
 
     def regenerate(self) -> None:
         """Write the generated files again after a change of the sample."""
-        self.assertEqual(run(self.root, "--write").returncode, 0)
+        assert run(self.root, "--write").returncode == 0
 
     def test_green(self) -> None:
         """The sample passes, and --write twice gives the same files."""
-        self.assertEqual(run(self.root, "--check").returncode, 0)
+        assert run(self.root, "--check").returncode == 0
         before = (self.root / "src/lib.rs").read_text()
         self.regenerate()
-        self.assertEqual((self.root / "src/lib.rs").read_text(), before)
-        self.assertEqual(before.count("# References"), 2)
+        assert (self.root / "src/lib.rs").read_text() == before
+        assert before.count("# References") == 2
 
     def test_new_function_without_entry(self) -> None:
         """A new public function with no entry fails and is named."""
@@ -98,7 +99,7 @@ class Sample(unittest.TestCase):
         self.put("docs/missing-citations.txt", "gamma\tnext part\n")
         self.put("docs/bibliography/first-gaps.txt", "gamma\n")
         self.regenerate()
-        self.assertEqual(run(self.root, "--check").returncode, 0)
+        assert run(self.root, "--check").returncode == 0
 
     def test_incomplete_function_must_be_in_gap_list(self) -> None:
         """A ref with read none and no derivation is incomplete and must be a gap."""
@@ -142,7 +143,8 @@ class Sample(unittest.TestCase):
         """A written file that differs from what --write gives fails."""
         self.put("docs/bibliography/works.bib", "changed\n")
         self.fails("works.bib", "differs")
-        self.put("src/lib.rs", (self.root / "src/lib.rs").read_text().replace("# References", "# Refs"))
+        text = (self.root / "src/lib.rs").read_text()
+        self.put("src/lib.rs", text.replace("# References", "# Refs"))
         self.fails("lib.rs")
 
     def test_spec_citation_may_not_say_more(self) -> None:
@@ -155,7 +157,7 @@ class Sample(unittest.TestCase):
         self.put("spec/s.yaml", "citations:\n- source: x\n  work: smith2000\n  read: direct\n")
         self.fails("s.yaml", "more than the register")
         self.put("spec/s.yaml", "citations:\n- source: x\n  work: smith2000\n  read: none\n")
-        self.assertEqual(run(self.root, "--check").returncode, 0)
+        assert run(self.root, "--check").returncode == 0
 
 
 if __name__ == "__main__":
