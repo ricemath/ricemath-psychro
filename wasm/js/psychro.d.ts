@@ -750,9 +750,9 @@ export interface BulkResult {
 }
 
 export interface Psychro {
+  readonly f64: F64Engine;
   statistics(options?: BulkOptions): BulkStatistics;
   bulk(name: FunctionName, variant: Variant, inputs: Record<string, ArrayLike<number>>, options?: BulkCallOptions): BulkResult;
-  readonly f64: F64Engine;
   readonly comfort: ComfortFunctions;
   readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
   /** The whole state of moist air in one call. Throws `PsychroError` for a value out of range and `TypeError` when not exactly one second value is given. */
