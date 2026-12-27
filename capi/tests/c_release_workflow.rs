@@ -69,6 +69,14 @@ fn check_targets(text: &str) -> Check {
         "archive lacks NOTICE check",
     )?;
     need(
+        text.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE \"$package/\""),
+        "archive does not stage the root licence files",
+    )?;
+    need(
+        text.contains("archive NOTICE differs from repository root NOTICE"),
+        "archive NOTICE is not compared with the root file",
+    )?;
+    need(
         text.contains("permissions:\n  contents: read"),
         "top-level permissions",
     )

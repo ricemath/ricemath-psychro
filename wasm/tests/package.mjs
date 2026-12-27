@@ -112,6 +112,16 @@ test("tarball holds the .wasm file and nothing outside the files list", () => {
   assert.deepEqual(names, [...allowed].sort());
 });
 
+test("packed npm package licence files match the repository root", () => {
+  for (const name of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.deepEqual(
+      readFileSync(path.join(installed, name)),
+      readFileSync(path.join(root, name)),
+      name + " in the installed package matches the repository root",
+    );
+  }
+});
+
 test("load() with no argument and load(bytes) from the installed package", async () => {
   const mod = await import(pathToFileURL(path.join(installed, "psychro.js")).href);
   const row = fixtureRow();
