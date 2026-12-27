@@ -26,6 +26,7 @@ include = [
     "!/tests/action_pins.rs",
     "!/tests/benchmarks_doc.rs",
     "!/tests/bulk_statistics_docs.rs",
+    "!/tests/bulk_statistics_optional.rs",
     "!/tests/c_sources_standalone.rs",
     "!/tests/independent_data.rs",
     "!/tests/notebook_first_steps.rs",
