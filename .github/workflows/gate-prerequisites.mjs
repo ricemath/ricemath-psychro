@@ -3,7 +3,7 @@
 // A missing required tool or Rust target must fail the gate with its name and must not be skipped.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, renameSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -70,4 +70,31 @@ test('tsc in shared tools, then absent', () => {
 test('missing tool gcc', () => {
   rmSync(join(bin, 'gcc'));
   failed(run(targets), /required tool 'gcc' is not installed/);
+});
+
+// Workflow rules for the gate job. Each case reads the file, so a change that breaks a rule fails here.
+const ciText = readFileSync('.github/workflows/ci.yml', 'utf8');
+const setupText = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+const digest = 'a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+
+// Given the gate job, when it starts, then it runs in the shared image by its sha256 digest.
+test('gate job uses the image by sha256 digest', () => {
+  assert.match(ciText, new RegExp(`image:\\s*ghcr\\.io/ricemath/ricemath-gate@sha256:${digest}\\s*$`, 'm'));
+});
+
+// Given the gate job checks out the repository, when it runs, then the checkout has full history.
+test('gate checkout has fetch-depth 0', () => {
+  assert.match(ciText, /uses: actions\/checkout@[0-9a-f]{40}[^\n]*\n\s+with:\n\s+fetch-depth: 0\n/);
+});
+
+// Given the container runs as a different user, when the gate starts, then the workspace is a safe directory.
+test('gate job sets safe.directory for the workspace', () => {
+  assert.match(ciText, /git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
+});
+
+// Given gate-setup.sh runs, when it starts, then it installs no tool or language.
+test('gate-setup.sh installs no tool', () => {
+  const commands = setupText.split('\n').filter(line => !line.trimStart().startsWith('#')).join('\n');
+  assert.doesNotMatch(commands, /apt-get|\bapt\b|rustup|npm install|npm i\b|\bpip\b|go install|\bcurl\b|\bwget\b|\bbrew\b|\bsnap\b/);
+  assert.match(setupText, /cargo fetch --locked/);
 });
