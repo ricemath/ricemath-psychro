@@ -67,13 +67,12 @@ def code_facts(root: Path = ROOT) -> dict:
             languages.append(language)
     wasm = root / "wasm/src/bulk.rs"
     js = root / "wasm/js/psychro.js"
-    if wasm.exists():
-        native = set(re.findall(r"batch::(\w+)_values_stats\(", wasm.read_text()))
-        wrapper = js.read_text()
-        listed = re.search(r"const bulkNames = \[(.*?)\];", wrapper, re.DOTALL)
-        in_js = set(re.findall(r'"(\w+)"', listed.group(1))) if listed else set()
-        if native == set(names) == in_js and "merge(other)" in wrapper:
-            languages.append("javascript")
+    native = set(re.findall(r"batch::(\w+)_values_stats\(", wasm.read_text()))
+    wrapper = js.read_text()
+    listed = re.search(r"const bulkNames = \[(.*?)\];", wrapper, re.DOTALL)
+    in_js = set(re.findall(r'"(\w+)"', listed.group(1))) if listed else set()
+    if native == set(names) == in_js and "merge(other)" in wrapper:
+        languages.append("javascript")
     return {"functions": sorted(names), "languages": sorted(languages), "statistics": fields,
             "languages_missing": [x for x in LATER if x not in languages]}
 
