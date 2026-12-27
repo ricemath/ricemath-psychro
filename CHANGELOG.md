@@ -7,6 +7,8 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Perl: the distribution `perl/LICENSE` has the full Apache-2.0 text in place of the web pointer, and the new test `perl/t/23-licence.t` checks it.
+
 - Release build: the Python source package is built by `tools/python/build_sdist.sh`, which moves the licence files out of `python/` while maturin runs. The release workflow no longer copies them first.
 
 - JavaScript (wasm): six binary64 bulk functions in SI and IP via `psy.bulk`, optional named statistics, reusable chunks and native merge via `psy.statistics`. Existing scalar calls stay unchanged; rejected options retain C status code 11.
