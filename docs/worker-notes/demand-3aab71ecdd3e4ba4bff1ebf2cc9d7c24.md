@@ -1,0 +1,2 @@
+- 0min: plan: add capi SONAME test (readelf), capi/build.rs link args, release workflow checks, docs line. Run focused test only; skip full gate.
+- 3min: work already in HEAD (build.rs, workflow, soname.rs, docs). Only fmt diff in soname.rs; fixed with rustfmt. Running soname + release workflow tests.
