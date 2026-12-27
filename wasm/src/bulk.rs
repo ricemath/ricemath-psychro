@@ -109,7 +109,12 @@ impl Statistics {
         match op {
             0 => batch::moist_air_enthalpy_values_stats(units, a, b, storage, first, &mut options),
             1 => batch::t_dry_bulb_from_enthalpy_and_hum_ratio_values_stats(
-                units, a, b, storage, first, &mut stats,
+                units,
+                a,
+                b,
+                storage,
+                first,
+                &mut options,
             ),
             2 => batch::moist_air_volume_values_stats(units, a, b, p, storage, first, &mut options),
             3 => {

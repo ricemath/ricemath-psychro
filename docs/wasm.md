@@ -191,3 +191,13 @@ The 8 `_u` forms are in the wasm module (table `psy_cu_*`) and in the loader as 
 The module has a second table of its own for the air processes. It has 20 functions: 10 processes, each in SI units (suffix `_si`: degC, kg/s, J/kg, Pa) and in IP units (suffix `_ip`: degF, lb/s, Btu/lb, psi). The names are the C names without the prefix `rm_psychro_`: `mix_streams`, `mix_fraction_for_temperature`, `mix_fraction_for_humidity`, `sensible_heat`, `coil_loads`, `humidify_steam`, `humidify_adiabatic`, `coil_bypass`, `bypass_factor_of` and `dry_air_mass_flow`. Call `psy_process_count()`, `psy_process_name(i)`, `psy_process_input_name(i, k)` and `psy_process_output_name(i, k)` to list them. Write the inputs at `psy_args_ptr()` in the order of the C signature, call `psy_process_call(i)`, and read the results at `psy_out_ptr()`. The output names tell the order: for example `mix_streams_si` gives `dry_air_flow`, `t_dry_bulb`, `hum_ratio`, `enthalpy`, `rel_hum` and `fog` (1 or 0). A return value of 0 is success; the error code and text are as for `psy_call`. These functions have no 32-bit form, as in the C library.
 
 `node tools/wasm-replay/process.mjs <wasm>` replays `tests/fixtures/process/si_process.jsonl`, gives each function a NaN input, and fails with the names of the C header functions that the module does not have.
+
+## Bulk values and statistics
+
+The six binary64 bulk functions work in SI and IP through `psy.bulk(name, unit, inputs, options)`.
+Options select summary, limits, histogram, groups, first row and optional output storage.
+`psy.statistics(options)` creates reusable native state with `result()`, `merge(other)` and
+`close()`. Counts and calculations come from the Rust batch library. Failed rows retain C
+status codes; rejected options throw `PsychroError` with code 11. Existing scalar calls are
+unchanged. See the [bulk guide](guide/bulk-data.md#javascript-wasm) for an example and limits.
+The gate runs `node --test wasm/tests/bulk_statistics.mjs` against the native Rust reference.

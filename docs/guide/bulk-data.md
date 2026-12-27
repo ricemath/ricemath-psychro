@@ -1,6 +1,6 @@
 # Calculate a whole column of air states, with statistics
 
-Use the bulk calls when you have thousands of rows, for example the hours of a year from a weather file. Six functions have a bulk call: `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`, `dry_air_density` and `hum_ratio_from_vap_pres`. Rust, C, Python, R, MATLAB and Fortran have the statistics. Measured times are in [bulk-facts.json](../bulk-facts.json).
+Use the bulk calls when you have thousands of rows, for example the hours of a year from a weather file. Six functions have a bulk call: `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`, `dry_air_density` and `hum_ratio_from_vap_pres`. Rust, C, Python, R, MATLAB, Fortran, C#, Go, Java and JavaScript (wasm) have the statistics. Measured times are in [bulk-facts.json](../bulk-facts.json).
 
 ## One column
 
@@ -77,6 +77,36 @@ out of other statistics. False `values` omits both output columns. Keep group ID
 whole file even when passing only a chunk of its values. Merge rejects different options
 with code 11 and leaves the destination unchanged. C# statistics objects need `Dispose`;
 Java objects need `close`. Snapshot arrays are copies.
+
+## JavaScript (wasm)
+
+`psy.bulk(name, unit, inputs, options)` gives the six functions in SI and IP. Input names
+match `psy.call`; columns are arrays or typed arrays of equal length. With no options it
+returns `code`, `values`, `status` and empty `stats`. Existing scalar calls stay unchanged.
+
+```javascript
+const stats = psy.statistics({ summary: true, limits: [50000],
+  histogram: [0, 100000, 10], groups: [0, 1], nGroups: 2 });
+try {
+  const result = psy.bulk("moist_air_enthalpy", "si",
+    { t_dry_bulb: [20, 25], hum_ratio: [0.01, 0.01] }, { stats, values: false });
+  console.log(result.stats.summary.mean);
+} finally { stats.close(); }
+```
+
+You can also pass `summary`, `limits`, `histogram`, `groups` and `nGroups` directly in
+`options` for one call. `values: false` omits both output columns. Reuse a statistics object
+for chunks and set `firstRow` to the absolute first row. Group IDs cover the whole file.
+`stats.result()` copies named fields: `summary`, `limits`, `below`, `at_or_above`, `low`,
+`high`, `counts`, `hist_below`, `hist_above` and `groups`. Summary fields are `count`,
+`failed`, `mean`, `std_dev`, `min`, `min_row`, `max` and `max_row`; unavailable values are NaN.
+The library computes statistics and `left.merge(right)`. Merge needs objects from the same
+loaded module with equal options; close each object after use. Use separate module instances
+in workers and combine chunks in one instance. Snapshots are copies, not mergeable objects.
+Bad options, mismatched columns and incompatible merges throw `PsychroError` with C code 11.
+Limits match C: at most 8 limits, 256 histogram bins and 64 groups. Row numbers must be safe
+JavaScript integers. A failed row keeps its C status code and is counted and left out.
+Ada, Perl, COBOL and Excel still list these statistics as missing.
 
 ## Example: hours above an enthalpy limit
 

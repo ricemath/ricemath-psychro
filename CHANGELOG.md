@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- JavaScript (wasm): six binary64 bulk functions in SI and IP via `psy.bulk`, optional named statistics, reusable chunks and native merge via `psy.statistics`. Existing scalar calls stay unchanged; rejected options retain C status code 11.
 - C#, Go C bridge and Java: six binary64 bulk functions in SI and IP with named statistics, native merge, optional output storage, first-row offsets and C status codes.
 
 - R, MATLAB and Octave, Fortran: the six bulk functions have a bulk call with optional statistics (summary, limits, histogram, groups, first row, no stored column) and a merge function: R `psychro_bulk` and `psychro_bulk_merge`, MATLAB `ricemath_psychro_bulk` and `ricemath_psychro_bulk_merge`, Fortran `psychro_bulk_<function>_si`, `psychro_stats_init` and `psychro_stats_merge`. The C library calculates the statistics, and a rejected call gives its status code. Ada, Perl, COBOL and Excel do not have them yet (`languages_missing` in `docs/bulk-facts.json`).
