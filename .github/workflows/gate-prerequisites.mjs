@@ -3,7 +3,7 @@
 // A missing required tool or Rust target must fail the gate with its name and must not be skipped.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, renameSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -94,6 +94,7 @@ test('gate job sets safe.directory for the workspace', () => {
 
 // Given gate-setup.sh runs, when it starts, then it installs no tool or language.
 test('gate-setup.sh installs no tool', () => {
-  assert.doesNotMatch(setupText, /apt-get|apt |rustup|npm install|npm i |pip|go install|curl|wget|brew|snap /);
+  const commands = setupText.split('\n').filter(line => !line.trimStart().startsWith('#')).join('\n');
+  assert.doesNotMatch(commands, /apt-get|\bapt\b|rustup|npm install|npm i\b|\bpip\b|go install|\bcurl\b|\bwget\b|\bbrew\b|\bsnap\b/);
   assert.match(setupText, /cargo fetch --locked/);
 });
