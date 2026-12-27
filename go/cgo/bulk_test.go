@@ -58,25 +58,7 @@ func TestBulkStatistics(t *testing.T) {
 
 func replayBulk(t *testing.T, f []string, n int) {
 	t.Helper()
-	cols := [][]float64{make([]float64, n), make([]float64, n)}
-	ids := make([]uint32, n)
-	if f[0] == "moist_air_volume" || f[0] == "moist_air_density" {
-		cols = append(cols, make([]float64, n))
-	}
-	for i := range n {
-		cols[0][i] = float64(i % 45)
-		if f[3] == "true" || i%7 == 3 {
-			cols[0][i] = math.NaN()
-		}
-		cols[1][i] = float64(0.00001*float64(i%100)) + 0.002
-		if f[0] == "dry_air_density" || f[0] == "hum_ratio_from_vap_pres" {
-			cols[1][i] = 101325
-		}
-		if len(cols) == 3 {
-			cols[2][i] = 101325
-		}
-		ids[i] = uint32(i % 3)
-	}
+	cols, ids := bulkInputs(f[0], n, f[3] == "true")
 	options := StatisticsOptions{Summary: true, Limits: []float64{50000}, Low: 0, High: 100000, Bins: 10, GroupIDs: ids, GroupCount: 3}
 	all, code := NewStatistics(options)
 	if code != 0 {
@@ -104,7 +86,11 @@ func replayBulk(t *testing.T, f []string, n int) {
 		for j := range cols {
 			part[j] = cols[j][cut:]
 		}
-		b := BulkWithStatistics(f[0], f[1], part, right, uint64(cut), false)
+		row, err := strconv.ParseUint(strconv.Itoa(cut), 10, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := BulkWithStatistics(f[0], f[1], part, right, row, false)
 		if a.Code != 0 || b.Code != 0 || left.Merge(right) != 0 || len(a.Values) != 0 {
 			t.Fatal("split failed")
 		}
@@ -130,4 +116,27 @@ func TestBulkStatus(t *testing.T) {
 	if BulkWithStatistics("moist_air_enthalpy", "si", in, grouped, 0, true).Code != 11 {
 		t.Fatal("group status")
 	}
+}
+
+func bulkInputs(name string, n int, failed bool) ([][]float64, []uint32) {
+	cols := [][]float64{make([]float64, n), make([]float64, n)}
+	ids := make([]uint32, n)
+	if name == "moist_air_volume" || name == "moist_air_density" {
+		cols = append(cols, make([]float64, n))
+	}
+	for i := range n {
+		cols[0][i] = float64(i % 45)
+		if failed || i%7 == 3 {
+			cols[0][i] = math.NaN()
+		}
+		cols[1][i] = float64(0.00001*float64(i%100)) + 0.002
+		if name == "dry_air_density" || name == "hum_ratio_from_vap_pres" {
+			cols[1][i] = 101325
+		}
+		if len(cols) == 3 {
+			cols[2][i] = 101325
+		}
+		ids[i] = uint32(i % 3)
+	}
+	return cols, ids
 }

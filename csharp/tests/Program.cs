@@ -98,7 +98,7 @@ internal static class Program
         {
             if (n.Contains("_batch", StringComparison.Ordinal) || n.StartsWith("rm_psychro_stats_", StringComparison.Ordinal))
             {
-                // The batch form and its statistics structure are for Rust, the C library and Python only; C# has no wrapper.
+                // Generic scalar coverage excludes batch calls; BulkTests verifies the dedicated bulk binding.
                 continue;
             }
 
