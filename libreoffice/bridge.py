@@ -114,7 +114,7 @@ def call(function_id: str, args: tuple | list) -> float | tuple | str:
     entry = psychro_table.FUNCTIONS[function_id]
     shapes = [a for a in args if isinstance(a, (tuple, list))]
     if not shapes:
-        out = _scalar(lib, entry, args)
+        out = _scalar(lib, entry, list(args))
         return (out,) if isinstance(out, tuple) else out
     rows = len(shapes[0])
     cols = len(shapes[0][0]) if rows and isinstance(shapes[0][0], (tuple, list)) else 0
