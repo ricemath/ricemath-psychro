@@ -43,7 +43,10 @@ def test_wheel() -> None:
         verify(metadata["Version"] == version)
         verify(all("extra == " in item for item in metadata.get_all("Requires-Dist", [])))
         for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-            verify(any(n.endswith(f"/licenses/{licence}") for n in names))
+            member = next((n for n in names if n.endswith(f"/licenses/{licence}")), None)
+            verify(member is not None)
+            assert member is not None
+            verify(archive.read(member) == (ROOT / "python/licenses" / licence).read_bytes())
         tags = archive.read(next(n for n in names if n.endswith(".dist-info/WHEEL"))).decode()
         verify("Tag: cp311-abi3-" in tags)
 

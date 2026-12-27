@@ -56,6 +56,9 @@ fn check_targets(text: &str) -> Check {
         )?;
     }
     need(text.contains("SHA256SUMS.txt"), "no SHA256SUMS.txt")?;
+    need(text.contains("grep -q \"LICENSE-MIT\" listing.txt"), "archive lacks MIT licence check")?;
+    need(text.contains("grep -q \"LICENSE-APACHE\" listing.txt"), "archive lacks Apache licence check")?;
+    need(text.contains("grep -q \"NOTICE\" listing.txt"), "archive lacks NOTICE check")?;
     need(
         text.contains("permissions:\n  contents: read"),
         "top-level permissions",
