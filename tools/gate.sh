@@ -581,8 +581,9 @@ step "Python: pyrmathpsychro wheel (compiled module and ctypes layer): fmt, clip
 step "Python: source package holds the Rust sources and no built library; installs with no C library"
 python3 -I tools/gen_keep.py --check
 python3 -I -c 'import sys; sys.path.insert(0, "tools/python"); import check_sdist as c; assert c.problems(["t/LICENSE-MIT"]) and c.problems(["t/a.so"])'
+python3 -I tools/python/check_build_sdist.py
 rm -rf target/sdist-check
-(cd python && maturin sdist --out ../target/sdist-check)
+bash tools/python/build_sdist.sh target/sdist-check
 python3 -I tools/python/check_sdist.py target/sdist-check/pyrmathpsychro-*.tar.gz
 bash tools/python/sdist_install_check.sh target/sdist-check target/python/fixture_bits.txt
 (cd python/pyo3 && CARGO_TARGET_DIR="$PWD/../../target/pyo3" cargo check --offline --locked $J --no-default-features --features free-threaded)
