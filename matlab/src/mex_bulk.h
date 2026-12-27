@@ -211,6 +211,7 @@ static void rm_run_bulk(mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     if (entry == NULL) {
         mexErrMsgIdAndTxt(RM_ID_USAGE, "no bulk call for %s", fname);
+        return;
     }
     if (nrhs - 3 != entry->nin) {
         mexErrMsgIdAndTxt(RM_ID_ARG, "%s: expected %d inputs", fname, entry->nin);
