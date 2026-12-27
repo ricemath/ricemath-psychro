@@ -78,6 +78,17 @@ def error_of(name: str, have: float, want: float) -> float:
     return abs(have - want) / (abs(want) + 1.0)
 
 
+UNOPKG = shutil.which("unopkg") or "unopkg"
+SOFFICE = shutil.which("soffice") or "soffice"
+
+
+def parse_xml(text: str | bytes) -> ET.Element:
+    """Parse XML text of this repository with the parser class and return the root element."""
+    parser = ET.XMLParser()
+    parser.feed(text)
+    return parser.close()
+
+
 class FilesTest(unittest.TestCase):
     """The files of the extension are well formed and agree with each other."""
 
@@ -97,7 +108,7 @@ class FilesTest(unittest.TestCase):
     def test_xml_is_well_formed(self) -> None:
         """The XML files of the extension parse."""
         for name in ("addin.xcu", "META-INF/manifest.xml"):
-            ET.parse(LO / name)
+            parse_xml((LO / name).read_text(encoding="utf-8"))
 
     def test_each_idl_method_has_a_python_method_and_an_xcu_node(self) -> None:
         """Each IDL method has a generated Python method and an xcu node."""
@@ -105,7 +116,7 @@ class FilesTest(unittest.TestCase):
         names = re.findall(r"any > > (\w+)\(", idl)
         assert len(names) == len(psychro_table.FUNCTIONS)
         methods = (LO / "generated" / "psychro_methods.py").read_text(encoding="utf-8")
-        xcu = ET.parse(LO / "addin.xcu").getroot()
+        xcu = parse_xml((LO / "addin.xcu").read_text(encoding="utf-8"))
         nodes = {n.get("{http://openoffice.org/2001/registry}name") for n in xcu.iter("node")}
         for name in names:
             assert f"('{name}', '" in methods
@@ -116,7 +127,7 @@ class FilesTest(unittest.TestCase):
 
     def test_manifest_has_the_three_entries(self) -> None:
         """The manifest names the type library, the component and the configuration data."""
-        root = ET.parse(LO / "META-INF/manifest.xml").getroot()
+        root = parse_xml((LO / "META-INF/manifest.xml").read_text(encoding="utf-8"))
         types = {e.attrib[k] for e in root for k in e.attrib if k.endswith("media-type")}
         assert types == {
             "application/vnd.sun.star.uno-typelibrary;type=RDB",
@@ -152,7 +163,7 @@ class BuildTest(unittest.TestCase):
                 names = zf.namelist()
                 assert names == sorted(names)
                 assert "lib/linux-x86_64/libricemath_psychro_capi.so" in names
-                desc = ET.fromstring(zf.read("description.xml"))
+                desc = parse_xml(zf.read("description.xml"))
                 found = re.search(r'^version = "([^"]+)"',
                                   (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
                 version = found[1] if found else None
@@ -250,11 +261,11 @@ class LibreOfficeTest(unittest.TestCase):
                             str(oxt), "--lib", f"{bridge.platform_tag()}={LIB}"],
                            check=True, capture_output=True)
             profile = f"-env:UserInstallation={(tmp / 'profile').as_uri()}"
-            subprocess.run(["unopkg", "add", "-f", "-s", profile, str(oxt)], check=True,
+            subprocess.run([UNOPKG, "add", "-f", "-s", profile, str(oxt)], check=True,
                            capture_output=True, timeout=300)
             doc = tmp / "cells.fods"
             doc.write_text(fods_for([(f, a, n) for f, a, n, _ in cases]), encoding="utf-8")
-            subprocess.run(["soffice", profile, "--headless", "--convert-to", "csv",
+            subprocess.run([SOFFICE, profile, "--headless", "--convert-to", "csv",
                             "--outdir", str(tmp), str(doc)], check=True, capture_output=True,
                            timeout=300)
             table = list(csv.reader((tmp / "cells.csv").read_text(encoding="utf-8").splitlines()))
