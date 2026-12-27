@@ -81,10 +81,38 @@ fn documents_name_the_new_items() {
         assert!(facts.contains(&format!("\"{lang}\"")));
     }
     for (page, names) in [
-        ("docs/guide/bulk-data.md", ["psychro_bulk", "ricemath_psychro_bulk", "psychro_stats_merge"]),
-        ("docs/pages/functions.md", ["psychro_bulk", "ricemath_psychro_bulk", "psychro_stats_merge"]),
-        ("README.md", ["psychro_bulk", "ricemath_psychro_bulk", "psychro_bulk_moist_air_enthalpy_si"]),
-        ("CHANGELOG.md", ["psychro_bulk", "ricemath_psychro_bulk", "psychro_stats_init"]),
+        (
+            "docs/guide/bulk-data.md",
+            [
+                "psychro_bulk",
+                "ricemath_psychro_bulk",
+                "psychro_stats_merge",
+            ],
+        ),
+        (
+            "docs/pages/functions.md",
+            [
+                "psychro_bulk",
+                "ricemath_psychro_bulk",
+                "psychro_stats_merge",
+            ],
+        ),
+        (
+            "README.md",
+            [
+                "psychro_bulk",
+                "ricemath_psychro_bulk",
+                "psychro_bulk_moist_air_enthalpy_si",
+            ],
+        ),
+        (
+            "CHANGELOG.md",
+            [
+                "psychro_bulk",
+                "ricemath_psychro_bulk",
+                "psychro_stats_init",
+            ],
+        ),
     ] {
         let text = read(page);
         for n in names {
@@ -99,5 +127,9 @@ fn documents_name_the_new_items() {
         .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_bulk_facts.py"))
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
