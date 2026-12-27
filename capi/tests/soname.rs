@@ -77,8 +77,7 @@ fn program_linked_by_full_path_needs_short_name_only() -> TestResult {
     let work = target_dir().join("soname-test");
     fs::create_dir_all(&work).map_err(|e| format!("create work folder: {e}"))?;
     let src = work.join("empty.c");
-    fs::write(&src, "int main(void) { return 0; }\n")
-        .map_err(|e| format!("write source: {e}"))?;
+    fs::write(&src, "int main(void) { return 0; }\n").map_err(|e| format!("write source: {e}"))?;
     let exe = work.join("empty");
     let status = Command::new("cc")
         .arg("-std=c99")
