@@ -53,7 +53,7 @@ type Summary struct {
 
 // Statistics retains the C running state. Use one per goroutine, then Merge.
 type Statistics struct {
-	raw C.rm_go_stats
+	raw *C.rm_go_stats
 	ids []C.uint32_t
 }
 
@@ -62,8 +62,8 @@ func NewStatistics(o StatisticsOptions) (*Statistics, int32) {
 	if len(o.Limits) > 8 || o.Bins < 0 || o.Bins > 256 || o.GroupCount < 0 || o.GroupCount > 64 {
 		return nil, 11
 	}
-	s := &Statistics{}
-	raw := &s.raw
+	s := &Statistics{raw: new(C.rm_go_stats)}
+	raw := s.raw
 	C.init_stats(raw)
 	if o.Summary {
 		s.raw.s.flags |= 1
@@ -131,7 +131,7 @@ func (s *Statistics) Merge(other *Statistics) int32 {
 	if s == other {
 		return 11
 	}
-	dest, source := &s.raw, &other.raw
+	dest, source := s.raw, other.raw
 	return int32(C.merge_stats(dest, source))
 }
 
@@ -162,7 +162,7 @@ func BulkWithStatistics(name, unit string, inputs [][]float64, stats *Statistics
 	var raw *C.rm_go_stats
 	var ids *C.uint32_t
 	if stats != nil {
-		raw = &stats.raw
+		raw = stats.raw
 		if len(stats.ids) > 0 {
 			ids = &stats.ids[0]
 		}

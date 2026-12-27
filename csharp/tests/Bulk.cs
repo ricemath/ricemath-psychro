@@ -26,7 +26,7 @@ internal static class BulkTests
     {
         foreach (string line in File.ReadLines("target/gate/bulk-reference.tsv"))
         {
-            string[] f = line.Split(t); int n = int.Parse(f[2], CultureInfo.InvariantCulture);
+            string[] f = line.Split('\t'); int n = int.Parse(f[2], CultureInfo.InvariantCulture);
             bool three = f[0] == "moist_air_volume" || f[0] == "moist_air_density";
             double[][] input = Enumerable.Range(0, three ? 3 : 2).Select(_ => new double[n]).ToArray(); uint[] ids = new uint[n];
             for (int i = 0; i < n; i++)
