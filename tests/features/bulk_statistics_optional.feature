@@ -1,7 +1,7 @@
 Feature: Bulk statistics as optional arguments in R, MATLAB and Fortran
   The language tests are r/tests/testthat/test-bulk.R, matlab/tests/test_bulk.m and
   fortran/test/bulk_stats.f90; the gate runs the first two. The Rust test project
-  tests/bulk_statistics_optional.rs checks that they cover each scenario and that the documents
+  tests/bulk_statistics_docs.rs (module bulk_statistics_optional) checks that they cover each scenario and that the documents
   name the new items (Rust test project: no step module).
 
   Scenario: Statistics agree with Rust
