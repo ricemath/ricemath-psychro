@@ -47,6 +47,38 @@ These languages have optional arguments, so the statistics are options of the bu
 
 A call that the C library rejects (for example more than 8 limits, or a histogram whose low value is not below its high value) reports the status code of the C library: R and MATLAB raise an error with the kind name and the code, and Fortran returns the code. A failed row has a status that is not zero. Ada, Perl, COBOL and Excel do not have the bulk call with statistics yet; their lists of missing functions name `rm_psychro_<function>_si_batch_stats` for the six functions.
 
+
+## C#, Go and Java
+
+The six bulk functions also work in SI and IP through the C library. C# and Java require a
+64-bit process. Each result has a call code, optional values, row status codes, and statistics.
+Code 0 means that the call ran; a failed row has NaN and its own nonzero status. Invalid
+statistics options give the C status code 11. Invalid capacities are rejected before allocation:
+Go returns code 11; C# and Java throw an argument exception whose message names code 11.
+
+- C#: `using var stats = new BulkStatistics(summary: true, limits: [50000]);`
+  then `BulkStatistics.Bulk("moist_air_enthalpy", "si", [t, w], stats: stats, values: false)`.
+  The existing scalar methods do not change. Read `Total`, `Below`, `AtOrAbove`, `Counts`,
+  `HistBelow`, `HistAbove` and `Groups`; join parts with `stats.Merge(other)`.
+- Go: the `ricemath.com/psychro/cgo` package (build tag `ricemath_capi`) has
+  `Bulk(name, unit, inputs)` and `BulkWithStatistics(name, unit, inputs, stats, firstRow, values)`.
+  Make `stats` with `NewStatistics(StatisticsOptions{Summary: true})`; read `stats.Result()`
+  and join parts with `stats.Merge(other)`. The pure Go scalar package stays unchanged.
+- Java: use `BulkStatistics.bulk(name, unit, inputs)` or
+  `BulkStatistics.bulkWithStatistics(name, unit, inputs, stats, firstRow, values)`.
+  Make `stats` with `new BulkStatistics(true, new double[]{50000}, 0, 100000, 10, ids, 3)`
+  in a try-with-resources block. Read `stats.result()`; join parts with `stats.merge(other)`.
+
+For all three, input columns follow the C declaration order. Statistics options select a
+summary, limits, histogram edges and bins, and whole-file group IDs with a group count.
+Give the absolute first row for each chunk. Use one statistics object per thread, then
+merge after joining the threads. Go can pass the finished objects between goroutines;
+Java native buffers belong to the thread that creates them. Failed rows are counted and left
+out of other statistics. False `values` omits both output columns. Keep group IDs for the
+whole file even when passing only a chunk of its values. Merge rejects different options
+with code 11 and leaves the destination unchanged. C# statistics objects need `Dispose`;
+Java objects need `close`. Snapshot arrays are copies.
+
 ## Example: hours above an enthalpy limit
 
 One week of hourly air states, with one lost reading. The program counts the hours with an enthalpy at or above 50 000 J/kg dry air and gives the median as a range. The gate runs this program and compares its output with the output below.

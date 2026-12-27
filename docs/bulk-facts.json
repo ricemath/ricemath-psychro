@@ -2,7 +2,10 @@
   "functions": 6,
   "languages": [
     "c",
+    "csharp",
     "fortran",
+    "go",
+    "java",
     "matlab",
     "python",
     "r",

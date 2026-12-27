@@ -2,6 +2,11 @@
 
 The Excel add-in is a set of worksheet functions over the WebAssembly module of the crate. It has no formula of its own, and it is not published.
 
+## Missing bulk statistics
+
+Bulk summary, limits, histogram, group statistics and statistics merge are not offered yet.
+See [bulk data](../docs/guide/bulk-data.md) for the six function names and available bindings.
+
 ## Install
 
 Nothing is published: not on AppSource and not on npm. The add-in runs under Office.js (a web page that Excel loads). A native add-in for Excel on Windows is not available yet. It is a different file: see the XLL page.
