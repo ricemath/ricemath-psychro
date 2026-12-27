@@ -26,6 +26,7 @@ internal static class Program
         Run("replay of the table", () => Replay(args[0]));
         Run("comfort and process replay", () => ComfortTests.Run(args[1], Failures));
         Run("uncertain comfort and process", () => ComfortUncertainTests.Run(args[1], Failures));
+        Run("bulk statistics", BulkTests.Run);
         Run("error contract", ErrorContract);
         Run("loader message", LoaderMessage);
         Run("four threads", Threads);

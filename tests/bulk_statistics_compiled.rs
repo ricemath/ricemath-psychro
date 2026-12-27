@@ -45,7 +45,7 @@ fn compiled_bindings_reference() {
                 for c in hist.counts() { write!(text, "\t{c}").unwrap(); }
                 write!(text, "\t{}\t{}", hist.below(), hist.above()).unwrap();
                 for g in &groups { fields(g, &mut text); }
-                text.push(n);
+                text.push('\n');
             }
         }
     }
