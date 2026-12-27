@@ -16,6 +16,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 import zipfile
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -24,15 +25,15 @@ sys.path.insert(0, str(LO))
 sys.path.insert(0, str(LO / "generated"))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import gen_libreoffice  # pyright: ignore[reportMissingImports]
-import psychro_table  # pyright: ignore[reportMissingImports]
+import gen_libreoffice  # noqa: E402 - sys.path is set above  # pyright: ignore[reportMissingImports]
+import psychro_table  # noqa: E402 - sys.path is set above  # pyright: ignore[reportMissingImports]
 
 FIXTURES = ROOT / "tests" / "fixtures" / "psychrolib"
 SPECS = ROOT / "spec" / "psychro"
 IDENT = "com.ricemath.psychro.AddIn"
 
 
-def library_path():
+def library_path() -> str | None:
     """Return the library file for the tests, or None."""
     value = os.environ.get("RICEMATH_PSYCHRO_LIB")
     if value:
@@ -48,10 +49,10 @@ def library_path():
 LIB = library_path()
 if LIB:
     os.environ["RICEMATH_PSYCHRO_LIB"] = LIB
-import bridge
+import bridge  # noqa: E402 - the environment variable is set above
 
 
-def rows(function_id):
+def rows(function_id: str) -> Iterator[dict]:
     """Yield the ip rows of the fixture file of a function."""
     path = FIXTURES / (function_id + ".jsonl")
     for line in path.read_text(encoding="utf-8").splitlines()[1:]:
@@ -60,7 +61,7 @@ def rows(function_id):
             yield row
 
 
-def tolerance(function_id):
+def tolerance(function_id: str) -> float:
     """Return the tolerance of route X from the spec of the function."""
     text = (SPECS / (function_id + ".yaml")).read_text(encoding="utf-8")
     block = text.split("- kind: X", 1)[1]
@@ -69,7 +70,7 @@ def tolerance(function_id):
     return float(found[1])
 
 
-def error_of(name, have, want):
+def error_of(name: str, have: float, want: float) -> float:
     """Return the error: kelvin for temperatures (IP differences times 5/9), else relative."""
     if name.startswith("t_"):
         return abs(have - want) * 5.0 / 9.0
@@ -80,9 +81,11 @@ class FilesTest(unittest.TestCase):
     """The files of the extension are well formed and agree with each other."""
 
     def test_generated_files_are_current(self) -> None:
+        """The generator finds no difference in the files."""
         assert gen_libreoffice.main(["--check"]) == 0
 
     def test_each_excel_function_is_offered_or_has_a_reason(self) -> None:
+        """Each Excel function is in the table or has a skip reason."""
         listed = json.loads((ROOT / "excel/generated/functions.json").read_text())["functions"]
         offered = {k.upper() for k in psychro_table.FUNCTIONS}
         for fn in listed:
@@ -91,15 +94,17 @@ class FilesTest(unittest.TestCase):
         assert len(offered) + len(psychro_table.SKIPPED) == len(listed)
 
     def test_xml_is_well_formed(self) -> None:
+        """The XML files of the extension parse."""
         for name in ("addin.xcu", "META-INF/manifest.xml"):
-            ET.parse(LO / name)
+            ET.parse(LO / name)  # noqa: S314 - files of this repository
 
     def test_each_idl_method_has_a_python_method_and_an_xcu_node(self) -> None:
+        """Each IDL method has a generated Python method and an xcu node."""
         idl = (LO / "XAddIn.idl").read_text(encoding="utf-8")
         names = re.findall(r"any > > (\w+)\(", idl)
         assert len(names) == len(psychro_table.FUNCTIONS)
         methods = (LO / "generated" / "psychro_methods.py").read_text(encoding="utf-8")
-        xcu = ET.parse(LO / "addin.xcu").getroot()
+        xcu = ET.parse(LO / "addin.xcu").getroot()  # noqa: S314 - file of this repository
         nodes = {n.get("{http://openoffice.org/2001/registry}name") for n in xcu.iter("node")}
         for name in names:
             assert f"('{name}', '" in methods
@@ -109,23 +114,31 @@ class FilesTest(unittest.TestCase):
         assert "com.sun.star.sheet.AddIn" in addin
 
     def test_manifest_has_the_three_entries(self) -> None:
-        root = ET.parse(LO / "META-INF/manifest.xml").getroot()
+        """The manifest names the type library, the component and the configuration data."""
+        root = ET.parse(LO / "META-INF/manifest.xml").getroot()  # noqa: S314 - repository file
         types = {e.attrib[k] for e in root for k in e.attrib if k.endswith("media-type")}
-        assert types == {"application/vnd.sun.star.uno-typelibrary;type=RDB", "application/vnd.sun.star.uno-component;type=Python", "application/vnd.sun.star.configuration-data"}
+        assert types == {
+            "application/vnd.sun.star.uno-typelibrary;type=RDB",
+            "application/vnd.sun.star.uno-component;type=Python",
+            "application/vnd.sun.star.configuration-data",
+        }
 
 
 class BuildTest(unittest.TestCase):
     """Two builds from the same files have the same bytes."""
 
-    def build(self, directory, name, libs):
+    def build(self, directory: str, name: str, libs: dict) -> tuple[Path, str]:
+        """Build one extension file and return its path and the text of stderr."""
         out = Path(directory) / name
         args = [sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out", str(out)]
         for tag, path in libs.items():
             args += ["--lib", f"{tag}={path}"]
-        done = subprocess.run(args, capture_output=True, text=True, check=True)
+        # The command is this interpreter and a tool of this repository.
+        done = subprocess.run(args, capture_output=True, text=True, check=True)  # noqa: S603
         return out, done.stderr
 
     def test_two_builds_are_equal_and_missing_platforms_are_named(self) -> None:
+        """Two builds give equal bytes, and the missing platforms are named."""
         with tempfile.TemporaryDirectory() as tmp:
             lib = Path(tmp) / "libricemath_psychro_capi.so"
             lib.write_bytes(b"not a real library")
@@ -138,7 +151,7 @@ class BuildTest(unittest.TestCase):
                 names = zf.namelist()
                 assert names == sorted(names)
                 assert "lib/linux-x86_64/libricemath_psychro_capi.so" in names
-                desc = ET.fromstring(zf.read("description.xml"))
+                desc = ET.fromstring(zf.read("description.xml"))  # noqa: S314 - our own build
                 found = re.search(r'^version = "([^"]+)"',
                                   (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
                 version = found[1] if found else None
@@ -153,6 +166,7 @@ class ReplayTest(unittest.TestCase):
     """Fixture rows through bridge.py."""
 
     def test_every_ip_fixture_row_agrees_at_the_spec_tolerance(self) -> None:
+        """Each ip fixture row agrees with the bridge result at the tolerance of the spec."""
         count = 0
         for fid, entry in psychro_table.FUNCTIONS.items():
             tol = tolerance(fid)
