@@ -54,15 +54,21 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
 def licence_text(folder: Path, licence: str) -> str:
     """Return the applicable licence text shipped by a dependency."""
     names = ("LICEN", "COPY", "NOTICE")
-    files = sorted(p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names))
+    files = sorted(
+        p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names)
+    )
     if not files:
-        raise SystemExit(f"third_party_notices: {folder.name} has no licence file; add its text")
+        raise SystemExit(
+            f"third_party_notices: {folder.name} has no licence file; add its text"
+        )
     if licence == "MIT":
         mit = [p for p in files if "MIT" in p.name.upper()]
         # libm calls its MIT-only licence LICENSE.txt; its Cargo metadata identifies MIT.
         files = mit or [p for p in files if p.name.upper() == "LICENSE.TXT"]
         if not files:
-            raise SystemExit(f"third_party_notices: {folder.name} has no MIT licence text")
+            raise SystemExit(
+                f"third_party_notices: {folder.name} has no MIT licence text"
+            )
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files)
 
 
@@ -71,7 +77,9 @@ def notice() -> str:
     head = (ROOT / "NOTICE").read_text(encoding="utf-8").split(MARK)[0].rstrip()
     parts = [MARK, STD]
     for (name, version), (licence, folder) in sorted(compiled_crates().items()):
-        parts.append(f"---- {name} {version} ({licence}) ----\n\n{licence_text(folder, licence)}")
+        parts.append(
+            f"---- {name} {version} ({licence}) ----\n\n{licence_text(folder, licence)}"
+        )
     lines = "\n\n".join([head, *parts]).splitlines()
     return "\n".join(line.rstrip() for line in lines) + "\n"
 
