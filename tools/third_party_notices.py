@@ -60,7 +60,7 @@ def licence_text(folder: Path, licence: str) -> str:
     if licence == "MIT":
         mit = [p for p in files if "MIT" in p.name.upper()]
         # libm calls its MIT-only licence LICENSE.txt; its Cargo metadata identifies MIT.
-        files = mit or ([p for p in files if p.name.upper() == "LICENSE.TXT"] if licence == "MIT" else [])
+        files = mit or [p for p in files if p.name.upper() == "LICENSE.TXT"]
         if not files:
             raise SystemExit(f"third_party_notices: {folder.name} has no MIT licence text")
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files)
