@@ -77,7 +77,7 @@ python3 -I tools/check_pages.py
 step "bulk data guide: facts file agrees with the code, guide example runs"
 python3 -I tools/check_bulk_facts.py --self-test
 python3 -I tools/check_bulk_facts.py
-cargo test --offline $J --test bulk_statistics_docs
+cargo test --offline $J --test bulk_statistics_docs --test bulk_statistics_compiled
 
 step "site and generator templates: decision D40 wording check"
 cargo run --offline $J --quiet -p docsgen -- check-wording
@@ -870,6 +870,7 @@ java_run BehaviourTest capi/generated/ricemath_psychro.h java/README.md
 java_run UncertainTest tests/data/uncertain_reference.tsv
 java_run ComfortTest .
 java_run ComfortUncertainTest .
+java_run BulkStatisticsTest target/gate/bulk-reference.tsv
 javadoc -Xdoclint:all -Werror --release 22 -quiet -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 
 step "uncertainty guide: every example matches its displayed output"

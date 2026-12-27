@@ -71,7 +71,7 @@ public sealed class BulkStatistics : IDisposable
     }
 
     /// <summary>Add another part with the same options; return the C status code. An error leaves this object unchanged.</summary>
-    public int Merge(BulkStatistics other) { Check(); other.Check(); return Function<MergeCall>("rm_psychro_stats_merge")(memory, other.memory); }
+    public int Merge(BulkStatistics other) { Check(); other.Check(); if (ReferenceEquals(this, other)) { return 11; } return Function<MergeCall>("rm_psychro_stats_merge")(memory, other.memory); }
 
     /// <summary>Call result: C call code, optional column, row status codes, and the supplied statistics.</summary>
     public readonly record struct Result(int Code, double[] Values, int[] Status, BulkStatistics? Stats);

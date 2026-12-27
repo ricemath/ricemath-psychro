@@ -63,7 +63,8 @@ func NewStatistics(o StatisticsOptions) (*Statistics, int32) {
 		return nil, 11
 	}
 	s := &Statistics{}
-	C.init_stats(&s.raw)
+	raw := &s.raw
+	C.init_stats(raw)
 	if o.Summary {
 		s.raw.s.flags |= 1
 	}
@@ -130,7 +131,8 @@ func (s *Statistics) Merge(other *Statistics) int32 {
 	if s == other {
 		return 11
 	}
-	return int32(C.merge_stats(&s.raw, &other.raw))
+	dest, source := &s.raw, &other.raw
+	return int32(C.merge_stats(dest, source))
 }
 
 // BulkResult holds the call code, optional values, and per-row C status codes.
@@ -148,38 +150,15 @@ func Bulk(name, unit string, inputs [][]float64) BulkResult {
 
 // BulkWithStatistics calculates a column and updates stats. False values omits result storage.
 func BulkWithStatistics(name, unit string, inputs [][]float64, stats *Statistics, firstRow uint64, values bool) BulkResult {
-	names := []string{"moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio", "moist_air_volume", "moist_air_density", "dry_air_density", "hum_ratio_from_vap_pres"}
-	fn := -1
-	for i, n := range names {
-		if name == n {
-			fn = i
-		}
-	}
-	if fn < 0 || (unit != "si" && unit != "ip") {
+	fn := bulkFunction(name, unit, inputs)
+	if fn < 0 {
 		return BulkResult{Code: 11}
 	}
-	arity := 2
-	if fn == 2 || fn == 3 {
-		arity = 3
-	}
-	if len(inputs) != arity {
+	cols, valid := bulkColumns(inputs)
+	if !valid {
 		return BulkResult{Code: 11}
 	}
 	n := len(inputs[0])
-	cols := [3][]C.double{}
-	for i, col := range inputs {
-		if len(col) != n {
-			return BulkResult{Code: 11}
-		}
-		cols[i] = make([]C.double, n+1)
-		for j, v := range col {
-			cols[i][j] = C.double(v)
-		}
-	}
-	cols[2] = append(cols[2], 0)
-	if unit == "ip" {
-		fn += 6
-	}
 	var raw *C.rm_go_stats
 	var ids *C.uint32_t
 	if stats != nil {
@@ -209,4 +188,44 @@ func BulkWithStatistics(name, unit string, inputs [][]float64, stats *Statistics
 		}
 	}
 	return r
+}
+
+func bulkFunction(name, unit string, inputs [][]float64) int {
+	names := []string{"moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio", "moist_air_volume", "moist_air_density", "dry_air_density", "hum_ratio_from_vap_pres"}
+	fn := -1
+	for i, n := range names {
+		if name == n {
+			fn = i
+		}
+	}
+	if fn < 0 || (unit != "si" && unit != "ip") {
+		return -1
+	}
+	arity := 2
+	if fn == 2 || fn == 3 {
+		arity = 3
+	}
+	if len(inputs) != arity {
+		return -1
+	}
+	if unit == "ip" {
+		fn += 6
+	}
+	return fn
+}
+
+func bulkColumns(inputs [][]float64) ([3][]C.double, bool) {
+	n := len(inputs[0])
+	cols := [3][]C.double{}
+	for i, col := range inputs {
+		if len(col) != n {
+			return cols, false
+		}
+		cols[i] = make([]C.double, n+1)
+		for j, v := range col {
+			cols[i][j] = C.double(v)
+		}
+	}
+	cols[2] = append(cols[2], 0)
+	return cols, true
 }
