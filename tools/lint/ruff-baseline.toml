@@ -1,1 +1,6 @@
 extend = "ruff.toml"
+
+[lint.extend-per-file-ignores]
+"libreoffice/addin.py" = ["N816"]
+"libreoffice/tests/test_bridge.py" = ["S314", "S603", "S607"]
+"tests/bibliography/test_bibliography.py" = ["S603"]

@@ -26,8 +26,8 @@ METHODS = "# Methods\n\n## alpha\n\ntext\n\n## beta\n\ntext\n"
 def run(root: Path, flag: str) -> subprocess.CompletedProcess:
     """Run the tool on a sample root."""
     # The command is this interpreter and the tool of this repository: no outside input.
-    return subprocess.run([sys.executable, "-I", str(TOOL), flag, "--root", str(root)],  # noqa: S603
-                          capture_output=True, text=True, check=False)
+    command = [sys.executable, "-I", str(TOOL), flag, "--root", str(root)]
+    return subprocess.run(command, capture_output=True, text=True, check=False)
 
 
 __all__ = ["Sample"]
