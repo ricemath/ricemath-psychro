@@ -5,8 +5,10 @@ The root C and wasm packages and the separate PyO3 package are the compiled deli
 """
 
 import json
-import subprocess
+import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,13 +24,26 @@ DELIVERABLES = {
 
 def run(args: list[str], folder: Path) -> str:
     """Run a locked Cargo metadata command without network access."""
-    return subprocess.run(
-        ["/usr/bin/env", "cargo", *args, "--locked", "--offline"],
-        cwd=folder,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout
+    exe = shutil.which("cargo")
+    if exe is None:
+        print("third_party_notices: cargo is not installed")
+        raise SystemExit(1)
+    argv = [exe, *args, "--locked", "--offline"]
+    with tempfile.TemporaryFile() as out:
+        actions = [(os.POSIX_SPAWN_DUP2, out.fileno(), 1)]
+        old = Path.cwd()
+        os.chdir(folder)
+        try:
+            pid = os.posix_spawn(exe, argv, os.environ.copy(), file_actions=actions)
+        finally:
+            os.chdir(old)
+        _, status = os.waitpid(pid, 0)
+        out.seek(0)
+        stdout = out.read().decode("utf-8", "replace")
+    code = os.waitstatus_to_exitcode(status)
+    if code != 0:
+        raise SystemExit(code)
+    return stdout
 
 
 def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
@@ -58,17 +73,15 @@ def licence_text(folder: Path, licence: str) -> str:
         p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names)
     )
     if not files:
-        raise SystemExit(
-            f"third_party_notices: {folder.name} has no licence file; add its text"
-        )
+        print(f"third_party_notices: {folder.name} has no licence file; add its text")
+        raise SystemExit(1)
     if licence == "MIT":
         mit = [p for p in files if "MIT" in p.name.upper()]
         # libm calls its MIT-only licence LICENSE.txt; its Cargo metadata identifies MIT.
         files = mit or [p for p in files if p.name.upper() == "LICENSE.TXT"]
         if not files:
-            raise SystemExit(
-                f"third_party_notices: {folder.name} has no MIT licence text"
-            )
+            print(f"third_party_notices: {folder.name} has no MIT licence text")
+            raise SystemExit(1)
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files)
 
 
