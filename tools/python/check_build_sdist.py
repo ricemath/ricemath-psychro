@@ -8,11 +8,12 @@ Usage: python3 -I tools/python/check_build_sdist.py
 2. No workflow file runs `maturin sdist` directly: every source package job calls the script.
 """
 
+import os
 import re
 import shutil
-import subprocess
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +21,26 @@ SCRIPT = ROOT / "tools" / "python" / "build_sdist.sh"
 OUT = ROOT / "target" / "sdist-licence-check"
 NAMES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 DIRECT = re.compile(r"\bmaturin\s+sdist\b")
+
+
+def run_script(argv: list[str]) -> tuple[int, str]:
+    """Run argv in ROOT without a shell; return the exit code and the stderr text."""
+    with tempfile.TemporaryDirectory() as tmp:
+        log = Path(tmp) / "output.txt"
+        fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            # posix_spawn takes no shell; both streams go to one file, read back below.
+            pid = os.posix_spawn(
+                argv[0],
+                argv,
+                os.environ,
+                file_actions=[(os.POSIX_SPAWN_DUP2, fd, 1), (os.POSIX_SPAWN_DUP2, fd, 2)],
+            )
+        finally:
+            os.close(fd)
+        _, status = os.waitpid(pid, 0)
+        text = log.read_text(encoding="utf-8", errors="replace")
+    return os.waitstatus_to_exitcode(status), text
 
 
 def check_build() -> list[str]:
@@ -32,11 +53,12 @@ def check_build() -> list[str]:
             return [f"copy missing before build: python/{name}"]
         before[name] = copy.read_bytes()
     shutil.rmtree(OUT, ignore_errors=True)
-    result = subprocess.run(
-        ["bash", str(SCRIPT), str(OUT)], cwd=ROOT, capture_output=True, text=True, check=False
-    )
-    if result.returncode != 0:
-        faults.append(f"build_sdist.sh exit {result.returncode}: {result.stderr.strip()[-500:]}")
+    bash = shutil.which("bash")
+    if bash is None:
+        return ["bash not found on PATH"]
+    code, stderr = run_script([bash, str(SCRIPT), str(OUT)])
+    if code != 0:
+        faults.append(f"build_sdist.sh exit {code}: {stderr.strip()[-500:]}")
     archives = sorted(OUT.glob("*.tar.gz"))
     if len(archives) != 1:
         faults.append(f"expected one .tar.gz in {OUT}, found {len(archives)}")
