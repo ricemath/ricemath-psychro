@@ -71,3 +71,29 @@ test('missing tool gcc', () => {
   rmSync(join(bin, 'gcc'));
   failed(run(targets), /required tool 'gcc' is not installed/);
 });
+
+// Workflow rules for the gate job. Each case reads the file, so a change that breaks a rule fails here.
+const ciText = readFileSync('.github/workflows/ci.yml', 'utf8');
+const setupText = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+const digest = 'a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+
+// Given the gate job, when it starts, then it runs in the shared image by its sha256 digest.
+test('gate job uses the image by sha256 digest', () => {
+  assert.match(ciText, new RegExp(`image:\\s*ghcr\\.io/ricemath/ricemath-gate@sha256:${digest}\\s*$`, 'm'));
+});
+
+// Given the gate job checks out the repository, when it runs, then the checkout has full history.
+test('gate checkout has fetch-depth 0', () => {
+  assert.match(ciText, /uses: actions\/checkout@[0-9a-f]{40}[^\n]*\n\s+with:\n\s+fetch-depth: 0\n/);
+});
+
+// Given the container runs as a different user, when the gate starts, then the workspace is a safe directory.
+test('gate job sets safe.directory for the workspace', () => {
+  assert.match(ciText, /git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
+});
+
+// Given gate-setup.sh runs, when it starts, then it installs no tool or language.
+test('gate-setup.sh installs no tool', () => {
+  assert.doesNotMatch(setupText, /apt-get|apt |rustup|npm install|npm i |pip|go install|curl|wget|brew|snap /);
+  assert.match(setupText, /cargo fetch --locked/);
+});
