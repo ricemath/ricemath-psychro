@@ -148,18 +148,18 @@ def _comfort(name: str, *, single: bool) -> _Pairs:
     return call
 
 
-heat_index_f_u = _comfort("heat_index_f", single=False)
-heat_index_c_u = _comfort("heat_index_c", single=False)
-wind_chill_f_u = _comfort("wind_chill_f", single=False)
-wind_chill_c_u = _comfort("wind_chill_c", single=False)
-humidex_u = _comfort("humidex", single=False)
-humidex_from_rh_u = _comfort("humidex_from_rh", single=False)
-heat_index_f_u_f32 = _comfort("heat_index_f", single=True)
-heat_index_c_u_f32 = _comfort("heat_index_c", single=True)
-wind_chill_f_u_f32 = _comfort("wind_chill_f", single=True)
-wind_chill_c_u_f32 = _comfort("wind_chill_c", single=True)
-humidex_u_f32 = _comfort("humidex", single=True)
-humidex_from_rh_u_f32 = _comfort("humidex_from_rh", single=True)
+heat_index_f_u: _Pairs = _comfort("heat_index_f", single=False)
+heat_index_c_u: _Pairs = _comfort("heat_index_c", single=False)
+wind_chill_f_u: _Pairs = _comfort("wind_chill_f", single=False)
+wind_chill_c_u: _Pairs = _comfort("wind_chill_c", single=False)
+humidex_u: _Pairs = _comfort("humidex", single=False)
+humidex_from_rh_u: _Pairs = _comfort("humidex_from_rh", single=False)
+heat_index_f_u_f32: _Pairs = _comfort("heat_index_f", single=True)
+heat_index_c_u_f32: _Pairs = _comfort("heat_index_c", single=True)
+wind_chill_f_u_f32: _Pairs = _comfort("wind_chill_f", single=True)
+wind_chill_c_u_f32: _Pairs = _comfort("wind_chill_c", single=True)
+humidex_u_f32: _Pairs = _comfort("humidex", single=True)
+humidex_from_rh_u_f32: _Pairs = _comfort("humidex_from_rh", single=True)
 
 
 def mix_streams_u(
