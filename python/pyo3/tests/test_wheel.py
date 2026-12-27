@@ -46,7 +46,7 @@ def test_wheel() -> None:
             member = next((n for n in names if n.endswith(f"/licenses/{licence}")), None)
             verify(member is not None)
             assert member is not None
-            verify(archive.read(member) == (ROOT / "python/licenses" / licence).read_bytes())
+            verify(archive.read(member) == (ROOT / licence).read_bytes())
         tags = archive.read(next(n for n in names if n.endswith(".dist-info/WHEEL"))).decode()
         verify("Tag: cp311-abi3-" in tags)
 
