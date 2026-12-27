@@ -1912,6 +1912,23 @@ console.log(result);
 
 - **Method:** It subtracts the actual vapour pressure from the saturation pressure.
 
+### Whole columns with statistics
+
+`psy.bulk("moist_air_enthalpy", "si", { t_dry_bulb: [20, 25], hum_ratio: [0.01, 0.01] },
+{ summary: true, limits: [50000] })` gives named fields `code`, `values`, `status` and `stats`.
+Six functions support columns in SI and IP: `moist_air_enthalpy`,
+`t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
+`dry_air_density` and `hum_ratio_from_vap_pres`. Existing single-value calls stay unchanged.
+A failed row keeps its status code and is counted and left out of statistics.
+
+Options select a summary, limits, a histogram and groups. Use `values: false` to omit both
+output columns. Create `stats = psy.statistics(options)` for chunks; pass `{ stats, firstRow }`
+to each call, then read `stats.result()`. Join two completed objects with `left.merge(right)`
+in the same loaded module. Call `stats.close()` when done. Invalid options throw
+`PsychroError` with code 11. The library computes all statistics and merges.
+See the [bulk data guide](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/bulk-data.md#javascript-wasm)
+for named fields, limits, groups and worker use.
+
 ## Errors
 
 A failed calculation throws `PsychroError`. It extends `Error`.
@@ -1969,23 +1986,6 @@ See the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-psychro/issues).
-
-## Whole columns with statistics
-
-`psy.bulk("moist_air_enthalpy", "si", { t_dry_bulb: [20, 25], hum_ratio: [0.01, 0.01] },
-{ summary: true, limits: [50000] })` gives named fields `code`, `values`, `status` and `stats`.
-Six functions support columns in SI and IP: `moist_air_enthalpy`,
-`t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`,
-`dry_air_density` and `hum_ratio_from_vap_pres`. Existing single-value calls stay unchanged.
-A failed row keeps its status code and is counted and left out of statistics.
-
-Options select a summary, limits, a histogram and groups. Use `values: false` to omit both
-output columns. Create `stats = psy.statistics(options)` for chunks; pass `{ stats, firstRow }`
-to each call, then read `stats.result()`. Join two completed objects with `left.merge(right)`
-in the same loaded module. Call `stats.close()` when done. Invalid options throw
-`PsychroError` with code 11. The library computes all statistics and merges.
-See the [bulk data guide](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/bulk-data.md#javascript-wasm)
-for named fields, limits, groups and worker use.
 
 ## Technical notes
 
