@@ -72,8 +72,8 @@ Go returns code 11; C# and Java throw an argument exception whose message names 
 For all three, input columns follow the C declaration order. Statistics options select a
 summary, limits, histogram edges and bins, and whole-file group IDs with a group count.
 Give the absolute first row for each chunk. Use one statistics object per thread, then
-merge after joining the threads. Go can pass the finished objects between goroutines;
-Java calls and merges use the thread that creates their native buffers. Failed rows are counted and left
+merge after joining the threads. Pass finished objects between threads only after joining them; do not call or close an object
+while another thread uses it. Failed rows are counted and left
 out of other statistics. False `values` omits both output columns. Keep group IDs for the
 whole file even when passing only a chunk of its values. Merge rejects different options
 with code 11 and leaves the destination unchanged. C# statistics objects need `Dispose`;

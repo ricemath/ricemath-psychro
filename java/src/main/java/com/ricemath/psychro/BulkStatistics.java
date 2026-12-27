@@ -14,7 +14,7 @@ public final class BulkStatistics implements AutoCloseable {
     private static final ValueLayout.OfInt I = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;
     private static final int SIZE = 432, SUMMARY_SIZE = 144;
-    private final Arena arena = Arena.ofConfined();
+    private final Arena arena = Arena.ofShared();
     private final MemorySegment raw;
     private final MemorySegment counts;
     private final MemorySegment groups;
