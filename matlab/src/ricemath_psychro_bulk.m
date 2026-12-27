@@ -21,8 +21,8 @@ function result = ricemath_psychro_bulk(name, varargin)
         n_in = n_in + 1;
     end
     inputs = cellfun(@double, varargin(1:n_in), 'UniformOutput', false);
-    opt = struct('summary', false, 'limits', [], 'histogram', [], 'ids', [], ...
-                 'n_groups', 0, 'first_row', 0, 'values', true);
+    opt = struct('summary', 0, 'limits', [], 'histogram', [], 'ids', [], ...
+                 'n_groups', 0, 'first_row', 0, 'values', 1);
     keys = varargin(n_in + 1:2:end);
     vals = varargin(n_in + 2:2:end);
     if numel(keys) ~= numel(vals)
@@ -31,7 +31,7 @@ function result = ricemath_psychro_bulk(name, varargin)
     for k = 1:numel(keys)
         switch lower(keys{k})
             case 'summary'
-                opt.summary = logical(vals{k});
+                opt.summary = double(logical(vals{k}));
             case 'limits'
                 opt.limits = double(vals{k}(:).');
             case 'histogram'
@@ -46,7 +46,7 @@ function result = ricemath_psychro_bulk(name, varargin)
             case 'firstrow'
                 opt.first_row = double(vals{k});
             case 'values'
-                opt.values = logical(vals{k});
+                opt.values = double(logical(vals{k}));
             otherwise
                 error('ricemath:psychro:argument', 'unknown option %s', keys{k});
         end

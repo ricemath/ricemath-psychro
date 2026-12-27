@@ -5,3 +5,4 @@ R gateway r/src/bulk.c, r/R/bulk.R written+committed; building capi; next R test
 R done+tested (r/tests/testthat/test-bulk.R passes). next fortran
 fortran module written (src/ricemath_psychro_bulk.f90); next its test
 fortran done+tested (fpm test with whole-archive link). next matlab
+matlab mex_bulk.h + .m + test_bulk.m written; running octave test

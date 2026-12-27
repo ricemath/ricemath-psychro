@@ -8,7 +8,7 @@ function test_bulk()
     disp('use test(''test_bulk'')');
 end
 
-%!function [t, w, ids] = rows()
+%!function [t, w, ids] = bulk_rows()
 %!  i = 0:999;
 %!  t = mod(i, 45);
 %!  t(mod(i, 7) == 3) = NaN;
@@ -17,7 +17,7 @@ end
 
 %!test
 %! % Present call: no option gives the columns only.
-%! [t, w] = rows();
+%! [t, w] = bulk_rows();
 %! r = ricemath_psychro_bulk('moist_air_enthalpy', t, w);
 %! assert(r.code, 0);
 %! assert(isempty(r.stats));
@@ -27,7 +27,7 @@ end
 
 %!test
 %! % Statistics agree with a second pass over the results.
-%! [t, w, ids] = rows();
+%! [t, w, ids] = bulk_rows();
 %! p = ricemath_psychro_bulk('moist_air_enthalpy', t, w);
 %! good = p.values(p.status == 0);
 %! r = ricemath_psychro_bulk('moist_air_enthalpy', t, w, 'Summary', true, 'Limits', 50000, ...
@@ -49,7 +49,7 @@ end
 
 %!test
 %! % Merge of two parts equals one call; an empty part changes nothing.
-%! [t, w, ids] = rows();
+%! [t, w, ids] = bulk_rows();
 %! o = {'Summary', true, 'Limits', [40000 60000], 'Histogram', [0 100000 8], 'Groups', ids, ...
 %!      'NGroups', 2, 'Values', false};
 %! whole = ricemath_psychro_bulk('moist_air_enthalpy', t, w, o{:});
@@ -70,7 +70,7 @@ end
 
 %!test
 %! % Status codes of the C library: a refused histogram range throws its kind, a failed row has a status.
-%! [t, w] = rows();
+%! [t, w] = bulk_rows();
 %! id = '';
 %! msg = '';
 %! try
