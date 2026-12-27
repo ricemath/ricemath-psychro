@@ -3,8 +3,8 @@
 
 Inputs: excel/generated/functions.json (names, descriptions, parameters) and
 capi/generated/ricemath_psychro.h (the C symbols). Outputs, under libreoffice/:
-XAddIn.idl, addin.xcu, generated/psychro_table.py, generated/psychro_methods.py, and the function list
-inside README.md (between the two marker lines). `--check` fails when a file differs.
+XAddIn.idl, addin.xcu, generated/psychro_table.py, generated/psychro_methods.py, and the function
+list inside README.md (between the two marker lines). `--check` fails when a file differs.
 """
 
 from __future__ import annotations
@@ -51,11 +51,13 @@ def classify() -> tuple[list[dict], dict[str, str]]:
         fid = fn["id"]
         low = fid.lower()
         if fid.endswith("_U"):
-            skipped[fid] = "uncertainty variant: it returns a value with an uncertainty, not one cell"
+            skipped[fid] = ("uncertainty variant: it returns a value with an uncertainty, "
+                            "not one cell")
         elif fid.startswith(("SI32_", "IP32_")):
             skipped[fid] = "single precision (f32) variant: Calc works in double precision"
         elif fid.startswith("SI_"):
-            skipped[fid] = f"SI unit variant: the extension offers the IP functions only (limit of {MAX_FUNCTIONS} functions)"
+            skipped[fid] = ("SI unit variant: the extension offers the IP functions only "
+                            f"(limit of {MAX_FUNCTIONS} functions)")
         elif low not in symbols:
             skipped[fid] = "no IP symbol with this name in the C header"
         elif [p["name"] for p in fn["parameters"]] != symbols[low][1]:
@@ -97,15 +99,20 @@ def xcu(offered: list[dict]) -> str:
     for fn in offered:
         name = display(fn)
         out += [f'    <node oor:name={quoteattr(fn["method"])} oor:op="replace">',
-                f'     <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">{name}</value></prop>',
-                f'     <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">{escape(fn["description"])}</value></prop>',
+                ('     <prop oor:name="DisplayName" oor:type="xs:string">'
+                f'<value xml:lang="en">{name}</value></prop>'),
+                ('     <prop oor:name="Description" oor:type="xs:string">'
+                f'<value xml:lang="en">{escape(fn["description"])}</value></prop>'),
                 '     <prop oor:name="Category" oor:type="xs:string"><value>Add-In</value></prop>',
-                f'     <prop oor:name="CompatibilityName" oor:type="xs:string"><value xml:lang="en">{name}</value></prop>',
+                ('     <prop oor:name="CompatibilityName" oor:type="xs:string">'
+                f'<value xml:lang="en">{name}</value></prop>'),
                 '     <node oor:name="Parameters">']
         for p in fn["parameters"]:
             out += [f'      <node oor:name={quoteattr(camel(p["name"]))} oor:op="replace">',
-                    f'       <prop oor:name="DisplayName" oor:type="xs:string"><value xml:lang="en">{p["name"]}</value></prop>',
-                    f'       <prop oor:name="Description" oor:type="xs:string"><value xml:lang="en">{escape(p["description"])}</value></prop>',
+                    ('       <prop oor:name="DisplayName" oor:type="xs:string">'
+                    f'<value xml:lang="en">{p["name"]}</value></prop>'),
+                    ('       <prop oor:name="Description" oor:type="xs:string">'
+                    f'<value xml:lang="en">{escape(p["description"])}</value></prop>'),
                     "      </node>"]
         out += ["     </node>", "    </node>"]
     out += ["   </node>", "  </node>", " </node>", "</oor:component-data>", ""]
