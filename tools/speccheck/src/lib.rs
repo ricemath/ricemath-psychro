@@ -263,10 +263,11 @@ pub fn check_spec(file: &str, stem: &str, doc: &Yaml) -> (Vec<Problem>, SpecFact
     if let Some(up) = cx.map(doc, "upstream", "") {
         cx.text(up, "name", "upstream");
         cx.text(up, "file", "upstream");
-        if let Some(c) = cx.text(up, "commit", "upstream")
-            && !is_hex40(c)
-        {
-            cx.bad("upstream.commit", "must be a 40 character hex commit");
+        match cx.text(up, "commit", "upstream") {
+            Some(c) if !is_hex40(c) => {
+                cx.bad("upstream.commit", "must be a 40 character hex commit");
+            }
+            _ => {}
         }
     }
     let tags = cx.seq(doc, "tags", "");
@@ -357,13 +358,14 @@ fn check_citations(cx: &mut Ctx<'_>, doc: &Yaml) {
         // The locator rule: every citation has one. The text `missing` is the honest way to say
         // that no locator was read.
         cx.text(c, "locator", &p);
-        if let Some(d) = c.get("doi")
-            && !str_of(Some(d)).is_some_and(is_doi)
-        {
-            cx.bad(
-                format!("{p}.doi"),
-                "is not a DOI such as 10.21105/joss.01137",
-            );
+        match c.get("doi") {
+            Some(d) if !str_of(Some(d)).is_some_and(is_doi) => {
+                cx.bad(
+                    format!("{p}.doi"),
+                    "is not a DOI such as 10.21105/joss.01137",
+                );
+            }
+            _ => {}
         }
         match str_of(c.get("read")) {
             Some("via") => {

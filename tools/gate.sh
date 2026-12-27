@@ -44,6 +44,20 @@ case "${1:-}" in
   "") ;;
   *) fail "unknown argument: $1" ;;
 esac
+
+step "minimum supported Rust version (from Cargo.toml)"
+MSRV=$(sed -n 's/^rust-version = "\([^"]*\)"$/\1/p' Cargo.toml)
+[ -n "$MSRV" ] || fail "Cargo.toml does not declare rust-version"
+if rustup toolchain list | awk -v version="$MSRV" '$1 == version || index($1, version "-") == 1 { found = 1 } END { exit !found }'; then
+  RUSTUP_TOOLCHAIN="$MSRV" CARGO_TARGET_DIR=target/msrv \
+    cargo check --offline --locked --release --workspace --lib
+else
+  if [ "${CI:-}" = true ]; then
+    fail "Rust toolchain $MSRV is not installed"
+  fi
+  printf 'MSRV check not run: Rust toolchain %s is not installed\n' "$MSRV"
+fi
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 

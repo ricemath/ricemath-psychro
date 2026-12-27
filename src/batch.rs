@@ -438,11 +438,14 @@ fn run_stats(
             .ok_or(BatchError::Statistics(BulkError::RowOutOfRange {
                 row: first_row,
             }))?;
-    if let Some(g) = &stats.groups
-        && u64::try_from(g.ids.len()).unwrap_or(0) < last
+    if let Some(group_count) = stats
+        .groups
+        .as_ref()
+        .map(|g| u64::try_from(g.ids.len()).unwrap_or(0))
+        .filter(|&group_count| group_count < last)
     {
         return Err(BatchError::Statistics(BulkError::RowOutOfRange {
-            row: u64::try_from(g.ids.len()).unwrap_or(0).max(first_row),
+            row: group_count.max(first_row),
         }));
     }
     let (mut values, mut codes) = ([0.0; BATCH_CHUNK], [0; BATCH_CHUNK]);
