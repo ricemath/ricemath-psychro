@@ -4,7 +4,6 @@
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
 
 import unohelper  # pyright: ignore[reportMissingImports]
 
@@ -24,13 +23,13 @@ class AddIn(unohelper.Base, XPsychro):
 
 
 # The methods go on the class itself, not through a base class: Calc finds them by name there.
-def _typed(method: Callable[..., Any]) -> Callable[..., Any]:
+def _typed(method: Callable[..., object]) -> Callable[..., object]:
     """Wrap a method so that it returns a sequence of rows, the form Calc reads.
 
     The IDL declares the result as sequence< sequence< any > >: Calc reads a range result only
     from that type, and shows a one-cell result as its single value.
     """
-    def call(self: object, *args: Any) -> Any:  # noqa: ANN401 - UNO passes any value
+    def call(self: object, *args: object) -> object:
         result = method(self, *args)
         if not isinstance(result, tuple):
             return ((result,),)
@@ -44,7 +43,7 @@ for _name, _id in METHODS:
 
 
 # UNO looks this module-level name up by this exact spelling.
-g_ImplementationHelper = unohelper.ImplementationHelper()  # noqa: N816
+g_ImplementationHelper = unohelper.ImplementationHelper()
 g_ImplementationHelper.addImplementation(
     AddIn, "com.ricemath.psychro.AddIn",
     ("com.sun.star.sheet.AddIn", "com.ricemath.psychro.AddIn"))

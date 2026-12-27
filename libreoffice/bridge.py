@@ -13,7 +13,6 @@ import platform
 import sys
 import threading
 from pathlib import Path
-from typing import Any
 
 import psychro_table  # pyright: ignore[reportMissingImports]
 
@@ -79,7 +78,7 @@ def _error_text(lib: ctypes.CDLL, code: int, names: list[str]) -> str:
     return text
 
 
-def _scalar(lib: ctypes.CDLL, entry: dict, values: list) -> Any:  # noqa: ANN401 - number, tuple or text
+def _scalar(lib: ctypes.CDLL, entry: dict, values: list) -> float | tuple | str:
     """Call one function with plain numbers; return a number, or a tuple for several outputs."""
     names = entry["inputs"]
     for name, value in zip(names, values, strict=False):
@@ -100,7 +99,7 @@ def _scalar(lib: ctypes.CDLL, entry: dict, values: list) -> Any:  # noqa: ANN401
     return tuple(o.value for o in outs)
 
 
-def call(function_id: str, args: tuple | list) -> Any:  # noqa: ANN401 - number, text or rows
+def call(function_id: str, args: tuple | list) -> float | tuple | str:
     """Evaluate a function of the table for Calc.
 
     Scalar arguments give a number; a function with several results gives a tuple holding one
