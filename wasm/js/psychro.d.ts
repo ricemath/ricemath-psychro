@@ -719,7 +719,39 @@ export type AirStateInput = {
 );
 
 /** The loaded module: the function tables, the call helpers and the raw wasm exports. */
+export interface BulkOptions {
+  summary?: boolean;
+  limits?: ArrayLike<number>;
+  histogram?: readonly [number, number, number] | null;
+  groups?: ArrayLike<number> | null;
+  nGroups?: number;
+}
+export interface BulkSummary {
+  count: number; failed: number; mean: number; std_dev: number;
+  min: number; min_row: number; max: number; max_row: number;
+}
+export interface BulkSnapshot {
+  summary: BulkSummary; limits: number[]; below: number[]; at_or_above: number[];
+  low: number; high: number; counts: number[]; hist_below: number; hist_above: number;
+  groups: BulkSummary[];
+}
+export interface BulkStatistics {
+  result(): BulkSnapshot;
+  merge(other: BulkStatistics): BulkStatistics;
+  close(): void;
+}
+export interface BulkCallOptions extends BulkOptions {
+  stats?: BulkStatistics;
+  firstRow?: number;
+  values?: boolean;
+}
+export interface BulkResult {
+  code: number; values: Float64Array | null; status: Int32Array | null; stats: BulkSnapshot;
+}
+
 export interface Psychro {
+  statistics(options?: BulkOptions): BulkStatistics;
+  bulk(name: FunctionName, variant: Variant, inputs: Record<string, ArrayLike<number>>, options?: BulkCallOptions): BulkResult;
   readonly f64: F64Engine;
   readonly comfort: ComfortFunctions;
   readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
