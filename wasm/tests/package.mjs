@@ -39,6 +39,13 @@ before(() => {
   for (const f of ["psychro.wasm", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
     assert.ok(existsSync(path.join(pkgDir, f)), "wasm/js/" + f + " is missing: run wasm/build-npm.sh first");
   }
+  for (const f of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.equal(
+      readFileSync(path.join(pkgDir, f), "utf8"),
+      readFileSync(path.join(root, f), "utf8"),
+      "wasm/js/" + f + " must match the repository root",
+    );
+  }
   const packDir = path.join(temp, "pack");
   mkdirSync(packDir);
   const out = npm(["pack", "--json", "--pack-destination", packDir], pkgDir);
@@ -103,6 +110,16 @@ test("tarball holds the .wasm file and nothing outside the files list", () => {
   const allowed = new Set([...pkg.files, "package.json"]);
   for (const name of names) assert.ok(allowed.has(name), "file outside the files list: " + name);
   assert.deepEqual(names, [...allowed].sort());
+});
+
+test("packed npm package licence files match the repository root", () => {
+  for (const name of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.deepEqual(
+      readFileSync(path.join(installed, name)),
+      readFileSync(path.join(root, name)),
+      name + " in the installed package matches the repository root",
+    );
+  }
 });
 
 test("load() with no argument and load(bytes) from the installed package", async () => {

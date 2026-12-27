@@ -57,6 +57,26 @@ fn check_targets(text: &str) -> Check {
     }
     need(text.contains("SHA256SUMS.txt"), "no SHA256SUMS.txt")?;
     need(
+        text.contains("grep -q \"LICENSE-MIT\" listing.txt"),
+        "archive lacks MIT licence check",
+    )?;
+    need(
+        text.contains("grep -q \"LICENSE-APACHE\" listing.txt"),
+        "archive lacks Apache licence check",
+    )?;
+    need(
+        text.contains("grep -q \"NOTICE\" listing.txt"),
+        "archive lacks NOTICE check",
+    )?;
+    need(
+        text.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE \"$package/\""),
+        "archive does not stage the root licence files",
+    )?;
+    need(
+        text.contains("archive NOTICE differs from repository root NOTICE"),
+        "archive NOTICE is not compared with the root file",
+    )?;
+    need(
         text.contains("permissions:\n  contents: read"),
         "top-level permissions",
     )

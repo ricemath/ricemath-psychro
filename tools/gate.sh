@@ -89,6 +89,10 @@ step "sources and methods of the public functions (tests first, then the check)"
 python3 -I -m unittest discover -s tests/bibliography
 python3 -I tools/bibliography.py --check
 
+step "third-party compiled crate licence texts in NOTICE"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

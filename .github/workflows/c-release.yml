@@ -227,8 +227,31 @@ jobs:
             esac
             grep -q "include/$LIB_HEADER" listing.txt
             grep -q "include/ricemath_psychro_uncertain.h" listing.txt
-            grep -q "LICENSE" listing.txt
+            grep -q "LICENSE-MIT" listing.txt
+            grep -q "LICENSE-APACHE" listing.txt
+            grep -q "NOTICE" listing.txt
             grep -q "lib/" listing.txt
+            python - "$f" "$PACKAGE/NOTICE" <<'PY'
+          import sys
+          import tarfile
+          import zipfile
+          from pathlib import Path
+
+          archive_path, member_name = sys.argv[1:]
+          expected = Path('NOTICE').read_bytes()
+          if zipfile.is_zipfile(archive_path):
+              with zipfile.ZipFile(archive_path) as archive:
+                  member = next(name for name in archive.namelist() if name.endswith('/NOTICE'))
+                  actual = archive.read(member)
+          else:
+              with tarfile.open(archive_path, 'r:gz') as archive:
+                  member = archive.extractfile(member_name)
+                  if member is None:
+                      raise SystemExit('NOTICE is missing from archive')
+                  actual = member.read()
+          if actual != expected:
+              raise SystemExit('archive NOTICE differs from repository root NOTICE')
+          PY
             rm -f listing.txt
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
