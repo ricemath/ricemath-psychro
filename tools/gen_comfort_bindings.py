@@ -89,7 +89,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         "# Copyright (c) 2026 ricemath contributors\n",
         "# ruff: noqa: ANN202, E501, RUF100\n",
         '"""Comfort indices and air processes over ctypes (generated; do not edit by hand)."""\n\n',
-        "import ctypes\n\nfrom ._call import LIB\n",
+        "import ctypes\nfrom typing import Any, Protocol\n\nfrom ._call import LIB\n",
         "from ._errors import ERROR_TYPES, PsychroError\n\n",
         'PREFIX = "rm_psychro_"\n\n',
     ]
@@ -112,7 +112,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
     # Declarations of every export.
     o.append("\nNAMES = (\n")
     o.extend(f'    "{f["short"]}",\n' for f in funcs)
-    o.append(")\nARGS = {\n")
+    o.append(")\nARGS: dict[str, tuple[str, ...]] = {\n")
     o.extend(f'    "{f["short"]}": {tuple(f["args"])!r},\n' for f in funcs)
     o.append(
         "}\n\n\n"
@@ -130,7 +130,11 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         "        names = ARGS[name]\n"
         '        field = names[index] if 0 <= index < len(names) else ""\n'
         '        raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")\n\n\n'
-        "def _wrap(name: str, doc: str, kind: str):\n"
+        "class _Scalar(Protocol):\n"
+        '    """Call one export: the value, or the fields of its result structure."""\n\n'
+        "    def __call__(self, *values: float) -> "
+        "float | int | dict[str, float | int | bool]: ...\n\n\n"
+        "def _wrap(name: str, doc: str, kind: str) -> _Scalar:\n"
         '    """Return the public wrapper of one export; kind names the result type."""\n\n'
         "    def call(*values: float) -> float | int | dict[str, float | int | bool]:\n"
         "        out = KINDS[kind]()\n"
@@ -141,7 +145,11 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         "    return call\n\n\n"
     )
     kinds = {"double": "ctypes.c_double", "float": "ctypes.c_float", "int32_t": "ctypes.c_int32"}
-    o.append("KINDS = {\n")
+    # Any: each KINDS value is a different ctypes type (a Structure class or a simple type).
+    o.append(
+        "# Any: each KINDS value is a different ctypes type, called with no argument.\n"
+        "KINDS: dict[str, Any] = {\n"
+    )
     o += [f'    "{cls}": {cls},\n' for cls in sorted({pascal(struct_short(k)) for k in structs})]
     o += [f'    "{k}": {v},\n' for k, v in kinds.items()]
     o.append("}\n\n")
@@ -152,7 +160,7 @@ def python_text(structs: dict, funcs: list[dict]) -> str:
         else:
             kind = f["out"] if f["out"] == "int32_t" else f["ctype"]
         doc = f"Call {f['c']}: {f['desc']}.".replace('"', "'")
-        o.append(f'{n} = _wrap(\n    "{n}",\n    "{doc}",\n    "{kind}",\n)\n')
+        o.append(f'{n}: _Scalar = _wrap(\n    "{n}",\n    "{doc}",\n    "{kind}",\n)\n')
     names = ["ARGS", "NAMES", "MixResult", "ProcessState", *sorted(f["short"] for f in funcs)]
     o.extend(["\n__all__ = [\n", *(f'    "{n}",\n' for n in names), "]\n\n", "_declare()\n"])
     return "".join(o).rstrip("\n") + "\n"

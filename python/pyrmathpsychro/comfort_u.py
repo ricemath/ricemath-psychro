@@ -7,8 +7,7 @@ Each function takes `(value, std_dev)` pairs and returns a `Measured` with `valu
 """
 
 import ctypes
-from collections.abc import Callable
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, Protocol
 
 from ._call import LIB
 from ._errors import ERROR_TYPES, PsychroError
@@ -116,7 +115,18 @@ def _measured(out: _Out | _Out32) -> Measured:
     return Measured(float(out.value), float(out.std_dev), int(out.note))
 
 
-def _comfort(name: str, *, single: bool) -> Callable[..., Measured]:
+class _Pairs(Protocol):
+    """A function of two (value, std_dev) pairs and a fit uncertainty, returning a Measured."""
+
+    def __call__(
+        self,
+        a: tuple[float, float],
+        b: tuple[float, float],
+        fit_uncertainty: float = 0.0,
+    ) -> Measured: ...
+
+
+def _comfort(name: str, *, single: bool) -> _Pairs:
     def call(
         a: tuple[float, float],
         b: tuple[float, float],
@@ -138,18 +148,18 @@ def _comfort(name: str, *, single: bool) -> Callable[..., Measured]:
     return call
 
 
-heat_index_f_u = _comfort("heat_index_f", single=False)
-heat_index_c_u = _comfort("heat_index_c", single=False)
-wind_chill_f_u = _comfort("wind_chill_f", single=False)
-wind_chill_c_u = _comfort("wind_chill_c", single=False)
-humidex_u = _comfort("humidex", single=False)
-humidex_from_rh_u = _comfort("humidex_from_rh", single=False)
-heat_index_f_u_f32 = _comfort("heat_index_f", single=True)
-heat_index_c_u_f32 = _comfort("heat_index_c", single=True)
-wind_chill_f_u_f32 = _comfort("wind_chill_f", single=True)
-wind_chill_c_u_f32 = _comfort("wind_chill_c", single=True)
-humidex_u_f32 = _comfort("humidex", single=True)
-humidex_from_rh_u_f32 = _comfort("humidex_from_rh", single=True)
+heat_index_f_u: _Pairs = _comfort("heat_index_f", single=False)
+heat_index_c_u: _Pairs = _comfort("heat_index_c", single=False)
+wind_chill_f_u: _Pairs = _comfort("wind_chill_f", single=False)
+wind_chill_c_u: _Pairs = _comfort("wind_chill_c", single=False)
+humidex_u: _Pairs = _comfort("humidex", single=False)
+humidex_from_rh_u: _Pairs = _comfort("humidex_from_rh", single=False)
+heat_index_f_u_f32: _Pairs = _comfort("heat_index_f", single=True)
+heat_index_c_u_f32: _Pairs = _comfort("heat_index_c", single=True)
+wind_chill_f_u_f32: _Pairs = _comfort("wind_chill_f", single=True)
+wind_chill_c_u_f32: _Pairs = _comfort("wind_chill_c", single=True)
+humidex_u_f32: _Pairs = _comfort("humidex", single=True)
+humidex_from_rh_u_f32: _Pairs = _comfort("humidex_from_rh", single=True)
 
 
 def mix_streams_u(

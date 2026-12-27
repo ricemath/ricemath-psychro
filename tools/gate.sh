@@ -531,6 +531,17 @@ ruff check --config tools/lint/ruff.toml --select ALL --extend-per-file-ignores 
 # The two generated files are checked byte for byte by tools/gen_help.py --check.
 ruff format --config tools/lint/ruff.toml --check --extend-exclude 'python/pyrmathpsychro/generated,python/pyrmathpsychro/psychrolib.pyi' python
 
+step "Python: pyright --verifytypes reports 100 percent for pyrmathpsychro (every public name has a complete type)"
+require_tool pyright
+pyright_out=$(PYTHONPATH=python pyright --verifytypes pyrmathpsychro --ignoreexternal 2>&1) || {
+  printf '%s\n' "$pyright_out" >&2
+  fail "pyright --verifytypes failed for pyrmathpsychro"
+}
+printf '%s\n' "$pyright_out" | grep -q 'Type completeness score: 100%' || {
+  printf '%s\n' "$pyright_out" >&2
+  fail "pyright --verifytypes reports less than 100 percent for pyrmathpsychro"
+}
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits > target/python/fixture_bits.txt

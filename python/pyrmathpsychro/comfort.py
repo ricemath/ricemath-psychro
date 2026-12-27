@@ -3,6 +3,7 @@
 """Comfort indices and air processes over ctypes (generated; do not edit by hand)."""
 
 import ctypes
+from typing import Any, Protocol
 
 from ._call import LIB
 from ._errors import ERROR_TYPES, PsychroError
@@ -122,7 +123,7 @@ NAMES = (
     "bypass_factor_of_ip",
     "dry_air_mass_flow_ip",
 )
-ARGS = {
+ARGS: dict[str, tuple[str, ...]] = {
     "heat_index_f": ("t_f", "rel_hum"),
     "heat_index_c": ("t_c", "rel_hum"),
     "heat_index_f_or_air": ("t_f", "rel_hum"),
@@ -192,7 +193,13 @@ def _call(
         raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")
 
 
-def _wrap(name: str, doc: str, kind: str):
+class _Scalar(Protocol):
+    """Call one export: the value, or the fields of its result structure."""
+
+    def __call__(self, *values: float) -> float | int | dict[str, float | int | bool]: ...
+
+
+def _wrap(name: str, doc: str, kind: str) -> _Scalar:
     """Return the public wrapper of one export; kind names the result type."""
 
     def call(*values: float) -> float | int | dict[str, float | int | bool]:
@@ -205,7 +212,8 @@ def _wrap(name: str, doc: str, kind: str):
     return call
 
 
-KINDS = {
+# Any: each KINDS value is a different ctypes type, called with no argument.
+KINDS: dict[str, Any] = {
     "CoilLoads": CoilLoads,
     "MixResult": MixResult,
     "ProcessState": ProcessState,
@@ -214,222 +222,222 @@ KINDS = {
     "int32_t": ctypes.c_int32,
 }
 
-heat_index_f = _wrap(
+heat_index_f: _Scalar = _wrap(
     "heat_index_f",
     "Call rm_psychro_heat_index_f: T_f in degF, rel_hum a fraction; result degF.",
     "double",
 )
-heat_index_c = _wrap(
+heat_index_c: _Scalar = _wrap(
     "heat_index_c",
     "Call rm_psychro_heat_index_c: T_c in degC, rel_hum a fraction; result degC.",
     "double",
 )
-heat_index_f_or_air = _wrap(
+heat_index_f_or_air: _Scalar = _wrap(
     "heat_index_f_or_air",
     "Call rm_psychro_heat_index_f_or_air: As heat_index_f; the air temperature outside the fit.",
     "double",
 )
-heat_index_c_or_air = _wrap(
+heat_index_c_or_air: _Scalar = _wrap(
     "heat_index_c_or_air",
     "Call rm_psychro_heat_index_c_or_air: As heat_index_c; the air temperature outside the fit.",
     "double",
 )
-wind_chill_f = _wrap(
+wind_chill_f: _Scalar = _wrap(
     "wind_chill_f",
     "Call rm_psychro_wind_chill_f: T_f in degF, v_mph in mph; result degF.",
     "double",
 )
-wind_chill_c = _wrap(
+wind_chill_c: _Scalar = _wrap(
     "wind_chill_c",
     "Call rm_psychro_wind_chill_c: T_c in degC, v_kmh in km/h; result degC.",
     "double",
 )
-wind_chill_f_or_air = _wrap(
+wind_chill_f_or_air: _Scalar = _wrap(
     "wind_chill_f_or_air",
     "Call rm_psychro_wind_chill_f_or_air: As wind_chill_f; the air temperature outside the range.",
     "double",
 )
-wind_chill_c_or_air = _wrap(
+wind_chill_c_or_air: _Scalar = _wrap(
     "wind_chill_c_or_air",
     "Call rm_psychro_wind_chill_c_or_air: As wind_chill_c; the air temperature outside the range.",
     "double",
 )
-humidex = _wrap(
+humidex: _Scalar = _wrap(
     "humidex",
     "Call rm_psychro_humidex: T_c and dew_point_c in degC; result humidex number.",
     "double",
 )
-humidex_from_rh = _wrap(
+humidex_from_rh: _Scalar = _wrap(
     "humidex_from_rh",
     "Call rm_psychro_humidex_from_rh: T_c in degC, rel_hum a fraction; result humidex number.",
     "double",
 )
-heat_index_in_fitted_range = _wrap(
+heat_index_in_fitted_range: _Scalar = _wrap(
     "heat_index_in_fitted_range",
     "Call rm_psychro_heat_index_in_fitted_range: 1 inside the fitted range (t_f degF), else 0; NaN gives 0.",
     "int32_t",
 )
-humidex_band = _wrap(
+humidex_band: _Scalar = _wrap(
     "humidex_band",
     "Call rm_psychro_humidex_band: Humidex band code 0 to 4.",
     "int32_t",
 )
-heat_index_f_f32 = _wrap(
+heat_index_f_f32: _Scalar = _wrap(
     "heat_index_f_f32",
     "Call rm_psychro_heat_index_f_f32: T_f in degF, rel_hum a fraction; result degF.",
     "float",
 )
-heat_index_c_f32 = _wrap(
+heat_index_c_f32: _Scalar = _wrap(
     "heat_index_c_f32",
     "Call rm_psychro_heat_index_c_f32: T_c in degC, rel_hum a fraction; result degC.",
     "float",
 )
-heat_index_f_or_air_f32 = _wrap(
+heat_index_f_or_air_f32: _Scalar = _wrap(
     "heat_index_f_or_air_f32",
     "Call rm_psychro_heat_index_f_or_air_f32: As heat_index_f; the air temperature outside the fit.",
     "float",
 )
-heat_index_c_or_air_f32 = _wrap(
+heat_index_c_or_air_f32: _Scalar = _wrap(
     "heat_index_c_or_air_f32",
     "Call rm_psychro_heat_index_c_or_air_f32: As heat_index_c; the air temperature outside the fit.",
     "float",
 )
-wind_chill_f_f32 = _wrap(
+wind_chill_f_f32: _Scalar = _wrap(
     "wind_chill_f_f32",
     "Call rm_psychro_wind_chill_f_f32: T_f in degF, v_mph in mph; result degF.",
     "float",
 )
-wind_chill_c_f32 = _wrap(
+wind_chill_c_f32: _Scalar = _wrap(
     "wind_chill_c_f32",
     "Call rm_psychro_wind_chill_c_f32: T_c in degC, v_kmh in km/h; result degC.",
     "float",
 )
-wind_chill_f_or_air_f32 = _wrap(
+wind_chill_f_or_air_f32: _Scalar = _wrap(
     "wind_chill_f_or_air_f32",
     "Call rm_psychro_wind_chill_f_or_air_f32: As wind_chill_f; the air temperature outside the range.",
     "float",
 )
-wind_chill_c_or_air_f32 = _wrap(
+wind_chill_c_or_air_f32: _Scalar = _wrap(
     "wind_chill_c_or_air_f32",
     "Call rm_psychro_wind_chill_c_or_air_f32: As wind_chill_c; the air temperature outside the range.",
     "float",
 )
-humidex_f32 = _wrap(
+humidex_f32: _Scalar = _wrap(
     "humidex_f32",
     "Call rm_psychro_humidex_f32: T_c and dew_point_c in degC; result humidex number.",
     "float",
 )
-humidex_from_rh_f32 = _wrap(
+humidex_from_rh_f32: _Scalar = _wrap(
     "humidex_from_rh_f32",
     "Call rm_psychro_humidex_from_rh_f32: T_c in degC, rel_hum a fraction; result humidex number.",
     "float",
 )
-heat_index_in_fitted_range_f32 = _wrap(
+heat_index_in_fitted_range_f32: _Scalar = _wrap(
     "heat_index_in_fitted_range_f32",
     "Call rm_psychro_heat_index_in_fitted_range_f32: 1 inside the fitted range (t_f degF), else 0; NaN gives 0.",
     "int32_t",
 )
-humidex_band_f32 = _wrap(
+humidex_band_f32: _Scalar = _wrap(
     "humidex_band_f32",
     "Call rm_psychro_humidex_band_f32: Humidex band code 0 to 4.",
     "int32_t",
 )
-mix_streams_si = _wrap(
+mix_streams_si: _Scalar = _wrap(
     "mix_streams_si",
     "Call rm_psychro_mix_streams_si: Mix two streams; flows per dry air.",
     "MixResult",
 )
-mix_fraction_for_temperature_si = _wrap(
+mix_fraction_for_temperature_si: _Scalar = _wrap(
     "mix_fraction_for_temperature_si",
     "Call rm_psychro_mix_fraction_for_temperature_si: Fraction of stream 1 for a target temperature.",
     "double",
 )
-mix_fraction_for_humidity_si = _wrap(
+mix_fraction_for_humidity_si: _Scalar = _wrap(
     "mix_fraction_for_humidity_si",
     "Call rm_psychro_mix_fraction_for_humidity_si: Fraction of stream 1 for a target humidity ratio.",
     "double",
 )
-sensible_heat_si = _wrap(
+sensible_heat_si: _Scalar = _wrap(
     "sensible_heat_si",
     "Call rm_psychro_sensible_heat_si: Sensible heat of a stream with no condensate.",
     "double",
 )
-coil_loads_si = _wrap(
+coil_loads_si: _Scalar = _wrap(
     "coil_loads_si",
     "Call rm_psychro_coil_loads_si: Loads of a cooling and dehumidifying coil.",
     "CoilLoads",
 )
-humidify_steam_si = _wrap(
+humidify_steam_si: _Scalar = _wrap(
     "humidify_steam_si",
     "Call rm_psychro_humidify_steam_si: Add steam to a stream.",
     "ProcessState",
 )
-humidify_adiabatic_si = _wrap(
+humidify_adiabatic_si: _Scalar = _wrap(
     "humidify_adiabatic_si",
     "Call rm_psychro_humidify_adiabatic_si: Spray or pad humidifier.",
     "ProcessState",
 )
-coil_bypass_si = _wrap(
+coil_bypass_si: _Scalar = _wrap(
     "coil_bypass_si",
     "Call rm_psychro_coil_bypass_si: Coil with a bypass factor.",
     "ProcessState",
 )
-bypass_factor_of_si = _wrap(
+bypass_factor_of_si: _Scalar = _wrap(
     "bypass_factor_of_si",
     "Call rm_psychro_bypass_factor_of_si: Bypass factor from enthalpies.",
     "double",
 )
-dry_air_mass_flow_si = _wrap(
+dry_air_mass_flow_si: _Scalar = _wrap(
     "dry_air_mass_flow_si",
     "Call rm_psychro_dry_air_mass_flow_si: Dry-air mass flow from a volume flow.",
     "double",
 )
-mix_streams_ip = _wrap(
+mix_streams_ip: _Scalar = _wrap(
     "mix_streams_ip",
     "Call rm_psychro_mix_streams_ip: Mix two streams; flows per dry air.",
     "MixResult",
 )
-mix_fraction_for_temperature_ip = _wrap(
+mix_fraction_for_temperature_ip: _Scalar = _wrap(
     "mix_fraction_for_temperature_ip",
     "Call rm_psychro_mix_fraction_for_temperature_ip: Fraction of stream 1 for a target temperature.",
     "double",
 )
-mix_fraction_for_humidity_ip = _wrap(
+mix_fraction_for_humidity_ip: _Scalar = _wrap(
     "mix_fraction_for_humidity_ip",
     "Call rm_psychro_mix_fraction_for_humidity_ip: Fraction of stream 1 for a target humidity ratio.",
     "double",
 )
-sensible_heat_ip = _wrap(
+sensible_heat_ip: _Scalar = _wrap(
     "sensible_heat_ip",
     "Call rm_psychro_sensible_heat_ip: Sensible heat of a stream with no condensate.",
     "double",
 )
-coil_loads_ip = _wrap(
+coil_loads_ip: _Scalar = _wrap(
     "coil_loads_ip",
     "Call rm_psychro_coil_loads_ip: Loads of a cooling and dehumidifying coil.",
     "CoilLoads",
 )
-humidify_steam_ip = _wrap(
+humidify_steam_ip: _Scalar = _wrap(
     "humidify_steam_ip",
     "Call rm_psychro_humidify_steam_ip: Add steam to a stream.",
     "ProcessState",
 )
-humidify_adiabatic_ip = _wrap(
+humidify_adiabatic_ip: _Scalar = _wrap(
     "humidify_adiabatic_ip",
     "Call rm_psychro_humidify_adiabatic_ip: Spray or pad humidifier.",
     "ProcessState",
 )
-coil_bypass_ip = _wrap(
+coil_bypass_ip: _Scalar = _wrap(
     "coil_bypass_ip",
     "Call rm_psychro_coil_bypass_ip: Coil with a bypass factor.",
     "ProcessState",
 )
-bypass_factor_of_ip = _wrap(
+bypass_factor_of_ip: _Scalar = _wrap(
     "bypass_factor_of_ip",
     "Call rm_psychro_bypass_factor_of_ip: Bypass factor from enthalpies.",
     "double",
 )
-dry_air_mass_flow_ip = _wrap(
+dry_air_mass_flow_ip: _Scalar = _wrap(
     "dry_air_mass_flow_ip",
     "Call rm_psychro_dry_air_mass_flow_ip: Dry-air mass flow from a volume flow.",
     "double",
