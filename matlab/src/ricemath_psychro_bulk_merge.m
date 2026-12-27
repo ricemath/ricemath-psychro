@@ -13,7 +13,8 @@ function merged = ricemath_psychro_bulk_merge(a, b)
     end
     stats = ricemath_psychro_mex('bulk_merge', a.stats, b.stats, a.options);
     if ~isstruct(stats)
-        error('ricemath:psychro:argument', 'the statistics differ in their options (status %d)', stats);
+        error('ricemath:psychro:argument', ...
+              'the statistics differ in their options (status %d)', stats);
     end
     merged = struct('code', 0, 'values', [], 'status', [], 'stats', stats, 'options', a.options);
 end

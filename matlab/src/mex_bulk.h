@@ -28,11 +28,13 @@ RM_BULK2(hum_ratio_from_vap_pres)
 RM_BULK3(moist_air_volume)
 RM_BULK3(moist_air_density)
 
-static const struct {
+typedef struct {
     const char *name;
     int nin;
     rm_bulk_fn call;
-} rm_bulk_table[] = {
+} rm_bulk_entry;
+
+static const rm_bulk_entry rm_bulk_table[] = {
     {"moist_air_enthalpy", 2, rm_bulk_moist_air_enthalpy},
     {"t_dry_bulb_from_enthalpy_and_hum_ratio", 2, rm_bulk_t_dry_bulb_from_enthalpy_and_hum_ratio},
     {"dry_air_density", 2, rm_bulk_dry_air_density},
@@ -189,7 +191,7 @@ static void rm_run_bulk(mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     const char *names[] = {"code", "values", "status", "stats"};
     char fname[128];
-    size_t e = 0;
+    const rm_bulk_entry *entry = NULL;
     const size_t entries = sizeof rm_bulk_table / sizeof rm_bulk_table[0];
     const double *in[3] = {NULL, NULL, NULL};
     RmBatchStats st;
@@ -202,17 +204,19 @@ static void rm_run_bulk(mxArray *plhs[], int nrhs, const mxArray *prhs[])
         !mxIsStruct(prhs[2])) {
         mexErrMsgIdAndTxt(RM_ID_USAGE, "usage: ricemath_psychro_mex('bulk', name, options, input, ...)");
     }
-    while (e < entries && strcmp(rm_bulk_table[e].name, fname) != 0) {
-        e++;
+    for (size_t k = 0; k < entries && entry == NULL; k++) {
+        if (strcmp(rm_bulk_table[k].name, fname) == 0) {
+            entry = &rm_bulk_table[k];
+        }
     }
-    if (e == entries) {
+    if (entry == NULL) {
         mexErrMsgIdAndTxt(RM_ID_USAGE, "no bulk call for %s", fname);
     }
-    if (nrhs - 3 != rm_bulk_table[e].nin) {
-        mexErrMsgIdAndTxt(RM_ID_ARG, "%s: expected %d inputs", fname, rm_bulk_table[e].nin);
+    if (nrhs - 3 != entry->nin) {
+        mexErrMsgIdAndTxt(RM_ID_ARG, "%s: expected %d inputs", fname, entry->nin);
     }
     const size_t count = mxGetNumberOfElements(prhs[3]);
-    for (int j = 0; j < rm_bulk_table[e].nin; j++) {
+    for (int j = 0; j < entry->nin; j++) {
         rm_bulk_check(prhs[j + 3], fname);
         if (mxGetNumberOfElements(prhs[j + 3]) != count) {
             mexErrMsgIdAndTxt(RM_ID_ARG, "%s: input %d has a different size", fname, j + 1);
@@ -239,7 +243,7 @@ static void rm_run_bulk(mxArray *plhs[], int nrhs, const mxArray *prhs[])
         mxSetField(res, 0, "status", s);
     }
     const double first = rm_field_double(prhs[2], "first_row", 0.0);
-    const int32_t code = rm_bulk_table[e].call(count, in[0], in[1], in[2], values, status,
+    const int32_t code = entry->call(count, in[0], in[1], in[2], values, status,
                                                (uint64_t)first, st.flags != 0U ? &st : NULL);
     if (code != 0) {
         const char *kind = rm_psychro_error_kind_name(code);

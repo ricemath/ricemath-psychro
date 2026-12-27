@@ -69,7 +69,8 @@ end
 %! assert(m2.stats.summary.mean, whole.stats.summary.mean);
 
 %!test
-%! % Status codes of the C library: a refused histogram range throws its kind, a failed row has a status.
+%! % Status codes of the C library: a refused histogram range throws its kind;
+%! % a failed row has a status.
 %! [t, w] = bulk_rows();
 %! id = '';
 %! msg = '';
