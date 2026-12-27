@@ -6,6 +6,13 @@ Air always holds some water. `ricemath-psychro` is a library that does the sums 
 
 `Math::RiceMath::Psychro` is the Perl module of this library. It has the 45 functions of the library. Perl calls the compiled C library through [FFI::Platypus](https://metacpan.org/pod/FFI::Platypus). FFI means "foreign function interface": a way to call code that is not written in Perl. You need no knowledge of C or Rust to call the functions.
 
+## Missing bulk statistics
+
+Bulk summary, limits, histogram, group statistics and statistics merge are not offered yet for
+`moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`,
+`moist_air_density`, `dry_air_density` and `hum_ratio_from_vap_pres`.
+See [bulk data](../docs/guide/bulk-data.md) for the six function names and available bindings.
+
 ## Install
 
 The module is not on CPAN yet. Until then, build it from the source. You need a copy of this repository, Rust (`cargo`), Perl 5.20 or newer and FFI::Platypus 2.00 or newer.

@@ -59,6 +59,12 @@ def code_facts(root: Path = ROOT) -> dict:
     m_src = root / "matlab/src/ricemath_psychro_bulk_merge.m"
     if m_src.exists() and (root / "matlab/src/mex_bulk.h").exists():
         languages.append("matlab")
+    for language, path in (("csharp", "csharp/src/BulkStatistics.cs"),
+                           ("go", "go/cgo/bulk.go"),
+                           ("java", "java/src/main/java/com/ricemath/psychro/BulkStatistics.java")):
+        source = root / path
+        if source.exists() and "rm_psychro_stats_merge" in source.read_text():
+            languages.append(language)
     return {"functions": sorted(names), "languages": sorted(languages), "statistics": fields,
             "languages_missing": [x for x in LATER if x not in languages]}
 

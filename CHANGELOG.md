@@ -7,6 +7,8 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- C#, Go C bridge and Java: six binary64 bulk functions in SI and IP with named statistics, native merge, optional output storage, first-row offsets and C status codes.
+
 - R, MATLAB and Octave, Fortran: the six bulk functions have a bulk call with optional statistics (summary, limits, histogram, groups, first row, no stored column) and a merge function: R `psychro_bulk` and `psychro_bulk_merge`, MATLAB `ricemath_psychro_bulk` and `ricemath_psychro_bulk_merge`, Fortran `psychro_bulk_<function>_si`, `psychro_stats_init` and `psychro_stats_merge`. The C library calculates the statistics, and a rejected call gives its status code. Ada, Perl, COBOL and Excel do not have them yet (`languages_missing` in `docs/bulk-facts.json`).
 - Documents: a [bulk data guide](docs/guide/bulk-data.md) (one column, failed rows, chunks, threads, statistics) with an example that the gate runs, and `docs/bulk-facts.json` with the counts and the measured times of the bulk calls. A gate check (`tools/check_bulk_facts.py`) compares the counts with the code.
 - C library, WebAssembly and Python: the new function `air_state` gives the whole state of moist air in one record from the dry bulb, one of relative humidity, dew point or wet bulb, and the pressure. C: `rm_psychro_air_state_si` and the struct `rm_psychro_air_state` in the new header `ricemath_psychro_whole_task.h`. WebAssembly: `air_state({ t_dry_bulb, rel_hum | t_dew_point | t_wet_bulb, pressure })`. Python: `air_state(t_dry_bulb, rel_hum=..., pressure=...)` and the frozen class `AirState`. The other languages do not have it yet.

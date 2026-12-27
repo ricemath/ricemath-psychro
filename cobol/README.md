@@ -6,6 +6,13 @@ Air always holds some water. `ricemath-psychro` is a library that does the sums 
 
 This page is for programs written in COBOL. They call the C library of `ricemath-psychro` with `CALL`. The library has 43 functions for moist air, in SI and IP units, in double and single precision. The code is for GnuCOBOL 3 or newer.
 
+## Missing bulk statistics
+
+Bulk summary, limits, histogram, group statistics and statistics merge are not offered yet for
+`moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`,
+`moist_air_density`, `dry_air_density` and `hum_ratio_from_vap_pres`.
+See [bulk data](../docs/guide/bulk-data.md) for the six function names and available bindings.
+
 ## Install
 
 You need the GnuCOBOL compiler `cobc` (version 3 or newer) and the C library of `ricemath-psychro`. Build the C library from a checkout, then compile your program with it:

@@ -25,7 +25,7 @@ internal static partial class Native
     [LibraryImport(Library, EntryPoint = "rm_psychro_version")]
     internal static partial IntPtr Version();
 
-    private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? searchPath)
+    internal static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? searchPath)
     {
         if (name != Library)
         {

@@ -2,6 +2,12 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#kotlin) | [PHP (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/under-construction.md#vb)
 
+## Bulk statistics
+
+The six bulk functions have summary, limits, histogram and group statistics calculated in the
+C library, plus native merge. See [bulk data](../docs/guide/bulk-data.md#c-go-and-java) for
+call signatures, named fields, status codes, chunks and buffer lifetime.
+
 ## In plain words
 
 Air always holds some water. This library does the sums about air and the water in it. These sums have the name psychrometrics. You give a few facts, such as the air temperature and the relative humidity. You get other facts, such as the dew point. The .NET assembly `RiceMath.Psychro` gives you the 45 functions of the library as normal static C# methods, in the SI and the IP form. It calls the same C library that the other languages use, so the answers are the same. It works from C#, F# and Visual Basic.
@@ -118,7 +124,7 @@ These two functions of the plain C header have no C# method:
 
 The C function `rm_psychro_version` is the method `Psychro.Version()`. It takes no input and gives the version text of the C library.
 
-The batch functions of the C header take arrays of numbers and give arrays of values and status codes. This assembly has no method for them yet, so no method takes a `ReadOnlySpan` or a delegate. These are the batch functions:
+The batch functions of the C header take arrays of numbers and give arrays of values and status codes. `BulkStatistics.Bulk` binds the six binary64 forms in SI and IP, with optional statistics. In the list below, binary64 forms are bound and binary32 forms remain unbound. These are the batch functions:
 
 - `rm_psychro_dry_air_density_si_batch`
 - `rm_psychro_dry_air_density_si_f32_batch`

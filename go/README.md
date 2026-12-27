@@ -8,6 +8,12 @@ Air always holds some water. `ricemath-psychro` is a library that does the sums 
 
 Package `psychro` is the Go form of `ricemath-psychro`. It has 45 functions for moist air, in SI and IP units, in double and single precision. It uses the Go standard library only. It needs no cgo and no other module.
 
+## Bulk statistics
+
+The six bulk functions have summary, limits, histogram and group statistics calculated in the
+C library, plus native merge. See [bulk data](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/bulk-data.md#c-go-and-java) for
+call signatures, named fields, status codes, chunks and buffer lifetime.
+
 ## Install
 
 Install the module with `go get ricemath.com/psychro@v0.1.2`. To build it from a checkout instead:
