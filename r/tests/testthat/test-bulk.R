@@ -38,18 +38,17 @@ test_that("statistics agree with a second pass over the results", {
 })
 
 test_that("the merge of two parts equals one call, and a part may be empty", {
-  args <- list(summary = TRUE, limits = c(40000, 60000), histogram = c(0, 100000, 8),
-               groups = i %% 2L, values = FALSE)
+
   whole <- psychro_bulk("moist_air_enthalpy", t_db, w, summary = TRUE, limits = c(40000, 60000),
                         histogram = c(0, 100000, 8), groups = i %% 2L, values = FALSE)
   cut <- 400L
   # Group numbers are given for the whole file; the second part continues at row `cut`.
   a <- psychro_bulk("moist_air_enthalpy", t_db[1:cut], w[1:cut], summary = TRUE,
                     limits = c(40000, 60000), histogram = c(0, 100000, 8),
-                    groups = (i %% 2L)[1:cut], values = FALSE)
+                    groups = i %% 2L, n_groups = 2L, values = FALSE)
   b <- psychro_bulk("moist_air_enthalpy", t_db[-(1:cut)], w[-(1:cut)], summary = TRUE,
                     limits = c(40000, 60000), histogram = c(0, 100000, 8),
-                    groups = (i %% 2L)[-(1:cut)], first_row = cut, values = FALSE)
+                    groups = i %% 2L, n_groups = 2L, first_row = cut, values = FALSE)
   m <- psychro_bulk_merge(a, b)
   for (f in c("count", "failed", "min", "min_row", "max", "max_row")) {
     expect_equal(m$stats$summary[[f]], whole$stats$summary[[f]], info = f)
@@ -58,10 +57,14 @@ test_that("the merge of two parts equals one call, and a part may be empty", {
   expect_equal(m$stats$summary$std_dev, whole$stats$summary$std_dev, tolerance = 1e-12)
   expect_equal(m$stats$limits$below, whole$stats$limits$below)
   expect_equal(m$stats$histogram$counts, whole$stats$histogram$counts)
+  for (g in 1:2) {
+    expect_equal(m$stats$groups[[g]]$count, whole$stats$groups[[g]]$count)
+    expect_equal(m$stats$groups[[g]]$max_row, whole$stats$groups[[g]]$max_row)
+  }
   # an empty part changes nothing
   e <- psychro_bulk("moist_air_enthalpy", numeric(0), numeric(0), summary = TRUE,
                     limits = c(40000, 60000), histogram = c(0, 100000, 8),
-                    groups = integer(0), values = FALSE)
+                    groups = integer(0), n_groups = 2L, values = FALSE)
   m2 <- psychro_bulk_merge(whole, e)
   expect_equal(m2$stats$summary$count, whole$stats$summary$count)
   expect_equal(m2$stats$summary$mean, whole$stats$summary$mean)
