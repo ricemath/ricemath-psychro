@@ -1,6 +1,6 @@
 # Calculate a whole column of air states, with statistics
 
-Use the bulk calls when you have thousands of rows, for example the hours of a year from a weather file. Six functions have a bulk call: `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`, `dry_air_density` and `hum_ratio_from_vap_pres`. Rust, C and Python have the statistics. Measured times are in [bulk-facts.json](../bulk-facts.json).
+Use the bulk calls when you have thousands of rows, for example the hours of a year from a weather file. Six functions have a bulk call: `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`, `dry_air_density` and `hum_ratio_from_vap_pres`. Rust, C, Python, R, MATLAB and Fortran have the statistics. Measured times are in [bulk-facts.json](../bulk-facts.json).
 
 ## One column
 
@@ -36,6 +36,16 @@ Three things to know:
 - A percentile from a histogram is a range between two bin edges, not one number.
 
 Sources of the methods: the update of the mean and of the sum of squares is the method of Welford (1962); the merge of two parts is the method of Chan, Golub and LeVeque (1983). Neither text was read for this repository; see the Sources line in [the function pages](../pages/functions.md).
+
+## R, MATLAB and Fortran
+
+These languages have optional arguments, so the statistics are options of the bulk call. The six functions are the same, in SI units. The statistics are calculated in the C library, not in the language. The names and the behavior are those of the C and Rust calls. A call with no option gives the columns only.
+
+- R: `psychro_bulk("moist_air_enthalpy", t_dry_bulb, hum_ratio, summary = TRUE, limits = 50000, histogram = c(0, 100000, 10), groups = ids, first_row = 0, values = FALSE)`. The result has the named fields `values`, `status` and `stats`. Join two parts with `psychro_bulk_merge(a, b)`.
+- MATLAB and Octave: `ricemath_psychro_bulk('moist_air_enthalpy', t, w, 'Summary', true, 'Limits', 50000, 'Histogram', [0 100000 10], 'Groups', ids, 'FirstRow', 0, 'Values', false)`. The result is a struct with the fields `code`, `values`, `status` and `stats`. Join two parts with `ricemath_psychro_bulk_merge(a, b)`.
+- Fortran: `code = psychro_bulk_moist_air_enthalpy_si(t, w, out, status, stats, first_row)`. Make `stats` with `psychro_stats_init(stats, summary=.true., limits=..., low=..., high=..., bins=..., group_ids=..., n_groups=...)`. Join two parts with `psychro_stats_merge(dst, src)`. The named fields are `stats%raw%summary`, `stats%counts` and `stats%groups`.
+
+A call that the C library rejects (for example more than 8 limits, or a histogram whose low value is not below its high value) reports the status code of the C library: R and MATLAB raise an error with the kind name and the code, and Fortran returns the code. A failed row has a status that is not zero. Ada, Perl, COBOL and Excel do not have the bulk call with statistics yet; their lists of missing functions name `rm_psychro_<function>_si_batch_stats` for the six functions.
 
 ## Example: hours above an enthalpy limit
 

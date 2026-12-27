@@ -2,8 +2,17 @@
   "functions": 6,
   "languages": [
     "c",
+    "fortran",
+    "matlab",
     "python",
+    "r",
     "rust"
+  ],
+  "languages_missing": [
+    "ada",
+    "cobol",
+    "excel",
+    "perl"
   ],
   "statistics": [
     "groups",

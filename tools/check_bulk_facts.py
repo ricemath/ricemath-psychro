@@ -22,7 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FACTS = ROOT / "docs" / "bulk-facts.json"
-KEYS = {"functions", "languages", "statistics", "measured"}
+KEYS = {"functions", "languages", "statistics", "measured", "languages_missing"}
+# Languages that can have the bulk statistics later; the check lists those that do not have them.
+LATER = ["ada", "cobol", "excel", "perl"]
 MEASURED_KEYS = {"function", "rows", "loop_ns_per_row", "bulk_ns_per_row"}
 FORBIDDEN_KEYS = {"machine", "host", "hostname", "cpu"}
 
@@ -48,7 +50,17 @@ def code_facts(root: Path = ROOT) -> dict:
         languages.append("c")
     if in_py == fields:
         languages.append("python")
-    return {"functions": sorted(names), "languages": sorted(languages), "statistics": fields}
+    r_src = (root / "r/R/bulk.R").read_text() if (root / "r/R/bulk.R").exists() else ""
+    if "psychro_bulk_merge" in r_src and "histogram" in r_src:
+        languages.append("r")
+    f_src = root / "fortran/src/ricemath_psychro_bulk.f90"
+    if f_src.exists() and "psychro_stats_merge" in f_src.read_text():
+        languages.append("fortran")
+    m_src = root / "matlab/src/ricemath_psychro_bulk_merge.m"
+    if m_src.exists() and (root / "matlab/src/mex_bulk.h").exists():
+        languages.append("matlab")
+    return {"functions": sorted(names), "languages": sorted(languages), "statistics": fields,
+            "languages_missing": [x for x in LATER if x not in languages]}
 
 
 def positive(value: object) -> bool:
@@ -95,6 +107,10 @@ def check(facts: dict, code: dict) -> list[str]:
     if sorted(facts.get("statistics", [])) != code["statistics"]:
         problems.append(
             f"statistics: expected {code['statistics']}, found {facts.get('statistics')}")
+    if sorted(facts.get("languages_missing", [])) != code["languages_missing"]:
+        problems.append(
+            f"languages_missing: expected {code['languages_missing']}, "
+            f"found {facts.get('languages_missing')}")
     for k, entry in enumerate(facts.get("measured", [])):
         problems += check_entry(k, entry, code)
     if not facts.get("measured"):

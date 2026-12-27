@@ -2952,6 +2952,10 @@ The package `ricemath.psychro` has `heat_index_f_u`, `heat_index_c_u`, `wind_chi
 
 The MEX gateway copies each value to and from the C library without a change. The `_f32` forms change the input to `single` before the call and give the `single` result of the C library.
 
+### Bulk calls with statistics
+
+`ricemath_psychro_bulk(name, in1, in2, ..., 'Summary', true, 'Limits', [..], 'Histogram', [low high bins], 'Groups', ids, 'FirstRow', k, 'Values', false)` calculates a whole row vector with one of six functions (SI units). With no option you get the columns only. The result is a struct with the fields `code`, `values`, `status` and `stats`. The C library calculates the statistics. A failed row has NaN and a status that is not zero, and it is left out. `ricemath_psychro_bulk_merge(a, b)` joins two parts. A call that the C library rejects throws `ricemath:psychro:<kind name>` with its status code.
+
 ### Lint and tests
 
 The script `tools/gate.sh` runs these MATLAB steps:

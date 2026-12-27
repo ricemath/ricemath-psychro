@@ -20,6 +20,8 @@ enum { RM_BUF_IN = RM_MAX_IN + 0 > RM_U_MAX_IN + 0 ? RM_MAX_IN : RM_U_MAX_IN,
 #define RM_ID_USAGE "ricemath:psychro:usage"
 #define RM_ID_ARG "ricemath:psychro:argument"
 
+#include "mex_bulk.h"
+
 static const rm_entry *find_entry(const char *name)
 {
     const size_t count = sizeof(rm_table) / sizeof(rm_table[0]);
@@ -141,6 +143,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         plhs[0] = mxCreateString(rm_psychro_version());
     } else if (strcmp(cmd, "functions") == 0) {
         list_functions(plhs);
+    } else if (strcmp(cmd, "bulk") == 0) {
+        rm_run_bulk(plhs, nrhs, prhs);
+    } else if (strcmp(cmd, "bulk_merge") == 0) {
+        rm_run_bulk_merge(plhs, nrhs, prhs);
     } else {
         const rm_entry *entry = find_entry(cmd);
         if (entry == NULL) {
