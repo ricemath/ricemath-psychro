@@ -10,13 +10,14 @@ my $file = "$root/LICENSE";
 ok( -f $file, 'LICENSE is in the distribution' ) or bail_out('no LICENSE');
 
 open my $fh, '<', $file or bail_out("cannot read $file: $!");
-my $text = do { local $/; <$fh> };
+my $text = do { local $/ = undef; <$fh> };
 close $fh;
 
-like( $text, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/m,
-    'LICENSE has the Apache-2.0 terms heading' );
-like( $text, qr/^Permission is hereby granted, free of charge,/m,
-    'LICENSE has the MIT permission text' );
+my $apache_heading = qr/^TERMS\s AND\s CONDITIONS\s FOR\s USE,\s REPRODUCTION,\s AND\s DISTRIBUTION$/xms;
+my $mit_permission = qr/^Permission\s is\s hereby\s granted,\s free\s of\s charge,/xms;
+
+like( $text, $apache_heading, 'LICENSE has the Apache-2.0 terms heading' );
+like( $text, $mit_permission, 'LICENSE has the MIT permission text' );
 
 done_testing;
 
