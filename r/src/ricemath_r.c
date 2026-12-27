@@ -10,6 +10,8 @@
 #include "comfort_table.h"
 
 SEXP rm_r_comfort_u(SEXP name, SEXP value, SEXP sd, SEXP fit);
+SEXP rm_r_bulk(SEXP name, SEXP inputs, SEXP first_row, SEXP opt, SEXP group_ids, SEXP keep);
+SEXP rm_r_bulk_merge(SEXP a, SEXP b, SEXP opt);
 
 #define N_ENTRIES (sizeof rm_replay_table / sizeof rm_replay_table[0])
 
@@ -182,6 +184,8 @@ static const R_CallMethodDef call_methods[] = {
     {"rm_r_comfort", (DL_FUNC)&rm_r_comfort, 2},
     {"rm_r_comfort_u", (DL_FUNC)&rm_r_comfort_u, 4},
     {"rm_r_propagate", (DL_FUNC)&rm_r_propagate, 6},
+    {"rm_r_bulk", (DL_FUNC)&rm_r_bulk, 6},
+    {"rm_r_bulk_merge", (DL_FUNC)&rm_r_bulk_merge, 3},
     {"rm_r_error_kind_name", (DL_FUNC)&rm_r_error_kind_name, 1},
     {"rm_r_version", (DL_FUNC)&rm_r_version, 0},
     {NULL, NULL, 0},
