@@ -16,6 +16,7 @@
 //!
 //! The module keeps its buffers in static memory and has no state besides them: call it from one
 //! thread, one call at a time (a WebAssembly instance is single threaded).
+mod bulk;
 mod comfort;
 mod comfort_u;
 mod process;
