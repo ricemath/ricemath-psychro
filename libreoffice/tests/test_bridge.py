@@ -97,7 +97,7 @@ class FilesTest(unittest.TestCase):
     def test_xml_is_well_formed(self) -> None:
         """The XML files of the extension parse."""
         for name in ("addin.xcu", "META-INF/manifest.xml"):
-            ET.parse(LO / name)
+            ET.parse(LO / name)  # noqa: S314 (XML files of this repository, no outside input)
 
     def test_each_idl_method_has_a_python_method_and_an_xcu_node(self) -> None:
         """Each IDL method has a generated Python method and an xcu node."""
@@ -105,7 +105,7 @@ class FilesTest(unittest.TestCase):
         names = re.findall(r"any > > (\w+)\(", idl)
         assert len(names) == len(psychro_table.FUNCTIONS)
         methods = (LO / "generated" / "psychro_methods.py").read_text(encoding="utf-8")
-        xcu = ET.parse(LO / "addin.xcu").getroot()
+        xcu = ET.parse(LO / "addin.xcu").getroot()  # noqa: S314 (XML files of this repository, no outside input)
         nodes = {n.get("{http://openoffice.org/2001/registry}name") for n in xcu.iter("node")}
         for name in names:
             assert f"('{name}', '" in methods
@@ -116,7 +116,7 @@ class FilesTest(unittest.TestCase):
 
     def test_manifest_has_the_three_entries(self) -> None:
         """The manifest names the type library, the component and the configuration data."""
-        root = ET.parse(LO / "META-INF/manifest.xml").getroot()
+        root = ET.parse(LO / "META-INF/manifest.xml").getroot()  # noqa: S314 (XML files of this repository, no outside input)
         types = {e.attrib[k] for e in root for k in e.attrib if k.endswith("media-type")}
         assert types == {
             "application/vnd.sun.star.uno-typelibrary;type=RDB",
@@ -135,7 +135,7 @@ class BuildTest(unittest.TestCase):
         for tag, path in libs.items():
             args += ["--lib", f"{tag}={path}"]
         # The command is this interpreter and a tool of this repository.
-        done = subprocess.run(args, capture_output=True, text=True, check=True)
+        done = subprocess.run(args, capture_output=True, text=True, check=True)  # noqa: S603 (fixed commands, no outside input)
         return out, done.stderr
 
     def test_two_builds_are_equal_and_missing_platforms_are_named(self) -> None:
@@ -152,7 +152,7 @@ class BuildTest(unittest.TestCase):
                 names = zf.namelist()
                 assert names == sorted(names)
                 assert "lib/linux-x86_64/libricemath_psychro_capi.so" in names
-                desc = ET.fromstring(zf.read("description.xml"))
+                desc = ET.fromstring(zf.read("description.xml"))  # noqa: S314 (XML files of this repository, no outside input)
                 found = re.search(r'^version = "([^"]+)"',
                                   (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
                 version = found[1] if found else None
@@ -246,15 +246,15 @@ class LibreOfficeTest(unittest.TestCase):
             oxt = tmp / "psychro.oxt"
             # The commands below are this interpreter, a tool of this repository and the
             # LibreOffice programs; no outside input reaches them.
-            subprocess.run([sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out",
+            subprocess.run([sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out",  # noqa: S603 (fixed commands, no outside input)
                             str(oxt), "--lib", f"{bridge.platform_tag()}={LIB}"],
                            check=True, capture_output=True)
             profile = f"-env:UserInstallation={(tmp / 'profile').as_uri()}"
-            subprocess.run(["unopkg", "add", "-f", "-s", profile, str(oxt)], check=True,
+            subprocess.run(["unopkg", "add", "-f", "-s", profile, str(oxt)], check=True,  # noqa: S603 (fixed commands, no outside input)
                            capture_output=True, timeout=300)
             doc = tmp / "cells.fods"
             doc.write_text(fods_for([(f, a, n) for f, a, n, _ in cases]), encoding="utf-8")
-            subprocess.run(["soffice", profile, "--headless", "--convert-to", "csv",
+            subprocess.run(["soffice", profile, "--headless", "--convert-to", "csv",  # noqa: S603 (fixed commands, no outside input)
                             "--outdir", str(tmp), str(doc)], check=True, capture_output=True,
                            timeout=300)
             table = list(csv.reader((tmp / "cells.csv").read_text(encoding="utf-8").splitlines()))

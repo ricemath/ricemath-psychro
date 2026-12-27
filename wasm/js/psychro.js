@@ -425,10 +425,12 @@ function tableU(exports) {
   const members = {};
   for (let i = 0; i < count; i++) {
     const name = utf8(exports.memory.buffer, e.psy_cu_name(i), e.psy_cu_name_len(i));
+    /** @type {string[]} */
     const inputs = [];
     for (let k = 0; k < e.psy_cu_input_count(i); k++) {
       inputs.push(utf8(exports.memory.buffer, e.psy_cu_input_name(i, k), e.psy_cu_input_name_len(i, k)));
     }
+    /** @type {string[]} */
     const outputs = [];
     for (let k = 0; k < e.psy_cu_output_count(i); k++) {
       outputs.push(utf8(exports.memory.buffer, e.psy_cu_output_name(i, k), e.psy_cu_output_name_len(i, k)));
@@ -516,11 +518,13 @@ class BulkStatistics {
         (histogram !== null && (histogram.length !== 3 || !Number.isInteger(histogram[2]) || histogram[2] < 1 || histogram[2] > 256))) {
       throw new PsychroError(11, "bad_option", "", "bulk", "");
     }
+    /** @type {number} */
     this.handle = this.transfer(0, [Number(summary), limits.length, histogram?.[2] ?? 0, nGroups,
       histogram?.[0] ?? 0, histogram?.[1] ?? 0, ...limits, ...(groups ?? [])]);
   }
 
-  /** @param {number} action @param {number[]} data @param {number} [op] @param {number} [unit] @param {number} [first] */
+  /** @param {number} action @param {number[]} data @param {number} [op] @param {number} [unit] @param {number} [first]
+   * @returns {number} */
   transfer(action, data, op = 0, unit = 0, first = 0) {
     const e = /** @type {any} */ (this.exports);
     if (action !== 0 && this.handle === 0) throw new PsychroError(11, "bad_option", "closed statistics", "bulk", "");
@@ -570,7 +574,7 @@ class BulkStatistics {
  * @param {PsyExports} exports @param {Readonly<Record<string, FunctionInfo>>} functions
  * @param {string} name @param {string} variant
  * @param {Record<string, ArrayLike<number>>} inputs
- * @param {import("./psychro.js").BulkOptions & { stats?: BulkStatistics, firstRow?: number, values?: boolean }} options
+ * @param {import("./psychro.js").BulkCallOptions} options
  */
 function bulkCall(exports, functions, name, variant, inputs, options = {}) {
   const op = bulkNames.indexOf(name), info = functions[name];

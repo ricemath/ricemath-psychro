@@ -210,8 +210,8 @@ type CoilLoadsU struct {
 func propagateCentral(x []Measured, k int, f func(v []float64) ([]float64, error)) (center, sd []float64, err error) {
 	v := make([]float64, len(x))
 	for i, m := range x {
-		if err := checkStdDev("", m.StdDev); err != nil {
-			return nil, nil, err
+		if cerr := checkStdDev("", m.StdDev); cerr != nil {
+			return nil, nil, cerr
 		}
 		v[i] = m.Value
 	}
