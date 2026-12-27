@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "python"))
 
-import gen_notebook
+import gen_notebook  # noqa: E402 - the path above must come first
 
 # The package comes from python/ (put on sys.path above);
 # import_module keeps it out of static checks.

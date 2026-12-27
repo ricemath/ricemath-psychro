@@ -25,7 +25,8 @@ METHODS = "# Methods\n\n## alpha\n\ntext\n\n## beta\n\ntext\n"
 
 def run(root: Path, flag: str) -> subprocess.CompletedProcess:
     """Run the tool on a sample root."""
-    return subprocess.run([sys.executable, "-I", str(TOOL), flag, "--root", str(root)],
+    # The command is this interpreter and the tool of this repository: no outside input.
+    return subprocess.run([sys.executable, "-I", str(TOOL), flag, "--root", str(root)],  # noqa: S603
                           capture_output=True, text=True, check=False)
 
 
@@ -142,7 +143,8 @@ class Sample(unittest.TestCase):
         """A written file that differs from what --write gives fails."""
         self.put("docs/bibliography/works.bib", "changed\n")
         self.fails("works.bib", "differs")
-        self.put("src/lib.rs", (self.root / "src/lib.rs").read_text().replace("# References", "# Refs"))
+        text = (self.root / "src/lib.rs").read_text()
+        self.put("src/lib.rs", text.replace("# References", "# Refs"))
         self.fails("lib.rs")
 
     def test_spec_citation_may_not_say_more(self) -> None:

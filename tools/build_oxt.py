@@ -40,7 +40,8 @@ def description() -> str:
             ' xmlns:xlink="http://www.w3.org/1999/xlink">\n'
             '  <identifier value="com.ricemath.psychro"/>\n'
             f'  <version value="{version()}"/>\n'
-            '  <display-name><name lang="en">psychro: psychrometric functions</name></display-name>\n'
+            '  <display-name><name lang="en">'
+            'psychro: psychrometric functions</name></display-name>\n'
             '</description>\n')
 
 
