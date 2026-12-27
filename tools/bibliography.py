@@ -53,11 +53,12 @@ def public_fns(root: Path) -> dict:
     return found
 
 
-def load(root: Path):
+def load(root: Path) -> tuple[dict, dict, dict, set]:
     """Return (works, functions, gaps, first_gaps, method files text)."""
     b = root / "docs/bibliography"
     works = tomllib.loads((b / "works.toml").read_text()) if (b / "works.toml").exists() else {}
-    funcs = tomllib.loads((b / "functions.toml").read_text()) if (b / "functions.toml").exists() else {}
+    funcs = (tomllib.loads((b / "functions.toml").read_text())
+             if (b / "functions.toml").exists() else {})
     gaps = {}
     p = root / "docs/missing-citations.txt"
     if p.exists():
@@ -72,7 +73,7 @@ def load(root: Path):
     return works, funcs, gaps, first
 
 
-def headings(root: Path, rel: str):
+def headings(root: Path, rel: str) -> set | None:
     """Return the set of anchors of a method file, or None when the file is missing."""
     p = root / rel
     if not p.exists():
@@ -81,13 +82,13 @@ def headings(root: Path, rel: str):
     return {slug(m.group(1)) for m in pattern.finditer(p.read_text())}
 
 
-def split_method(method: str):
+def split_method(method: str) -> tuple[str, str]:
     """Return (file, anchor) of 'docs/methods/x.md#h'."""
     f, _, a = method.partition("#")
     return f, a
 
 
-def entry_for(funcs: dict, name: str):
+def entry_for(funcs: dict, name: str) -> dict | None:
     """Return the entry of a function name, or the `Type::*` entry that covers it."""
     if name in funcs:
         return funcs[name]
@@ -96,7 +97,8 @@ def entry_for(funcs: dict, name: str):
     return None
 
 
-def is_complete(root: Path, funcs: dict, name: str, seen=()) -> bool:
+def is_complete(root: Path, funcs: dict, name: str,
+                seen: tuple = ()) -> bool:
     """Say whether a function is complete under the rule of the register."""
     e = entry_for(funcs, name)
     if e is None or name in seen:
@@ -112,7 +114,7 @@ def is_complete(root: Path, funcs: dict, name: str, seen=()) -> bool:
                and r.get("read") in ("direct", "via") for r in e.get("refs", []))
 
 
-def spec_citations(root: Path):
+def spec_citations(root: Path) -> Iterator[tuple[str, str, str]]:
     """Yield (file, work key, read value) for each spec citation that has a `work:` line."""
     for p in sorted((root / "spec").glob("**/*.yaml")):
         lines = p.read_text().splitlines()
