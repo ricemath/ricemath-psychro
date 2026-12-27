@@ -24,9 +24,15 @@ public sealed class BulkStatistics : IDisposable
     private static T Function<T>(string name) where T : Delegate => Marshal.GetDelegateForFunctionPointer<T>(NativeLibrary.GetExport(Library, name));
 
     /// <summary>Summary fields; NaN means no good result (or fewer than two for StdDev).</summary>
-    public readonly record struct Summary(ulong Count, ulong Failed, double Mean, double StdDev, double Min, ulong MinRow, double Max, ulong MaxRow);
+    public readonly record struct SummaryResult(ulong Count, ulong Failed, double Mean, double StdDev, double Min, ulong MinRow, double Max, ulong MaxRow);
     /// <summary>The whole-column summary.</summary>
-    public Summary Total => ReadSummary(16);
+    public SummaryResult Summary => ReadSummary(16);
+    /// <summary>The limits in input order.</summary>
+    public double[] Limits => Enumerable.Range(0, limits).Select(i => ReadDouble(160 + i * 8)).ToArray();
+    /// <summary>Histogram low edge.</summary>
+    public double Low => ReadDouble(360);
+    /// <summary>Histogram high edge.</summary>
+    public double High => ReadDouble(368);
     /// <summary>Good results below each limit.</summary>
     public ulong[] Below => Enumerable.Range(0, limits).Select(i => ReadCount(224 + i * 8)).ToArray();
     /// <summary>Good results at or above each limit.</summary>
@@ -38,10 +44,10 @@ public sealed class BulkStatistics : IDisposable
     /// <summary>Good results at or above the histogram high edge.</summary>
     public ulong HistAbove => ReadCount(392);
     /// <summary>Summary of each group.</summary>
-    public Summary[] Groups => Enumerable.Range(0, groups).Select(i => ReadSummary(GroupsOffset + i * SummarySize)).ToArray();
+    public SummaryResult[] Groups => Enumerable.Range(0, groups).Select(i => ReadSummary(GroupsOffset + i * SummarySize)).ToArray();
     private ulong ReadCount(int offset) { Check(); return unchecked((ulong)Marshal.ReadInt64(memory, offset)); }
     private double ReadDouble(int offset) => BitConverter.Int64BitsToDouble(unchecked((long)ReadCount(offset)));
-    private Summary ReadSummary(int o) => new(ReadCount(o), ReadCount(o + 8), ReadDouble(o + 16), ReadDouble(o + 24), ReadDouble(o + 32), ReadCount(o + 40), ReadDouble(o + 48), ReadCount(o + 56));
+    private SummaryResult ReadSummary(int o) => new(ReadCount(o), ReadCount(o + 8), ReadDouble(o + 16), ReadDouble(o + 24), ReadDouble(o + 32), ReadCount(o + 40), ReadDouble(o + 48), ReadCount(o + 56));
     private void Check() => ObjectDisposedException.ThrowIf(memory == IntPtr.Zero, this);
     private void Number(int o, double v) => Marshal.WriteInt64(memory, o, BitConverter.DoubleToInt64Bits(v));
 

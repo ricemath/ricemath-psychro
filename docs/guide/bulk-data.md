@@ -47,7 +47,6 @@ These languages have optional arguments, so the statistics are options of the bu
 
 A call that the C library rejects (for example more than 8 limits, or a histogram whose low value is not below its high value) reports the status code of the C library: R and MATLAB raise an error with the kind name and the code, and Fortran returns the code. A failed row has a status that is not zero. Ada, Perl, COBOL and Excel do not have the bulk call with statistics yet; their lists of missing functions name `rm_psychro_<function>_si_batch_stats` for the six functions.
 
-
 ## C#, Go and Java
 
 The six bulk functions also work in SI and IP through the C library. C# and Java require a
@@ -58,7 +57,7 @@ Go returns code 11; C# and Java throw an argument exception whose message names 
 
 - C#: `using var stats = new BulkStatistics(summary: true, limits: [50000]);`
   then `BulkStatistics.Bulk("moist_air_enthalpy", "si", [t, w], stats: stats, values: false)`.
-  The existing scalar methods do not change. Read `Total`, `Below`, `AtOrAbove`, `Counts`,
+  The existing scalar methods do not change. Read `Summary`, `Limits`, `Low`, `High`, `Below`, `AtOrAbove`, `Counts`,
   `HistBelow`, `HistAbove` and `Groups`; join parts with `stats.Merge(other)`.
 - Go: the `ricemath.com/psychro/cgo` package (build tag `ricemath_capi`) has
   `Bulk(name, unit, inputs)` and `BulkWithStatistics(name, unit, inputs, stats, firstRow, values)`.

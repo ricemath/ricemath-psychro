@@ -9,11 +9,11 @@ using RiceMath.Psychro;
 internal static class BulkTests
 {
     private static void Check(bool ok) { if (!ok) { throw new InvalidOperationException("bulk statistics"); } }
-    private static IEnumerable<double> Fields(BulkStatistics.Summary s) => [s.Count, s.Failed, s.Mean, s.StdDev, s.Min, s.MinRow, s.Max, s.MaxRow];
+    private static IEnumerable<double> Fields(BulkStatistics.SummaryResult s) => [s.Count, s.Failed, s.Mean, s.StdDev, s.Min, s.MinRow, s.Max, s.MaxRow];
     private static BulkStatistics Stats(uint[] ids) => new(summary: true, limits: [50000], low: 0, high: 100000, bins: 10, groupIds: ids, groupCount: 3);
     private static void Compare(BulkStatistics s, string[] f)
     {
-        double[] got = Fields(s.Total).Concat(s.Below.Select(x => (double)x)).Concat(s.AtOrAbove.Select(x => (double)x))
+        double[] got = Fields(s.Summary).Concat(s.Below.Select(x => (double)x)).Concat(s.AtOrAbove.Select(x => (double)x))
             .Concat(s.Counts.Select(x => (double)x)).Concat([(double)s.HistBelow, (double)s.HistAbove]).Concat(s.Groups.SelectMany(Fields)).ToArray();
         Check(got.Length == f.Length - 4);
         for (int i = 0; i < got.Length; i++)

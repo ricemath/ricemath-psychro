@@ -96,7 +96,7 @@ Sources (C and Python): the same as above (Welford 1962; Chan, Golub and LeVeque
 
 R (`psychro_bulk`, `psychro_bulk_merge`), MATLAB and Octave (`ricemath_psychro_bulk`, `ricemath_psychro_bulk_merge`) and Fortran (`psychro_bulk_<function>_si`, `psychro_stats_init`, `psychro_stats_merge`) give the same six functions with optional statistics (SI units). They call the `_batch_stats` form of the C library, so the numbers and the status codes are those of C. A call with no option gives the columns only. C# `BulkStatistics.Bulk`, Go C-bridge `Bulk` and `BulkWithStatistics`, and Java `BulkStatistics.bulk` and `bulkWithStatistics` give the six functions in SI and IP with named statistics and native merge. See the [bulk guide](../guide/bulk-data.md#c-go-and-java). Ada, Perl, COBOL and Excel do not have them yet.
 
-Sources (R, MATLAB and Fortran): the same as above (Welford 1962; Chan, Golub and LeVeque 1983). Locator: missing; read: none. The bindings add no method of their own.
+Sources (R, MATLAB, Fortran, C#, Go and Java): the same as above (Welford 1962; Chan, Golub and LeVeque 1983). Locator: missing; read: none. The bindings add no method of their own.
 
 For example, `moist_air_enthalpy_values` with SI temperatures `[20.0, NaN]`
 and humidity ratios `[0.01, 0.01]` gives the first enthalpy as `45502.00 J/kg`

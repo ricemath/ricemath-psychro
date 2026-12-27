@@ -95,6 +95,7 @@ func NewStatistics(o StatisticsOptions) (*Statistics, int32) {
 
 // StatisticsResult exposes named fields without exposing the private running state.
 type StatisticsResult struct {
+	Low, High                float64
 	Summary                  Summary
 	Limits                   []float64
 	Below, AtOrAbove, Counts []uint64
@@ -108,7 +109,7 @@ func summary(s C.RmSummary) Summary {
 
 // Result copies the named fields of the current statistics.
 func (s *Statistics) Result() StatisticsResult {
-	r := StatisticsResult{Summary: summary(s.raw.s.summary), HistBelow: uint64(s.raw.s.hist_below), HistAbove: uint64(s.raw.s.hist_above)}
+	r := StatisticsResult{Low: float64(s.raw.s.low), High: float64(s.raw.s.high), Summary: summary(s.raw.s.summary), HistBelow: uint64(s.raw.s.hist_below), HistAbove: uint64(s.raw.s.hist_above)}
 	for i := 0; i < int(s.raw.s.n_limits); i++ {
 		r.Limits = append(r.Limits, float64(s.raw.s.limit[i]))
 		r.Below = append(r.Below, uint64(s.raw.s.below[i]))

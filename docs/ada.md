@@ -4,7 +4,9 @@
 
 ## Missing bulk statistics
 
-Bulk summary, limits, histogram, group statistics and statistics merge are not offered yet.
+Bulk summary, limits, histogram, group statistics and statistics merge are not offered yet for
+`moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`,
+`moist_air_density`, `dry_air_density` and `hum_ratio_from_vap_pres`.
 See [bulk data](../docs/guide/bulk-data.md) for the six function names and available bindings.
 
 ## In plain words

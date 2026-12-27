@@ -35,6 +35,9 @@ public final class BulkStatistics implements AutoCloseable {
 
     /** Named statistics fields.
      * @param summary whole-column summary
+     * @param limits limits in input order
+     * @param low histogram low edge
+     * @param high histogram high edge
      * @param below counts below each limit
      * @param atOrAbove counts at or above each limit
      * @param counts histogram counts
@@ -42,7 +45,7 @@ public final class BulkStatistics implements AutoCloseable {
      * @param histAbove at or above histogram high edge
      * @param groups summaries by group
      */
-    public record Snapshot(Summary summary, long[] below, long[] atOrAbove, long[] counts,
+    public record Snapshot(Summary summary, double[] limits, double low, double high, long[] below, long[] atOrAbove, long[] counts,
             long histBelow, long histAbove, Summary[] groups) { }
 
     /** Make empty statistics with the selected options. Group IDs index the whole file.
@@ -97,7 +100,9 @@ public final class BulkStatistics implements AutoCloseable {
         for (int i = 0; i < nBins; i++) { bins[i] = counts.getAtIndex(L, i); }
         Summary[] gs = new Summary[nGroups];
         for (int i = 0; i < nGroups; i++) { gs[i] = summary(groups, i * SUMMARY_SIZE); }
-        return new Snapshot(summary(raw, 16), below, above, bins, raw.get(L, 384), raw.get(L, 392), gs);
+        double[] limits = new double[nLimits];
+        for (int i = 0; i < nLimits; i++) { limits[i] = raw.get(D, 160 + i * 8); }
+        return new Snapshot(summary(raw, 16), limits, raw.get(D, 360), raw.get(D, 368), below, above, bins, raw.get(L, 384), raw.get(L, 392), gs);
     }
     /** Add another part with the same options; errors leave this result unchanged.
      * @param other another part
