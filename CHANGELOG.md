@@ -7,6 +7,8 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- C library: the shared library records its own name (`libricemath_psychro_capi.so` on Linux, `@rpath/libricemath_psychro_capi.dylib` on macOS), so a program finds it where it is installed and not in the build folder.
+
 - Release build: the Python source package is built by `tools/python/build_sdist.sh`, which moves the licence files out of `python/` while maturin runs. The release workflow no longer copies them first.
 
 - JavaScript (wasm): six binary64 bulk functions in SI and IP via `psy.bulk`, optional named statistics, reusable chunks and native merge via `psy.statistics`. Existing scalar calls stay unchanged; rejected options retain C status code 11.

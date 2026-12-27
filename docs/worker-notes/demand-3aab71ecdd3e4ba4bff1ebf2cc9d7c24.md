@@ -1,3 +1,6 @@
 - Plan: add capi/build.rs (SONAME/install_name), capi/tests SONAME test, workflow check steps, docs+CHANGELOG line.
 - Scope: small; run only focused tests (readelf test), not full gate.
 - wrote capi/build.rs; next: capi/tests/soname.rs, workflow steps, docs, changelog
+- workflow steps added; next: docs/c-api.md, CHANGELOG, ci-template, gate-relevant checks
+- docs/c-api.md and CHANGELOG done; ci-template not changed (not docs/sources/ci). next: run capi tests + check workflow test
+- tests green (soname 2/2, workflow 7/7). committing.

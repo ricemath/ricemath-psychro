@@ -37,6 +37,8 @@ cc -std=c99 -I capi/generated prog.c -L target/release -lricemath_psychro_capi -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library does not record the build folder. On Linux its SONAME is `libricemath_psychro_capi.so`, and on macOS its install name is `@rpath/libricemath_psychro_capi.dylib`, so a program finds it through the standard library folders or through an rpath set at link time, not through the build folder.
+
 ## Quick start
 
 A complete program that gets a result:
