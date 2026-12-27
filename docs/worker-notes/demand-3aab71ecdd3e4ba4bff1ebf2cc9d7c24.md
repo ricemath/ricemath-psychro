@@ -1,0 +1,3 @@
+- Plan: add capi/build.rs (SONAME/install_name), capi/tests SONAME test, workflow check steps, docs+CHANGELOG line.
+- Scope: small; run only focused tests (readelf test), not full gate.
+- wrote capi/build.rs; next: capi/tests/soname.rs, workflow steps, docs, changelog
