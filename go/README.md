@@ -11,7 +11,7 @@ Package `psychro` is the Go form of `ricemath-psychro`. It has 45 functions for 
 ## Bulk statistics
 
 The six bulk functions have summary, limits, histogram and group statistics calculated in the
-C library, plus native merge. See [bulk data](../docs/guide/bulk-data.md#c-go-and-java) for
+C library, plus native merge. See [bulk data](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/bulk-data.md#c-go-and-java) for
 call signatures, named fields, status codes, chunks and buffer lifetime.
 
 ## Install

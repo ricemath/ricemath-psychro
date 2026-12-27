@@ -1,2 +1,0 @@
-
-C#, Go C bridge and Java bulk/merge wrappers: use the existing batch statistics methods in docs/methods/batch.md; no new numerical method.

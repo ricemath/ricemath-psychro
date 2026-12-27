@@ -124,7 +124,7 @@ These two functions of the plain C header have no C# method:
 
 The C function `rm_psychro_version` is the method `Psychro.Version()`. It takes no input and gives the version text of the C library.
 
-The batch functions of the C header take arrays of numbers and give arrays of values and status codes. `BulkStatistics.Bulk` binds the six binary64 forms in SI and IP, with optional statistics. The binary32 forms below remain unbound. These are the batch functions:
+The batch functions of the C header take arrays of numbers and give arrays of values and status codes. `BulkStatistics.Bulk` binds the six binary64 forms in SI and IP, with optional statistics. In the list below, binary64 forms are bound and binary32 forms remain unbound. These are the batch functions:
 
 - `rm_psychro_dry_air_density_si_batch`
 - `rm_psychro_dry_air_density_si_f32_batch`
