@@ -7,8 +7,7 @@ Each function takes `(value, std_dev)` pairs and returns a `Measured` with `valu
 """
 
 import ctypes
-from collections.abc import Callable
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, Protocol
 
 from ._call import LIB
 from ._errors import ERROR_TYPES, PsychroError
@@ -116,7 +115,18 @@ def _measured(out: _Out | _Out32) -> Measured:
     return Measured(float(out.value), float(out.std_dev), int(out.note))
 
 
-def _comfort(name: str, *, single: bool) -> Callable[..., Measured]:
+class _Pairs(Protocol):
+    """A function of two (value, std_dev) pairs and a fit uncertainty, returning a Measured."""
+
+    def __call__(
+        self,
+        a: tuple[float, float],
+        b: tuple[float, float],
+        fit_uncertainty: float = 0.0,
+    ) -> Measured: ...
+
+
+def _comfort(name: str, *, single: bool) -> _Pairs:
     def call(
         a: tuple[float, float],
         b: tuple[float, float],

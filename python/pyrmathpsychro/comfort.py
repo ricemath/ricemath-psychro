@@ -3,6 +3,7 @@
 """Comfort indices and air processes over ctypes (generated; do not edit by hand)."""
 
 import ctypes
+from typing import Any, Protocol
 
 from ._call import LIB
 from ._errors import ERROR_TYPES, PsychroError
@@ -122,7 +123,7 @@ NAMES = (
     "bypass_factor_of_ip",
     "dry_air_mass_flow_ip",
 )
-ARGS = {
+ARGS: dict[str, tuple[str, ...]] = {
     "heat_index_f": ("t_f", "rel_hum"),
     "heat_index_c": ("t_c", "rel_hum"),
     "heat_index_f_or_air": ("t_f", "rel_hum"),
@@ -192,7 +193,13 @@ def _call(
         raise ERROR_TYPES.get(kind, PsychroError)(status, kind, field, name, "")
 
 
-def _wrap(name: str, doc: str, kind: str):
+class _Scalar(Protocol):
+    """Call one export: the value, or the fields of its result structure."""
+
+    def __call__(self, *values: float) -> float | int | dict[str, float | int | bool]: ...
+
+
+def _wrap(name: str, doc: str, kind: str) -> _Scalar:
     """Return the public wrapper of one export; kind names the result type."""
 
     def call(*values: float) -> float | int | dict[str, float | int | bool]:
@@ -205,7 +212,8 @@ def _wrap(name: str, doc: str, kind: str):
     return call
 
 
-KINDS = {
+# Any: each KINDS value is a different ctypes type, called with no argument.
+KINDS: dict[str, Any] = {
     "CoilLoads": CoilLoads,
     "MixResult": MixResult,
     "ProcessState": ProcessState,
