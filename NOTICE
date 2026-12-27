@@ -50,6 +50,8 @@ of the following third-party material. Their notices are kept here as their lice
    https://github.com/CoolProp/CoolProp, MIT licence. Used as a program that produced
    reference numbers. No CoolProp source is copied here.
 
+4. libm (Rust crate), MIT (see the generated licence text section below).
+
 ==== Licence texts of the code that compiled packages contain ====
 
 Rust standard library (https://github.com/rust-lang/rust), MIT OR Apache-2.0

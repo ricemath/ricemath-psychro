@@ -39,6 +39,13 @@ before(() => {
   for (const f of ["psychro.wasm", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
     assert.ok(existsSync(path.join(pkgDir, f)), "wasm/js/" + f + " is missing: run wasm/build-npm.sh first");
   }
+  for (const f of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.equal(
+      readFileSync(path.join(pkgDir, f), "utf8"),
+      readFileSync(path.join(root, f), "utf8"),
+      "wasm/js/" + f + " must match the repository root",
+    );
+  }
   const packDir = path.join(temp, "pack");
   mkdirSync(packDir);
   const out = npm(["pack", "--json", "--pack-destination", packDir], pkgDir);
