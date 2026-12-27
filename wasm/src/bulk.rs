@@ -88,7 +88,7 @@ impl Statistics {
             Some((low, high)) => Some(Histogram::new(low, high, &mut counts).ok()?),
             None => None,
         };
-        let mut stats = BulkStatistics {
+        let mut options = BulkStatistics {
             summary: self.enabled.then_some(&mut self.summary),
             limits: &mut self.limits,
             histogram: histogram.as_mut(),
@@ -107,16 +107,23 @@ impl Statistics {
             _ => return None,
         };
         match op {
-            0 => batch::moist_air_enthalpy_values_stats(units, a, b, storage, first, &mut stats),
+            0 => batch::moist_air_enthalpy_values_stats(units, a, b, storage, first, &mut options),
             1 => batch::t_dry_bulb_from_enthalpy_and_hum_ratio_values_stats(
                 units, a, b, storage, first, &mut stats,
             ),
-            2 => batch::moist_air_volume_values_stats(units, a, b, p, storage, first, &mut stats),
-            3 => batch::moist_air_density_values_stats(units, a, b, p, storage, first, &mut stats),
-            4 => batch::dry_air_density_values_stats(units, a, b, storage, first, &mut stats),
-            5 => {
-                batch::hum_ratio_from_vap_pres_values_stats(units, a, b, storage, first, &mut stats)
+            2 => batch::moist_air_volume_values_stats(units, a, b, p, storage, first, &mut options),
+            3 => {
+                batch::moist_air_density_values_stats(units, a, b, p, storage, first, &mut options)
             }
+            4 => batch::dry_air_density_values_stats(units, a, b, storage, first, &mut options),
+            5 => batch::hum_ratio_from_vap_pres_values_stats(
+                units,
+                a,
+                b,
+                storage,
+                first,
+                &mut options,
+            ),
             _ => return None,
         }
         .ok()?;
@@ -192,7 +199,7 @@ impl Statistics {
 
 /// Resize the transfer buffer, returning its address. Views expire at the next export call.
 #[unsafe(no_mangle)]
-pub extern "C" fn psy_bulk_buffer(len: u32) -> u32 {
+pub(crate) extern "C" fn psy_bulk_buffer(len: u32) -> u32 {
     STATE.with_borrow_mut(|s| {
         if len != 0 {
             s.wire.resize(len as usize, 0.0);
@@ -205,7 +212,7 @@ pub extern "C" fn psy_bulk_buffer(len: u32) -> u32 {
 /// Creation returns a positive handle; other successful actions return 0. Errors return -11,
 /// matching the C library bad-option code. All addresses belong to this instance.
 #[unsafe(no_mangle)]
-pub extern "C" fn psy_bulk(action: u32, handle: u32, op: u32, unit: u32, first: u64) -> i32 {
+pub(crate) extern "C" fn psy_bulk(action: u32, handle: u32, op: u32, unit: u32, first: u64) -> i32 {
     STATE.with_borrow_mut(|State { wire, objects }| {
         let result = (|| {
             if action == 0 {
