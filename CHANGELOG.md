@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation, and the Languages line links to it.
 - C library: the shared library records its own name (`libricemath_psychro_capi.so` on Linux, `@rpath/libricemath_psychro_capi.dylib` on macOS), so a program finds it where it is installed and not in the build folder.
 - Perl: the distribution `perl/LICENSE` has the full Apache-2.0 text in place of the web pointer, and the new test `perl/t/23-licence.t` checks it.
 

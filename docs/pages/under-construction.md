@@ -2,31 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin](https://github.com/ricemath/ricemath-psychro/blob/main/kotlin/README.md) | [PHP](https://github.com/ricemath/ricemath-psychro/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-psychro/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-psychro/blob/main/vb/README.md)
 
-These languages have no package yet. Each section tells you what the package will do and which page to use now.
-
-<a id="kotlin"></a>
-
-## Kotlin
-
-Under construction. The package for Kotlin will be a Kotlin library that gives you the functions as normal Kotlin functions. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
-
-<a id="php"></a>
-
-## PHP
-
-Under construction. The package for PHP will be a PHP package that gives you the functions as normal PHP functions. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
-
-<a id="swift"></a>
-
-## Swift
-
-Under construction. The package for Swift will be a Swift package that gives you the functions as normal Swift functions. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
-
-<a id="vb"></a>
-
-## Visual Basic
-
-Under construction. The package for Visual Basic will be a Visual Basic library that gives you the functions as normal Visual Basic functions. It will give you the same 45 functions as the other languages. Until then, use the [C page](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md).
+Each language has its own page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

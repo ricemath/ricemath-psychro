@@ -19,3 +19,7 @@ __pycache__/
 .codegraph/
 ada/obj/
 ada/tests/obj/
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

@@ -85,3 +85,4 @@
 | `tools/oracle/` | Fixture and spec generators (Python, mpmath) |
 | `tools/speccheck/` | The spec checker (Rust) |
 | `python/` | The Python package `pyrmathpsychro`: the ctypes layer (`python/pyrmathpsychro/`) and the pyo3 module (`python/pyo3/`). The wheel is published by `.github/workflows/wheels.yml` (`docs/python-release.md`) |
+- The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold a package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
