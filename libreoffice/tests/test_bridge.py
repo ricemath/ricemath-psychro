@@ -185,11 +185,13 @@ class ReplayTest(unittest.TestCase):
         assert count > 1000
 
     def test_errors_are_text_naming_the_argument(self) -> None:
+        """An error comes back as text that names the argument."""
         got = bridge.call("sat_vap_pres", (1.0e6,))
         assert got == "#OUT_OF_RANGE: t_dry_bulb"
         assert bridge.call("sat_vap_pres", (None,)) == "#MISSING: t_dry_bulb"
 
     def test_range_in_gives_range_out_and_library_loads_once(self) -> None:
+        """A range argument gives a range result, and the library loads once."""
         rng = ((20.0, 30.0), (40.0, 50.0))
         got = bridge.call("sat_vap_pres", (rng,))
         assert isinstance(got, tuple)
@@ -198,7 +200,7 @@ class ReplayTest(unittest.TestCase):
         assert bridge.load() is bridge.load()
 
 
-def fods_for(functions) -> str:
+def fods_for(functions: list) -> str:
     """Return a flat ODS text: one row for each function, formula cells then nothing else."""
     ns = ('xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
           'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
@@ -212,9 +214,11 @@ def fods_for(functions) -> str:
             first = (f'<table:table-cell table:formula="{formula}" office:value-type="float" '
                      f'office:value="0" table:number-matrix-columns-spanned="{count}" '
                      'table:number-matrix-rows-spanned="1"/>')
-            first += '<table:covered-table-cell office:value-type="float" office:value="0"/>' * (count - 1)
+            first += ('<table:covered-table-cell office:value-type="float" '
+                      'office:value="0"/>') * (count - 1)
         else:
-            first = f'<table:table-cell table:formula="{formula}" office:value-type="float" office:value="0"/>'
+            first = (f'<table:table-cell table:formula="{formula}" office:value-type="float" '
+                     'office:value="0"/>')
         body.append(f"<table:table-row>{first}</table:table-row>")
     return (f'<?xml version="1.0" encoding="UTF-8"?><office:document {ns} '
             'office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">'
@@ -228,6 +232,7 @@ class LibreOfficeTest(unittest.TestCase):
     """The extension inside a headless LibreOffice."""
 
     def test_each_function_gives_the_expected_cells(self) -> None:
+        """Each function gives the expected cells in a headless LibreOffice."""
         cases = []
         for fid, entry in psychro_table.FUNCTIONS.items():
             row = next(rows(fid))
@@ -235,18 +240,20 @@ class LibreOfficeTest(unittest.TestCase):
             want = [float(row["expected"][n]) for n in entry["outputs"] if n in row["expected"]]
             if len(want) == len(entry["outputs"]):
                 cases.append((fid, args, len(entry["outputs"]), want))
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp = Path(tmp)
+        with tempfile.TemporaryDirectory() as tmp_name:
+            tmp = Path(tmp_name)
             oxt = tmp / "psychro.oxt"
-            subprocess.run([sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out",
+            # The commands below are this interpreter, a tool of this repository and the
+            # LibreOffice programs; no outside input reaches them.
+            subprocess.run([sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out",  # noqa: S603
                             str(oxt), "--lib", f"{bridge.platform_tag()}={LIB}"],
                            check=True, capture_output=True)
             profile = f"-env:UserInstallation={(tmp / 'profile').as_uri()}"
-            subprocess.run(["unopkg", "add", "-f", "-s", profile, str(oxt)], check=True,
+            subprocess.run(["unopkg", "add", "-f", "-s", profile, str(oxt)], check=True,  # noqa: S603, S607
                            capture_output=True, timeout=300)
             doc = tmp / "cells.fods"
             doc.write_text(fods_for([(f, a, n) for f, a, n, _ in cases]), encoding="utf-8")
-            subprocess.run(["soffice", profile, "--headless", "--convert-to", "csv",
+            subprocess.run(["soffice", profile, "--headless", "--convert-to", "csv",  # noqa: S603, S607
                             "--outdir", str(tmp), str(doc)], check=True, capture_output=True,
                            timeout=300)
             table = list(csv.reader((tmp / "cells.csv").read_text(encoding="utf-8").splitlines()))
