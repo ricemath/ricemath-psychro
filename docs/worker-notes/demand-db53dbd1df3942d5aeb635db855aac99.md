@@ -7,3 +7,4 @@ fortran module written (src/ricemath_psychro_bulk.f90); next its test
 fortran done+tested (fpm test with whole-archive link). next matlab
 matlab mex_bulk.h + .m + test_bulk.m written; running octave test
 matlab tests pass 4/4. next: lint, docs, bulk-facts, missing lists, feature file, changelog
+docs, checker, facts done; next feature file, rust test, run doc tests
