@@ -60,7 +60,8 @@ test("Present bulk call is unchanged", () => {
         assert.equal(result.values[i], value);
       } catch (error) {
         if (!(error instanceof PsychroError)) throw error;
-        assert.equal(result.status[i], error.code);
+        assert.equal(result.status[i] & 255, error.code);
+        assert.equal(result.status[i] >>> 8, psy.functions[name].inputs.indexOf(error.input) + 1);
         assert.ok(Number.isNaN(result.values[i]));
       }
     }
