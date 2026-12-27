@@ -92,7 +92,7 @@ def entry_for(funcs: dict, name: str):
     if name in funcs:
         return funcs[name]
     if "::" in name:
-        return funcs.get(name.split("::")[0] + "::*")
+        return funcs.get(name.split("::", maxsplit=1)[0] + "::*")
     return None
 
 
@@ -103,7 +103,7 @@ def is_complete(root: Path, funcs: dict, name: str, seen=()) -> bool:
         return False
     kind = e.get("kind")
     if kind == "same-as":
-        return bool(e.get("of")) and is_complete(root, funcs, e["of"], seen + (name,))
+        return bool(e.get("of")) and is_complete(root, funcs, e["of"], (*seen, name))
     if kind in ("definition", "derived"):
         f, a = split_method(e.get("method", ""))
         h = headings(root, f) if f else None
@@ -149,7 +149,7 @@ def check_method(root: Path, name: str, e: dict) -> list:
     """Return the failures of the method key of a function."""
     if "method" not in e:
         if e.get("kind") != "same-as":
-            return [f"{name}: write method = \"docs/methods/<module>.md#<heading>\""]
+            return [f'{name}: write method = "docs/methods/<module>.md#<heading>"']
         return []
     f, a = split_method(e["method"])
     h = headings(root, f)
@@ -173,7 +173,7 @@ def check_entry(root: Path, name: str, e: dict, ctx: tuple) -> list:
         errs.append(f"{name}: not complete; add it to docs/missing-citations.txt with the reason")
     errs += check_method(root, name, e)
     if e.get("kind") == "same-as" and e.get("of") not in funcs and e.get("of") not in fns:
-        errs.append(f"{name}: same-as names no function; write of = \"<plain function>\"")
+        errs.append(f'{name}: same-as names no function; write of = "<plain function>"')
     for r in e.get("refs", []):
         errs += check_ref(name, r, works)
     return errs
@@ -182,7 +182,7 @@ def check_entry(root: Path, name: str, e: dict, ctx: tuple) -> list:
 def check_gaps(root: Path, ctx: tuple, first: set) -> list:
     """Return the failures of the gap list and of the missing entries."""
     _, funcs, gaps, fns = ctx
-    errs = [f"{n}: public function has no entry and is not in the gap list; add [\"{n}\"] to "
+    errs = [f'{n}: public function has no entry and is not in the gap list; add ["{n}"] to '
             f"docs/bibliography/functions.toml or a line '{n}<TAB>reason' to "
             f"docs/missing-citations.txt"
             for n in sorted(fns) if entry_for(funcs, n) is None and n not in gaps]
@@ -324,7 +324,7 @@ def bib_page(works: dict, funcs: dict) -> str:
     use = users(funcs)
     page = ["# Sources of the functions", "",
             "Each work below is listed with the functions that use it and with what we know of it.",
-            "A work with the state \"not read\" is a gap: its functions stay in the open list.", ""]
+            'A work with the state "not read" is a gap: its functions stay in the open list.', ""]
     for k in sorted(works):
         w = works[k]
         page += [f"## {w.get('title', k)}", "", f"- Key: `{k}` ({w.get('kind')}, {w.get('year')})",
@@ -380,7 +380,7 @@ def rustdoc_files(root: Path, works: dict, funcs: dict) -> dict:
             e = funcs.get(name)
             if e is not None:
                 indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
-                patch_doc(lines, i, [f"{indent}///"] + references_block(name, e, works, indent))
+                patch_doc(lines, i, [f"{indent}///", *references_block(name, e, works, indent)])
         out[str(path.relative_to(root))] = "\n".join(lines)
     return out
 
@@ -409,7 +409,7 @@ def functions_page(root: Path, works: dict, funcs: dict, gaps: dict) -> str:
         sec = [x for x in lines[s:t] if not x.startswith("**Sources:**")]
         while sec and not sec[-1].strip():
             sec.pop()
-        lines[s:t] = sec + ["", sources_line(name, e, works, gaps), ""]
+        lines[s:t] = [*sec, "", sources_line(name, e, works, gaps), ""]
     return "\n".join(lines)
 
 

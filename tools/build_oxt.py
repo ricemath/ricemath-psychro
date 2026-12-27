@@ -28,7 +28,8 @@ def version() -> str:
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
     if not match:
-        raise SystemExit("build_oxt: no version in Cargo.toml")
+        msg = "build_oxt: no version in Cargo.toml"
+        raise SystemExit(msg)
     return match.group(1)
 
 
