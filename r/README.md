@@ -4,6 +4,10 @@
 
 Air always holds some water. `ricemath-psychro` is a library that does the sums about air and the water in it. These sums have the name psychrometrics. You give the library a few facts, such as the air temperature and the relative humidity. It gives you other facts, such as the temperature at which water starts to drop out of the air. People who design heating and cooling systems use it, and so do people who work on weather, greenhouses and drying rooms. For example, a room is at 25 degrees Celsius with 50 % relative humidity. Water starts to drop on any surface in that room that is colder than 13.9 degrees Celsius, so you know if a cold pipe will get wet.
 
+## Bulk calls with statistics
+
+`psychro_bulk(name, ..., summary, limits, histogram, groups, first_row, values)` calculates a whole column with one of six functions (SI units): `moist_air_enthalpy`, `t_dry_bulb_from_enthalpy_and_hum_ratio`, `moist_air_volume`, `moist_air_density`, `dry_air_density` and `hum_ratio_from_vap_pres`. With no option you get the columns only. The statistics are optional arguments: they are calculated in the C library, in the same pass. The result has the named fields `values`, `status` and `stats`. A failed row has NaN and a status that is not zero, and it is left out of the statistics. `psychro_bulk_merge(a, b)` joins the results of two parts (two chunks or two threads). A call that the C library rejects raises an error with its code.
+
 ## Install
 
 ```sh

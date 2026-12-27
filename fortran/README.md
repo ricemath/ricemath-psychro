@@ -14,6 +14,10 @@ Build the module with a Fortran 2008 compiler and link the C library of this
 repository. The `_si` functions use SI units; `_ip` functions use IP units.
 The `_f32` forms accept `real(c_float)` numbers.
 
+## Bulk calls with statistics
+
+The module `ricemath_psychro_bulk` has `psychro_bulk_<function>_si` for six functions. Its arguments `out`, `status`, `stats` and `first_row` are optional. The C library calculates the statistics. Make `stats` (type `psychro_stats`) with `psychro_stats_init`, and join two parts with `psychro_stats_merge`. Each function returns the status code of the C library. A failed row has NaN in `out` and a status that is not zero, and it is left out of the statistics. The test is `fortran/test/bulk_stats.f90`. Link the C library with `-Wl,--whole-archive libricemath_psychro_capi.a -Wl,--no-whole-archive` when you use `fpm`.
+
 ## Numbers with uncertainty
 
 Plain calls do not change. Replace each input number with `measured(value, std_dev)`
