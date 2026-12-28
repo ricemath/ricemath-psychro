@@ -93,6 +93,7 @@ final class ErrorTests: XCTestCase {
             let e = $0 as? PsychroError
             XCTAssertEqual(e?.kind, .outOfRange)
             XCTAssertEqual(e?.inputIndex, 1)
+            XCTAssertEqual(e?.description, "outOfRange in hum_ratio_from_rel_hum_si: input number 1")
         }
     }
 
