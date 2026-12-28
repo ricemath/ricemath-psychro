@@ -1,0 +1,286 @@
+rm_psychro_air_state_si	the Java package has no call for this function
+rm_psychro_calc_from_rel_hum_ip_f32_propagate	Java gives this form through the Measured form of calcFromRelHumIp, which calls the propagate function
+rm_psychro_calc_from_rel_hum_ip_f32_u	Java gives this form through the Measured form of calcFromRelHumIp, which calls the propagate function
+rm_psychro_calc_from_rel_hum_ip_u	Java gives this form through the Measured form of calcFromRelHumIp, which calls the propagate function
+rm_psychro_calc_from_rel_hum_si_f32_propagate	Java gives this form through the Measured form of calcFromRelHumSi, which calls the propagate function
+rm_psychro_calc_from_rel_hum_si_f32_u	Java gives this form through the Measured form of calcFromRelHumSi, which calls the propagate function
+rm_psychro_calc_from_rel_hum_si_u	Java gives this form through the Measured form of calcFromRelHumSi, which calls the propagate function
+rm_psychro_calc_from_t_dew_point_ip_f32_propagate	Java gives this form through the Measured form of calcFromTDewPointIp, which calls the propagate function
+rm_psychro_calc_from_t_dew_point_ip_f32_u	Java gives this form through the Measured form of calcFromTDewPointIp, which calls the propagate function
+rm_psychro_calc_from_t_dew_point_ip_u	Java gives this form through the Measured form of calcFromTDewPointIp, which calls the propagate function
+rm_psychro_calc_from_t_dew_point_si_f32_propagate	Java gives this form through the Measured form of calcFromTDewPointSi, which calls the propagate function
+rm_psychro_calc_from_t_dew_point_si_f32_u	Java gives this form through the Measured form of calcFromTDewPointSi, which calls the propagate function
+rm_psychro_calc_from_t_dew_point_si_u	Java gives this form through the Measured form of calcFromTDewPointSi, which calls the propagate function
+rm_psychro_calc_from_t_wet_bulb_ip_f32_propagate	Java gives this form through the Measured form of calcFromTWetBulbIp, which calls the propagate function
+rm_psychro_calc_from_t_wet_bulb_ip_f32_u	Java gives this form through the Measured form of calcFromTWetBulbIp, which calls the propagate function
+rm_psychro_calc_from_t_wet_bulb_ip_u	Java gives this form through the Measured form of calcFromTWetBulbIp, which calls the propagate function
+rm_psychro_calc_from_t_wet_bulb_si_f32_propagate	Java gives this form through the Measured form of calcFromTWetBulbSi, which calls the propagate function
+rm_psychro_calc_from_t_wet_bulb_si_f32_u	Java gives this form through the Measured form of calcFromTWetBulbSi, which calls the propagate function
+rm_psychro_calc_from_t_wet_bulb_si_u	Java gives this form through the Measured form of calcFromTWetBulbSi, which calls the propagate function
+rm_psychro_degree_of_saturation_ip_f32_propagate	Java gives this form through the Measured form of degreeOfSaturationIp, which calls the propagate function
+rm_psychro_degree_of_saturation_ip_f32_u	Java gives this form through the Measured form of degreeOfSaturationIp, which calls the propagate function
+rm_psychro_degree_of_saturation_ip_u	Java gives this form through the Measured form of degreeOfSaturationIp, which calls the propagate function
+rm_psychro_degree_of_saturation_si_f32_propagate	Java gives this form through the Measured form of degreeOfSaturationSi, which calls the propagate function
+rm_psychro_degree_of_saturation_si_f32_u	Java gives this form through the Measured form of degreeOfSaturationSi, which calls the propagate function
+rm_psychro_degree_of_saturation_si_u	Java gives this form through the Measured form of degreeOfSaturationSi, which calls the propagate function
+rm_psychro_dry_air_density_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_dry_air_density_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_dry_air_density_ip_f32_propagate	Java gives this form through the Measured form of dryAirDensityIp, which calls the propagate function
+rm_psychro_dry_air_density_ip_f32_u	Java gives this form through the Measured form of dryAirDensityIp, which calls the propagate function
+rm_psychro_dry_air_density_ip_u	Java gives this form through the Measured form of dryAirDensityIp, which calls the propagate function
+rm_psychro_dry_air_density_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_dry_air_density_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_dry_air_density_si_f32_propagate	Java gives this form through the Measured form of dryAirDensitySi, which calls the propagate function
+rm_psychro_dry_air_density_si_f32_u	Java gives this form through the Measured form of dryAirDensitySi, which calls the propagate function
+rm_psychro_dry_air_density_si_u	Java gives this form through the Measured form of dryAirDensitySi, which calls the propagate function
+rm_psychro_dry_air_enthalpy_ip_f32_propagate	Java gives this form through the Measured form of dryAirEnthalpyIp, which calls the propagate function
+rm_psychro_dry_air_enthalpy_ip_f32_u	Java gives this form through the Measured form of dryAirEnthalpyIp, which calls the propagate function
+rm_psychro_dry_air_enthalpy_ip_u	Java gives this form through the Measured form of dryAirEnthalpyIp, which calls the propagate function
+rm_psychro_dry_air_enthalpy_si_f32_propagate	Java gives this form through the Measured form of dryAirEnthalpySi, which calls the propagate function
+rm_psychro_dry_air_enthalpy_si_f32_u	Java gives this form through the Measured form of dryAirEnthalpySi, which calls the propagate function
+rm_psychro_dry_air_enthalpy_si_u	Java gives this form through the Measured form of dryAirEnthalpySi, which calls the propagate function
+rm_psychro_dry_air_volume_ip_f32_propagate	Java gives this form through the Measured form of dryAirVolumeIp, which calls the propagate function
+rm_psychro_dry_air_volume_ip_f32_u	Java gives this form through the Measured form of dryAirVolumeIp, which calls the propagate function
+rm_psychro_dry_air_volume_ip_u	Java gives this form through the Measured form of dryAirVolumeIp, which calls the propagate function
+rm_psychro_dry_air_volume_si_f32_propagate	Java gives this form through the Measured form of dryAirVolumeSi, which calls the propagate function
+rm_psychro_dry_air_volume_si_f32_u	Java gives this form through the Measured form of dryAirVolumeSi, which calls the propagate function
+rm_psychro_dry_air_volume_si_u	Java gives this form through the Measured form of dryAirVolumeSi, which calls the propagate function
+rm_psychro_error_kind	Java gives an ErrorKind by itself; use ErrorKind.kindName()
+rm_psychro_error_kind_name	Java gives an ErrorKind by itself; use ErrorKind.kindName()
+rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_propagate	Java gives this form through the Measured form of humRatioFromEnthalpyAndTDryBulbIp, which calls the propagate function
+rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_f32_u	Java gives this form through the Measured form of humRatioFromEnthalpyAndTDryBulbIp, which calls the propagate function
+rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_u	Java gives this form through the Measured form of humRatioFromEnthalpyAndTDryBulbIp, which calls the propagate function
+rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_propagate	Java gives this form through the Measured form of humRatioFromEnthalpyAndTDryBulbSi, which calls the propagate function
+rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_f32_u	Java gives this form through the Measured form of humRatioFromEnthalpyAndTDryBulbSi, which calls the propagate function
+rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_u	Java gives this form through the Measured form of humRatioFromEnthalpyAndTDryBulbSi, which calls the propagate function
+rm_psychro_hum_ratio_from_rel_hum_ip_f32_propagate	Java gives this form through the Measured form of humRatioFromRelHumIp, which calls the propagate function
+rm_psychro_hum_ratio_from_rel_hum_ip_f32_u	Java gives this form through the Measured form of humRatioFromRelHumIp, which calls the propagate function
+rm_psychro_hum_ratio_from_rel_hum_ip_u	Java gives this form through the Measured form of humRatioFromRelHumIp, which calls the propagate function
+rm_psychro_hum_ratio_from_rel_hum_si_f32_propagate	Java gives this form through the Measured form of humRatioFromRelHumSi, which calls the propagate function
+rm_psychro_hum_ratio_from_rel_hum_si_f32_u	Java gives this form through the Measured form of humRatioFromRelHumSi, which calls the propagate function
+rm_psychro_hum_ratio_from_rel_hum_si_u	Java gives this form through the Measured form of humRatioFromRelHumSi, which calls the propagate function
+rm_psychro_hum_ratio_from_specific_hum_ip_f32_propagate	Java gives this form through the Measured form of humRatioFromSpecificHumIp, which calls the propagate function
+rm_psychro_hum_ratio_from_specific_hum_ip_f32_u	Java gives this form through the Measured form of humRatioFromSpecificHumIp, which calls the propagate function
+rm_psychro_hum_ratio_from_specific_hum_ip_u	Java gives this form through the Measured form of humRatioFromSpecificHumIp, which calls the propagate function
+rm_psychro_hum_ratio_from_specific_hum_si_f32_propagate	Java gives this form through the Measured form of humRatioFromSpecificHumSi, which calls the propagate function
+rm_psychro_hum_ratio_from_specific_hum_si_f32_u	Java gives this form through the Measured form of humRatioFromSpecificHumSi, which calls the propagate function
+rm_psychro_hum_ratio_from_specific_hum_si_u	Java gives this form through the Measured form of humRatioFromSpecificHumSi, which calls the propagate function
+rm_psychro_hum_ratio_from_t_dew_point_ip_f32_propagate	Java gives this form through the Measured form of humRatioFromTDewPointIp, which calls the propagate function
+rm_psychro_hum_ratio_from_t_dew_point_ip_f32_u	Java gives this form through the Measured form of humRatioFromTDewPointIp, which calls the propagate function
+rm_psychro_hum_ratio_from_t_dew_point_ip_u	Java gives this form through the Measured form of humRatioFromTDewPointIp, which calls the propagate function
+rm_psychro_hum_ratio_from_t_dew_point_si_f32_propagate	Java gives this form through the Measured form of humRatioFromTDewPointSi, which calls the propagate function
+rm_psychro_hum_ratio_from_t_dew_point_si_f32_u	Java gives this form through the Measured form of humRatioFromTDewPointSi, which calls the propagate function
+rm_psychro_hum_ratio_from_t_dew_point_si_u	Java gives this form through the Measured form of humRatioFromTDewPointSi, which calls the propagate function
+rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32_propagate	Java gives this form through the Measured form of humRatioFromTWetBulbIp, which calls the propagate function
+rm_psychro_hum_ratio_from_t_wet_bulb_ip_f32_u	Java gives this form through the Measured form of humRatioFromTWetBulbIp, which calls the propagate function
+rm_psychro_hum_ratio_from_t_wet_bulb_ip_u	Java gives this form through the Measured form of humRatioFromTWetBulbIp, which calls the propagate function
+rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_propagate	Java gives this form through the Measured form of humRatioFromTWetBulbSi, which calls the propagate function
+rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_u	Java gives this form through the Measured form of humRatioFromTWetBulbSi, which calls the propagate function
+rm_psychro_hum_ratio_from_t_wet_bulb_si_u	Java gives this form through the Measured form of humRatioFromTWetBulbSi, which calls the propagate function
+rm_psychro_hum_ratio_from_vap_pres_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_hum_ratio_from_vap_pres_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_hum_ratio_from_vap_pres_ip_f32_propagate	Java gives this form through the Measured form of humRatioFromVapPresIp, which calls the propagate function
+rm_psychro_hum_ratio_from_vap_pres_ip_f32_u	Java gives this form through the Measured form of humRatioFromVapPresIp, which calls the propagate function
+rm_psychro_hum_ratio_from_vap_pres_ip_u	Java gives this form through the Measured form of humRatioFromVapPresIp, which calls the propagate function
+rm_psychro_hum_ratio_from_vap_pres_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_hum_ratio_from_vap_pres_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_hum_ratio_from_vap_pres_si_f32_propagate	Java gives this form through the Measured form of humRatioFromVapPresSi, which calls the propagate function
+rm_psychro_hum_ratio_from_vap_pres_si_f32_u	Java gives this form through the Measured form of humRatioFromVapPresSi, which calls the propagate function
+rm_psychro_hum_ratio_from_vap_pres_si_u	Java gives this form through the Measured form of humRatioFromVapPresSi, which calls the propagate function
+rm_psychro_moist_air_density_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_density_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_density_ip_f32_propagate	Java gives this form through the Measured form of moistAirDensityIp, which calls the propagate function
+rm_psychro_moist_air_density_ip_f32_u	Java gives this form through the Measured form of moistAirDensityIp, which calls the propagate function
+rm_psychro_moist_air_density_ip_u	Java gives this form through the Measured form of moistAirDensityIp, which calls the propagate function
+rm_psychro_moist_air_density_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_density_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_density_si_f32_propagate	Java gives this form through the Measured form of moistAirDensitySi, which calls the propagate function
+rm_psychro_moist_air_density_si_f32_u	Java gives this form through the Measured form of moistAirDensitySi, which calls the propagate function
+rm_psychro_moist_air_density_si_u	Java gives this form through the Measured form of moistAirDensitySi, which calls the propagate function
+rm_psychro_moist_air_enthalpy_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_enthalpy_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_enthalpy_ip_f32_propagate	Java gives this form through the Measured form of moistAirEnthalpyIp, which calls the propagate function
+rm_psychro_moist_air_enthalpy_ip_f32_u	Java gives this form through the Measured form of moistAirEnthalpyIp, which calls the propagate function
+rm_psychro_moist_air_enthalpy_ip_u	Java gives this form through the Measured form of moistAirEnthalpyIp, which calls the propagate function
+rm_psychro_moist_air_enthalpy_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_enthalpy_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_enthalpy_si_f32_propagate	Java gives this form through the Measured form of moistAirEnthalpySi, which calls the propagate function
+rm_psychro_moist_air_enthalpy_si_f32_u	Java gives this form through the Measured form of moistAirEnthalpySi, which calls the propagate function
+rm_psychro_moist_air_enthalpy_si_u	Java gives this form through the Measured form of moistAirEnthalpySi, which calls the propagate function
+rm_psychro_moist_air_volume_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_volume_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_volume_ip_f32_propagate	Java gives this form through the Measured form of moistAirVolumeIp, which calls the propagate function
+rm_psychro_moist_air_volume_ip_f32_u	Java gives this form through the Measured form of moistAirVolumeIp, which calls the propagate function
+rm_psychro_moist_air_volume_ip_u	Java gives this form through the Measured form of moistAirVolumeIp, which calls the propagate function
+rm_psychro_moist_air_volume_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_volume_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_volume_si_f32_propagate	Java gives this form through the Measured form of moistAirVolumeSi, which calls the propagate function
+rm_psychro_moist_air_volume_si_f32_u	Java gives this form through the Measured form of moistAirVolumeSi, which calls the propagate function
+rm_psychro_moist_air_volume_si_u	Java gives this form through the Measured form of moistAirVolumeSi, which calls the propagate function
+rm_psychro_note_text	the Java package has no call for this function
+rm_psychro_rel_hum_from_hum_ratio_ip_f32_propagate	Java gives this form through the Measured form of relHumFromHumRatioIp, which calls the propagate function
+rm_psychro_rel_hum_from_hum_ratio_ip_f32_u	Java gives this form through the Measured form of relHumFromHumRatioIp, which calls the propagate function
+rm_psychro_rel_hum_from_hum_ratio_ip_u	Java gives this form through the Measured form of relHumFromHumRatioIp, which calls the propagate function
+rm_psychro_rel_hum_from_hum_ratio_si_f32_propagate	Java gives this form through the Measured form of relHumFromHumRatioSi, which calls the propagate function
+rm_psychro_rel_hum_from_hum_ratio_si_f32_u	Java gives this form through the Measured form of relHumFromHumRatioSi, which calls the propagate function
+rm_psychro_rel_hum_from_hum_ratio_si_u	Java gives this form through the Measured form of relHumFromHumRatioSi, which calls the propagate function
+rm_psychro_rel_hum_from_t_dew_point_ip_f32_propagate	Java gives this form through the Measured form of relHumFromTDewPointIp, which calls the propagate function
+rm_psychro_rel_hum_from_t_dew_point_ip_f32_u	Java gives this form through the Measured form of relHumFromTDewPointIp, which calls the propagate function
+rm_psychro_rel_hum_from_t_dew_point_ip_u	Java gives this form through the Measured form of relHumFromTDewPointIp, which calls the propagate function
+rm_psychro_rel_hum_from_t_dew_point_si_f32_propagate	Java gives this form through the Measured form of relHumFromTDewPointSi, which calls the propagate function
+rm_psychro_rel_hum_from_t_dew_point_si_f32_u	Java gives this form through the Measured form of relHumFromTDewPointSi, which calls the propagate function
+rm_psychro_rel_hum_from_t_dew_point_si_u	Java gives this form through the Measured form of relHumFromTDewPointSi, which calls the propagate function
+rm_psychro_rel_hum_from_t_wet_bulb_ip_f32_propagate	Java gives this form through the Measured form of relHumFromTWetBulbIp, which calls the propagate function
+rm_psychro_rel_hum_from_t_wet_bulb_ip_f32_u	Java gives this form through the Measured form of relHumFromTWetBulbIp, which calls the propagate function
+rm_psychro_rel_hum_from_t_wet_bulb_ip_u	Java gives this form through the Measured form of relHumFromTWetBulbIp, which calls the propagate function
+rm_psychro_rel_hum_from_t_wet_bulb_si_f32_propagate	Java gives this form through the Measured form of relHumFromTWetBulbSi, which calls the propagate function
+rm_psychro_rel_hum_from_t_wet_bulb_si_f32_u	Java gives this form through the Measured form of relHumFromTWetBulbSi, which calls the propagate function
+rm_psychro_rel_hum_from_t_wet_bulb_si_u	Java gives this form through the Measured form of relHumFromTWetBulbSi, which calls the propagate function
+rm_psychro_rel_hum_from_vap_pres_ip_f32_propagate	Java gives this form through the Measured form of relHumFromVapPresIp, which calls the propagate function
+rm_psychro_rel_hum_from_vap_pres_ip_f32_u	Java gives this form through the Measured form of relHumFromVapPresIp, which calls the propagate function
+rm_psychro_rel_hum_from_vap_pres_ip_u	Java gives this form through the Measured form of relHumFromVapPresIp, which calls the propagate function
+rm_psychro_rel_hum_from_vap_pres_si_f32_propagate	Java gives this form through the Measured form of relHumFromVapPresSi, which calls the propagate function
+rm_psychro_rel_hum_from_vap_pres_si_f32_u	Java gives this form through the Measured form of relHumFromVapPresSi, which calls the propagate function
+rm_psychro_rel_hum_from_vap_pres_si_u	Java gives this form through the Measured form of relHumFromVapPresSi, which calls the propagate function
+rm_psychro_sat_air_enthalpy_ip_f32_propagate	Java gives this form through the Measured form of satAirEnthalpyIp, which calls the propagate function
+rm_psychro_sat_air_enthalpy_ip_f32_u	Java gives this form through the Measured form of satAirEnthalpyIp, which calls the propagate function
+rm_psychro_sat_air_enthalpy_ip_u	Java gives this form through the Measured form of satAirEnthalpyIp, which calls the propagate function
+rm_psychro_sat_air_enthalpy_si_f32_propagate	Java gives this form through the Measured form of satAirEnthalpySi, which calls the propagate function
+rm_psychro_sat_air_enthalpy_si_f32_u	Java gives this form through the Measured form of satAirEnthalpySi, which calls the propagate function
+rm_psychro_sat_air_enthalpy_si_u	Java gives this form through the Measured form of satAirEnthalpySi, which calls the propagate function
+rm_psychro_sat_hum_ratio_ip_f32_propagate	Java gives this form through the Measured form of satHumRatioIp, which calls the propagate function
+rm_psychro_sat_hum_ratio_ip_f32_u	Java gives this form through the Measured form of satHumRatioIp, which calls the propagate function
+rm_psychro_sat_hum_ratio_ip_u	Java gives this form through the Measured form of satHumRatioIp, which calls the propagate function
+rm_psychro_sat_hum_ratio_si_f32_propagate	Java gives this form through the Measured form of satHumRatioSi, which calls the propagate function
+rm_psychro_sat_hum_ratio_si_f32_u	Java gives this form through the Measured form of satHumRatioSi, which calls the propagate function
+rm_psychro_sat_hum_ratio_si_u	Java gives this form through the Measured form of satHumRatioSi, which calls the propagate function
+rm_psychro_sat_vap_pres_ip_f32_propagate	Java gives this form through the Measured form of satVapPresIp, which calls the propagate function
+rm_psychro_sat_vap_pres_ip_f32_u	Java gives this form through the Measured form of satVapPresIp, which calls the propagate function
+rm_psychro_sat_vap_pres_ip_u	Java gives this form through the Measured form of satVapPresIp, which calls the propagate function
+rm_psychro_sat_vap_pres_si_f32_propagate	Java gives this form through the Measured form of satVapPresSi, which calls the propagate function
+rm_psychro_sat_vap_pres_si_f32_u	Java gives this form through the Measured form of satVapPresSi, which calls the propagate function
+rm_psychro_sat_vap_pres_si_u	Java gives this form through the Measured form of satVapPresSi, which calls the propagate function
+rm_psychro_sea_level_pressure_ip_f32_propagate	Java gives this form through the Measured form of seaLevelPressureIp, which calls the propagate function
+rm_psychro_sea_level_pressure_ip_f32_u	Java gives this form through the Measured form of seaLevelPressureIp, which calls the propagate function
+rm_psychro_sea_level_pressure_ip_u	Java gives this form through the Measured form of seaLevelPressureIp, which calls the propagate function
+rm_psychro_sea_level_pressure_si_f32_propagate	Java gives this form through the Measured form of seaLevelPressureSi, which calls the propagate function
+rm_psychro_sea_level_pressure_si_f32_u	Java gives this form through the Measured form of seaLevelPressureSi, which calls the propagate function
+rm_psychro_sea_level_pressure_si_u	Java gives this form through the Measured form of seaLevelPressureSi, which calls the propagate function
+rm_psychro_specific_hum_from_hum_ratio_ip_f32_propagate	Java gives this form through the Measured form of specificHumFromHumRatioIp, which calls the propagate function
+rm_psychro_specific_hum_from_hum_ratio_ip_f32_u	Java gives this form through the Measured form of specificHumFromHumRatioIp, which calls the propagate function
+rm_psychro_specific_hum_from_hum_ratio_ip_u	Java gives this form through the Measured form of specificHumFromHumRatioIp, which calls the propagate function
+rm_psychro_specific_hum_from_hum_ratio_si_f32_propagate	Java gives this form through the Measured form of specificHumFromHumRatioSi, which calls the propagate function
+rm_psychro_specific_hum_from_hum_ratio_si_f32_u	Java gives this form through the Measured form of specificHumFromHumRatioSi, which calls the propagate function
+rm_psychro_specific_hum_from_hum_ratio_si_u	Java gives this form through the Measured form of specificHumFromHumRatioSi, which calls the propagate function
+rm_psychro_standard_atm_pressure_ip_f32_propagate	Java gives this form through the Measured form of standardAtmPressureIp, which calls the propagate function
+rm_psychro_standard_atm_pressure_ip_f32_u	Java gives this form through the Measured form of standardAtmPressureIp, which calls the propagate function
+rm_psychro_standard_atm_pressure_ip_u	Java gives this form through the Measured form of standardAtmPressureIp, which calls the propagate function
+rm_psychro_standard_atm_pressure_si_f32_propagate	Java gives this form through the Measured form of standardAtmPressureSi, which calls the propagate function
+rm_psychro_standard_atm_pressure_si_f32_u	Java gives this form through the Measured form of standardAtmPressureSi, which calls the propagate function
+rm_psychro_standard_atm_pressure_si_u	Java gives this form through the Measured form of standardAtmPressureSi, which calls the propagate function
+rm_psychro_standard_atm_temperature_ip_f32_propagate	Java gives this form through the Measured form of standardAtmTemperatureIp, which calls the propagate function
+rm_psychro_standard_atm_temperature_ip_f32_u	Java gives this form through the Measured form of standardAtmTemperatureIp, which calls the propagate function
+rm_psychro_standard_atm_temperature_ip_u	Java gives this form through the Measured form of standardAtmTemperatureIp, which calls the propagate function
+rm_psychro_standard_atm_temperature_si_f32_propagate	Java gives this form through the Measured form of standardAtmTemperatureSi, which calls the propagate function
+rm_psychro_standard_atm_temperature_si_f32_u	Java gives this form through the Measured form of standardAtmTemperatureSi, which calls the propagate function
+rm_psychro_standard_atm_temperature_si_u	Java gives this form through the Measured form of standardAtmTemperatureSi, which calls the propagate function
+rm_psychro_station_pressure_ip_f32_propagate	Java gives this form through the Measured form of stationPressureIp, which calls the propagate function
+rm_psychro_station_pressure_ip_f32_u	Java gives this form through the Measured form of stationPressureIp, which calls the propagate function
+rm_psychro_station_pressure_ip_u	Java gives this form through the Measured form of stationPressureIp, which calls the propagate function
+rm_psychro_station_pressure_si_f32_propagate	Java gives this form through the Measured form of stationPressureSi, which calls the propagate function
+rm_psychro_station_pressure_si_f32_u	Java gives this form through the Measured form of stationPressureSi, which calls the propagate function
+rm_psychro_station_pressure_si_u	Java gives this form through the Measured form of stationPressureSi, which calls the propagate function
+rm_psychro_t_celsius_from_t_kelvin_si_f32_propagate	Java gives this form through the Measured form of tCelsiusFromTKelvinSi, which calls the propagate function
+rm_psychro_t_celsius_from_t_kelvin_si_f32_u	Java gives this form through the Measured form of tCelsiusFromTKelvinSi, which calls the propagate function
+rm_psychro_t_celsius_from_t_kelvin_si_u	Java gives this form through the Measured form of tCelsiusFromTKelvinSi, which calls the propagate function
+rm_psychro_t_dew_point_from_hum_ratio_ip_f32_propagate	Java gives this form through the Measured form of tDewPointFromHumRatioIp, which calls the propagate function
+rm_psychro_t_dew_point_from_hum_ratio_ip_f32_u	Java gives this form through the Measured form of tDewPointFromHumRatioIp, which calls the propagate function
+rm_psychro_t_dew_point_from_hum_ratio_ip_u	Java gives this form through the Measured form of tDewPointFromHumRatioIp, which calls the propagate function
+rm_psychro_t_dew_point_from_hum_ratio_si_f32_propagate	Java gives this form through the Measured form of tDewPointFromHumRatioSi, which calls the propagate function
+rm_psychro_t_dew_point_from_hum_ratio_si_f32_u	Java gives this form through the Measured form of tDewPointFromHumRatioSi, which calls the propagate function
+rm_psychro_t_dew_point_from_hum_ratio_si_u	Java gives this form through the Measured form of tDewPointFromHumRatioSi, which calls the propagate function
+rm_psychro_t_dew_point_from_rel_hum_ip_f32_propagate	Java gives this form through the Measured form of tDewPointFromRelHumIp, which calls the propagate function
+rm_psychro_t_dew_point_from_rel_hum_ip_f32_u	Java gives this form through the Measured form of tDewPointFromRelHumIp, which calls the propagate function
+rm_psychro_t_dew_point_from_rel_hum_ip_u	Java gives this form through the Measured form of tDewPointFromRelHumIp, which calls the propagate function
+rm_psychro_t_dew_point_from_rel_hum_si_f32_propagate	Java gives this form through the Measured form of tDewPointFromRelHumSi, which calls the propagate function
+rm_psychro_t_dew_point_from_rel_hum_si_f32_u	Java gives this form through the Measured form of tDewPointFromRelHumSi, which calls the propagate function
+rm_psychro_t_dew_point_from_rel_hum_si_u	Java gives this form through the Measured form of tDewPointFromRelHumSi, which calls the propagate function
+rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32_propagate	Java gives this form through the Measured form of tDewPointFromTWetBulbIp, which calls the propagate function
+rm_psychro_t_dew_point_from_t_wet_bulb_ip_f32_u	Java gives this form through the Measured form of tDewPointFromTWetBulbIp, which calls the propagate function
+rm_psychro_t_dew_point_from_t_wet_bulb_ip_u	Java gives this form through the Measured form of tDewPointFromTWetBulbIp, which calls the propagate function
+rm_psychro_t_dew_point_from_t_wet_bulb_si_f32_propagate	Java gives this form through the Measured form of tDewPointFromTWetBulbSi, which calls the propagate function
+rm_psychro_t_dew_point_from_t_wet_bulb_si_f32_u	Java gives this form through the Measured form of tDewPointFromTWetBulbSi, which calls the propagate function
+rm_psychro_t_dew_point_from_t_wet_bulb_si_u	Java gives this form through the Measured form of tDewPointFromTWetBulbSi, which calls the propagate function
+rm_psychro_t_dew_point_from_vap_pres_ip_f32_propagate	Java gives this form through the Measured form of tDewPointFromVapPresIp, which calls the propagate function
+rm_psychro_t_dew_point_from_vap_pres_ip_f32_u	Java gives this form through the Measured form of tDewPointFromVapPresIp, which calls the propagate function
+rm_psychro_t_dew_point_from_vap_pres_ip_u	Java gives this form through the Measured form of tDewPointFromVapPresIp, which calls the propagate function
+rm_psychro_t_dew_point_from_vap_pres_si_f32_propagate	Java gives this form through the Measured form of tDewPointFromVapPresSi, which calls the propagate function
+rm_psychro_t_dew_point_from_vap_pres_si_f32_u	Java gives this form through the Measured form of tDewPointFromVapPresSi, which calls the propagate function
+rm_psychro_t_dew_point_from_vap_pres_si_u	Java gives this form through the Measured form of tDewPointFromVapPresSi, which calls the propagate function
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_propagate	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioIp, which calls the propagate function
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_u	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioIp, which calls the propagate function
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioIp, which calls the propagate function
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_propagate	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioSi, which calls the propagate function
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_u	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioSi, which calls the propagate function
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_u	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioSi, which calls the propagate function
+rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_propagate	Java gives this form through the Measured form of tDryBulbFromMoistAirVolumeAndHumRatioIp, which calls the propagate function
+rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_f32_u	Java gives this form through the Measured form of tDryBulbFromMoistAirVolumeAndHumRatioIp, which calls the propagate function
+rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_u	Java gives this form through the Measured form of tDryBulbFromMoistAirVolumeAndHumRatioIp, which calls the propagate function
+rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_propagate	Java gives this form through the Measured form of tDryBulbFromMoistAirVolumeAndHumRatioSi, which calls the propagate function
+rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_f32_u	Java gives this form through the Measured form of tDryBulbFromMoistAirVolumeAndHumRatioSi, which calls the propagate function
+rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_u	Java gives this form through the Measured form of tDryBulbFromMoistAirVolumeAndHumRatioSi, which calls the propagate function
+rm_psychro_t_fahrenheit_from_t_rankine_ip_f32_propagate	Java gives this form through the Measured form of tFahrenheitFromTRankineIp, which calls the propagate function
+rm_psychro_t_fahrenheit_from_t_rankine_ip_f32_u	Java gives this form through the Measured form of tFahrenheitFromTRankineIp, which calls the propagate function
+rm_psychro_t_fahrenheit_from_t_rankine_ip_u	Java gives this form through the Measured form of tFahrenheitFromTRankineIp, which calls the propagate function
+rm_psychro_t_kelvin_from_t_celsius_si_f32_propagate	Java gives this form through the Measured form of tKelvinFromTCelsiusSi, which calls the propagate function
+rm_psychro_t_kelvin_from_t_celsius_si_f32_u	Java gives this form through the Measured form of tKelvinFromTCelsiusSi, which calls the propagate function
+rm_psychro_t_kelvin_from_t_celsius_si_u	Java gives this form through the Measured form of tKelvinFromTCelsiusSi, which calls the propagate function
+rm_psychro_t_rankine_from_t_fahrenheit_ip_f32_propagate	Java gives this form through the Measured form of tRankineFromTFahrenheitIp, which calls the propagate function
+rm_psychro_t_rankine_from_t_fahrenheit_ip_f32_u	Java gives this form through the Measured form of tRankineFromTFahrenheitIp, which calls the propagate function
+rm_psychro_t_rankine_from_t_fahrenheit_ip_u	Java gives this form through the Measured form of tRankineFromTFahrenheitIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32_propagate	Java gives this form through the Measured form of tWetBulbFromHumRatioIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_hum_ratio_ip_f32_u	Java gives this form through the Measured form of tWetBulbFromHumRatioIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_hum_ratio_ip_u	Java gives this form through the Measured form of tWetBulbFromHumRatioIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_hum_ratio_si_f32_propagate	Java gives this form through the Measured form of tWetBulbFromHumRatioSi, which calls the propagate function
+rm_psychro_t_wet_bulb_from_hum_ratio_si_f32_u	Java gives this form through the Measured form of tWetBulbFromHumRatioSi, which calls the propagate function
+rm_psychro_t_wet_bulb_from_hum_ratio_si_u	Java gives this form through the Measured form of tWetBulbFromHumRatioSi, which calls the propagate function
+rm_psychro_t_wet_bulb_from_rel_hum_ip_f32_propagate	Java gives this form through the Measured form of tWetBulbFromRelHumIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_rel_hum_ip_f32_u	Java gives this form through the Measured form of tWetBulbFromRelHumIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_rel_hum_ip_u	Java gives this form through the Measured form of tWetBulbFromRelHumIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_rel_hum_si_f32_propagate	Java gives this form through the Measured form of tWetBulbFromRelHumSi, which calls the propagate function
+rm_psychro_t_wet_bulb_from_rel_hum_si_f32_u	Java gives this form through the Measured form of tWetBulbFromRelHumSi, which calls the propagate function
+rm_psychro_t_wet_bulb_from_rel_hum_si_u	Java gives this form through the Measured form of tWetBulbFromRelHumSi, which calls the propagate function
+rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32_propagate	Java gives this form through the Measured form of tWetBulbFromTDewPointIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_t_dew_point_ip_f32_u	Java gives this form through the Measured form of tWetBulbFromTDewPointIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_t_dew_point_ip_u	Java gives this form through the Measured form of tWetBulbFromTDewPointIp, which calls the propagate function
+rm_psychro_t_wet_bulb_from_t_dew_point_si_f32_propagate	Java gives this form through the Measured form of tWetBulbFromTDewPointSi, which calls the propagate function
+rm_psychro_t_wet_bulb_from_t_dew_point_si_f32_u	Java gives this form through the Measured form of tWetBulbFromTDewPointSi, which calls the propagate function
+rm_psychro_t_wet_bulb_from_t_dew_point_si_u	Java gives this form through the Measured form of tWetBulbFromTDewPointSi, which calls the propagate function
+rm_psychro_vap_pres_from_hum_ratio_ip_f32_propagate	Java gives this form through the Measured form of vapPresFromHumRatioIp, which calls the propagate function
+rm_psychro_vap_pres_from_hum_ratio_ip_f32_u	Java gives this form through the Measured form of vapPresFromHumRatioIp, which calls the propagate function
+rm_psychro_vap_pres_from_hum_ratio_ip_u	Java gives this form through the Measured form of vapPresFromHumRatioIp, which calls the propagate function
+rm_psychro_vap_pres_from_hum_ratio_si_f32_propagate	Java gives this form through the Measured form of vapPresFromHumRatioSi, which calls the propagate function
+rm_psychro_vap_pres_from_hum_ratio_si_f32_u	Java gives this form through the Measured form of vapPresFromHumRatioSi, which calls the propagate function
+rm_psychro_vap_pres_from_hum_ratio_si_u	Java gives this form through the Measured form of vapPresFromHumRatioSi, which calls the propagate function
+rm_psychro_vap_pres_from_rel_hum_ip_f32_propagate	Java gives this form through the Measured form of vapPresFromRelHumIp, which calls the propagate function
+rm_psychro_vap_pres_from_rel_hum_ip_f32_u	Java gives this form through the Measured form of vapPresFromRelHumIp, which calls the propagate function
+rm_psychro_vap_pres_from_rel_hum_ip_u	Java gives this form through the Measured form of vapPresFromRelHumIp, which calls the propagate function
+rm_psychro_vap_pres_from_rel_hum_si_f32_propagate	Java gives this form through the Measured form of vapPresFromRelHumSi, which calls the propagate function
+rm_psychro_vap_pres_from_rel_hum_si_f32_u	Java gives this form through the Measured form of vapPresFromRelHumSi, which calls the propagate function
+rm_psychro_vap_pres_from_rel_hum_si_u	Java gives this form through the Measured form of vapPresFromRelHumSi, which calls the propagate function
+rm_psychro_vap_pres_from_t_dew_point_ip_f32_propagate	Java gives this form through the Measured form of vapPresFromTDewPointIp, which calls the propagate function
+rm_psychro_vap_pres_from_t_dew_point_ip_f32_u	Java gives this form through the Measured form of vapPresFromTDewPointIp, which calls the propagate function
+rm_psychro_vap_pres_from_t_dew_point_ip_u	Java gives this form through the Measured form of vapPresFromTDewPointIp, which calls the propagate function
+rm_psychro_vap_pres_from_t_dew_point_si_f32_propagate	Java gives this form through the Measured form of vapPresFromTDewPointSi, which calls the propagate function
+rm_psychro_vap_pres_from_t_dew_point_si_f32_u	Java gives this form through the Measured form of vapPresFromTDewPointSi, which calls the propagate function
+rm_psychro_vap_pres_from_t_dew_point_si_u	Java gives this form through the Measured form of vapPresFromTDewPointSi, which calls the propagate function
+rm_psychro_vapor_pressure_deficit_ip_f32_propagate	Java gives this form through the Measured form of vaporPressureDeficitIp, which calls the propagate function
+rm_psychro_vapor_pressure_deficit_ip_f32_u	Java gives this form through the Measured form of vaporPressureDeficitIp, which calls the propagate function
+rm_psychro_vapor_pressure_deficit_ip_u	Java gives this form through the Measured form of vaporPressureDeficitIp, which calls the propagate function
+rm_psychro_vapor_pressure_deficit_si_f32_propagate	Java gives this form through the Measured form of vaporPressureDeficitSi, which calls the propagate function
+rm_psychro_vapor_pressure_deficit_si_f32_u	Java gives this form through the Measured form of vaporPressureDeficitSi, which calls the propagate function
+rm_psychro_vapor_pressure_deficit_si_u	Java gives this form through the Measured form of vaporPressureDeficitSi, which calls the propagate function
