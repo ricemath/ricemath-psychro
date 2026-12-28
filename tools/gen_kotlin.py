@@ -6,13 +6,17 @@ docs/pages/functions.md. With --check nothing is written and a difference is an 
 With --extract-example DIR the example of kotlin/README.md goes to DIR/Example.kt and its
 output to DIR/expected.txt.
 """
+import importlib.util
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "java"))
-from gen_java import camel  # noqa: E402
+_SPEC = importlib.util.spec_from_file_location("gen_java", ROOT / "java/gen_java.py")
+_MOD = importlib.util.module_from_spec(_SPEC)
+sys.modules["gen_java"] = _MOD
+_SPEC.loader.exec_module(_MOD)
+camel = _MOD.camel
 
 JAVA = ROOT / "java/src/main/java/com/ricemath/psychro"
 OUT = ROOT / "kotlin/src/main/kotlin/com/ricemath/psychro/kotlin"
