@@ -37,7 +37,8 @@ BULK_NAMES = ["moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio", "m
               "moist_air_density", "dry_air_density", "hum_ratio_from_vap_pres"]
 STATS_NAMES = {"rm_psychro_stats_init", "rm_psychro_stats_merge"}
 DOC_RE = re.compile(
-    r"/\*\*((?:(?!\*/).)*)\*/\s*(?:@\w+(?:\([^)]*\))?\s*)*public static ([\w.<>\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL)
+    r"/\*\*((?:(?!\*/).)*)\*/\s*(?:@\w+(?:\([^)]*\))?\s*)*"
+    r"public static ([\w.<>\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL)
 HANDLE_RE = re.compile(r'(H_\w+) = handle\("(\w+)"')
 RECORD_RE = re.compile(r"public record (\w+)\(")
 
