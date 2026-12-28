@@ -37,7 +37,7 @@ BULK_NAMES = ["moist_air_enthalpy", "t_dry_bulb_from_enthalpy_and_hum_ratio", "m
               "moist_air_density", "dry_air_density", "hum_ratio_from_vap_pres"]
 STATS_NAMES = {"rm_psychro_stats_init", "rm_psychro_stats_merge"}
 DOC_RE = re.compile(
-    r"/\*\*((?:(?!\*/).)*)\*/\s*public static ([\w.<>\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL)
+    r"/\*\*((?:(?!\*/).)*)\*/\s*(?:@\w+(?:\([^)]*\))?\s*)*public static ([\w.<>\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL)
 HANDLE_RE = re.compile(r'(H_\w+) = handle\("(\w+)"')
 RECORD_RE = re.compile(r"public record (\w+)\(")
 
@@ -174,7 +174,11 @@ def build_wrappers() -> tuple[dict[str, str], dict[str, list[dict]]]:
         parsed[cls] = meths
         parts = [wrapper(m, method_syms(m)) for m in meths]
         files[f"{facade}.kt"] = file_head(cls, facade) + "\n".join(parts)
-    alias = "".join(f"typealias {a} = com.ricemath.psychro.{a}\n" for a in ALIASES)
+    stats = ("/**\n * Statistics calculated and merged in the C library.\n *\n"
+             " * C function: `rm_psychro_stats_init` (the constructor) and "
+             "`rm_psychro_stats_merge` (`merge`).\n */\n")
+    alias = "".join((stats if a == "BulkStatistics" else "")
+                    + f"typealias {a} = com.ricemath.psychro.{a}\n" for a in ALIASES)
     files["Types.kt"] = (
         "// DO NOT EDIT. Written by tools/gen_kotlin.py.\n"
         f"package {PACKAGE}\n\n"

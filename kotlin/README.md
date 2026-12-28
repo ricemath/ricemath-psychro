@@ -75,6 +75,7 @@ Each name below is a Kotlin function in the package `com.ricemath.psychro.kotlin
 
 | Function | Inputs, with units | Result, with unit | Forms |
 |---|---|---|---|
+| `version` | none | String (String) | `Double` |
 | `calcFromRelHumIp` | `tDryBulb` (degF), `relHum` (1), `pressure` (psi) | `humRatio` (lb/lb); `tWetBulb` (degF); `tDewPoint` (degF); `vapPres` (psi); `moistAirEnthalpy` (Btu/lb); `moistAirVolume` (ft3/lb); `degreeOfSaturation` (1) (CalcFromRelHum) | `Double`, `Float`, `Measured` with a standard deviation, arrays with `Propagate` |
 | `calcFromRelHumSi` | `tDryBulb` (degC), `relHum` (1), `pressure` (Pa) | `humRatio` (kg/kg); `tWetBulb` (degC); `tDewPoint` (degC); `vapPres` (Pa); `moistAirEnthalpy` (J/kg); `moistAirVolume` (m3/kg); `degreeOfSaturation` (1) (CalcFromRelHum) | `Double`, `Float`, `Measured` with a standard deviation, arrays with `Propagate` |
 | `calcFromTDewPointIp` | `tDryBulb` (degF), `tDewPoint` (degF), `pressure` (psi) | `humRatio` (lb/lb); `tWetBulb` (degF); `relHum` (1); `vapPres` (psi); `moistAirEnthalpy` (Btu/lb); `moistAirVolume` (ft3/lb); `degreeOfSaturation` (1) (CalcFromTDewPoint) | `Double`, `Float`, `Measured` with a standard deviation, arrays with `Propagate` |

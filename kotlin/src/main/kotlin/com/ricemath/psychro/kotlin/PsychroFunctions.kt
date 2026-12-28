@@ -7,6 +7,17 @@ import com.ricemath.psychro.Psychro as JPsychro
 import com.ricemath.psychro.BulkStatistics as JBulkStatistics
 
 /**
+ * Returns the version text of the C library.
+ *
+ * C function:
+ * - `rm_psychro_version`
+ *
+ * @return the version
+ */
+fun version(): String =
+    JPsychro.version()
+
+/**
  * All main properties from dry-bulb temperature, relative humidity and pressure. Precision f64.
  *
  * C function:
