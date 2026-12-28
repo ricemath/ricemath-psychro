@@ -6,6 +6,7 @@ Core.swift (written by hand), swift/README.md and docs/pages/functions.md.
 With --check nothing is written and a difference is an error.
 With --extract-example DIR the output of the example of swift/README.md goes to DIR/expected.txt.
 """
+import importlib.util
 import re
 import sys
 from dataclasses import dataclass, field
@@ -37,8 +38,6 @@ SCALARS = {"double": "Double", "float": "Float", "int32_t": "Int32",
            "rm_measured": "Measured", "rm_measured_f32": "MeasuredFloat"}
 OUTS = {"double": "Double", "float": "Float", "int32_t": "Int32",
         "rm_measured_out": "MeasuredResult", "rm_measured_out_f32": "MeasuredResultFloat"}
-OWN_STRUCTS = {"rm_measured", "rm_measured_out", "rm_measured_f32", "rm_measured_out_f32"}
-CORE_NOTE = "the package keeps this call inside its own code"
 MERGE_NOTE = "the package has no merge call; add the counts of two calls yourself"
 
 
@@ -137,8 +136,7 @@ def first_line(doc: str) -> str:
     """Return the first line of text of a C comment."""
     lines = [re.sub(r"^\s*(/\*+|\*+/?)?\s*", "", ln).strip() for ln in doc.splitlines()]
     lines = [ln.removesuffix("*/").strip() for ln in lines]
-    text = next((ln for ln in lines if ln), "")
-    return text.replace("\\", "")
+    return next((ln for ln in lines if ln), "").replace("\\", "")
 
 
 def units_of(doc: str) -> tuple[dict[str, str], dict[str, str]]:
@@ -396,20 +394,18 @@ def replay_table(funcs: list[Fn]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def plain_words() -> dict[str, str]:
-    """Read the plain-words paragraph of each function of docs/pages/functions.md."""
-    words, cur = {}, None
-    for ln in read(FUNCS_MD).splitlines():
-        if ln.startswith("### "):
-            cur = ln[4:].strip().strip("`")
-        elif cur and ln.startswith("**In plain words:**") and cur not in words:
-            words[cur] = ln
-    return words
+def _kotlin() -> object:
+    """Load tools/gen_kotlin.py, which holds the shared plain-words reader."""
+    spec = importlib.util.spec_from_file_location("gen_kotlin", ROOT / "tools/gen_kotlin.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["gen_kotlin"] = mod
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def build_sections() -> str:
     """Return the function sections of the page, with the exact plain words."""
-    words = plain_words()
+    words = _kotlin().plain_words()
     names = set()
     for f in ("src/si.rs", "src/ip.rs"):
         names |= {n for n in re.findall(r"^pub fn (\w+)", read(ROOT / f), re.MULTILINE)
