@@ -110,21 +110,26 @@ def maven_problems(text: str) -> list[str]:
 
 
 def nuget_problems(text: str) -> list[str]:
-    """Allow only NUGET_API_KEY, once, in the env of the tag-only publish job."""
+    """nuget.yml builds and tests only: no publish job, no secret, full commit ids."""
     out = []
-    if re.findall(r"secrets\.[A-Za-z_]+", text) != ["secrets.NUGET_API_KEY"]:
-        out.append("nuget.yml: the only secret may be NUGET_API_KEY, used once")
-    publish = yaml.safe_load(text).get("jobs", {}).get("publish", {})
-    if publish.get("environment") != "nuget":
-        out.append("nuget.yml: publish needs environment nuget")
-    if publish.get("if") != "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')":
-        out.append("nuget.yml: publish must require a v* tag push")
-    key_env = {"NUGET_API_KEY": "${{ secrets.NUGET_API_KEY }}"}
+    doc = yaml.safe_load(text)
+    jobs = doc.get("jobs", {})
+    if re.search(r"secrets\.|NUGET_API_KEY|nuget push|environment:", text):
+        out.append("nuget.yml: no secret, no environment and no nuget push may occur")
+    if "publish" in jobs:
+        out.append("nuget.yml: no publish job")
+    job_perms = any("permissions" in j for j in jobs.values())
+    if doc.get("permissions") != {"contents": "read"} or job_perms:
+        out.append("nuget.yml: permissions must be only contents: read")
     out.extend(
-        "nuget.yml: the push step env is not only NUGET_API_KEY from secrets"
-        for step in publish.get("steps", [])
-        if "nuget push" in str(step.get("run", "")) and step.get("env") != key_env
+        f"nuget.yml: action {use} has no full commit id"
+        for use in re.findall(r"uses:\s*(\S+)", text)
+        if not re.fullmatch(r"[^@]+@[0-9a-f]{40}", use)
     )
+    if "bash csharp/pack.sh" not in str(jobs.get("package", {})):
+        out.append("nuget.yml: the package is replayed on each platform by csharp/pack.sh")
+    if "name: nuget-package" not in text:
+        out.append("nuget.yml: the artifact nuget-package is not uploaded")
     return out
 
 
