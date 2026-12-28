@@ -1,3 +1,4 @@
 - Plan: add full build+link command and one complete uncertain Ada program to docs/ada.md, check it with a gate step. Started 03:12.
 - 03:12 Found: plain Ada example builds with no -largs (test_native_uncertain.sh), so plain calls need no C lib. Plan: ada/examples/uncertain_example.adb (main), page block, tools/test_ada_readme.sh + gate step.
 - 03:13 plain si_units withs C_Propagation but its imports are Weak_External, so plain link needs no lib. Building capi lib (cargo --offline) to test.
+- 03:14 script passes; gate step added. Committing.

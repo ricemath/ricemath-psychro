@@ -398,6 +398,9 @@ bash tools/test_native_uncertain.sh
 step "Fortran: the example of fortran/README.md compiles, runs, and prints the output of the page"
 bash tools/test_fortran_readme.sh
 
+step "Ada: the uncertain example of docs/ada.md builds with the page's command and prints the page output"
+bash tools/test_ada_readme.sh
+
 step "native C API: thread test (4 threads, 3 functions, results bit-equal to one thread)"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -pthread -I capi/generated capi/tests/threads.c \
   target/release/libricemath_psychro_capi.a -ldl -lm -o target/gate/capi-threads
