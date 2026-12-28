@@ -116,10 +116,59 @@ raises `Constraint_Error`; check `Available` first. Other outputs of a
 Errors are returned as values: `Status` is nonzero and `Image` names the reason,
 including `std_dev` for a negative or nonfinite deviation.
 
+Plain calls need no C library: a program that makes only plain calls links without one.
 Measured calls link the C library. When linking its static archive, include it
 between `-Wl,--whole-archive` and `-Wl,--no-whole-archive`. Plain-only programs
 keep their existing link command. The generic packages retain their existing
 numeric types; the `_32` packages use the single-precision C interface.
+
+The C library is built from `capi/` with cargo, so Rust is needed for this part.
+From the root of a checkout, with the program in `main.adb`, build and link it with:
+
+```sh
+cargo build --release -p ricemath-psychro-capi
+gnatmake -gnat2022 -Iada/src main.adb -largs -Wl,--whole-archive target/release/libricemath_psychro_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm
+```
+
+With a project file, pass the same `-largs` options: `gprbuild -P app.gpr -largs -Wl,--whole-archive target/release/libricemath_psychro_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm`.
+
+This complete program makes one measured call, `Sat_Vap_Pres` at 25 °C with a standard deviation of 0.1 °C. It is `ada/examples/uncertain_example.adb`; the command above builds it as `main.adb`.
+
+<!-- uncertain example: ada/examples/uncertain_example.adb -->
+```ada
+with Ada.Long_Float_Text_IO;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with Ricemath_Psychro;
+with Ricemath_Psychro.Si_Units;
+
+procedure Main is
+
+   package Si is new Ricemath_Psychro.Si_Units (Long_Float);
+
+   function Show (X : Long_Float; Aft : Natural) return String is
+      Text : String (1 .. 24);
+   begin
+      Ada.Long_Float_Text_IO.Put (Text, X, Aft => Aft, Exp => 0);
+      return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
+   end Show;
+
+   Pws : constant Si.Measured_Result :=
+     Si.Sat_Vap_Pres (Si.Measured'(25.0, 0.1));
+begin
+   if Pws.Available then
+      Ada.Text_IO.Put_Line
+        ("saturation pressure " & Show (Pws.Value, 2) & " Pa, standard deviation "
+         & Show (Pws.Std_Dev, 2) & " Pa");
+   else
+      Ada.Text_IO.Put_Line ("error: " & Si.Image (Pws));
+   end if;
+end Main;
+```
+
+```text
+saturation pressure 3169.22 Pa, standard deviation 18.89 Pa
+```
 
 The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
 See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
