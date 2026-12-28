@@ -588,7 +588,7 @@ function bulkCall(exports, functions, name, variant, inputs, options = {}) {
       columns.some(column => column == null || column.length !== n) || Object.keys(inputs).length !== columns.length) {
     throw new PsychroError(11, "bad_option", "input lengths", name, variant);
   }
-  const stats = options.stats ?? new BulkStatistics(exports, options);
+  const stats = /** @type {any} */ (options.stats ?? new BulkStatistics(exports, options));
   const owns = options.stats === undefined;
   if (stats.exports !== exports) throw new PsychroError(11, "bad_option", "statistics instance", name, variant);
   try {

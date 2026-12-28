@@ -1,4 +1,1 @@
 extend = "ruff.toml"
-
-[lint.extend-per-file-ignores]
-"tests/bibliography/test_bibliography.py" = ["S603"]

@@ -84,7 +84,7 @@ SOFFICE = shutil.which("soffice") or "soffice"
 
 def parse_xml(text: str | bytes) -> ET.Element:
     """Parse XML text of this repository with the parser class and return the root element."""
-    parser = ET.XMLParser()
+    parser = ET.XMLParser()  # noqa: S314 - the file is written by this test
     parser.feed(text)
     return parser.close()
 
@@ -146,7 +146,7 @@ class BuildTest(unittest.TestCase):
         for tag, path in libs.items():
             args += ["--lib", f"{tag}={path}"]
         # The command is this interpreter and a tool of this repository.
-        done = subprocess.run(args, capture_output=True, text=True, check=True)
+        done = subprocess.run(args, capture_output=True, text=True, check=True)  # noqa: S603 - fixed argv, no outside input
         return out, done.stderr
 
     def test_two_builds_are_equal_and_missing_platforms_are_named(self) -> None:
@@ -257,15 +257,15 @@ class LibreOfficeTest(unittest.TestCase):
             oxt = tmp / "psychro.oxt"
             # The commands below are this interpreter, a tool of this repository and the
             # LibreOffice programs; no outside input reaches them.
-            subprocess.run([sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out",
+            subprocess.run([sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out",  # noqa: S603 - fixed argv
                             str(oxt), "--lib", f"{bridge.platform_tag()}={LIB}"],
                            check=True, capture_output=True)
             profile = f"-env:UserInstallation={(tmp / 'profile').as_uri()}"
-            subprocess.run([UNOPKG, "add", "-f", "-s", profile, str(oxt)], check=True,
+            subprocess.run([UNOPKG, "add", "-f", "-s", profile, str(oxt)], check=True,  # noqa: S603 - fixed argv
                            capture_output=True, timeout=300)
             doc = tmp / "cells.fods"
             doc.write_text(fods_for([(f, a, n) for f, a, n, _ in cases]), encoding="utf-8")
-            subprocess.run([SOFFICE, profile, "--headless", "--convert-to", "csv",
+            subprocess.run([SOFFICE, profile, "--headless", "--convert-to", "csv",  # noqa: S603 - fixed argv
                             "--outdir", str(tmp), str(doc)], check=True, capture_output=True,
                            timeout=300)
             table = list(csv.reader((tmp / "cells.csv").read_text(encoding="utf-8").splitlines()))

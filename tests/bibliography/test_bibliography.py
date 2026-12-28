@@ -27,7 +27,7 @@ def run(root: Path, flag: str) -> subprocess.CompletedProcess:
     """Run the tool on a sample root."""
     # The command is this interpreter and the tool of this repository: no outside input.
     command = [sys.executable, "-I", str(TOOL), flag, "--root", str(root)]
-    return subprocess.run(command, capture_output=True, text=True, check=False)
+    return subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603 - fixed argv
 
 
 __all__ = ["Sample"]
