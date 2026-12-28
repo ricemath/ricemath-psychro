@@ -11,6 +11,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "swift/Sources/RiceMathPsychro"
@@ -393,9 +394,12 @@ def replay_table(funcs: list[Fn]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _kotlin() -> object:
+def _kotlin() -> Any:
     """Load tools/gen_kotlin.py, which holds the shared plain-words reader."""
     spec = importlib.util.spec_from_file_location("gen_kotlin", ROOT / "tools/gen_kotlin.py")
+    if spec is None or spec.loader is None:
+        msg = "cannot load tools/gen_kotlin.py"
+        raise RuntimeError(msg)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["gen_kotlin"] = mod
     spec.loader.exec_module(mod)
