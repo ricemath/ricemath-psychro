@@ -11,7 +11,8 @@ This Rust crate has these main features:
 - `no_std` operation with no allocation.
 - No unsafe code in the default build.
 - Bit-identical results on every IEEE 754 platform for the same input bits (see [the conditions](https://github.com/ricemath/ricemath-psychro/blob/main/docs/spec-format.md#reproducible-output-bits)).
-- One dependency: a pinned version of `libm`.
+- Two dependencies: pinned `libm` for elementary functions, and `ricemath-core` for shared
+  measured-number, uncertainty, and batch-statistics types and operations.
 
 ## Words to know
 
@@ -2451,7 +2452,7 @@ assert!(air.t_dew_point <= air.t_wet_bulb);
 Ok::<(), ricemath_psychro::Error>(())
 ```
 
-All numerical functions are available in `no_std` through `core` and the pinned `libm`.
+All numerical functions are available in `no_std` through `core`, `libm` and `ricemath-core`.
 `Error` implements `Display` with and without `std`.
 It implements `std::error::Error` only with the default `std` feature.
 Your firmware must supply the entry point and the panic handler.

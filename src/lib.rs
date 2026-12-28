@@ -17,8 +17,10 @@
 //! unless the function specification states a precision exception. Final rounding
 //! can produce infinity, subnormals, or signed zero.
 //!
-//! Disable the default `std` feature for allocation-free `no_std` use with `core`
-//! and `libm`. All numerical APIs remain available; [`Error`] implements
+//! Disable the default `std` feature for allocation-free `no_std` use with `core`,
+//! `libm` and `ricemath-core`. `libm` supplies elementary functions; `ricemath-core`
+//! supplies shared measured-number, uncertainty and batch-statistics types and operations.
+//! All numerical APIs remain available; [`Error`] implements
 //! [`core::fmt::Display`] in both modes and `std::error::Error` only with `std`.
 //!
 //! # Example
