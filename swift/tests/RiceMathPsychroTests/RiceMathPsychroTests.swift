@@ -142,8 +142,8 @@ final class FormTests: XCTestCase {
     }
 
     func testBatchAgreesWithPlainAndKeepsFailedRows() throws {
-        let temps = [10.0, 20.0, 30.0, 500.0]
-        let pressures = [101_325.0, 101_325.0, 101_325.0, 101_325.0]
+        let temps = [10.0, 20.0, 30.0, 40.0]
+        let pressures = [101_325.0, 101_325.0, 101_325.0, -1.0]
         let column = try dryAirDensitySiBatch(tDryBulb: temps, pressure: pressures)
         XCTAssertEqual(column.values.count, 4)
         for i in 0..<3 {
@@ -160,9 +160,9 @@ final class FormTests: XCTestCase {
         options.histogramBins = 4
         options.histogramLow = 0
         options.histogramHigh = 2
-        let p = [101_325.0, 101_325.0, 101_325.0, 101_325.0]
+        let p = [101_325.0, 101_325.0, 101_325.0, -1.0]
         let r = try dryAirDensitySiBatchStatistics(
-            tDryBulb: [10.0, 20.0, 30.0, 500.0], pressure: p, options: options)
+            tDryBulb: [10.0, 20.0, 30.0, 40.0], pressure: p, options: options)
         XCTAssertEqual(r.statistics.summary.count, 3)
         XCTAssertEqual(r.statistics.summary.failed, 1)
         XCTAssertEqual(r.statistics.below.count, 1)
