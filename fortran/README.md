@@ -14,6 +14,54 @@ Build the module with a Fortran 2008 compiler and link the C library of this
 repository. The `_si` functions use SI units; `_ip` functions use IP units.
 The `_f32` forms accept `real(c_float)` numbers.
 
+## Example
+
+This complete program uses the module and two functions of the comfort module. It prints the results and shows how an error is read. Save it as `example.f90`:
+
+```fortran
+program psychro_example
+    use ricemath_psychro
+    use ricemath_psychro_comfort
+    implicit none
+    real(c_double) :: p_sat, chill, humidex
+    integer(c_int32_t) :: code
+
+    code = psychro_sat_vap_pres_si(25.0_c_double, p_sat)
+    if (code /= 0) stop 1
+    write (*, '(a, f10.1, a)') "Saturation pressure at 25 C: ", p_sat, " Pa"
+    code = psychro_wind_chill_c(-10.0_c_double, 20.0_c_double, chill)
+    if (code /= 0) stop 1
+    write (*, '(a, f8.2, a)') "Wind chill at -10 C and 20 km/h: ", chill, " C"
+    code = psychro_humidex_from_rh(30.0_c_double, 0.6_c_double, humidex)
+    if (code /= 0) stop 1
+    write (*, '(a, f8.2)') "Humidex at 30 C and 60 % RH: ", humidex
+    code = psychro_wind_chill_c(20.0_c_double, 20.0_c_double, chill)
+    if (code /= 0) write (*, '(2a)') "Error: ", psychro_error_text(code)
+end program psychro_example
+```
+
+Build the C library and compile the two Fortran modules, then compile and run the program:
+
+```sh
+cargo build --release -p ricemath-psychro-capi
+gfortran -c -std=f2008 fortran/src/ricemath_psychro.f90
+gfortran -c -std=f2008 fortran/src/ricemath_psychro_comfort.f90
+gfortran -std=f2008 -o example example.f90 ricemath_psychro.o ricemath_psychro_comfort.o \
+    target/release/libricemath_psychro_capi.a -ldl -lpthread -lm
+./example
+```
+
+The output is:
+
+```text
+Saturation pressure at 25 C:     3169.2 Pa
+Wind chill at -10 C and 20 km/h:   -17.84 C
+Humidex at 30 C and 60 % RH:    38.76
+Error: out_of_range
+```
+
+A status of zero means success. The last call uses 20 degC, which is above the 10 degC limit of the wind chill, so it returns `out_of_range`. The test is `tools/test_fortran_readme.sh`.
+
 ## Bulk calls with statistics
 
 The module `ricemath_psychro_bulk` has `psychro_bulk_<function>_si` for six functions. Its arguments `out`, `status`, `stats` and `first_row` are optional. The C library calculates the statistics. Make `stats` (type `psychro_stats`) with `psychro_stats_init`, and join two parts with `psychro_stats_merge`. Each function returns the status code of the C library. A failed row has NaN in `out` and a status that is not zero, and it is left out of the statistics. The test is `fortran/test/bulk_stats.f90`. Link the C library with `-Wl,--whole-archive libricemath_psychro_capi.a -Wl,--no-whole-archive` when you use `fpm`.
