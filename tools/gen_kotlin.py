@@ -125,7 +125,7 @@ def kdoc(doc: str, syms: list[str]) -> str:
     text = [re.sub(r"\{@link ([^}]*)\}", r"[\1]", ln).replace("*/", "* /") for ln in text]
     head = [ln for ln in text if not ln.startswith("@")]
     tail = [ln for ln in text if ln.startswith("@")]
-    cfn = ["C function: " + ", ".join(f"`{s}`" for s in syms) + "."] if syms else []
+    cfn = ["C function:"] + [f"- `{s}`" for s in syms] if syms else []
     body = head + [""] + cfn + ([""] if cfn else []) + tail
     return "/**\n" + "\n".join((" * " + ln).rstrip() for ln in body) + "\n */"
 
@@ -152,7 +152,7 @@ def wrapper(meth: dict, syms: list[str]) -> str:
 def file_head(cls: str, facade: str) -> str:
     """Return the first lines of a generated Kotlin file."""
     return (f"// DO NOT EDIT. Written by tools/gen_kotlin.py from the Java class {cls}.\n"
-            f"@file:JvmName(\"{facade}\")\n\n"
+            f'@file:JvmName("{facade}")\n\n'
             f"package {PACKAGE}\n\n"
             f"import com.ricemath.psychro.{cls} as J{cls}\n"
             + ("import com.ricemath.psychro.BulkStatistics as JBulkStatistics\n"
@@ -203,7 +203,7 @@ def reason(sym: str, funcs: dict[str, dict], covered: set[str]) -> str:
         return (f"Java gives this form through the Measured form of {camel(m.group(1))}, "
                 "which calls the propagate function")
     if "_batch" in core:
-        return "the Java package has no call for this batch form; bulk() calls the _batch_stats form"
+        return "the Java package has no call for this batch form; bulk() uses _batch_stats"
     if core.startswith("stats_"):
         return "the Java class BulkStatistics keeps this call inside its methods"
     del funcs
@@ -213,7 +213,7 @@ def reason(sym: str, funcs: dict[str, dict], covered: set[str]) -> str:
 def build_tsv(funcs: dict[str, dict], covered: set[str]) -> str:
     """Return the text of kotlin/not-in-this-package.tsv."""
     rows = [f"{s}\t{reason(s, funcs, covered)}" for s in sorted(funcs) if s not in covered
-            and s not in {"rm_psychro_version"}]
+            and s != "rm_psychro_version"]
     return "\n".join(rows) + "\n"
 
 
@@ -239,7 +239,7 @@ def row_of(base: str, meths: list[dict], funcs: dict[str, dict]) -> str:
     if m["sym"] in funcs:
         units, outs, comment = header_units(funcs[m["sym"]]["doc"])
     ins = []
-    for jtype, jname in m["params"]:
+    for _jtype, jname in m["params"]:
         snake = re.sub(r"([A-Z])", lambda x: "_" + x.group(1).lower(), jname)
         unit = units.get(snake)
         ins.append(f"`{jname}`" + (f" ({unit})" if unit else ""))
@@ -269,8 +269,8 @@ def build_table(parsed: dict[str, list[dict]], funcs: dict[str, dict]) -> str:
             if not m["name"].endswith("Propagate"):
                 groups.setdefault(m["name"], []).append(m)
         for base, meths in groups.items():
-            meths = meths + [m for m in parsed[cls] if m["name"] == base + "Propagate"]
-            rows.append(row_of(base, meths, funcs))
+            extra = [m for m in parsed[cls] if m["name"] == base + "Propagate"]
+            rows.append(row_of(base, meths + extra, funcs))
     return "\n".join(rows)
 
 
@@ -281,10 +281,7 @@ def build_sections() -> str:
     for f in ("src/si.rs", "src/ip.rs"):
         names |= {n for n in re.findall(r"^pub fn (\w+)", read(ROOT / f), re.MULTILINE)
                   if not n.endswith("_u")}
-    out = []
-    for n in sorted(names):
-        if n in words:
-            out.append(f"### `{camel(n)}`\n\n{words[n]}\n")
+    out = [f"### `{camel(n)}`\n\n{words[n]}\n" for n in sorted(names) if n in words]
     return "\n".join(out)
 
 
