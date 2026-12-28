@@ -33,10 +33,10 @@ run() {
   java --enable-native-access=ALL-UNNAMED -Dricemath.psychro.lib="$lib" \
     -cp "$out/java:$out/classes:$stdlib" "$@"
 }
-run com.ricemath.psychro.kotlin.TestMain coverage .
-run com.ricemath.psychro.kotlin.TestMain replay "$out/capi-replay-table.txt"
-run com.ricemath.psychro.kotlin.TestMain errors
-run com.ricemath.psychro.kotlin.TestMain page .
+run com.ricemath.psychro.kotlin.TestMainKt coverage .
+run com.ricemath.psychro.kotlin.TestMainKt replay "$out/capi-replay-table.txt"
+run com.ricemath.psychro.kotlin.TestMainKt errors
+run com.ricemath.psychro.kotlin.TestMainKt page .
 
 # The example of the page: compile, run, compare with the output of the page.
 python3 -I tools/gen_kotlin.py --extract-example "$out/example"
