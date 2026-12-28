@@ -19,7 +19,10 @@ import unittest
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from xml.etree.ElementTree import Element
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 LO = ROOT / "libreoffice"
@@ -113,8 +116,7 @@ def run_ok(argv: list[str], timeout: float | None = None) -> str:
     return err
 
 
-def parse_xml(text: str | bytes) -> Any:  # noqa: ANN401 - the element type is loaded by name
-    # (the return is Any: the module is loaded by name, so no static element type exists)
+def parse_xml(text: str | bytes) -> "Element":
     """Parse XML text of this repository and return the root element; a DTD is refused."""
     raw = text if isinstance(text, bytes) else text.encode("utf-8")
     if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
