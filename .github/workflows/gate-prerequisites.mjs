@@ -75,7 +75,7 @@ test('missing tool gcc', () => {
 // Workflow rules for the gate job. Each case reads the file, so a change that breaks a rule fails here.
 const ciText = readFileSync('.github/workflows/ci.yml', 'utf8');
 const setupText = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
-const digest = 'a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+const digest = 'ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9';
 
 // Given the gate job, when it starts, then it runs in the shared image by its sha256 digest.
 test('gate job uses the image by sha256 digest', () => {
