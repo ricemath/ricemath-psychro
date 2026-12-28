@@ -1,0 +1,2 @@
+rm_psychro_error_kind	ErrorKind::fromCode gives the kind in PHP
+rm_psychro_stats_merge	a batch call with statistics gives the summary of its own rows; merging two summaries is not offered
