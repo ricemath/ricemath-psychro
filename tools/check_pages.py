@@ -19,10 +19,11 @@ _LIVE = [("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/READM
          ("C# and .NET", "csharp/README.md"), ("Perl", "docs/perl.md"),
          ("Java", "java/README.md"), ("Fortran", "fortran/README.md"),
          ("MATLAB and Octave", "docs/matlab.md")]
-_SOON = [("Kotlin", "kotlin"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]
+_PREP = [("Kotlin", "kotlin/README.md"), ("PHP", "php/README.md"),
+         ("Swift", "swift/README.md"), ("Visual Basic", "vb/README.md")]
+PREP_MARKER = "<!-- package: in preparation -->"
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
-    [f"[{n}]({BASE}{p})" for n, p in _LIVE]
-    + [f"[{n} (under construction)]({BASE}{UC}#{k})" for n, k in _SOON])
+    [f"[{n}]({BASE}{p})" for n, p in _LIVE + _PREP])
 OWN_LINES = {}
 MARKER = "<!-- user-page -->"
 FOOTER = (
@@ -36,7 +37,8 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
          "r/README.md", "cobol/README.md", "java/README.md", "csharp/README.md",
-         "fortran/README.md"]
+         "fortran/README.md", "kotlin/README.md", "php/README.md", "swift/README.md",
+         "vb/README.md"]
 PLAIN = "**In plain words:**"
 _IP_UNITS = re.compile(r"\b(degF|psi|lb/lb|ft|Btu)\b")
 _SI_UNITS = re.compile(r"\b(degC|Pa|kg/kg|m|J)\b")
@@ -130,7 +132,7 @@ def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
         errs.append(f"{rel}: the '## Release notes' section is missing")
     body = text.split("\n## Technical notes", 1)[0]
     errs += [f"{rel}: banned text '{w}'" for w in BANNED if w in body]
-    if rel == UC:
+    if rel == UC or PREP_MARKER in text.split("\n"):
         return errs
     errs += unit_form_errors(rel, text)
     return errs + coverage_errors(rel, text, known, ref, extra)
@@ -204,7 +206,25 @@ def self_test() -> None:
             if not ok:
                 sys.exit(f"self-test failed: {label}: {errs}")
     strict_self_test(good, fn, plain)
+    prep_self_test(good)
     print("check_pages self-test: ok")
+
+
+def prep_self_test(good: str) -> None:
+    """Check that a page in preparation needs no functions, and a released one does."""
+    head = good.split("### RafterLength", 1)[0]
+    tail = "## Release notes\n\nNo release yet.\n\n" + FOOTER + "\n"
+    for label, marker, count in (("in preparation", PREP_MARKER + "\n\n", 0), ("released", "", 1)):
+        page = head + marker + tail
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for rel, body in (("src/si.rs", "pub fn rafter_length(a: f64) {}\n"),
+                              ("docs/pages/functions.md", good), ("kotlin/README.md", page)):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(body, encoding="utf-8")
+            errs = [e for e in check(root) if e.startswith("kotlin/README.md")]
+            if len(errs) != count:
+                sys.exit(f"self-test failed: {label}: {errs}")
 
 
 def strict_self_test(good: str, fn: str, plain: str) -> None:
