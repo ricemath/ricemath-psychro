@@ -9,9 +9,9 @@ With --extract-example DIR the output of the example of swift/README.md goes to 
 import importlib.util
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "swift/Sources/RiceMathPsychro"
@@ -394,8 +394,8 @@ def replay_table(funcs: list[Fn]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _kotlin() -> Any:
-    """Load tools/gen_kotlin.py, which holds the shared plain-words reader."""
+def _kotlin_words() -> Callable[[], dict[str, str]]:
+    """Return plain_words from tools/gen_kotlin.py, the shared reader."""
     spec = importlib.util.spec_from_file_location("gen_kotlin", ROOT / "tools/gen_kotlin.py")
     if spec is None or spec.loader is None:
         msg = "cannot load tools/gen_kotlin.py"
@@ -403,12 +403,13 @@ def _kotlin() -> Any:
     mod = importlib.util.module_from_spec(spec)
     sys.modules["gen_kotlin"] = mod
     spec.loader.exec_module(mod)
-    return mod
+    words: Callable[[], dict[str, str]] = mod.plain_words
+    return words
 
 
 def build_sections() -> str:
     """Return the function sections of the page, with the exact plain words."""
-    words = _kotlin().plain_words()
+    words = _kotlin_words()()
     names = set()
     for f in ("src/si.rs", "src/ip.rs"):
         names |= {n for n in re.findall(r"^pub fn (\w+)", read(ROOT / f), re.MULTILINE)
