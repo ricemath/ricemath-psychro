@@ -4,8 +4,8 @@
 # runs it, and compares its output with the output block. Fails on a compile error, a
 # stop, or any different output.
 set -euo pipefail
+readme="$(realpath "${1:-$(dirname "$0")/../fortran/README.md}")"
 cd "$(dirname "$0")/.."
-readme="${1:-fortran/README.md}"
 out="$PWD/target/fortran-readme"
 src="$PWD/fortran/src"
 lib="$PWD/target/release/libricemath_psychro_capi.a"
