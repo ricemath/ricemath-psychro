@@ -425,7 +425,8 @@ def unit_text(fn: Fn | None, names: list[str], outs: bool) -> str:
     for name in names:
         key = ("out_" if outs else "") + name
         unit = units.get(key) or units.get(name)
-        items.append(f"`{camel(name)}`" + (f" ({unit})" if unit else ""))
+        shown = camel(name.removeprefix("out_"))
+        items.append(f"`{shown}`" + (f" ({unit})" if unit else ""))
     return ", ".join(items) or "none"
 
 
