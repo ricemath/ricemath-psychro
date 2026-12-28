@@ -1,4 +1,5 @@
 """Tests of tools/bibliography.py on a small sample tree (each runs in well under a second)."""
+import os
 import subprocess
 import sys
 import tempfile
@@ -24,13 +25,17 @@ METHODS = "# Methods\n\n## alpha\n\ntext\n\n## beta\n\ntext\n"
 
 
 def run(root: Path, flag: str) -> subprocess.CompletedProcess:
-    """Run the tool on a sample root."""
+    """Run the tool on a sample root, spawned without a shell."""
     # The command is this interpreter and the tool of this repository: no outside input.
-    command = [sys.executable, "-I", str(TOOL), flag, "--root", str(root)]
-    return subprocess.run(command, capture_output=True, text=True, check=False)
-
-
-__all__ = ["Sample"]
+    argv = [sys.executable, "-I", str(TOOL), flag, "--root", str(root)]
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        acts = [(os.POSIX_SPAWN_DUP2, out.fileno(), 1), (os.POSIX_SPAWN_DUP2, err.fileno(), 2)]
+        pid = os.posix_spawn(sys.executable, argv, os.environ, file_actions=acts)
+        _, status = os.waitpid(pid, 0)
+        out.seek(0)
+        err.seek(0)
+        return subprocess.CompletedProcess(
+            argv, os.waitstatus_to_exitcode(status), out.read().decode(), err.read().decode())
 
 
 class Sample(unittest.TestCase):
