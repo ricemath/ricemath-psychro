@@ -425,23 +425,28 @@ def page_text(funcs: list[Func], structs: list[dict[str, str]]) -> str:
     return f"{head}{BEGIN}\n\n" + "\n".join(table) + f"\n\n{build_sections()}\n{END}{tail}"
 
 
-def extract_example(dest: Path) -> None:
-    """Write the example of the page and its expected output into dest."""
+PAGE_BLOCKS = (
+    ("example.php", r"```php\n(.*?)```"),
+    ("expected.txt", r"Output:\n\n```text\n(.*?)```"),
+)
+
+
+def write_page_blocks(dest: Path) -> None:
+    """Copy the PHP example and its expected output from the page into dest."""
     text = read(PAGE)
-    code = re.search(r"```php\n(.*?)```", text, re.DOTALL)
-    want = re.search(r"Output:\n\n```text\n(.*?)```", text, re.DOTALL)
-    if not code or not want:
-        message = "php/README.md has no example or no output block"
-        raise SystemExit(message)
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / "example.php").write_text(code.group(1), encoding="utf-8")
-    (dest / "expected.txt").write_text(want.group(1), encoding="utf-8")
+    for name, pattern in PAGE_BLOCKS:
+        found = re.search(pattern, text, re.DOTALL)
+        if found is None:
+            message = f"php/README.md has no block for {name}"
+            raise SystemExit(message)
+        (dest / name).write_text(found.group(1), encoding="utf-8")
 
 
 def main(argv: list[str]) -> int:
     """Write the generated files, or check them with --check."""
     if len(argv) == 3 and argv[1] == "--extract-example":
-        extract_example(Path(argv[2]))
+        write_page_blocks(Path(argv[2]))
         return 0
     funcs, structs = parse_headers()
     outputs = build_files(funcs, structs)
