@@ -110,7 +110,7 @@ def maven_problems(text: str) -> list[str]:
 
 
 def nuget_problems(text: str) -> list[str]:
-    """nuget.yml builds and tests only: no publish job, no secret, contents: read, full commit ids."""
+    """nuget.yml builds and tests only: no publish job, no secret, full commit ids."""
     out = []
     doc = yaml.safe_load(text)
     jobs = doc.get("jobs", {})
@@ -118,11 +118,14 @@ def nuget_problems(text: str) -> list[str]:
         out.append("nuget.yml: no secret, no environment and no nuget push may occur")
     if "publish" in jobs:
         out.append("nuget.yml: no publish job")
-    if doc.get("permissions") != {"contents": "read"} or any("permissions" in j for j in jobs.values()):
+    job_perms = any("permissions" in j for j in jobs.values())
+    if doc.get("permissions") != {"contents": "read"} or job_perms:
         out.append("nuget.yml: permissions must be only contents: read")
-    for use in re.findall(r"uses:\s*(\S+)", text):
-        if not re.fullmatch(r"[^@]+@[0-9a-f]{40}", use):
-            out.append(f"nuget.yml: action {use} has no full commit id")
+    out.extend(
+        f"nuget.yml: action {use} has no full commit id"
+        for use in re.findall(r"uses:\s*(\S+)", text)
+        if not re.fullmatch(r"[^@]+@[0-9a-f]{40}", use)
+    )
     if "bash csharp/pack.sh" not in str(jobs.get("package", {})):
         out.append("nuget.yml: the package is replayed on each platform by csharp/pack.sh")
     if "name: nuget-package" not in text:
