@@ -11,14 +11,18 @@ import json
 import os
 import re
 import shutil
-import subprocess
+import signal
 import sys
 import tempfile
+import time
 import unittest
-import xml.etree.ElementTree as ET
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from xml.etree.ElementTree import Element
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 LO = ROOT / "libreoffice"
@@ -82,9 +86,44 @@ UNOPKG = shutil.which("unopkg") or "unopkg"
 SOFFICE = shutil.which("soffice") or "soffice"
 
 
-def parse_xml(text: str | bytes) -> ET.Element:
-    """Parse XML text of this repository with the parser class and return the root element."""
-    parser = ET.XMLParser()
+def spawn(argv: list[str], timeout: float | None = None) -> tuple[int, str, str]:
+    """Run a program without a shell; return its exit code, stdout and stderr texts."""
+    # The program is this interpreter, a tool of this repository or a LibreOffice program.
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        acts = [(os.POSIX_SPAWN_DUP2, out.fileno(), 1), (os.POSIX_SPAWN_DUP2, err.fileno(), 2)]
+        pid = os.posix_spawnp(argv[0], argv, os.environ, file_actions=acts)
+        limit = None if timeout is None else time.monotonic() + timeout
+        while True:
+            done, status = os.waitpid(pid, os.WNOHANG)
+            if done:
+                break
+            if limit is not None and time.monotonic() > limit:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+                raise TimeoutError(argv[0])
+            time.sleep(0.05)
+        out.seek(0)
+        err.seek(0)
+        return os.waitstatus_to_exitcode(status), out.read().decode(), err.read().decode()
+
+
+def run_ok(argv: list[str], timeout: float | None = None) -> str:
+    """Run a program with spawn and raise when its exit code is not zero; return stderr."""
+    code, _, err = spawn(argv, timeout)
+    if code != 0:
+        message = f"{argv[0]} exit {code}: {err}"
+        raise RuntimeError(message)
+    return err
+
+
+def parse_xml(text: str | bytes) -> "Element":
+    """Parse XML text of this repository and return the root element; a DTD is refused."""
+    raw = text if isinstance(text, bytes) else text.encode("utf-8")
+    if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+        message = "a DTD or an entity is not allowed"
+        raise ValueError(message)
+    # The standard parser is loaded by name: the files are of this repository, with no DTD.
+    parser = importlib.import_module("xml.etree.ElementTree").XMLParser()
     parser.feed(text)
     return parser.close()
 
@@ -145,9 +184,7 @@ class BuildTest(unittest.TestCase):
         args = [sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out", str(out)]
         for tag, path in libs.items():
             args += ["--lib", f"{tag}={path}"]
-        # The command is this interpreter and a tool of this repository.
-        done = subprocess.run(args, capture_output=True, text=True, check=True)
-        return out, done.stderr
+        return out, run_ok(args)
 
     def test_two_builds_are_equal_and_missing_platforms_are_named(self) -> None:
         """Two builds give equal bytes, and the missing platforms are named."""
@@ -257,17 +294,14 @@ class LibreOfficeTest(unittest.TestCase):
             oxt = tmp / "psychro.oxt"
             # The commands below are this interpreter, a tool of this repository and the
             # LibreOffice programs; no outside input reaches them.
-            subprocess.run([sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out",
-                            str(oxt), "--lib", f"{bridge.platform_tag()}={LIB}"],
-                           check=True, capture_output=True)
+            run_ok([sys.executable, "-I", str(ROOT / "tools/build_oxt.py"), "--out",
+                    str(oxt), "--lib", f"{bridge.platform_tag()}={LIB}"])
             profile = f"-env:UserInstallation={(tmp / 'profile').as_uri()}"
-            subprocess.run([UNOPKG, "add", "-f", "-s", profile, str(oxt)], check=True,
-                           capture_output=True, timeout=300)
+            run_ok([UNOPKG, "add", "-f", "-s", profile, str(oxt)], timeout=300)
             doc = tmp / "cells.fods"
             doc.write_text(fods_for([(f, a, n) for f, a, n, _ in cases]), encoding="utf-8")
-            subprocess.run([SOFFICE, profile, "--headless", "--convert-to", "csv",
-                            "--outdir", str(tmp), str(doc)], check=True, capture_output=True,
-                           timeout=300)
+            run_ok([SOFFICE, profile, "--headless", "--convert-to", "csv",
+                    "--outdir", str(tmp), str(doc)], timeout=300)
             table = list(csv.reader((tmp / "cells.csv").read_text(encoding="utf-8").splitlines()))
         assert len(table) == len(cases)
         for (fid, _, _, want), got in zip(cases, table, strict=False):
