@@ -11,6 +11,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "java"))
+from gen_java import camel  # noqa: E402
+
 JAVA = ROOT / "java/src/main/java/com/ricemath/psychro"
 OUT = ROOT / "kotlin/src/main/kotlin/com/ricemath/psychro/kotlin"
 TSV = ROOT / "kotlin/not-in-this-package.tsv"
@@ -46,12 +49,6 @@ RECORD_RE = re.compile(r"public record (\w+)\(")
 def read(path: Path) -> str:
     """Return the text of a file."""
     return path.read_text(encoding="utf-8")
-
-
-def camel(s: str) -> str:
-    """Return the lowerCamel form of a snake_case name."""
-    p = s.split("_")
-    return p[0] + "".join(x.capitalize() for x in p[1:])
 
 
 def header_functions() -> dict[str, dict]:
@@ -162,7 +159,7 @@ def file_head(cls: str, facade: str) -> str:
 
 def method_syms(meth: dict) -> list[str]:
     """Return the C functions that a Java method calls."""
-    if meth["name"] == "bulkWithStatistics" or meth["name"] == "bulk":
+    if meth["name"] in ("bulkWithStatistics", "bulk"):
         return [f"rm_psychro_{n}_{u}_batch_stats" for n in BULK_NAMES for u in ("si", "ip")]
     return [meth["sym"]] if meth["sym"] else []
 
