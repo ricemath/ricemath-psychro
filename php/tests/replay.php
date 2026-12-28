@@ -121,6 +121,7 @@ foreach ($lines as $line) {
 echo "replay: $values value rows, $errors error rows, $skipped other rows skipped\n";
 
 // A function with no replay data is named here with the reason. It is not a failure.
+$none = [];
 foreach ((new ReflectionClass(Psychro::class))->getMethods(ReflectionMethod::IS_STATIC) as $m) {
     $n = $m->getName();
     if (isset($replayed[$n])) {
@@ -129,7 +130,10 @@ foreach ((new ReflectionClass(Psychro::class))->getMethods(ReflectionMethod::IS_
     $why = str_contains($n, 'Batch')
         ? 'a call for a column; the table has rows of single calls only'
         : 'the replay table has no row for this function';
-    echo "replay: no replay data for $n: $why\n";
+    $none[$why][] = $n;
+}
+foreach ($none as $why => $names) {
+    echo 'replay: no replay data (' . $why . '): ' . implode(', ', $names) . "\n";
 }
 
 if ($failures !== [] || $values === 0) {
