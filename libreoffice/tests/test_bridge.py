@@ -19,6 +19,7 @@ import unittest
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 LO = ROOT / "libreoffice"
@@ -112,15 +113,15 @@ def run_ok(argv: list[str], timeout: float | None = None) -> str:
     return err
 
 
-def parse_xml(text: str | bytes) -> object:
+def parse_xml(text: str | bytes) -> Any:  # noqa: ANN401 - the element type is loaded by name
+    # (the return is Any: the module is loaded by name, so no static element type exists)
     """Parse XML text of this repository and return the root element; a DTD is refused."""
     raw = text if isinstance(text, bytes) else text.encode("utf-8")
     if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
         message = "a DTD or an entity is not allowed"
         raise ValueError(message)
     # The standard parser is loaded by name: the files are of this repository, with no DTD.
-    ET = importlib.import_module("xml.etree.ElementTree")
-    parser = ET.XMLParser()
+    parser = importlib.import_module("xml.etree.ElementTree").XMLParser()
     parser.feed(text)
     return parser.close()
 
