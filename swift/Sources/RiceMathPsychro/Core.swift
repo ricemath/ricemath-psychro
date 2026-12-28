@@ -158,6 +158,11 @@ public struct BatchStatistics: Sendable {
     public let histogram: [UInt64]
     public let histogramBelow: UInt64
     public let histogramAbove: UInt64
+
+    static let empty = BatchStatistics(
+        summary: BatchSummary(count: 0, failed: 0, mean: 0, stdDev: 0, min: 0, minRow: 0,
+                              max: 0, maxRow: 0),
+        below: [], atOrAbove: [], histogram: [], histogramBelow: 0, histogramAbove: 0)
 }
 
 func copyIn<T>(_ values: [T]) -> UnsafeMutablePointer<T> {
@@ -208,7 +213,7 @@ func runBatch<T: BinaryFloatingPoint & Sendable>(
 }
 
 func runBatchStats<T: BinaryFloatingPoint & Sendable>(
-    function: String, inputs: [[T]], options: BatchOptions?,
+    function: String, inputs: [[T]], options: BatchOptions?, firstRow: UInt64 = 0,
     call: (Int, [UnsafePointer<T>], UnsafeMutablePointer<T>, UnsafeMutablePointer<Int32>,
            UInt64, UnsafeMutablePointer<RmBatchStats>?) -> Int32
 ) throws -> ([T], [Int32], BatchStatistics?) {
@@ -250,8 +255,8 @@ func runBatchStats<T: BinaryFloatingPoint & Sendable>(
         }
     }
     let code: Int32 = options == nil
-        ? call(n, ins, out, status, 0, nil)
-        : withUnsafeMutablePointer(to: &stats) { call(n, ins, out, status, 0, $0) }
+        ? call(n, ins, out, status, firstRow, nil)
+        : withUnsafeMutablePointer(to: &stats) { call(n, ins, out, status, firstRow, $0) }
     try check(code, function)
     let values = Array(UnsafeBufferPointer(start: out, count: n))
     let codes = Array(UnsafeBufferPointer(start: status, count: n))
