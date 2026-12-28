@@ -134,6 +134,7 @@ With a project file, pass the same `-largs` options: `gprbuild -P app.gpr -largs
 
 This complete program makes one measured call, `Sat_Vap_Pres` at 25 °C with a standard deviation of 0.1 °C. It is `ada/examples/uncertain_example.adb`; the command above builds it as `main.adb`.
 
+<!-- uncertain example: ada/examples/uncertain_example.adb -->
 ```ada
 with Ada.Long_Float_Text_IO;
 with Ada.Strings.Fixed;
