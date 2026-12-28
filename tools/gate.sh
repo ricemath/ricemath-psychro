@@ -959,6 +959,9 @@ env -u RICEMATH_PSYCHRO_LIB \
   dotnet target/csharp/bin/RiceMath.Psychro.PackageTests/Debug/net10.0/RiceMath.Psychro.PackageTests.dll \
   target/gate/capi-replay-table.txt capi/generated/ricemath_psychro.h csharp/README.md tests/data/uncertain_reference.tsv
 
+step "C#: csharp/pack.sh packs, checks and replays from the package folder"
+bash csharp/pack.sh
+
 step "Kotlin package tests"
 if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
 step "PHP package tests"
