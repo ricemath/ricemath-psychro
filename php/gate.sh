@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # PHP package: generator check, syntax check, tests and the page example over the C library.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+here="${BASH_SOURCE[0]}"
+[[ "$here" == */* ]] || here="./$here"
+cd "${here%/*}/.."
 
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "PHP: PHP is older than 8.2: $(php -r 'echo PHP_VERSION;')" >&2; exit 1; }

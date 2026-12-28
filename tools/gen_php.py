@@ -123,8 +123,8 @@ def first_line(doc: str) -> str:
 def struct_fields(body: str) -> list[tuple[str, str]]:
     """Return the (type, name) pairs of the fields of a structure."""
     fields = []
-    for decl in body.split(";"):
-        decl = decl.strip()
+    for raw in body.split(";"):
+        decl = raw.strip()
         if decl:
             ctype, names = decl.split(None, 1)
             fields += [(ctype, n.strip()) for n in names.split(",")]
@@ -388,7 +388,8 @@ def table_rows(funcs: list[Func], structs: list[dict[str, str]]) -> list[str]:
         if not res:
             res = [first_line(plain["doc"]).rstrip(".") or "see the C header"]
         names = ", ".join(f"`{camel(f['name'].removeprefix(PREFIX))}`" for f in items)
-        rows.append(f"| `{camel(base)}` | {', '.join(ins) or 'none'} | {'; '.join(res)} | {names} |")
+        inputs = ", ".join(ins) or "none"
+        rows.append(f"| `{camel(base)}` | {inputs} | {'; '.join(res)} | {names} |")
     return rows
 
 
