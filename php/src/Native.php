@@ -15,6 +15,20 @@ final class Native
         return self::$ffi ??= Library::open();
     }
 
+    /** Return the text of a note of the C library (the empty text when it has none). */
+    public static function noteText(int $note): string
+    {
+        $text = self::ffi()->rm_psychro_note_text($note);
+        return is_string($text) ? $text : '';
+    }
+
+    /** Return the name of a status code of the C library. */
+    public static function kindName(int $code): string
+    {
+        $text = self::ffi()->rm_psychro_error_kind_name($code);
+        return is_string($text) ? $text : 'unknown';
+    }
+
     /**
      * Call a C function with scalar inputs and give back the outputs.
      *
@@ -112,12 +126,11 @@ final class Native
         $outputs = [];
         $gradient = [];
         for ($k = 0; $k < $m; $k++) {
-            $text = $ffi->rm_psychro_note_text($on[$k]);
             $outputs[] = new MeasuredOut(
                 (float) $ov[$k],
                 (float) $os[$k],
                 (int) $on[$k],
-                $text === null ? '' : \FFI::string($text),
+                self::noteText((int) $on[$k]),
             );
             $row = [];
             for ($i = 0; $i < $n; $i++) {

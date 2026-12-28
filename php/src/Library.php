@@ -70,6 +70,7 @@ final class Library
     /** Return the version text of the C library. */
     public static function version(): string
     {
-        return \FFI::string(Native::ffi()->rm_psychro_version());
+        $text = Native::ffi()->rm_psychro_version();
+        return is_string($text) ? $text : '';
     }
 }

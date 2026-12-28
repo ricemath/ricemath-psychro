@@ -38,12 +38,11 @@ final readonly class MeasuredOut
     /** Read the C structure rm_measured_out (or rm_measured_out_f32). */
     public static function fromC(\FFI\CData $c): self
     {
-        $text = Native::ffi()->rm_psychro_note_text($c->note);
         return new self(
             (float) $c->value,
             (float) $c->std_dev,
             (int) $c->note,
-            $text === null ? '' : \FFI::string($text),
+            Native::noteText((int) $c->note),
         );
     }
 }

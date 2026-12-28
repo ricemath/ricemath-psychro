@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/psychro",
+    "description": "Psychrometric functions for PHP, over the C library ricemath-psychro-capi with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "files": ["src/autoload.php"]
+    }
+}

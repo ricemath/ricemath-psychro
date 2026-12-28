@@ -28,8 +28,7 @@ final class PsychroException extends \RuntimeException
     {
         $kind = ErrorKind::fromCode($code);
         $index = $code >= 256 ? intdiv($code, 256) - 1 : -1;
-        $name = Native::ffi()->rm_psychro_error_kind_name($code);
-        $text = $name === null ? 'unknown' : \FFI::string($name);
+        $text = Native::kindName($code);
         $where = $index >= 0 ? ", input $index" : '';
         return new self($kind, "$function: $text (code $code$where)", $code, $index, $function);
     }
