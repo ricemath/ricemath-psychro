@@ -119,10 +119,10 @@ def read_structs() -> dict[str, list[tuple[str, str]]]:
         for body, sname in pat.findall(read(ROOT / "capi/generated" / name)):
             fields = []
             for decl in body.split(";"):
-                decl = " ".join(decl.split())
-                if not decl:
+                text = " ".join(decl.split())
+                if not text:
                     continue
-                ctype, names = decl.split(" ", 1)
+                ctype, names = text.split(" ", 1)
                 fields += [(ctype, n.strip()) for n in names.split(",")]
             structs[sname] = fields
     return structs
@@ -202,8 +202,8 @@ def result_struct(fn: Fn, structs: dict[str, list[tuple[str, str]]]) -> str:
 
 def struct_defs(structs: dict[str, list[tuple[str, str]]]) -> str:
     """Return the Swift struct for each C result struct."""
-    out = ["// DO NOT EDIT. Written by tools/gen_swift.py from the C headers.", "import CRiceMathPsychro",
-           ""]
+    out = ["// DO NOT EDIT. Written by tools/gen_swift.py from the C headers.",
+           "import CRiceMathPsychro", ""]
     for sname, fields in structs.items():
         name = upper_camel(sname.removeprefix(PREFIX))
         out += [f"/// The result struct `{name}` of the C library.",
@@ -417,7 +417,7 @@ def build_sections() -> str:
     return "\n".join(f"### `{camel(n)}`\n\n{words[n]}\n" for n in sorted(names) if n in words)
 
 
-def unit_text(fn: Fn | None, names: list[str], outs: bool) -> str:
+def unit_text(fn: Fn | None, names: list[str], *, outs: bool) -> str:
     """Return the names with their units for the table."""
     ins, out_units = units_of(fn.doc) if fn else ({}, {})
     units = out_units if outs else ins
@@ -463,14 +463,16 @@ def family_row(name: str, fns: list[Fn]) -> str:
     if "batch" in first.flags or "batch_stats" in first.flags or "propagate" in first.flags:
         et = "`Float` arrays and `Double` arrays" if len(fns) > 1 else "`Double` arrays"
         kind = ("a whole column, with statistics" if "batch_stats" in first.flags
-                else "a whole column" if "batch" in first.flags else "arrays with standard deviations")
+                else "a whole column" if "batch" in first.flags
+                else "arrays with standard deviations")
         ins = ", ".join(f"`{camel(n)}`" for t, n in first.params
                         if "*" in t and not n.startswith(("out", "status", "stats", "corr"))
                         and n not in ("std_dev", "value")) or "`value`, `stdDev`, `correlation`"
         res = ("`values` and `status` for each row; `statistics` of the good rows"
                if "batch_stats" in first.flags else "`values` and `status` for each row"
                if "batch" in first.flags else "`values`, `stdDevs`, `notes`, `gradient`")
-        return f"| `{name}` | {ins} (arrays; units as `{camel(first.base)}`) | {res} | {et}, {kind} |"
+        units = f"(arrays; units as `{camel(first.base)}`)"
+        return f"| `{name}` | {ins} {units} | {res} | {et}, {kind} |"
     forms = ["`Double`"]
     if any("f32" in f.flags and "u" not in f.flags for f in fns):
         forms.append("`Float`")
@@ -505,7 +507,8 @@ def outputs_of(funcs: list[Fn], structs: dict[str, list[tuple[str, str]]]) -> di
     if PAGE.exists() and BEGIN in read(PAGE):
         outputs[PAGE] = page_text(build_table(funcs), build_sections())
         code, _want = page_example()
-        outputs[EXAMPLE] = "// DO NOT EDIT. Written by tools/gen_swift.py from swift/README.md.\n" + code
+        note = "// DO NOT EDIT. Written by tools/gen_swift.py from swift/README.md.\n"
+        outputs[EXAMPLE] = note + code
     return outputs
 
 
