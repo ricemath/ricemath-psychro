@@ -1,0 +1,1 @@
+- Plan: add full build+link command and one complete uncertain Ada program to docs/ada.md, check it with a gate step. Started 03:12.
