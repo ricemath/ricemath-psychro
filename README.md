@@ -11,8 +11,8 @@ This Rust crate has these main features:
 - `no_std` operation with no allocation.
 - No unsafe code in the default build.
 - Bit-identical results on every IEEE 754 platform for the same input bits (see [the conditions](https://github.com/ricemath/ricemath-psychro/blob/main/docs/spec-format.md#reproducible-output-bits)).
-- Two dependencies: pinned `libm` for elementary functions, and `ricemath-core` for shared
-  measured-number, uncertainty, and batch-statistics types and operations.
+- Two dependencies: pinned `libm` for elementary math functions, and `ricemath-core` for
+  measured values, uncertainty calculations, and batch statistics.
 
 ## Words to know
 

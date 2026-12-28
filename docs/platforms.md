@@ -1,8 +1,8 @@
 # Platforms
 
-The library has no dependencies and is plain `f64` arithmetic, so it should run on every Rust
-target that has `std`. This page lists the targets that the workflow `.github/workflows/cross.yml`
-tests, and what each target measured.
+The library depends on `libm` for elementary math functions and `ricemath-core` for measured
+values, uncertainty calculations, and batch statistics. This page lists the targets that the
+workflow `.github/workflows/cross.yml` tests, and what each target measured.
 
 ## When the full matrix runs
 
