@@ -39,7 +39,7 @@ Output:
 
 ```text
 298.15 K
-XX
+17.89 degC wet bulb
 ```
 
 A function that gives many values returns a record, for example `calcFromRelHumSi` gives `CalcFromRelHum`. Read a value with its name, such as `air.tWetBulb`. A function with the same name and `Float` arguments gives a `Float` result. Write `25.0` and not `25`.

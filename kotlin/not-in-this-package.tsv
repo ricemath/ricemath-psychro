@@ -23,13 +23,13 @@ rm_psychro_degree_of_saturation_ip_u	Java gives this form through the Measured f
 rm_psychro_degree_of_saturation_si_f32_propagate	Java gives this form through the Measured form of degreeOfSaturationSi, which calls the propagate function
 rm_psychro_degree_of_saturation_si_f32_u	Java gives this form through the Measured form of degreeOfSaturationSi, which calls the propagate function
 rm_psychro_degree_of_saturation_si_u	Java gives this form through the Measured form of degreeOfSaturationSi, which calls the propagate function
-rm_psychro_dry_air_density_ip_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_dry_air_density_ip_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_dry_air_density_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_dry_air_density_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_dry_air_density_ip_f32_propagate	Java gives this form through the Measured form of dryAirDensityIp, which calls the propagate function
 rm_psychro_dry_air_density_ip_f32_u	Java gives this form through the Measured form of dryAirDensityIp, which calls the propagate function
 rm_psychro_dry_air_density_ip_u	Java gives this form through the Measured form of dryAirDensityIp, which calls the propagate function
-rm_psychro_dry_air_density_si_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_dry_air_density_si_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_dry_air_density_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_dry_air_density_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_dry_air_density_si_f32_propagate	Java gives this form through the Measured form of dryAirDensitySi, which calls the propagate function
 rm_psychro_dry_air_density_si_f32_u	Java gives this form through the Measured form of dryAirDensitySi, which calls the propagate function
 rm_psychro_dry_air_density_si_u	Java gives this form through the Measured form of dryAirDensitySi, which calls the propagate function
@@ -77,43 +77,43 @@ rm_psychro_hum_ratio_from_t_wet_bulb_ip_u	Java gives this form through the Measu
 rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_propagate	Java gives this form through the Measured form of humRatioFromTWetBulbSi, which calls the propagate function
 rm_psychro_hum_ratio_from_t_wet_bulb_si_f32_u	Java gives this form through the Measured form of humRatioFromTWetBulbSi, which calls the propagate function
 rm_psychro_hum_ratio_from_t_wet_bulb_si_u	Java gives this form through the Measured form of humRatioFromTWetBulbSi, which calls the propagate function
-rm_psychro_hum_ratio_from_vap_pres_ip_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_hum_ratio_from_vap_pres_ip_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_hum_ratio_from_vap_pres_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_hum_ratio_from_vap_pres_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_hum_ratio_from_vap_pres_ip_f32_propagate	Java gives this form through the Measured form of humRatioFromVapPresIp, which calls the propagate function
 rm_psychro_hum_ratio_from_vap_pres_ip_f32_u	Java gives this form through the Measured form of humRatioFromVapPresIp, which calls the propagate function
 rm_psychro_hum_ratio_from_vap_pres_ip_u	Java gives this form through the Measured form of humRatioFromVapPresIp, which calls the propagate function
-rm_psychro_hum_ratio_from_vap_pres_si_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_hum_ratio_from_vap_pres_si_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_hum_ratio_from_vap_pres_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_hum_ratio_from_vap_pres_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_hum_ratio_from_vap_pres_si_f32_propagate	Java gives this form through the Measured form of humRatioFromVapPresSi, which calls the propagate function
 rm_psychro_hum_ratio_from_vap_pres_si_f32_u	Java gives this form through the Measured form of humRatioFromVapPresSi, which calls the propagate function
 rm_psychro_hum_ratio_from_vap_pres_si_u	Java gives this form through the Measured form of humRatioFromVapPresSi, which calls the propagate function
-rm_psychro_moist_air_density_ip_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_moist_air_density_ip_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_moist_air_density_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_density_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_moist_air_density_ip_f32_propagate	Java gives this form through the Measured form of moistAirDensityIp, which calls the propagate function
 rm_psychro_moist_air_density_ip_f32_u	Java gives this form through the Measured form of moistAirDensityIp, which calls the propagate function
 rm_psychro_moist_air_density_ip_u	Java gives this form through the Measured form of moistAirDensityIp, which calls the propagate function
-rm_psychro_moist_air_density_si_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_moist_air_density_si_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_moist_air_density_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_density_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_moist_air_density_si_f32_propagate	Java gives this form through the Measured form of moistAirDensitySi, which calls the propagate function
 rm_psychro_moist_air_density_si_f32_u	Java gives this form through the Measured form of moistAirDensitySi, which calls the propagate function
 rm_psychro_moist_air_density_si_u	Java gives this form through the Measured form of moistAirDensitySi, which calls the propagate function
-rm_psychro_moist_air_enthalpy_ip_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_moist_air_enthalpy_ip_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_moist_air_enthalpy_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_enthalpy_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_moist_air_enthalpy_ip_f32_propagate	Java gives this form through the Measured form of moistAirEnthalpyIp, which calls the propagate function
 rm_psychro_moist_air_enthalpy_ip_f32_u	Java gives this form through the Measured form of moistAirEnthalpyIp, which calls the propagate function
 rm_psychro_moist_air_enthalpy_ip_u	Java gives this form through the Measured form of moistAirEnthalpyIp, which calls the propagate function
-rm_psychro_moist_air_enthalpy_si_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_moist_air_enthalpy_si_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_moist_air_enthalpy_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_enthalpy_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_moist_air_enthalpy_si_f32_propagate	Java gives this form through the Measured form of moistAirEnthalpySi, which calls the propagate function
 rm_psychro_moist_air_enthalpy_si_f32_u	Java gives this form through the Measured form of moistAirEnthalpySi, which calls the propagate function
 rm_psychro_moist_air_enthalpy_si_u	Java gives this form through the Measured form of moistAirEnthalpySi, which calls the propagate function
-rm_psychro_moist_air_volume_ip_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_moist_air_volume_ip_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_moist_air_volume_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_volume_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_moist_air_volume_ip_f32_propagate	Java gives this form through the Measured form of moistAirVolumeIp, which calls the propagate function
 rm_psychro_moist_air_volume_ip_f32_u	Java gives this form through the Measured form of moistAirVolumeIp, which calls the propagate function
 rm_psychro_moist_air_volume_ip_u	Java gives this form through the Measured form of moistAirVolumeIp, which calls the propagate function
-rm_psychro_moist_air_volume_si_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_moist_air_volume_si_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_moist_air_volume_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_moist_air_volume_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_moist_air_volume_si_f32_propagate	Java gives this form through the Measured form of moistAirVolumeSi, which calls the propagate function
 rm_psychro_moist_air_volume_si_f32_u	Java gives this form through the Measured form of moistAirVolumeSi, which calls the propagate function
 rm_psychro_moist_air_volume_si_u	Java gives this form through the Measured form of moistAirVolumeSi, which calls the propagate function
@@ -217,13 +217,13 @@ rm_psychro_t_dew_point_from_vap_pres_ip_u	Java gives this form through the Measu
 rm_psychro_t_dew_point_from_vap_pres_si_f32_propagate	Java gives this form through the Measured form of tDewPointFromVapPresSi, which calls the propagate function
 rm_psychro_t_dew_point_from_vap_pres_si_f32_u	Java gives this form through the Measured form of tDewPointFromVapPresSi, which calls the propagate function
 rm_psychro_t_dew_point_from_vap_pres_si_u	Java gives this form through the Measured form of tDewPointFromVapPresSi, which calls the propagate function
-rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_propagate	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioIp, which calls the propagate function
 rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_f32_u	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioIp, which calls the propagate function
 rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_u	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioIp, which calls the propagate function
-rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
-rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_batch	the Java package has no call for this batch form; bulk() calls the _batch_stats form
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
+rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_batch	the Java package has no call for this batch form; bulk() uses _batch_stats
 rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_propagate	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioSi, which calls the propagate function
 rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_f32_u	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioSi, which calls the propagate function
 rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_u	Java gives this form through the Measured form of tDryBulbFromEnthalpyAndHumRatioSi, which calls the propagate function
