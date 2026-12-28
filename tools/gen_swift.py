@@ -19,7 +19,6 @@ EXAMPLE = ROOT / "swift/Sources/RiceMathPsychroExample/main.swift"
 REPLAY = ROOT / "swift/tests/RiceMathPsychroTests/ReplayTable.swift"
 TSV = ROOT / "swift/not-in-this-package.tsv"
 PAGE = ROOT / "swift/README.md"
-FUNCS_MD = ROOT / "docs/pages/functions.md"
 HEADERS = [("Psychro", "ricemath_psychro.h"), ("Uncertain", "ricemath_psychro_uncertain.h"),
            ("Comfort", "ricemath_psychro_comfort.h"),
            ("ComfortUncertain", "ricemath_psychro_comfort_uncertain.h"),
