@@ -1,0 +1,9 @@
+module CRiceMathPsychro {
+    header "../../../capi/generated/ricemath_psychro.h"
+    header "../../../capi/generated/ricemath_psychro_uncertain.h"
+    header "../../../capi/generated/ricemath_psychro_comfort.h"
+    header "../../../capi/generated/ricemath_psychro_comfort_uncertain.h"
+    header "../../../capi/generated/ricemath_psychro_whole_task.h"
+    link "ricemath_psychro_capi"
+    export *
+}
