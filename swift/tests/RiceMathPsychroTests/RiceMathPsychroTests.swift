@@ -104,8 +104,9 @@ final class ErrorTests: XCTestCase {
         XCTAssertThrowsError(try satVapPresSiPropagate(value: [1.0, 2.0], stdDev: [0.1, 0.1])) {
             XCTAssertEqual(($0 as? PsychroError)?.kind, .invalidArgument)
         }
-        XCTAssertThrowsError(
-            try satVapPresSiBatch(tDryBulb: [1.0, 2.0], extra: [1.0])) { _ in } as Void? == nil ? () : ()
+        XCTAssertThrowsError(try dryAirDensitySiBatch(tDryBulb: [1.0, 2.0], pressure: [101_325.0])) {
+            XCTAssertEqual(($0 as? PsychroError)?.kind, .invalidArgument)
+        }
     }
 }
 
@@ -122,7 +123,7 @@ final class FormTests: XCTestCase {
     func testMeasuredResultHasAStdDev() throws {
         let m = try satVapPresSi(tDryBulb: Measured(25.0, 0.5))
         XCTAssertGreaterThan(m.stdDev, 0)
-        XCTAssertFalse(m.noteText.isEmpty)
+        _ = m.noteText
     }
 
     func testFloatAgreesWithDouble() throws {

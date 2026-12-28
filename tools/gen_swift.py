@@ -379,6 +379,7 @@ def replay_table(funcs: list[Fn]) -> str:
              "import RiceMathPsychro", "",
              "typealias ReplayCall = @Sendable ([Double]) throws -> [Double]", "",
              "let replayTable: [String: ReplayCall] = ["]
+    counts = []
     for fn in funcs:
         if fn.flags - {"f32"} or not wanted(fn) or not fn.sym.endswith(("_si", "_ip", "_f32")):
             continue
@@ -390,7 +391,9 @@ def replay_table(funcs: list[Fn]) -> str:
                                                    else f"{conv}({val})"))
         key = fn.base + ("/f32" if "f32" in fn.flags else "")
         lines.append(f'    "{key}": {{ a in try flatten({camel(fn.base)}({", ".join(args)})) }},')
-    return "\n".join(lines) + "\n]\n"
+        counts.append(f'    "{key}": {len(args)},')
+    lines += ["]", "", "let replayInputs: [String: Int] = [", *counts, "]"]
+    return "\n".join(lines) + "\n"
 
 
 def plain_words() -> dict[str, str]:
