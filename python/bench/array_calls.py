@@ -19,14 +19,17 @@ import statistics
 import struct
 import sys
 import time
-from collections.abc import Callable
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pyrmathpsychro as psy
+
+if TYPE_CHECKING:
+    import types
+    from collections.abc import Callable
 
 DEFAULT_SIZES = (1, 10, 100, 1000, 10000, 100000)
 PRESSURE = 101325.0  # Pa, the standard atmosphere, used as a fixed input value
@@ -70,9 +73,12 @@ def bits(value: float) -> int:
 
 
 def loop_call(
-    name: str, variant: str, columns: dict[str, Any], count: int
+    name: str,
+    variant: str,
+    columns: dict[str, Any],
+    count: int,
 ) -> dict[str, list[float]]:
-    """Method (a): one single call per element, in a Python loop."""
+    """Run one single call per element in a Python loop."""
     keys = tuple(columns)
     result: dict[str, list[float]] = {}
     for i in range(count):
@@ -84,14 +90,17 @@ def loop_call(
 
 def array_call(name: str, variant: str, columns: dict[str, Any]) -> dict[str, Any]:
     """Methods (b) and (c): the array call; the caller picks lists or NumPy arrays."""
-    values = psy.call_array(name, variant, columns)[0]
-    return values
+    return psy.call_array(name, variant, columns)[0]
 
 
 def batch_call(
-    name: str, variant: str, columns: dict[str, Any], count: int, np: Any
+    name: str,
+    variant: str,
+    columns: dict[str, Any],
+    count: int,
+    np: types.ModuleType,
 ) -> dict[str, Any]:
-    """Method (d): the batch call with NumPy input and preallocated output."""
+    """Run the batch call with NumPy input and a preallocated output."""
     info = psy.functions[name]
     out = {key: np.empty(count, dtype="float64") for key in info.outputs}
     status = np.empty(count, dtype=np.int32)
@@ -125,38 +134,45 @@ def same_bits(left: dict[str, Any], right: dict[str, Any]) -> bool:
 def run_case(
     name: str,
     variant: str,
-    inputs: tuple[str, ...],
     sizes: tuple[int, ...],
     repeats: int,
-    np: Any | None,
+    np: types.ModuleType | None,
 ) -> bool:
     """Measure one function at every size; print the rows; return False on a bits mismatch."""
     info = psy.functions[name]
     ok = True
-    say(f"\n{name} ({variant}), inputs: {', '.join(inputs)}")
+    say(f"\n{name} ({variant}), inputs: {', '.join(info.inputs)}")
     say(TABLE_HEADER)
     for count in sizes:
         columns = make_inputs(info.inputs, count)
         lists = {key: columns[key] for key in info.inputs}
         loop_values = loop_call(name, variant, lists, count)
         median_a, min_a, max_a = time_method(
-            partial(loop_call, name, variant, lists, count), count, repeats
+            partial(loop_call, name, variant, lists, count),
+            count,
+            repeats,
         )
         rows = [("(a) loop over single call", median_a, min_a, max_a)]
         list_values = array_call(name, variant, lists)
         median_b, min_b, max_b = time_method(
-            partial(array_call, name, variant, lists), count, repeats
+            partial(array_call, name, variant, lists),
+            count,
+            repeats,
         )
         rows.append(("(b) array call, Python lists", median_b, min_b, max_b))
         if np is not None:
             arrays = {key: np.asarray(columns[key], dtype="float64") for key in info.inputs}
             numpy_values = array_call(name, variant, arrays)
             median_c, min_c, max_c = time_method(
-                partial(array_call, name, variant, arrays), count, repeats
+                partial(array_call, name, variant, arrays),
+                count,
+                repeats,
             )
             rows.append(("(c) array call, NumPy arrays", median_c, min_c, max_c))
             median_d, min_d, max_d = time_method(
-                partial(batch_call, name, variant, arrays, count, np), count, repeats
+                partial(batch_call, name, variant, arrays, count, np),
+                count,
+                repeats,
             )
             rows.append(("(d) batch call, preallocated out", median_d, min_d, max_d))
             if not (same_bits(loop_values, numpy_values) and same_bits(loop_values, list_values)):
@@ -167,9 +183,7 @@ def run_case(
             say(f"BITS DIFFER at size {count}")
         for label, median, low, high in rows:
             ratio = median / median_a if median_a > 0 else float("nan")
-            say(
-                f"{count:>7} {label:<34} {median:>11.1f} {low:>11.1f} {high:>11.1f} {ratio:>7.2f}"
-            )
+            say(f"{count:>7} {label:<34} {median:>11.1f} {low:>11.1f} {high:>11.1f} {ratio:>7.2f}")
     return ok
 
 
@@ -182,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
     sizes = tuple(int(part) for part in args.sizes.split(","))
     repeats = max(1, args.repeats)
     try:
-        np: Any | None = importlib.import_module("numpy")
+        np: types.ModuleType | None = importlib.import_module("numpy")
         numpy_text = np.__version__
     except ImportError:
         np = None
@@ -193,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         say("NumPy is not installed: columns (b), (c) and (d) are not measured.")
         say(
             "(The array call needs NumPy inside the package, "
-            "so the list call is not measured either.)"
+            "so the list call is not measured either.)",
         )
     say(f"Repeats: {repeats}; sizes: {', '.join(map(str, sizes))}")
     ok = True
@@ -201,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         if np is None:
             ok = run_loop_only(name, variant, inputs, sizes, repeats) and ok
         else:
-            ok = run_case(name, variant, inputs, sizes, repeats, np) and ok
+            ok = run_case(name, variant, sizes, repeats, np) and ok
     say("\nBits of (a), (b) and (c): " + ("same" if ok else "DIFFERENT"))
     return 0 if ok else 1
 
@@ -220,7 +234,9 @@ def run_loop_only(
     for count in sizes:
         lists = make_inputs(info.inputs, count)
         median, low, high = time_method(
-            partial(loop_call, name, variant, lists, count), count, repeats
+            partial(loop_call, name, variant, lists, count),
+            count,
+            repeats,
         )
         label = "(a) loop over single call"
         say(f"{count:>7} {label:<34} {median:>11.1f} {low:>11.1f} {high:>11.1f} {1.0:>7.2f}")
