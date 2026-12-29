@@ -1,3 +1,0 @@
-- Lint fix: rewrote report output via say() (no print), split long lines, ruff format layout.
-- Checked with ruff check --select ALL and ruff format --check on python/bench/array_calls.py.
-- Lint: ruff check --select ALL clean on bench script and package init; ruff format clean; ran script with --sizes 1,10 --repeats 1 (bits same).
