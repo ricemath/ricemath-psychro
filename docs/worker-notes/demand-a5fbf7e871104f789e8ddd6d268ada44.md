@@ -4,3 +4,4 @@ Plan: add python/bench/array_calls.py timing loop vs list vs numpy calls; docs s
 - 2026-12-29T16:49:14Z launcher: no commit for 66 s; 204 s elapsed. Files changed so far: docs/worker-notes/demand-a5fbf7e871104f789e8ddd6d268ada44.md, python/bench/array_calls.py.
 16:49 script works (small sizes ok, bits same). full run to /tmp/array-full.txt; then docs + rust test
 16:49 Rust test added to tests/benchmarks_doc.rs; next: docs section after /tmp/array-full.txt finishes
+- 2026-12-29T16:50:47Z launcher: no commit for 60 s; 298 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-a5fbf7e871104f789e8ddd6d268ada44.md, python/bench/array_calls.py, tests/benchmarks_doc.rs.
