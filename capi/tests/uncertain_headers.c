@@ -1,5 +1,5 @@
 #include "shared_measured.h"
-#include "ricemath_psychro_uncertain.h"
+#include "../generated/ricemath_psychro_uncertain.h"
 #include <stddef.h>
 /* Compile in both C99 and C++11: frozen offsets and sizes on supported targets. */
 typedef char rm_layout[(sizeof(rm_measured) == 16 &&

@@ -1,6 +1,6 @@
-#include "uncertain_table.h"
+#include "../generated/uncertain_table.h"
 #include "shared_measured.h"
-#include "replay_table.h"
+#include "../generated/replay_table.h"
 #include <assert.h>
 #include <math.h>
 #include <pthread.h>
