@@ -26,21 +26,14 @@ fn measured_document_and_harness_are_complete() -> Result<(), Box<dyn core::erro
         .collect();
     let mut found = BTreeSet::new();
     // The batch table ends where the array-call section starts; that section has its own table.
-    let batch_part = doc.split("\n## Array calls in Python").next().unwrap_or(&doc);
+    let batch_part = doc
+        .split("\n## Array calls in Python")
+        .next()
+        .unwrap_or(&doc);
     for line in batch_part.lines().filter(|line| line.starts_with("| ")) {
         let cols: Vec<_> = line.split('|').map(str::trim).collect();
-        let [
-            "",
-            function,
-            lanes,
-            scalar,
-            old_plain,
-            new_plain,
-            old_simd,
-            new_simd,
-            speedup,
-            "",
-        ] = cols.as_slice()
+        let ["", function, lanes, scalar, old_plain, new_plain, old_simd, new_simd, speedup, ""] =
+            cols.as_slice()
         else {
             return Err(format!("malformed benchmark table: {line}").into());
         };
@@ -103,14 +96,31 @@ fn array_call_section_and_script_run() -> Result<(), Box<dyn core::error::Error>
     }
     let output = command.output()?;
     let text = String::from_utf8_lossy(&output.stdout).into_owned();
-    assert!(output.status.success(), "script failed: {text} {}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "script failed: {text} {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     assert!(text.contains("Bits of (a), (b) and (c): same"), "{text}");
-    for function in ["sat_vap_pres", "hum_ratio_from_vap_pres", "calc_from_rel_hum"] {
-        assert!(text.contains(&format!("{function} (si)")), "missing {function}: {text}");
+    for function in [
+        "sat_vap_pres",
+        "hum_ratio_from_vap_pres",
+        "calc_from_rel_hum",
+    ] {
+        assert!(
+            text.contains(&format!("{function} (si)")),
+            "missing {function}: {text}"
+        );
     }
     for size in ["      1 ", "     10 "] {
-        assert!(text.contains(&format!("{size}(a) loop over single call")), "missing size {size}: {text}");
-        assert!(text.contains(&format!("{size}(b) array call")), "missing size {size}: {text}");
+        assert!(
+            text.contains(&format!("{size}(a) loop over single call")),
+            "missing size {size}: {text}"
+        );
+        assert!(
+            text.contains(&format!("{size}(b) array call")),
+            "missing size {size}: {text}"
+        );
     }
     assert!(text.contains("ratio"));
     Ok(())
