@@ -1,2 +1,3 @@
 Plan: add python/bench/array_calls.py timing loop vs list vs numpy calls; docs section; Rust test in tests/benchmarks_doc.rs; python test in python/tests. Started 16:45.
 16:46 wrote plan; building capi lib in background to test script
+- 2026-12-29T16:48:06Z launcher: no commit for 73 s; 137 s elapsed. Files changed so far: docs/worker-notes/demand-a5fbf7e871104f789e8ddd6d268ada44.md, python/bench/array_calls.py.
