@@ -9,3 +9,4 @@ Plan: add python/bench/array_calls.py timing loop vs list vs numpy calls; docs s
 16:52 docs section appended; next run cargo test benchmarks_doc
 - 2026-12-29T16:54:21Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: CHANGELOG.md, docs/benchmarks.md, docs/worker-notes/demand-a5fbf7e871104f789e8ddd6d268ada44.md, python/bench/array_calls.py, tests/benchmarks_doc.rs.
 - 2026-12-29T16:55:22Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: CHANGELOG.md, docs/benchmarks.md, docs/worker-notes/demand-a5fbf7e871104f789e8ddd6d268ada44.md, python/bench/array_calls.py, tests/benchmarks_doc.rs.
+- 2026-12-29T16:56:23Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: CHANGELOG.md, docs/benchmarks.md, docs/worker-notes/demand-a5fbf7e871104f789e8ddd6d268ada44.md, python/bench/array_calls.py, tests/benchmarks_doc.rs.
