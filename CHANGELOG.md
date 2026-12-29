@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- Python: `python/bench/array_calls.py` measures the array call against a Python loop over the single call (sizes 1 to 100000, three functions); the results and the command are in `docs/benchmarks.md`, "Array calls in Python".
 - Fortran: the page has a complete example program with its output and the compile command; the new test `tools/test_fortran_readme.sh` compiles it, runs it and compares the output with the page.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation, and the Languages line links to it.
 - C library: the shared library records its own name (`libricemath_psychro_capi.so` on Linux, `@rpath/libricemath_psychro_capi.dylib` on macOS), so a program finds it where it is installed and not in the build folder.
