@@ -25,11 +25,15 @@ end
 %!function restore(prefix, arch, list, search_path, folders)
 %!  if any(strcmp(cellfun(@(p) p.name, pkg('list'), 'UniformOutput', false), 'ricemath-psychro'))
 %!    pkg('unload', 'ricemath-psychro');
-%!    pkg('uninstall', 'ricemath-psychro');
+%!    pkg('uninstall', '-local', 'ricemath-psychro');
 %!  end
 %!  pkg('prefix', prefix, arch);
-%!  pkg('local_list', list);
 %!  path(search_path);
+%!  list_dir = fileparts(list);
+%!  if ~exist(list_dir, 'dir')
+%!    mkdir(list_dir);
+%!  end
+%!  pkg('local_list', list);
 %!  confirm_recursive_rmdir(false, 'local');
 %!  for k = 1:numel(folders)
 %!    if exist(folders{k}, 'dir')

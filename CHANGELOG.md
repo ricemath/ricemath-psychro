@@ -7,6 +7,8 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+- MATLAB/Octave tests restore the Octave path safely and fail on test files with no runnable tests.
+
 - GitHub check: the gate runs with corrected tool versions.
 
 - Fortran: the page has a complete example program with its output and the compile command; the new test `tools/test_fortran_readme.sh` compiles it, runs it and compares the output with the page.

@@ -11,6 +11,12 @@ function failures = run_tests()
         [~, name] = fileparts(files(k).name);
         [passed, total] = test(name, 'quiet');
         printf('%s: %d of %d passed\n', name, passed, total);
+        if total == 0
+            printf('%s: no tests ran\n', name);
+            failures = failures + 1;
+        elseif passed < total
+            printf('%s: %d test(s) failed\n', name, total - passed);
+        end
         failures = failures + (total - passed);
     end
 end
