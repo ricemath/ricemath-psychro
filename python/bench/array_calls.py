@@ -74,7 +74,7 @@ def loop_call(name: str, variant: str, columns: dict[str, Any], count: int) -> d
 
 def array_call(name: str, variant: str, columns: dict[str, Any]) -> dict[str, Any]:
     """Methods (b) and (c): the array call; the caller picks lists or NumPy arrays."""
-    values, _status = psy.call_array(name, variant, columns)
+    values = psy.call_array(name, variant, columns)[0]
     return values
 
 
@@ -113,7 +113,6 @@ def same_bits(left: dict[str, Any], right: dict[str, Any]) -> bool:
 def run_case(
     name: str,
     variant: str,
-    outputs: tuple[str, ...] | None,
     inputs: tuple[str, ...],
     sizes: tuple[int, ...],
     repeats: int,
@@ -155,13 +154,12 @@ def run_case(
         for label, median, low, high in rows:
             ratio = median / median_a if median_a > 0 else float("nan")
             print(f"{count:>7} {label:<34} {median:>11.1f} {low:>11.1f} {high:>11.1f} {ratio:>7.2f}")
-    del outputs
     return ok
 
 
 def main(argv: list[str] | None = None) -> int:
     """Parse the options, run every case and report the environment first."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Measure the array call against a Python loop.")
     parser.add_argument("--sizes", default=",".join(map(str, DEFAULT_SIZES)))
     parser.add_argument("--repeats", type=int, default=7)
     args = parser.parse_args(argv)
@@ -180,11 +178,11 @@ def main(argv: list[str] | None = None) -> int:
         print("(The array call needs NumPy inside the package, so the list call is not measured either.)")
     print(f"Repeats: {repeats}; sizes: {', '.join(map(str, sizes))}")
     ok = True
-    for name, variant, outputs, inputs in CASES:
+    for name, variant, _outputs, inputs in CASES:
         if np is None:
             ok = run_loop_only(name, variant, inputs, sizes, repeats) and ok
         else:
-            ok = run_case(name, variant, outputs, inputs, sizes, repeats, np) and ok
+            ok = run_case(name, variant, inputs, sizes, repeats, np) and ok
     print("\nBits of (a), (b) and (c): " + ("same" if ok else "DIFFERENT"))
     return 0 if ok else 1
 
