@@ -16,6 +16,7 @@ import argparse
 import importlib
 import platform
 import statistics
+import struct
 import sys
 import time
 from collections.abc import Callable
@@ -35,6 +36,14 @@ CASES = (
     ("hum_ratio_from_vap_pres", "si", ("hum_ratio",), ("vap_pres", "pressure")),
     ("calc_from_rel_hum", "si", None, ("t_dry_bulb", "rel_hum", "pressure")),
 )
+TABLE_HEADER = (
+    f"{'size':>7} {'method':<34} {'median ns':>11} {'min ns':>11} {'max ns':>11} {'ratio':>7}"
+)
+
+
+def say(text: str = "") -> None:
+    """Write one line of report to standard output."""
+    sys.stdout.write(text + "\n")
 
 
 def make_inputs(names: tuple[str, ...], count: int) -> dict[str, list[float]]:
@@ -57,8 +66,6 @@ def make_inputs(names: tuple[str, ...], count: int) -> dict[str, list[float]]:
 
 def bits(value: float) -> int:
     """Return the binary64 bit pattern of a number, so that two results compare exactly."""
-    import struct
-
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -92,9 +99,7 @@ def batch_call(
     return out
 
 
-def time_method(
-    run: Callable[[], Any], count: int, repeats: int
-) -> tuple[float, float, float]:
+def time_method(run: Callable[[], Any], count: int, repeats: int) -> tuple[float, float, float]:
     """Return the median, minimum and maximum nanoseconds per element over the repeats."""
     per_element = []
     for _ in range(repeats):
@@ -128,10 +133,8 @@ def run_case(
     """Measure one function at every size; print the rows; return False on a bits mismatch."""
     info = psy.functions[name]
     ok = True
-    print(f"\n{name} ({variant}), inputs: {', '.join(inputs)}")
-    print(
-        f"{'size':>7} {'method':<34} {'median ns':>11} {'min ns':>11} {'max ns':>11} {'ratio':>7}"
-    )
+    say(f"\n{name} ({variant}), inputs: {', '.join(inputs)}")
+    say(TABLE_HEADER)
     for count in sizes:
         columns = make_inputs(info.inputs, count)
         lists = {key: columns[key] for key in info.inputs}
@@ -146,9 +149,7 @@ def run_case(
         )
         rows.append(("(b) array call, Python lists", median_b, min_b, max_b))
         if np is not None:
-            arrays = {
-                key: np.asarray(columns[key], dtype="float64") for key in info.inputs
-            }
+            arrays = {key: np.asarray(columns[key], dtype="float64") for key in info.inputs}
             numpy_values = array_call(name, variant, arrays)
             median_c, min_c, max_c = time_method(
                 partial(array_call, name, variant, arrays), count, repeats
@@ -158,18 +159,15 @@ def run_case(
                 partial(batch_call, name, variant, arrays, count, np), count, repeats
             )
             rows.append(("(d) batch call, preallocated out", median_d, min_d, max_d))
-            if not (
-                same_bits(loop_values, numpy_values)
-                and same_bits(loop_values, list_values)
-            ):
+            if not (same_bits(loop_values, numpy_values) and same_bits(loop_values, list_values)):
                 ok = False
-                print(f"BITS DIFFER at size {count}")
+                say(f"BITS DIFFER at size {count}")
         elif not same_bits(loop_values, list_values):
             ok = False
-            print(f"BITS DIFFER at size {count}")
+            say(f"BITS DIFFER at size {count}")
         for label, median, low, high in rows:
             ratio = median / median_a if median_a > 0 else float("nan")
-            print(
+            say(
                 f"{count:>7} {label:<34} {median:>11.1f} {low:>11.1f} {high:>11.1f} {ratio:>7.2f}"
             )
     return ok
@@ -177,9 +175,7 @@ def run_case(
 
 def main(argv: list[str] | None = None) -> int:
     """Parse the options, run every case and report the environment first."""
-    parser = argparse.ArgumentParser(
-        description="Measure the array call against a Python loop."
-    )
+    parser = argparse.ArgumentParser(description="Measure the array call against a Python loop.")
     parser.add_argument("--sizes", default=",".join(map(str, DEFAULT_SIZES)))
     parser.add_argument("--repeats", type=int, default=7)
     args = parser.parse_args(argv)
@@ -191,23 +187,22 @@ def main(argv: list[str] | None = None) -> int:
     except ImportError:
         np = None
         numpy_text = "not installed"
-    print(f"Python {platform.python_version()}, NumPy {numpy_text}")
-    print(
-        f"Processor: {platform.machine()} ({platform.processor() or 'type not reported'})"
-    )
+    say(f"Python {platform.python_version()}, NumPy {numpy_text}")
+    say(f"Processor: {platform.machine()} ({platform.processor() or 'type not reported'})")
     if np is None:
-        print("NumPy is not installed: columns (b), (c) and (d) are not measured.")
-        print(
-            "(The array call needs NumPy inside the package, so the list call is not measured either.)"
+        say("NumPy is not installed: columns (b), (c) and (d) are not measured.")
+        say(
+            "(The array call needs NumPy inside the package, "
+            "so the list call is not measured either.)"
         )
-    print(f"Repeats: {repeats}; sizes: {', '.join(map(str, sizes))}")
+    say(f"Repeats: {repeats}; sizes: {', '.join(map(str, sizes))}")
     ok = True
     for name, variant, _outputs, inputs in CASES:
         if np is None:
             ok = run_loop_only(name, variant, inputs, sizes, repeats) and ok
         else:
             ok = run_case(name, variant, inputs, sizes, repeats, np) and ok
-    print("\nBits of (a), (b) and (c): " + ("same" if ok else "DIFFERENT"))
+    say("\nBits of (a), (b) and (c): " + ("same" if ok else "DIFFERENT"))
     return 0 if ok else 1
 
 
@@ -220,18 +215,15 @@ def run_loop_only(
 ) -> bool:
     """Without NumPy, measure only the loop (a)."""
     info = psy.functions[name]
-    print(f"\n{name} ({variant}), inputs: {', '.join(inputs)}")
-    print(
-        f"{'size':>7} {'method':<34} {'median ns':>11} {'min ns':>11} {'max ns':>11} {'ratio':>7}"
-    )
+    say(f"\n{name} ({variant}), inputs: {', '.join(inputs)}")
+    say(TABLE_HEADER)
     for count in sizes:
         lists = make_inputs(info.inputs, count)
         median, low, high = time_method(
             partial(loop_call, name, variant, lists, count), count, repeats
         )
-        print(
-            f"{count:>7} {'(a) loop over single call':<34} {median:>11.1f} {low:>11.1f} {high:>11.1f} {1.0:>7.2f}"
-        )
+        label = "(a) loop over single call"
+        say(f"{count:>7} {label:<34} {median:>11.1f} {low:>11.1f} {high:>11.1f} {1.0:>7.2f}")
     return True
 
 
