@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Measure the array call against a Python loop over the single call.
 
@@ -60,7 +59,7 @@ def bits(value: float) -> int:
     """Return the binary64 bit pattern of a number, so that two results compare exactly."""
     import struct
 
-    return struct.unpack("<Q", struct.pack("<d", float(value)))[0]
+    return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
 def loop_call(
