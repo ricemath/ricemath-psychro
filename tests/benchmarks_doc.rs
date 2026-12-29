@@ -32,8 +32,18 @@ fn measured_document_and_harness_are_complete() -> Result<(), Box<dyn core::erro
         .unwrap_or(&doc);
     for line in batch_part.lines().filter(|line| line.starts_with("| ")) {
         let cols: Vec<_> = line.split('|').map(str::trim).collect();
-        let ["", function, lanes, scalar, old_plain, new_plain, old_simd, new_simd, speedup, ""] =
-            cols.as_slice()
+        let [
+            "",
+            function,
+            lanes,
+            scalar,
+            old_plain,
+            new_plain,
+            old_simd,
+            new_simd,
+            speedup,
+            "",
+        ] = cols.as_slice()
         else {
             return Err(format!("malformed benchmark table: {line}").into());
         };
