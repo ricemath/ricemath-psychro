@@ -1,3 +1,4 @@
 - Plan: add python/bench/array_calls.py (stdlib timing, NumPy optional), a pytest in python/tests/, a section in docs/benchmarks.md, and fix the cargo fmt finding in tests/benchmarks_doc.rs.
 - Read AGENTS.md, _array.py, docs/benchmarks.md and tests/benchmarks_doc.rs first.
 - Base already has script, doc section and test; only fmt finding remains. Running rustfmt on the test file, then focused tests.
+- fmt fixed; benchmarks_doc tests pass (2/2); fmt, ruff clean. Committing.
