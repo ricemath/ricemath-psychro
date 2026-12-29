@@ -19,9 +19,9 @@ import platform
 import statistics
 import sys
 import time
-from pathlib import Path
 from collections.abc import Callable
 from functools import partial
+from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -110,8 +110,8 @@ def same_bits(left: dict[str, Any], right: dict[str, Any]) -> bool:
     """Return True when the two results hold the same binary64 bits for every output."""
     if set(left) != set(right):
         return False
-    for key in left:
-        a = [bits(x) for x in left[key]]
+    for key, values in left.items():
+        a = [bits(x) for x in values]
         b = [bits(x) for x in right[key]]
         if a != b:
             return False
