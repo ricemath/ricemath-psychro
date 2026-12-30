@@ -3001,6 +3001,25 @@ Kinds: 1 `out_of_range`, 2 `inconsistent_inputs`, 3 `no_convergence`, 4 `non_fin
 - The `_si` functions use degC (K for the Kelvin conversions), Pa, kg/kg, J/kg (per mass of dry air), m3/kg, kg/m3 and m. The `_ip` functions use degF (degR for the Rankine conversions), psi, lb/lb, Btu/lb, ft3/lb, lb/ft3 and ft.
 - The library has no global state. Any number of threads can call any function at the same time, if no two calls write to the same output object.
 
+Each function that takes real numbers has three more forms. They are in `ricemath_psychro_forms.h`. The name is the name of the plain function and the ending of the form. The file `capi/generated/forms.rs` and that header are written by `tools/gen_capi_forms.py` from `docs/number-forms.tsv`. The step `tools/gate.d/12-number-forms.sh` checks them.
+
+- `_f32` takes and gives `float`. A result that is not in the range of `float` is an error (kind 4).
+- `_ratio` takes the structure `rm_ratio { int64_t num; int64_t den; }` for each real parameter. The library rounds each ratio one time to `double`. A denominator of 0 is an error.
+- `_i64` takes an `int64_t` for each real parameter. It is necessary because C changes an `int64_t` to `double` with no message, also above 2^53. `_i64` gives an error for a number that `double` cannot hold, for example 2^53 + 1. An `int32_t` goes into `_i64` with no loss.
+- A result that is exact (`mix_fraction_for_humidity` and `bypass_factor_of`) is an `rm_ratio` in `_ratio` and `_i64`. A result that does not fit in an `rm_ratio` is an error. All other results stay `double`.
+- An error code names the input that was refused, as for the plain function.
+
+```c
+int32_t band = 0;
+rm_psychro_humidex_band_f32(33.9f, &band);   /* band = 2 */
+rm_psychro_humidex_band_i64(34, &band);      /* band = 2 */
+rm_ratio w = {0, 0};
+rm_psychro_mix_fraction_for_humidity_si_ratio((rm_ratio){1, 100}, (rm_ratio){1, 250}, (rm_ratio){1, 125}, &w);
+/* w = 2/3: w.num = 2, w.den = 3 */
+```
+
+These functions have none of these forms, because the forms would need an allocation by the library for the converted array: the `_batch` and `_batch_stats` functions (arrays), `rm_psychro_stats_init` and `rm_psychro_stats_merge` (structures), and the `_u` uncertain functions (their own number type). The functions of the `_si_f32` family and the comfort `_f32` functions have the `_f32` form already.
+
 ## Accuracy
 
 The library was compared with a calculation that uses 50 digits, on every test row of the 45 functions. It was also compared with PsychroLib, another library, and with table values.
