@@ -34,3 +34,6 @@ swift/.build/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
+
+# Left-over output of the Go gate
+/go/gate_out.log
