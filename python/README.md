@@ -2432,7 +2432,7 @@ See the [measured accuracy](https://github.com/ricemath/ricemath-psychro/blob/ma
 
 ## Release notes
 
-Newest first. This list shows what a Python user can see. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.d/_frame.md) has all the notes, also for the other languages.
+Newest first. This list shows what a Python user can see. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md) has all the notes, also for the other languages.
 
 ### 0.1.1 - 2026-12-13
 

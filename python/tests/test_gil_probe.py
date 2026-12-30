@@ -25,7 +25,7 @@ def test_import_keeps_the_lock_state() -> None:
         text=True,
         check=True,
         timeout=50,
-        env=os.environ | {"PYTHONPATH": str(HERE.parent)},
+        env={**os.environ, "PYTHONPATH": os.environ.get("PYTHONPATH", str(HERE.parent))},
     )
     state = json.loads(done.stdout)
     pair = (state["before"], state["after"])
