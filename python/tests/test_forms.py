@@ -144,7 +144,7 @@ def test_value_above_the_range_of_f32() -> None:
     with pytest.raises(PsychroError):
         forms.sat_vap_pres_si(np.float32(3.0e38))
     with pytest.raises(PsychroError):
-        forms.sat_vap_pres_si(np.float32(1.0e39))
+        forms.sat_vap_pres_si(np.float32("inf"))
 
 
 def test_refused_types() -> None:
