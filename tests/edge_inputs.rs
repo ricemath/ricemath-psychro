@@ -238,6 +238,7 @@ fn whole_task_functions() {
 }
 
 // not here: batch_kernel: takes no argument and gives a name text.
+// not here: as_str: a method of ErrorKind with no number argument.
 // not here: Error, ErrorKind: types with no number argument.
 
 #[test]
