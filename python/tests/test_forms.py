@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Number forms: f64, f32, ratio and integer forms of each function and the list coverage."""
 
@@ -192,7 +193,7 @@ def test_value_above_the_range_of_f32() -> None:
 def test_refused_types() -> None:
     """Given a bool, a string or mixed numpy.float32, when a function runs, then TypeError."""
     loose: Any = forms
-    for bad in (True, "20", None, np.bool_(True)):
+    for bad in (True, "20", None, np.True_):
         with pytest.raises(TypeError):
             loose.sat_vap_pres_si(bad)
     with pytest.raises(TypeError):
@@ -209,7 +210,8 @@ def test_numpy_is_not_imported_by_the_forms() -> None:
         "sys.exit(1 if 'numpy' in sys.modules else 0)\n"
     )
     done = subprocess.run(
-        [sys.executable, "-I", "-c", code],
+        [sys.executable, "-I", "-"],
+        input=code.encode(),
         check=False,
         cwd=ROOT / "python",
         capture_output=True,
