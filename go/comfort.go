@@ -103,7 +103,15 @@ func HeatIndexF(tF, relHum float64) (float64, error) {
 	if err := hiRangeErr(hiInRange(tF, relHum), "t_f", tF >= hiMinTF); err != nil {
 		return 0, err
 	}
-	return heatIndexFRaw(tF, relHum), nil
+	return finiteResult(heatIndexFRaw(tF, relHum), "t_f")
+}
+
+// finiteResult turns an overflow to infinity or NaN into a NonFinite error.
+func finiteResult(x float64, name string) (float64, error) {
+	if math.IsNaN(x) || math.IsInf(x, 0) {
+		return 0, &Error{Kind: NonFinite, Input: name}
+	}
+	return x, nil
 }
 
 // HeatIndexC gives the heat index in degC with the Celsius coefficients. Inputs: air temperature
@@ -116,7 +124,7 @@ func HeatIndexC(tC, relHum float64) (float64, error) {
 	if err := hiRangeErr(hiInRange(tF, relHum), "t_c", tF >= hiMinTF); err != nil {
 		return 0, err
 	}
-	return heatIndexCRaw(tC, relHum), nil
+	return finiteResult(heatIndexCRaw(tC, relHum), "t_c")
 }
 
 // HeatIndexFOrAir gives the heat index in degF, or the air temperature when the inputs lie outside the fit.
@@ -126,7 +134,7 @@ func HeatIndexFOrAir(tF, relHum float64) (float64, error) {
 		return 0, err
 	}
 	if hiInRange(tF, relHum) {
-		return heatIndexFRaw(tF, relHum), nil
+		return finiteResult(heatIndexFRaw(tF, relHum), "t_f")
 	}
 	return tF, nil
 }
@@ -137,7 +145,7 @@ func HeatIndexCOrAir(tC, relHum float64) (float64, error) {
 		return 0, err
 	}
 	if hiInRange(cToF(tC), relHum) {
-		return heatIndexCRaw(tC, relHum), nil
+		return finiteResult(heatIndexCRaw(tC, relHum), "t_c")
 	}
 	return tC, nil
 }

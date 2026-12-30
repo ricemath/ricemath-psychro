@@ -82,8 +82,6 @@ struct Good {
     station_pressure: f64,
     sea_level_pressure: f64,
     altitude: f64,
-    t_kelvin: f64,
-    t_celsius: f64,
 }
 
 const SI_GOOD: Good = Good {
@@ -100,8 +98,6 @@ const SI_GOOD: Good = Good {
     station_pressure: 100000.0,
     sea_level_pressure: 101325.0,
     altitude: 100.0,
-    t_kelvin: 300.0,
-    t_celsius: 20.0,
 };
 
 const IP_GOOD: Good = Good {
@@ -118,8 +114,6 @@ const IP_GOOD: Good = Good {
     station_pressure: 14.5,
     sea_level_pressure: 14.7,
     altitude: 300.0,
-    t_kelvin: 300.0,
-    t_celsius: 20.0,
 };
 
 macro_rules! unit_sweeps {
@@ -250,10 +244,11 @@ fn whole_task_functions() {
 fn lists_of_wrong_length_give_an_error() {
     use ricemath_psychro::batch::{Units, hum_ratio_from_vap_pres};
     let mut none: [Result<f64, Error>; 0] = [];
-    catch_unwind(AssertUnwindSafe(|| {
+    let empty = catch_unwind(AssertUnwindSafe(|| {
         hum_ratio_from_vap_pres(Units::Si, &[], &[], &mut none)
     }))
     .expect("panic on empty lists");
+    assert!(empty.is_ok(), "empty lists fail");
     let mut out = [Ok(0.0); 2];
     let r = catch_unwind(AssertUnwindSafe(|| {
         hum_ratio_from_vap_pres(
