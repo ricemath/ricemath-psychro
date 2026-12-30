@@ -1,0 +1,1 @@
+Plan: add tools/check_basics.py, fix findings, add sbom/pkgconfig tools, workflows edit, gil probe. Why: task text.
