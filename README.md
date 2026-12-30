@@ -2458,6 +2458,29 @@ It implements `std::error::Error` only with the default `std` feature.
 Your firmware must supply the entry point and the panic handler.
 [tools/no-std-check](https://github.com/ricemath/ricemath-psychro/blob/main/tools/no-std-check/) shows use without an allocator.
 
+### Function forms
+
+Each function `name` takes `f64` numbers. The form `name_f32` takes `f32` numbers and rounds its result one time. The form `name_u` takes measured numbers, each with a standard deviation. The form `name_ratio` takes integers and exact ratios.
+
+The `_ratio` result is exact only when the inputs are exact. It is an `f64`, so it is rounded one time when it is returned. An integer that `f64` cannot hold, such as a 64-bit integer above 2^53, is an error and is not rounded. The list in [docs/number-forms.tsv](docs/number-forms.tsv) shows which forms each function has.
+
+```rust
+use ricemath_psychro::si;
+
+let f64_form = si::dry_air_density(25.0, 101_325.0)?; // 1.1839581498317484
+let f32_form = si::dry_air_density_f32(25.0_f32, 101_325.0_f32)?; // 1.1839582
+let ratio_form = si::dry_air_density_ratio(25_i64, 101_325_i64)?; // 1.1839581498317484
+# Ok::<(), ricemath_psychro::Error>(())
+```
+
+```rust
+use ricemath_psychro::si;
+use ricemath_psychro::uncertain::Measured;
+
+let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1)?)?; // value 3169.2164701436163
+# Ok::<(), ricemath_psychro::Error>(())
+```
+
 ## Numbers with an uncertainty
 
 Without uncertainty nothing changes: the plain call keeps its type, result bits and speed, with no new argument and nothing more to install.
