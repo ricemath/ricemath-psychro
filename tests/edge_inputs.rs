@@ -62,8 +62,63 @@ macro_rules! sweeps {
     };
 }
 
+/// Good values of one unit system.
+struct Good {
+    t_dry_bulb: f64,
+    t_wet_bulb: f64,
+    t_dew_point: f64,
+    rel_hum: f64,
+    hum_ratio: f64,
+    pressure: f64,
+    vap_pres: f64,
+    enthalpy: f64,
+    specific_hum: f64,
+    volume: f64,
+    station_pressure: f64,
+    sea_level_pressure: f64,
+    altitude: f64,
+    t_kelvin: f64,
+    t_celsius: f64,
+}
+
+const SI_GOOD: Good = Good {
+    t_dry_bulb: 25.0,
+    t_wet_bulb: 20.0,
+    t_dew_point: 15.0,
+    rel_hum: 0.5,
+    hum_ratio: 0.01,
+    pressure: 101325.0,
+    vap_pres: 1500.0,
+    enthalpy: 50000.0,
+    specific_hum: 0.01,
+    volume: 0.85,
+    station_pressure: 100000.0,
+    sea_level_pressure: 101325.0,
+    altitude: 100.0,
+    t_kelvin: 300.0,
+    t_celsius: 20.0,
+};
+
+const IP_GOOD: Good = Good {
+    t_dry_bulb: 77.0,
+    t_wet_bulb: 68.0,
+    t_dew_point: 59.0,
+    rel_hum: 0.5,
+    hum_ratio: 0.01,
+    pressure: 14.7,
+    vap_pres: 0.2,
+    enthalpy: 30.0,
+    specific_hum: 0.01,
+    volume: 13.8,
+    station_pressure: 14.5,
+    sea_level_pressure: 14.7,
+    altitude: 300.0,
+    t_kelvin: 300.0,
+    t_celsius: 20.0,
+};
+
 macro_rules! unit_sweeps {
-    ($test:ident, $m:ident) => {
+    ($test:ident, $m:ident, $g:expr) => {
         #[test]
         fn $test() {
             use ricemath_psychro::$m::*;
@@ -96,14 +151,12 @@ macro_rules! unit_sweeps {
                 standard_atm_pressure(altitude = $g.altitude) => standard_atm_pressure(altitude);
                 standard_atm_temperature(altitude = $g.altitude) => standard_atm_temperature(altitude);
                 station_pressure(sea_level_pressure = $g.sea_level_pressure, altitude = $g.altitude, t_dry_bulb = $g.t_dry_bulb) => station_pressure(sea_level_pressure, altitude, t_dry_bulb);
-                t_celsius_from_t_kelvin(t_kelvin = $g.t_kelvin) => t_celsius_from_t_kelvin(t_kelvin);
                 t_dew_point_from_hum_ratio(t_dry_bulb = $g.t_dry_bulb, hum_ratio = $g.hum_ratio, pressure = $g.pressure) => t_dew_point_from_hum_ratio(t_dry_bulb, hum_ratio, pressure);
                 t_dew_point_from_rel_hum(t_dry_bulb = $g.t_dry_bulb, rel_hum = $g.rel_hum) => t_dew_point_from_rel_hum(t_dry_bulb, rel_hum);
                 t_dew_point_from_t_wet_bulb(t_dry_bulb = $g.t_dry_bulb, t_wet_bulb = $g.t_wet_bulb, pressure = $g.pressure) => t_dew_point_from_t_wet_bulb(t_dry_bulb, t_wet_bulb, pressure);
                 t_dew_point_from_vap_pres(t_dry_bulb = $g.t_dry_bulb, vap_pres = $g.vap_pres) => t_dew_point_from_vap_pres(t_dry_bulb, vap_pres);
                 t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy = $g.enthalpy, hum_ratio = $g.hum_ratio) => t_dry_bulb_from_enthalpy_and_hum_ratio(enthalpy, hum_ratio);
                 t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume = $g.volume, hum_ratio = $g.hum_ratio, pressure = $g.pressure) => t_dry_bulb_from_moist_air_volume_and_hum_ratio(volume, hum_ratio, pressure);
-                t_kelvin_from_t_celsius(t_celsius = $g.t_celsius) => t_kelvin_from_t_celsius(t_celsius);
                 t_wet_bulb_from_hum_ratio(t_dry_bulb = $g.t_dry_bulb, hum_ratio = $g.hum_ratio, pressure = $g.pressure) => t_wet_bulb_from_hum_ratio(t_dry_bulb, hum_ratio, pressure);
                 t_wet_bulb_from_rel_hum(t_dry_bulb = $g.t_dry_bulb, rel_hum = $g.rel_hum, pressure = $g.pressure) => t_wet_bulb_from_rel_hum(t_dry_bulb, rel_hum, pressure);
                 t_wet_bulb_from_t_dew_point(t_dry_bulb = $g.t_dry_bulb, t_dew_point = $g.t_dew_point, pressure = $g.pressure) => t_wet_bulb_from_t_dew_point(t_dry_bulb, t_dew_point, pressure);
@@ -116,21 +169,95 @@ macro_rules! unit_sweeps {
     };
 }
 
-/// Good values of one unit system.
-struct Good {
-    t_dry_bulb: f64,
-    t_wet_bulb: f64,
-    t_dew_point: f64,
-    rel_hum: f64,
-    hum_ratio: f64,
-    pressure: f64,
-    vap_pres: f64,
-    enthalpy: f64,
-    specific_hum: f64,
-    volume: f64,
-    station_pressure: f64,
-    sea_level_pressure: f64,
-    altitude: f64,
-    t_kelvin: f64,
-    t_celsius: f64,
+unit_sweeps!(si_functions, si, SI_GOOD);
+unit_sweeps!(ip_functions, ip, IP_GOOD);
+
+#[test]
+fn one_system_functions() {
+    sweeps! {
+        t_celsius_from_t_kelvin(k = 300.0) => si::t_celsius_from_t_kelvin(k);
+        t_kelvin_from_t_celsius(c = 20.0) => si::t_kelvin_from_t_celsius(c);
+        t_fahrenheit_from_t_rankine(r = 530.0) => ip::t_fahrenheit_from_t_rankine(r);
+        t_rankine_from_t_fahrenheit(f = 70.0) => ip::t_rankine_from_t_fahrenheit(f);
+    }
+}
+
+#[test]
+fn comfort_functions() {
+    use ricemath_psychro::comfort::*;
+    sweeps! {
+        heat_index_f(t = 90.0, h = 0.5) => heat_index_f(t, h);
+        heat_index_c(t = 32.0, h = 0.5) => heat_index_c(t, h);
+        heat_index_f_or_air(t = 90.0, h = 0.5) => heat_index_f_or_air(t, h);
+        heat_index_c_or_air(t = 32.0, h = 0.5) => heat_index_c_or_air(t, h);
+        heat_index_in_fitted_range(t = 90.0, h = 0.5) => Ok::<_, ()>(heat_index_in_fitted_range(t, h));
+        wind_chill_f(t = 20.0, v = 10.0) => wind_chill_f(t, v);
+        wind_chill_f_or_air(t = 20.0, v = 10.0) => wind_chill_f_or_air(t, v);
+        wind_chill_c(t = -5.0, v = 20.0) => wind_chill_c(t, v);
+        wind_chill_c_or_air(t = -5.0, v = 20.0) => wind_chill_c_or_air(t, v);
+        humidex(t = 30.0, d = 20.0) => humidex(t, d);
+        humidex_from_rh(t = 30.0, h = 0.5) => humidex_from_rh(t, h);
+        humidex_band(h = 30.0) => Ok::<_, ()>(humidex_band(h));
+    }
+}
+
+#[test]
+fn process_functions() {
+    use ricemath_psychro::process::*;
+    sweeps! {
+        mix_streams(m1 = 1.0, t1 = 25.0, w1 = 0.01, m2 = 2.0, t2 = 15.0, w2 = 0.008, p = 101325.0)
+            => mix_streams(m1, t1, w1, m2, t2, w2, p);
+        mix_fraction_for_temperature(t1 = 25.0, w1 = 0.01, t2 = 15.0, w2 = 0.008, tt = 20.0, p = 101325.0)
+            => mix_fraction_for_temperature(t1, w1, t2, w2, tt, p);
+        mix_fraction_for_humidity(w1 = 0.01, w2 = 0.008, wt = 0.009) => mix_fraction_for_humidity(w1, w2, wt);
+        sensible_heat(m = 1.0, ti = 25.0, to = 15.0, w = 0.01, p = 101325.0) => sensible_heat(m, ti, to, w, p);
+        coil_loads(m = 1.0, ti = 28.0, wi = 0.012, to = 14.0, wo = 0.009, tc = 12.0)
+            => coil_loads(m, ti, wi, to, wo, tc);
+        humidify_steam(m = 1.0, ti = 20.0, wi = 0.005, s = 0.001, h = 2.7e6, p = 101325.0)
+            => humidify_steam(m, ti, wi, s, h, p);
+        humidify_adiabatic(ti = 25.0, wi = 0.005, e = 0.8, p = 101325.0) => humidify_adiabatic(ti, wi, e, p);
+        coil_bypass(ti = 28.0, wi = 0.012, ta = 8.0, bf = 0.2, p = 101325.0) => coil_bypass(ti, wi, ta, bf, p);
+        bypass_factor_of(hi = 60000.0, ho = 40000.0, ha = 20000.0) => bypass_factor_of(hi, ho, ha);
+        dry_air_mass_flow(v = 1.0, t = 25.0, w = 0.01, p = 101325.0) => dry_air_mass_flow(v, t, w, p);
+    }
+}
+
+#[test]
+fn whole_task_functions() {
+    use ricemath_psychro::whole_task::{AirInput, air_state};
+    let forms: [fn(f64) -> AirInput; 3] = [
+        AirInput::RelativeHumidity,
+        AirInput::DewPoint,
+        AirInput::WetBulb,
+    ];
+    let seconds = [0.5, 15.0, 20.0];
+    for (form, second) in forms.into_iter().zip(seconds) {
+        sweep("air_state", [25.0, second, 101325.0], |[t, s, p]| {
+            air_state(t, form(s), p)
+        });
+    }
+}
+
+// not here: batch_kernel: takes no argument and gives a name text.
+// not here: Error, ErrorKind: types with no number argument.
+
+#[test]
+fn lists_of_wrong_length_give_an_error() {
+    use ricemath_psychro::batch::{Units, hum_ratio_from_vap_pres};
+    let mut none: [Result<f64, Error>; 0] = [];
+    catch_unwind(AssertUnwindSafe(|| {
+        hum_ratio_from_vap_pres(Units::Si, &[], &[], &mut none)
+    }))
+    .expect("panic on empty lists");
+    let mut out = [Ok(0.0); 2];
+    let r = catch_unwind(AssertUnwindSafe(|| {
+        hum_ratio_from_vap_pres(
+            Units::Si,
+            &[1500.0, 1600.0, 1700.0],
+            &[101_325.0, 101_325.0],
+            &mut out,
+        )
+    }))
+    .expect("panic on lists of wrong length");
+    assert!(r.is_err(), "a list of wrong length was accepted");
 }
