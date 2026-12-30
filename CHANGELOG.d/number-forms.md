@@ -1,0 +1,1 @@
+- Tools: new `tools/gen_number_forms.py` checks and writes the `f32` and ratio forms of the public functions (`--write`, `--check`, `--join`). The gate runs its check in `tools/gate.d/12-number-forms.sh`. No form is written yet.
