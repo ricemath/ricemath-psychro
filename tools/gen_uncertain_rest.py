@@ -1,4 +1,3 @@
-# ruff: noqa: E501  the templates hold long lines of Rust text
 """Write the `_u` forms that no person wrote, and their test.
 
 Usage: python3 -I tools/gen_uncertain_rest.py [--check]
@@ -233,7 +232,7 @@ def main() -> int:
     stale = []
     for path, body in text.items():
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
+            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,
