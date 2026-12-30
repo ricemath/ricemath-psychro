@@ -1,6 +1,21 @@
 //! Release text for users: the solver notes of the specs and the CHANGELOG row count.
 use std::path::Path;
 
+/// The text of a joined file, made at run time by `tools/parts.py` (the file may not exist yet).
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{name}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
 }
@@ -58,7 +73,7 @@ fn given_spec_generator_when_read_then_it_writes_the_user_text() {
 
 #[test]
 fn given_changelog_when_read_then_the_row_count_matches_the_readme() {
-    let changelog = std::fs::read_to_string(root().join("CHANGELOG.md")).unwrap();
+    let changelog = joined("CHANGELOG.md");
     let readme = std::fs::read_to_string(root().join("README.md")).unwrap();
     assert!(readme.contains("10,404 fixture rows"));
     assert!(changelog.contains("10,404 fixture"));

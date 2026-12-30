@@ -19,6 +19,7 @@ include = [
     "/src/**",
     "/tests/**",
     "!/tests/refactory_fixture_bits.rs",
+    "!/tests/changelog_release_0_1_2.rs",
     "!/tests/f32_api_repo.rs",
     "!/tests/sverif_repo.rs",
     "!/tests/doc_examples_repo.rs",
