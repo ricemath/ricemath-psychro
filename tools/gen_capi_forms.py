@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the number forms of the C library: `_f32` (where missing), `_ratio` and `_i64`.
 
 usage, always with `python3 -I tools/gen_capi_forms.py`:
@@ -14,6 +13,8 @@ library would have to allocate the converted array.
 from __future__ import annotations
 
 import ast
+import re
+import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -61,8 +62,8 @@ def camel(text: str) -> str:
 def parse_params(text: str) -> list[Param]:
     """Split a parameter list."""
     result = []
-    for raw in text.split(","):
-        raw = raw.strip()
+    for piece in text.split(","):
+        raw = piece.strip()
         if not raw or raw == "void":
             continue
         pointer = "*" in raw
@@ -73,8 +74,6 @@ def parse_params(text: str) -> list[Param]:
 
 def read_protos() -> tuple[list[Proto], dict[str, list[str]], dict[str, str]]:
     """Return the prototypes that take real numbers, the struct fields and all names."""
-    import re
-
     protos = []
     structs: dict[str, list[str]] = {}
     names: dict[str, str] = {}
@@ -436,7 +435,6 @@ def literal(x: str, kind: str) -> str:
 def test_file(
     items: list[tuple[Proto, str, dict[str, str]]],
     structs: dict[str, list[str]],
-    rows: dict[str, dict[str, str]],
 ) -> str:
     """Write one test for each form of each function: the example against the plain function."""
     out = [
@@ -542,7 +540,7 @@ def test_file(
 def formatted(text: str) -> str:
     """Return the text of a Rust file as `cargo fmt` writes it."""
     done = subprocess.run(
-        ["rustfmt", "--edition", "2024"],
+        [shutil.which("rustfmt") or "rustfmt", "--edition", "2024"],
         input=text,
         capture_output=True,
         text=True,
@@ -563,7 +561,7 @@ def main() -> int:
     files = {
         OUT_RS: rust_file(items, structs),
         OUT_H: header_file(items, structs),
-        OUT_TEST: formatted(test_file(items, structs, rows)),
+        OUT_TEST: formatted(test_file(items, structs)),
     }
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode == "--write":

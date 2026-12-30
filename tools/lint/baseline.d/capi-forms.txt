@@ -1,0 +1,3 @@
+capi/generated/forms.rs 1
+capi/tests/number_forms_generated.rs 2
+capi/tests/number_forms.rs 0
