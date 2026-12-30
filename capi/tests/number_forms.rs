@@ -1,6 +1,7 @@
 //! The number forms of the C library: the coverage of docs/number-forms.tsv and the edge inputs.
 //! The call of each form with its example is in `number_forms_generated.rs`.
 
+use core::error::Error;
 use ricemath_psychro_capi::*;
 use std::fs;
 use std::path::PathBuf;
@@ -9,20 +10,23 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn read(path: &str) -> String {
-    fs::read_to_string(root().join(path)).unwrap()
+fn read(path: &str) -> Result<String, Box<dyn Error>> {
+    Ok(fs::read_to_string(root().join(path))?)
 }
 
-fn number_types_section() -> String {
-    let page = read("docs/c-api.md");
-    let start = page.find("## Number types").unwrap();
+fn number_types_section() -> Result<String, Box<dyn Error>> {
+    let page = read("docs/c-api.md")?;
+    let start = page
+        .find("## Number types")
+        .ok_or("docs/c-api.md has no `## Number types`")?;
     let rest = &page[start + 3..];
     let end = rest.find("\n## ").unwrap_or(rest.len());
-    rest[..end].to_string()
+    Ok(rest[..end].to_string())
 }
 
 #[test]
-fn every_form_of_the_list_is_in_the_header_or_the_page_says_why_not() {
+fn every_form_of_the_list_is_in_the_header_or_the_page_says_why_not() -> Result<(), Box<dyn Error>>
+{
     // Given a form in docs/number-forms.tsv, when the coverage runs, then C has it or its page says why not.
     let headers: String = [
         "ricemath_psychro.h",
@@ -32,9 +36,9 @@ fn every_form_of_the_list_is_in_the_header_or_the_page_says_why_not() {
     ]
     .iter()
     .map(|h| read(&format!("capi/generated/{h}")))
-    .collect();
-    let section = number_types_section();
-    let list = read("docs/number-forms.tsv");
+    .collect::<Result<_, _>>()?;
+    let section = number_types_section()?;
+    let list = read("docs/number-forms.tsv")?;
     let mut checked = 0;
     for line in list.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
@@ -64,6 +68,7 @@ fn every_form_of_the_list_is_in_the_header_or_the_page_says_why_not() {
         }
     }
     assert!(checked > 300, "only {checked} forms checked");
+    Ok(())
 }
 
 fn ratio(num: i64, den: i64) -> RmRatio {
