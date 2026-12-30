@@ -51,6 +51,8 @@ const div = (x, y) => (x && y ? fraction(x.num * y.den, x.den * y.num) : null);
 /** @param {bigint} n @returns {Fraction} */
 const whole = (n) => ({ num: n, den: 1n });
 
+const OPS = { add, sub, mul, div, whole };
+
 /**
  * One input as an exact fraction: a `bigint` or `{ num, den }` with `bigint` parts, in the range of 64-bit integers.
  * @param {unknown} value
@@ -159,7 +161,7 @@ function formsOf(entry, plain) {
  * @returns {Readonly<Record<string, any>>}
  */
 function extend(table, group, variant) {
-  const list = FORMS(add, sub, mul, div, whole).filter(
+  const list = FORMS(OPS).filter(
     (/** @type {any} */ e) => e.group === group && (e.variant === "" || e.variant === variant),
   );
   const out = { ...table };
@@ -184,4 +186,4 @@ export function withForms(psychro) {
 }
 
 /** The entries of the table, for the coverage test. */
-export const FORM_LIST = FORMS(add, sub, mul, div, whole);
+export const FORM_LIST = FORMS(OPS);

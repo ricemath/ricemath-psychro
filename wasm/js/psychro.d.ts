@@ -17,7 +17,7 @@ export declare class PsychroError extends Error {
   input: string;
   fn: string;
   variant: string;
-  constructor(code: number, kind: string, input: string, fn: string, variant: string);
+  constructor(code: number, kind: string, input: string, fn: string, variant: string, text?: string);
 }
 
 /** With no argument, loads the psychro.wasm file packaged next to psychro.js. */
