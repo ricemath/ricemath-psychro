@@ -227,14 +227,14 @@ def write_cases(cases: list[tuple], specs: dict) -> str:
         "# ruff: noqa: CPY001, E501, Q000, RUF100",
         '"""One example call for each function: name, list key, arguments, formula, ratio form."""',
         "",
-        "CASES = [",
+        "CASES: list[tuple[str, str, tuple[float, ...], str, str]] = [",
     ]
     out += [f"    {case!r}," for case in cases]
     out += [
         "]",
         "",
         "# The forms of each function, by list key (module/function).",
-        "FORMS = {",
+        "FORMS: dict[str, tuple[str, ...]] = {",
     ]
     keys: dict[str, set[str]] = {}
     for spec in specs.values():

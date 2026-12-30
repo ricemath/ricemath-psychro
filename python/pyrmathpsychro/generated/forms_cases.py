@@ -2,7 +2,7 @@
 # ruff: noqa: CPY001, E501, Q000, RUF100
 """One example call for each function: name, list key, arguments, formula, ratio form."""
 
-CASES = [
+CASES: list[tuple[str, str, tuple[float, ...], str, str]] = [
     ('heat_index_f', 'comfort/heat_index_f', (90.0, 0.85), '', 'rounded'),
     ('heat_index_c', 'comfort/heat_index_c', (35.0, 0.6), '', 'rounded'),
     ('heat_index_f_or_air', 'comfort/heat_index_f_or_air', (70.0, 0.85), '', 'rounded'),
@@ -115,7 +115,7 @@ CASES = [
 ]
 
 # The forms of each function, by list key (module/function).
-FORMS = {
+FORMS: dict[str, tuple[str, ...]] = {
     'comfort/heat_index_f': ('f32', 'f64', 'ratio'),
     'comfort/heat_index_c': ('f32', 'f64', 'ratio'),
     'comfort/heat_index_f_or_air': ('f32', 'f64', 'ratio'),
