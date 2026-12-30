@@ -78,13 +78,6 @@ pub fn heat_index_c_or_air_ratio(
     super::heat_index_c_or_air(number::real(t_c, "t_c")?, number::real(rel_hum, "rel_hum")?)
 }
 
-/// [`heat_index_in_fitted_range`](super::heat_index_in_fitted_range) with `f32` numbers. It calculates in `f64` and rounds the result one time.
-#[must_use]
-pub fn heat_index_in_fitted_range_f32(t_f: f32, rel_hum: f32) -> bool {
-    let value = super::heat_index_in_fitted_range(f64::from(t_f), f64::from(rel_hum));
-    value
-}
-
 /// [`heat_index_in_fitted_range`](super::heat_index_in_fitted_range) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -207,14 +200,6 @@ pub fn humidex_from_rh_ratio(
     super::humidex_from_rh(number::real(t_c, "t_c")?, number::real(rel_hum, "rel_hum")?)
 }
 
-/// [`humidex_band`](super::humidex_band) with `f32` numbers. It calculates in `f64` and rounds the result one time.
-/// The numbers in the result stay `f64`.
-#[must_use]
-pub fn humidex_band_f32(h: f32) -> HumidexBand {
-    let value = super::humidex_band(f64::from(h));
-    value
-}
-
 /// [`humidex_band`](super::humidex_band) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -265,8 +250,6 @@ mod tests {
 
     #[test]
     fn heat_index_in_fitted_range_forms() {
-        let single = heat_index_in_fitted_range_f32(number::rounded(80.0), number::rounded(0.4));
-        assert_eq!(single, super::super::heat_index_in_fitted_range(f64::from(number::rounded(80.0)), f64::from(number::rounded(0.4))));
         assert_eq!(heat_index_in_fitted_range_ratio(80_i64, (2, 5)), Ok(super::super::heat_index_in_fitted_range(80.0, 0.4)));
         let big = heat_index_in_fitted_range_ratio(9_007_199_254_740_993_i64, (2, 5));
         assert_eq!(big.err(), Some(number::refused("t_f")));
@@ -328,8 +311,6 @@ mod tests {
 
     #[test]
     fn humidex_band_forms() {
-        let single = humidex_band_f32(number::rounded(33.9));
-        assert_eq!(single, super::super::humidex_band(f64::from(number::rounded(33.9))));
         assert_eq!(humidex_band_ratio((339, 10)), Ok(super::super::humidex_band(33.9)));
         let big = humidex_band_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("h")));
