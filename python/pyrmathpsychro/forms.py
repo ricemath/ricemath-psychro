@@ -5,5 +5,5 @@
 The functions are written by tools/gen_python_forms.py in `generated/forms.py`.
 """
 
-from .generated.forms import *  # noqa: F403
-from .generated.forms import SPECS, __all__  # noqa: F401
+from .generated.forms import *
+from .generated.forms import SPECS, __all__

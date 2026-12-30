@@ -48,7 +48,9 @@ def test_comfort_rows_replay() -> None:
         ):
             continue
         got = getattr(comfort, name)(float(a), float(b))
-        check(abs(got - float(want)) <= 1e-9 * max(abs(float(want)), 1e-3), expected=True)
+        check(
+            abs(got - float(want)) <= 1e-9 * max(abs(float(want)), 1e-3), expected=True
+        )
         counts[name] = counts.get(name, 0) + 1
     check(len(counts), PLAIN_FUNCTIONS)
     check(min(counts.values()) >= MIN_ROWS, expected=True)

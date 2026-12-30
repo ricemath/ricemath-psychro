@@ -272,7 +272,7 @@ __all__ = [
 ]
 
 @overload
-def heat_index_f(t_f: int | Fraction, rel_hum: int | Fraction, /) -> float: ...
+def heat_index_f(t_f: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def heat_index_f(t_f: float, rel_hum: float, /) -> float: ...
 @overload
@@ -286,7 +286,7 @@ def heat_index_f(*values):
 
 
 @overload
-def heat_index_c(t_c: int | Fraction, rel_hum: int | Fraction, /) -> float: ...
+def heat_index_c(t_c: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def heat_index_c(t_c: float, rel_hum: float, /) -> float: ...
 @overload
@@ -300,7 +300,7 @@ def heat_index_c(*values):
 
 
 @overload
-def heat_index_f_or_air(t_f: int | Fraction, rel_hum: int | Fraction, /) -> float: ...
+def heat_index_f_or_air(t_f: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def heat_index_f_or_air(t_f: float, rel_hum: float, /) -> float: ...
 @overload
@@ -314,7 +314,7 @@ def heat_index_f_or_air(*values):
 
 
 @overload
-def heat_index_c_or_air(t_c: int | Fraction, rel_hum: int | Fraction, /) -> float: ...
+def heat_index_c_or_air(t_c: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def heat_index_c_or_air(t_c: float, rel_hum: float, /) -> float: ...
 @overload
@@ -328,7 +328,7 @@ def heat_index_c_or_air(*values):
 
 
 @overload
-def heat_index_in_fitted_range(t_f: int | Fraction, rel_hum: int | Fraction, /) -> int: ...
+def heat_index_in_fitted_range(t_f: int | Fraction, rel_hum: int | Fraction, /) -> int: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def heat_index_in_fitted_range(t_f: float, rel_hum: float, /) -> int: ...
 @overload
@@ -340,7 +340,7 @@ def heat_index_in_fitted_range(*values):
 
 
 @overload
-def wind_chill_f(t_f: int | Fraction, v_mph: int | Fraction, /) -> float: ...
+def wind_chill_f(t_f: int | Fraction, v_mph: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def wind_chill_f(t_f: float, v_mph: float, /) -> float: ...
 @overload
@@ -354,7 +354,7 @@ def wind_chill_f(*values):
 
 
 @overload
-def wind_chill_f_or_air(t_f: int | Fraction, v_mph: int | Fraction, /) -> float: ...
+def wind_chill_f_or_air(t_f: int | Fraction, v_mph: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def wind_chill_f_or_air(t_f: float, v_mph: float, /) -> float: ...
 @overload
@@ -368,7 +368,7 @@ def wind_chill_f_or_air(*values):
 
 
 @overload
-def wind_chill_c(t_c: int | Fraction, v_kmh: int | Fraction, /) -> float: ...
+def wind_chill_c(t_c: int | Fraction, v_kmh: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def wind_chill_c(t_c: float, v_kmh: float, /) -> float: ...
 @overload
@@ -382,7 +382,7 @@ def wind_chill_c(*values):
 
 
 @overload
-def wind_chill_c_or_air(t_c: int | Fraction, v_kmh: int | Fraction, /) -> float: ...
+def wind_chill_c_or_air(t_c: int | Fraction, v_kmh: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def wind_chill_c_or_air(t_c: float, v_kmh: float, /) -> float: ...
 @overload
@@ -396,7 +396,7 @@ def wind_chill_c_or_air(*values):
 
 
 @overload
-def humidex(t_c: int | Fraction, dew_point_c: int | Fraction, /) -> float: ...
+def humidex(t_c: int | Fraction, dew_point_c: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def humidex(t_c: float, dew_point_c: float, /) -> float: ...
 @overload
@@ -410,7 +410,7 @@ def humidex(*values):
 
 
 @overload
-def humidex_from_rh(t_c: int | Fraction, rel_hum: int | Fraction, /) -> float: ...
+def humidex_from_rh(t_c: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def humidex_from_rh(t_c: float, rel_hum: float, /) -> float: ...
 @overload
@@ -424,7 +424,7 @@ def humidex_from_rh(*values):
 
 
 @overload
-def humidex_band(h: int | Fraction, /) -> int: ...
+def humidex_band(h: int | Fraction, /) -> int: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def humidex_band(h: float, /) -> int: ...
 @overload
@@ -436,7 +436,7 @@ def humidex_band(*values):
 
 
 @overload
-def calc_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...
+def calc_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def calc_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> dict[str, float]: ...
 @overload
@@ -450,7 +450,7 @@ def calc_from_rel_hum_ip(*values):
 
 
 @overload
-def calc_from_t_dew_point_ip(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...
+def calc_from_t_dew_point_ip(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def calc_from_t_dew_point_ip(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> dict[str, float]: ...
 @overload
@@ -464,7 +464,7 @@ def calc_from_t_dew_point_ip(*values):
 
 
 @overload
-def calc_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...
+def calc_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def calc_from_t_wet_bulb_ip(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> dict[str, float]: ...
 @overload
@@ -478,7 +478,7 @@ def calc_from_t_wet_bulb_ip(*values):
 
 
 @overload
-def degree_of_saturation_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def degree_of_saturation_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def degree_of_saturation_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -492,7 +492,7 @@ def degree_of_saturation_ip(*values):
 
 
 @overload
-def dry_air_density_ip(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def dry_air_density_ip(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_density_ip(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -506,7 +506,7 @@ def dry_air_density_ip(*values):
 
 
 @overload
-def dry_air_enthalpy_ip(t_dry_bulb: int | Fraction, /) -> float: ...
+def dry_air_enthalpy_ip(t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_enthalpy_ip(t_dry_bulb: float, /) -> float: ...
 @overload
@@ -520,7 +520,7 @@ def dry_air_enthalpy_ip(*values):
 
 
 @overload
-def dry_air_volume_ip(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def dry_air_volume_ip(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_volume_ip(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -534,7 +534,7 @@ def dry_air_volume_ip(*values):
 
 
 @overload
-def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...
+def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy: float, t_dry_bulb: float, /) -> float: ...
 @overload
@@ -548,7 +548,7 @@ def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(*values):
 
 
 @overload
-def hum_ratio_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def hum_ratio_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float: ...
 @overload
@@ -562,7 +562,7 @@ def hum_ratio_from_rel_hum_ip(*values):
 
 
 @overload
-def hum_ratio_from_specific_hum_ip(specific_hum: int | Fraction, /) -> float: ...
+def hum_ratio_from_specific_hum_ip(specific_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_specific_hum_ip(specific_hum: float, /) -> float: ...
 @overload
@@ -576,7 +576,7 @@ def hum_ratio_from_specific_hum_ip(*values):
 
 
 @overload
-def hum_ratio_from_t_dew_point_ip(t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def hum_ratio_from_t_dew_point_ip(t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_t_dew_point_ip(t_dew_point: float, pressure: float, /) -> float: ...
 @overload
@@ -590,7 +590,7 @@ def hum_ratio_from_t_dew_point_ip(*values):
 
 
 @overload
-def hum_ratio_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def hum_ratio_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_t_wet_bulb_ip(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -604,7 +604,7 @@ def hum_ratio_from_t_wet_bulb_ip(*values):
 
 
 @overload
-def hum_ratio_from_vap_pres_ip(vap_pres: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def hum_ratio_from_vap_pres_ip(vap_pres: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_vap_pres_ip(vap_pres: float, pressure: float, /) -> float: ...
 @overload
@@ -618,7 +618,7 @@ def hum_ratio_from_vap_pres_ip(*values):
 
 
 @overload
-def moist_air_density_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def moist_air_density_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_density_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -632,7 +632,7 @@ def moist_air_density_ip(*values):
 
 
 @overload
-def moist_air_enthalpy_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...
+def moist_air_enthalpy_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_enthalpy_ip(t_dry_bulb: float, hum_ratio: float, /) -> float: ...
 @overload
@@ -646,7 +646,7 @@ def moist_air_enthalpy_ip(*values):
 
 
 @overload
-def moist_air_volume_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def moist_air_volume_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_volume_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -660,7 +660,7 @@ def moist_air_volume_ip(*values):
 
 
 @overload
-def rel_hum_from_hum_ratio_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def rel_hum_from_hum_ratio_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_hum_ratio_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -674,7 +674,7 @@ def rel_hum_from_hum_ratio_ip(*values):
 
 
 @overload
-def rel_hum_from_t_dew_point_ip(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, /) -> float: ...
+def rel_hum_from_t_dew_point_ip(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_t_dew_point_ip(t_dry_bulb: float, t_dew_point: float, /) -> float: ...
 @overload
@@ -688,7 +688,7 @@ def rel_hum_from_t_dew_point_ip(*values):
 
 
 @overload
-def rel_hum_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def rel_hum_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_t_wet_bulb_ip(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -702,7 +702,7 @@ def rel_hum_from_t_wet_bulb_ip(*values):
 
 
 @overload
-def rel_hum_from_vap_pres_ip(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...
+def rel_hum_from_vap_pres_ip(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_vap_pres_ip(t_dry_bulb: float, vap_pres: float, /) -> float: ...
 @overload
@@ -716,7 +716,7 @@ def rel_hum_from_vap_pres_ip(*values):
 
 
 @overload
-def sat_air_enthalpy_ip(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def sat_air_enthalpy_ip(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sat_air_enthalpy_ip(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -730,7 +730,7 @@ def sat_air_enthalpy_ip(*values):
 
 
 @overload
-def sat_hum_ratio_ip(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def sat_hum_ratio_ip(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sat_hum_ratio_ip(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -744,7 +744,7 @@ def sat_hum_ratio_ip(*values):
 
 
 @overload
-def sat_vap_pres_ip(t_dry_bulb: int | Fraction, /) -> float: ...
+def sat_vap_pres_ip(t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sat_vap_pres_ip(t_dry_bulb: float, /) -> float: ...
 @overload
@@ -758,7 +758,7 @@ def sat_vap_pres_ip(*values):
 
 
 @overload
-def sea_level_pressure_ip(station_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...
+def sea_level_pressure_ip(station_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sea_level_pressure_ip(station_pressure: float, altitude: float, t_dry_bulb: float, /) -> float: ...
 @overload
@@ -772,7 +772,7 @@ def sea_level_pressure_ip(*values):
 
 
 @overload
-def specific_hum_from_hum_ratio_ip(hum_ratio: int | Fraction, /) -> float: ...
+def specific_hum_from_hum_ratio_ip(hum_ratio: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def specific_hum_from_hum_ratio_ip(hum_ratio: float, /) -> float: ...
 @overload
@@ -786,7 +786,7 @@ def specific_hum_from_hum_ratio_ip(*values):
 
 
 @overload
-def standard_atm_pressure_ip(altitude: int | Fraction, /) -> float: ...
+def standard_atm_pressure_ip(altitude: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def standard_atm_pressure_ip(altitude: float, /) -> float: ...
 @overload
@@ -800,7 +800,7 @@ def standard_atm_pressure_ip(*values):
 
 
 @overload
-def standard_atm_temperature_ip(altitude: int | Fraction, /) -> float: ...
+def standard_atm_temperature_ip(altitude: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def standard_atm_temperature_ip(altitude: float, /) -> float: ...
 @overload
@@ -814,7 +814,7 @@ def standard_atm_temperature_ip(*values):
 
 
 @overload
-def station_pressure_ip(sea_level_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...
+def station_pressure_ip(sea_level_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def station_pressure_ip(sea_level_pressure: float, altitude: float, t_dry_bulb: float, /) -> float: ...
 @overload
@@ -828,7 +828,7 @@ def station_pressure_ip(*values):
 
 
 @overload
-def t_dew_point_from_hum_ratio_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_dew_point_from_hum_ratio_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_hum_ratio_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -842,7 +842,7 @@ def t_dew_point_from_hum_ratio_ip(*values):
 
 
 @overload
-def t_dew_point_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...
+def t_dew_point_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, /) -> float: ...
 @overload
@@ -856,7 +856,7 @@ def t_dew_point_from_rel_hum_ip(*values):
 
 
 @overload
-def t_dew_point_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_dew_point_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_t_wet_bulb_ip(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -870,7 +870,7 @@ def t_dew_point_from_t_wet_bulb_ip(*values):
 
 
 @overload
-def t_dew_point_from_vap_pres_ip(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...
+def t_dew_point_from_vap_pres_ip(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_vap_pres_ip(t_dry_bulb: float, vap_pres: float, /) -> float: ...
 @overload
@@ -884,7 +884,7 @@ def t_dew_point_from_vap_pres_ip(*values):
 
 
 @overload
-def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...
+def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy: float, hum_ratio: float, /) -> float: ...
 @overload
@@ -898,7 +898,7 @@ def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(*values):
 
 
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -912,7 +912,7 @@ def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(*values):
 
 
 @overload
-def t_fahrenheit_from_t_rankine_ip(t_rankine: int | Fraction, /) -> float: ...
+def t_fahrenheit_from_t_rankine_ip(t_rankine: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_fahrenheit_from_t_rankine_ip(t_rankine: float, /) -> float: ...
 @overload
@@ -926,7 +926,7 @@ def t_fahrenheit_from_t_rankine_ip(*values):
 
 
 @overload
-def t_rankine_from_t_fahrenheit_ip(t_fahrenheit: int | Fraction, /) -> float: ...
+def t_rankine_from_t_fahrenheit_ip(t_fahrenheit: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_rankine_from_t_fahrenheit_ip(t_fahrenheit: float, /) -> float: ...
 @overload
@@ -940,7 +940,7 @@ def t_rankine_from_t_fahrenheit_ip(*values):
 
 
 @overload
-def t_wet_bulb_from_hum_ratio_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_wet_bulb_from_hum_ratio_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_wet_bulb_from_hum_ratio_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -954,7 +954,7 @@ def t_wet_bulb_from_hum_ratio_ip(*values):
 
 
 @overload
-def t_wet_bulb_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_wet_bulb_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_wet_bulb_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float: ...
 @overload
@@ -968,7 +968,7 @@ def t_wet_bulb_from_rel_hum_ip(*values):
 
 
 @overload
-def t_wet_bulb_from_t_dew_point_ip(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_wet_bulb_from_t_dew_point_ip(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_wet_bulb_from_t_dew_point_ip(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> float: ...
 @overload
@@ -982,7 +982,7 @@ def t_wet_bulb_from_t_dew_point_ip(*values):
 
 
 @overload
-def vap_pres_from_hum_ratio_ip(hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def vap_pres_from_hum_ratio_ip(hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vap_pres_from_hum_ratio_ip(hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -996,7 +996,7 @@ def vap_pres_from_hum_ratio_ip(*values):
 
 
 @overload
-def vap_pres_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...
+def vap_pres_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vap_pres_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, /) -> float: ...
 @overload
@@ -1010,7 +1010,7 @@ def vap_pres_from_rel_hum_ip(*values):
 
 
 @overload
-def vap_pres_from_t_dew_point_ip(t_dew_point: int | Fraction, /) -> float: ...
+def vap_pres_from_t_dew_point_ip(t_dew_point: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vap_pres_from_t_dew_point_ip(t_dew_point: float, /) -> float: ...
 @overload
@@ -1024,7 +1024,7 @@ def vap_pres_from_t_dew_point_ip(*values):
 
 
 @overload
-def vapor_pressure_deficit_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def vapor_pressure_deficit_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vapor_pressure_deficit_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1038,7 +1038,7 @@ def vapor_pressure_deficit_ip(*values):
 
 
 @overload
-def mix_streams_si(m1: int | Fraction, t1: int | Fraction, w1: int | Fraction, m2: int | Fraction, t2: int | Fraction, w2: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...
+def mix_streams_si(m1: int | Fraction, t1: int | Fraction, w1: int | Fraction, m2: int | Fraction, t2: int | Fraction, w2: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mix_streams_si(m1: float, t1: float, w1: float, m2: float, t2: float, w2: float, pressure: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1052,7 +1052,7 @@ def mix_streams_si(*values):
 
 
 @overload
-def mix_streams_ip(m1: int | Fraction, t1: int | Fraction, w1: int | Fraction, m2: int | Fraction, t2: int | Fraction, w2: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...
+def mix_streams_ip(m1: int | Fraction, t1: int | Fraction, w1: int | Fraction, m2: int | Fraction, t2: int | Fraction, w2: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mix_streams_ip(m1: float, t1: float, w1: float, m2: float, t2: float, w2: float, pressure: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1066,7 +1066,7 @@ def mix_streams_ip(*values):
 
 
 @overload
-def mix_fraction_for_temperature_si(t1: int | Fraction, w1: int | Fraction, t2: int | Fraction, w2: int | Fraction, t_target: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def mix_fraction_for_temperature_si(t1: int | Fraction, w1: int | Fraction, t2: int | Fraction, w2: int | Fraction, t_target: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mix_fraction_for_temperature_si(t1: float, w1: float, t2: float, w2: float, t_target: float, pressure: float, /) -> float: ...
 @overload
@@ -1080,7 +1080,7 @@ def mix_fraction_for_temperature_si(*values):
 
 
 @overload
-def mix_fraction_for_temperature_ip(t1: int | Fraction, w1: int | Fraction, t2: int | Fraction, w2: int | Fraction, t_target: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def mix_fraction_for_temperature_ip(t1: int | Fraction, w1: int | Fraction, t2: int | Fraction, w2: int | Fraction, t_target: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mix_fraction_for_temperature_ip(t1: float, w1: float, t2: float, w2: float, t_target: float, pressure: float, /) -> float: ...
 @overload
@@ -1094,7 +1094,7 @@ def mix_fraction_for_temperature_ip(*values):
 
 
 @overload
-def mix_fraction_for_humidity_si(w1: int | Fraction, w2: int | Fraction, w_target: int | Fraction, /) -> Fraction: ...
+def mix_fraction_for_humidity_si(w1: int | Fraction, w2: int | Fraction, w_target: int | Fraction, /) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mix_fraction_for_humidity_si(w1: float, w2: float, w_target: float, /) -> float: ...
 @overload
@@ -1108,7 +1108,7 @@ def mix_fraction_for_humidity_si(*values):
 
 
 @overload
-def mix_fraction_for_humidity_ip(w1: int | Fraction, w2: int | Fraction, w_target: int | Fraction, /) -> Fraction: ...
+def mix_fraction_for_humidity_ip(w1: int | Fraction, w2: int | Fraction, w_target: int | Fraction, /) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mix_fraction_for_humidity_ip(w1: float, w2: float, w_target: float, /) -> float: ...
 @overload
@@ -1122,7 +1122,7 @@ def mix_fraction_for_humidity_ip(*values):
 
 
 @overload
-def sensible_heat_si(m: int | Fraction, t_in: int | Fraction, t_out: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def sensible_heat_si(m: int | Fraction, t_in: int | Fraction, t_out: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sensible_heat_si(m: float, t_in: float, t_out: float, w: float, pressure: float, /) -> float: ...
 @overload
@@ -1136,7 +1136,7 @@ def sensible_heat_si(*values):
 
 
 @overload
-def sensible_heat_ip(m: int | Fraction, t_in: int | Fraction, t_out: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def sensible_heat_ip(m: int | Fraction, t_in: int | Fraction, t_out: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sensible_heat_ip(m: float, t_in: float, t_out: float, w: float, pressure: float, /) -> float: ...
 @overload
@@ -1150,7 +1150,7 @@ def sensible_heat_ip(*values):
 
 
 @overload
-def coil_loads_si(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, t_out: int | Fraction, w_out: int | Fraction, t_condensate: int | Fraction, /) -> dict[str, float | bool]: ...
+def coil_loads_si(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, t_out: int | Fraction, w_out: int | Fraction, t_condensate: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def coil_loads_si(m: float, t_in: float, w_in: float, t_out: float, w_out: float, t_condensate: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1164,7 +1164,7 @@ def coil_loads_si(*values):
 
 
 @overload
-def coil_loads_ip(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, t_out: int | Fraction, w_out: int | Fraction, t_condensate: int | Fraction, /) -> dict[str, float | bool]: ...
+def coil_loads_ip(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, t_out: int | Fraction, w_out: int | Fraction, t_condensate: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def coil_loads_ip(m: float, t_in: float, w_in: float, t_out: float, w_out: float, t_condensate: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1178,7 +1178,7 @@ def coil_loads_ip(*values):
 
 
 @overload
-def humidify_steam_si(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, steam_flow: int | Fraction, steam_enthalpy: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...
+def humidify_steam_si(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, steam_flow: int | Fraction, steam_enthalpy: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def humidify_steam_si(m: float, t_in: float, w_in: float, steam_flow: float, steam_enthalpy: float, pressure: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1192,7 +1192,7 @@ def humidify_steam_si(*values):
 
 
 @overload
-def humidify_steam_ip(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, steam_flow: int | Fraction, steam_enthalpy: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...
+def humidify_steam_ip(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, steam_flow: int | Fraction, steam_enthalpy: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def humidify_steam_ip(m: float, t_in: float, w_in: float, steam_flow: float, steam_enthalpy: float, pressure: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1206,7 +1206,7 @@ def humidify_steam_ip(*values):
 
 
 @overload
-def humidify_adiabatic_si(t_in: int | Fraction, w_in: int | Fraction, effectiveness: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...
+def humidify_adiabatic_si(t_in: int | Fraction, w_in: int | Fraction, effectiveness: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def humidify_adiabatic_si(t_in: float, w_in: float, effectiveness: float, pressure: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1220,7 +1220,7 @@ def humidify_adiabatic_si(*values):
 
 
 @overload
-def humidify_adiabatic_ip(t_in: int | Fraction, w_in: int | Fraction, effectiveness: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...
+def humidify_adiabatic_ip(t_in: int | Fraction, w_in: int | Fraction, effectiveness: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def humidify_adiabatic_ip(t_in: float, w_in: float, effectiveness: float, pressure: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1234,7 +1234,7 @@ def humidify_adiabatic_ip(*values):
 
 
 @overload
-def coil_bypass_si(t_in: int | Fraction, w_in: int | Fraction, t_apparatus_dew_point: int | Fraction, bypass_factor: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...
+def coil_bypass_si(t_in: int | Fraction, w_in: int | Fraction, t_apparatus_dew_point: int | Fraction, bypass_factor: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def coil_bypass_si(t_in: float, w_in: float, t_apparatus_dew_point: float, bypass_factor: float, pressure: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1248,7 +1248,7 @@ def coil_bypass_si(*values):
 
 
 @overload
-def coil_bypass_ip(t_in: int | Fraction, w_in: int | Fraction, t_apparatus_dew_point: int | Fraction, bypass_factor: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...
+def coil_bypass_ip(t_in: int | Fraction, w_in: int | Fraction, t_apparatus_dew_point: int | Fraction, bypass_factor: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def coil_bypass_ip(t_in: float, w_in: float, t_apparatus_dew_point: float, bypass_factor: float, pressure: float, /) -> dict[str, float | bool]: ...
 @overload
@@ -1262,7 +1262,7 @@ def coil_bypass_ip(*values):
 
 
 @overload
-def bypass_factor_of_si(h_in: int | Fraction, h_out: int | Fraction, h_adp: int | Fraction, /) -> Fraction: ...
+def bypass_factor_of_si(h_in: int | Fraction, h_out: int | Fraction, h_adp: int | Fraction, /) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def bypass_factor_of_si(h_in: float, h_out: float, h_adp: float, /) -> float: ...
 @overload
@@ -1276,7 +1276,7 @@ def bypass_factor_of_si(*values):
 
 
 @overload
-def bypass_factor_of_ip(h_in: int | Fraction, h_out: int | Fraction, h_adp: int | Fraction, /) -> Fraction: ...
+def bypass_factor_of_ip(h_in: int | Fraction, h_out: int | Fraction, h_adp: int | Fraction, /) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def bypass_factor_of_ip(h_in: float, h_out: float, h_adp: float, /) -> float: ...
 @overload
@@ -1290,7 +1290,7 @@ def bypass_factor_of_ip(*values):
 
 
 @overload
-def dry_air_mass_flow_si(volume_flow: int | Fraction, t: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def dry_air_mass_flow_si(volume_flow: int | Fraction, t: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_mass_flow_si(volume_flow: float, t: float, w: float, pressure: float, /) -> float: ...
 @overload
@@ -1304,7 +1304,7 @@ def dry_air_mass_flow_si(*values):
 
 
 @overload
-def dry_air_mass_flow_ip(volume_flow: int | Fraction, t: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def dry_air_mass_flow_ip(volume_flow: int | Fraction, t: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_mass_flow_ip(volume_flow: float, t: float, w: float, pressure: float, /) -> float: ...
 @overload
@@ -1318,7 +1318,7 @@ def dry_air_mass_flow_ip(*values):
 
 
 @overload
-def calc_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...
+def calc_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def calc_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> dict[str, float]: ...
 @overload
@@ -1332,7 +1332,7 @@ def calc_from_rel_hum_si(*values):
 
 
 @overload
-def calc_from_t_dew_point_si(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...
+def calc_from_t_dew_point_si(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def calc_from_t_dew_point_si(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> dict[str, float]: ...
 @overload
@@ -1346,7 +1346,7 @@ def calc_from_t_dew_point_si(*values):
 
 
 @overload
-def calc_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...
+def calc_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def calc_from_t_wet_bulb_si(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> dict[str, float]: ...
 @overload
@@ -1360,7 +1360,7 @@ def calc_from_t_wet_bulb_si(*values):
 
 
 @overload
-def degree_of_saturation_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def degree_of_saturation_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def degree_of_saturation_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1374,7 +1374,7 @@ def degree_of_saturation_si(*values):
 
 
 @overload
-def dry_air_density_si(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def dry_air_density_si(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_density_si(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -1388,7 +1388,7 @@ def dry_air_density_si(*values):
 
 
 @overload
-def dry_air_enthalpy_si(t_dry_bulb: int | Fraction, /) -> float: ...
+def dry_air_enthalpy_si(t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_enthalpy_si(t_dry_bulb: float, /) -> float: ...
 @overload
@@ -1402,7 +1402,7 @@ def dry_air_enthalpy_si(*values):
 
 
 @overload
-def dry_air_volume_si(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def dry_air_volume_si(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_volume_si(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -1416,7 +1416,7 @@ def dry_air_volume_si(*values):
 
 
 @overload
-def hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...
+def hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy: float, t_dry_bulb: float, /) -> float: ...
 @overload
@@ -1430,7 +1430,7 @@ def hum_ratio_from_enthalpy_and_t_dry_bulb_si(*values):
 
 
 @overload
-def hum_ratio_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def hum_ratio_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float: ...
 @overload
@@ -1444,7 +1444,7 @@ def hum_ratio_from_rel_hum_si(*values):
 
 
 @overload
-def hum_ratio_from_specific_hum_si(specific_hum: int | Fraction, /) -> float: ...
+def hum_ratio_from_specific_hum_si(specific_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_specific_hum_si(specific_hum: float, /) -> float: ...
 @overload
@@ -1458,7 +1458,7 @@ def hum_ratio_from_specific_hum_si(*values):
 
 
 @overload
-def hum_ratio_from_t_dew_point_si(t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def hum_ratio_from_t_dew_point_si(t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_t_dew_point_si(t_dew_point: float, pressure: float, /) -> float: ...
 @overload
@@ -1472,7 +1472,7 @@ def hum_ratio_from_t_dew_point_si(*values):
 
 
 @overload
-def hum_ratio_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def hum_ratio_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_t_wet_bulb_si(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -1486,7 +1486,7 @@ def hum_ratio_from_t_wet_bulb_si(*values):
 
 
 @overload
-def hum_ratio_from_vap_pres_si(vap_pres: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def hum_ratio_from_vap_pres_si(vap_pres: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_vap_pres_si(vap_pres: float, pressure: float, /) -> float: ...
 @overload
@@ -1500,7 +1500,7 @@ def hum_ratio_from_vap_pres_si(*values):
 
 
 @overload
-def moist_air_density_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def moist_air_density_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_density_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1514,7 +1514,7 @@ def moist_air_density_si(*values):
 
 
 @overload
-def moist_air_enthalpy_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...
+def moist_air_enthalpy_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_enthalpy_si(t_dry_bulb: float, hum_ratio: float, /) -> float: ...
 @overload
@@ -1528,7 +1528,7 @@ def moist_air_enthalpy_si(*values):
 
 
 @overload
-def moist_air_volume_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def moist_air_volume_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_volume_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1542,7 +1542,7 @@ def moist_air_volume_si(*values):
 
 
 @overload
-def rel_hum_from_hum_ratio_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def rel_hum_from_hum_ratio_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_hum_ratio_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1556,7 +1556,7 @@ def rel_hum_from_hum_ratio_si(*values):
 
 
 @overload
-def rel_hum_from_t_dew_point_si(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, /) -> float: ...
+def rel_hum_from_t_dew_point_si(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_t_dew_point_si(t_dry_bulb: float, t_dew_point: float, /) -> float: ...
 @overload
@@ -1570,7 +1570,7 @@ def rel_hum_from_t_dew_point_si(*values):
 
 
 @overload
-def rel_hum_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def rel_hum_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_t_wet_bulb_si(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -1584,7 +1584,7 @@ def rel_hum_from_t_wet_bulb_si(*values):
 
 
 @overload
-def rel_hum_from_vap_pres_si(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...
+def rel_hum_from_vap_pres_si(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_vap_pres_si(t_dry_bulb: float, vap_pres: float, /) -> float: ...
 @overload
@@ -1598,7 +1598,7 @@ def rel_hum_from_vap_pres_si(*values):
 
 
 @overload
-def sat_air_enthalpy_si(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def sat_air_enthalpy_si(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sat_air_enthalpy_si(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -1612,7 +1612,7 @@ def sat_air_enthalpy_si(*values):
 
 
 @overload
-def sat_hum_ratio_si(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def sat_hum_ratio_si(t_dry_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sat_hum_ratio_si(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -1626,7 +1626,7 @@ def sat_hum_ratio_si(*values):
 
 
 @overload
-def sat_vap_pres_si(t_dry_bulb: int | Fraction, /) -> float: ...
+def sat_vap_pres_si(t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sat_vap_pres_si(t_dry_bulb: float, /) -> float: ...
 @overload
@@ -1640,7 +1640,7 @@ def sat_vap_pres_si(*values):
 
 
 @overload
-def sea_level_pressure_si(station_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...
+def sea_level_pressure_si(station_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def sea_level_pressure_si(station_pressure: float, altitude: float, t_dry_bulb: float, /) -> float: ...
 @overload
@@ -1654,7 +1654,7 @@ def sea_level_pressure_si(*values):
 
 
 @overload
-def specific_hum_from_hum_ratio_si(hum_ratio: int | Fraction, /) -> float: ...
+def specific_hum_from_hum_ratio_si(hum_ratio: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def specific_hum_from_hum_ratio_si(hum_ratio: float, /) -> float: ...
 @overload
@@ -1668,7 +1668,7 @@ def specific_hum_from_hum_ratio_si(*values):
 
 
 @overload
-def standard_atm_pressure_si(altitude: int | Fraction, /) -> float: ...
+def standard_atm_pressure_si(altitude: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def standard_atm_pressure_si(altitude: float, /) -> float: ...
 @overload
@@ -1682,7 +1682,7 @@ def standard_atm_pressure_si(*values):
 
 
 @overload
-def standard_atm_temperature_si(altitude: int | Fraction, /) -> float: ...
+def standard_atm_temperature_si(altitude: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def standard_atm_temperature_si(altitude: float, /) -> float: ...
 @overload
@@ -1696,7 +1696,7 @@ def standard_atm_temperature_si(*values):
 
 
 @overload
-def station_pressure_si(sea_level_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...
+def station_pressure_si(sea_level_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def station_pressure_si(sea_level_pressure: float, altitude: float, t_dry_bulb: float, /) -> float: ...
 @overload
@@ -1710,7 +1710,7 @@ def station_pressure_si(*values):
 
 
 @overload
-def t_celsius_from_t_kelvin_si(t_kelvin: int | Fraction, /) -> float: ...
+def t_celsius_from_t_kelvin_si(t_kelvin: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_celsius_from_t_kelvin_si(t_kelvin: float, /) -> float: ...
 @overload
@@ -1724,7 +1724,7 @@ def t_celsius_from_t_kelvin_si(*values):
 
 
 @overload
-def t_dew_point_from_hum_ratio_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_dew_point_from_hum_ratio_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_hum_ratio_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1738,7 +1738,7 @@ def t_dew_point_from_hum_ratio_si(*values):
 
 
 @overload
-def t_dew_point_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...
+def t_dew_point_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, /) -> float: ...
 @overload
@@ -1752,7 +1752,7 @@ def t_dew_point_from_rel_hum_si(*values):
 
 
 @overload
-def t_dew_point_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_dew_point_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_t_wet_bulb_si(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
 @overload
@@ -1766,7 +1766,7 @@ def t_dew_point_from_t_wet_bulb_si(*values):
 
 
 @overload
-def t_dew_point_from_vap_pres_si(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...
+def t_dew_point_from_vap_pres_si(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_vap_pres_si(t_dry_bulb: float, vap_pres: float, /) -> float: ...
 @overload
@@ -1780,7 +1780,7 @@ def t_dew_point_from_vap_pres_si(*values):
 
 
 @overload
-def t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...
+def t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy: float, hum_ratio: float, /) -> float: ...
 @overload
@@ -1794,7 +1794,7 @@ def t_dry_bulb_from_enthalpy_and_hum_ratio_si(*values):
 
 
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1808,7 +1808,7 @@ def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(*values):
 
 
 @overload
-def t_kelvin_from_t_celsius_si(t_celsius: int | Fraction, /) -> float: ...
+def t_kelvin_from_t_celsius_si(t_celsius: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_kelvin_from_t_celsius_si(t_celsius: float, /) -> float: ...
 @overload
@@ -1822,7 +1822,7 @@ def t_kelvin_from_t_celsius_si(*values):
 
 
 @overload
-def t_wet_bulb_from_hum_ratio_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_wet_bulb_from_hum_ratio_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_wet_bulb_from_hum_ratio_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1836,7 +1836,7 @@ def t_wet_bulb_from_hum_ratio_si(*values):
 
 
 @overload
-def t_wet_bulb_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_wet_bulb_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_wet_bulb_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float: ...
 @overload
@@ -1850,7 +1850,7 @@ def t_wet_bulb_from_rel_hum_si(*values):
 
 
 @overload
-def t_wet_bulb_from_t_dew_point_si(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def t_wet_bulb_from_t_dew_point_si(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_wet_bulb_from_t_dew_point_si(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> float: ...
 @overload
@@ -1864,7 +1864,7 @@ def t_wet_bulb_from_t_dew_point_si(*values):
 
 
 @overload
-def vap_pres_from_hum_ratio_si(hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def vap_pres_from_hum_ratio_si(hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vap_pres_from_hum_ratio_si(hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1878,7 +1878,7 @@ def vap_pres_from_hum_ratio_si(*values):
 
 
 @overload
-def vap_pres_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...
+def vap_pres_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vap_pres_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, /) -> float: ...
 @overload
@@ -1892,7 +1892,7 @@ def vap_pres_from_rel_hum_si(*values):
 
 
 @overload
-def vap_pres_from_t_dew_point_si(t_dew_point: int | Fraction, /) -> float: ...
+def vap_pres_from_t_dew_point_si(t_dew_point: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vap_pres_from_t_dew_point_si(t_dew_point: float, /) -> float: ...
 @overload
@@ -1906,7 +1906,7 @@ def vap_pres_from_t_dew_point_si(*values):
 
 
 @overload
-def vapor_pressure_deficit_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...
+def vapor_pressure_deficit_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vapor_pressure_deficit_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
@@ -1920,7 +1920,7 @@ def vapor_pressure_deficit_si(*values):
 
 
 @overload
-def air_state_si(t_dry_bulb: int | Fraction, kind: int, second: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...
+def air_state_si(t_dry_bulb: int | Fraction, kind: int, second: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def air_state_si(t_dry_bulb: float, kind: int, second: float, pressure: float, /) -> dict[str, float | bool]: ...
 @overload

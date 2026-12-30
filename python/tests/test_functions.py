@@ -27,7 +27,9 @@ STATE_FIELDS = (
     "degree_of_saturation",
 )
 STATE_NAMES = ("calc_from_rel_hum", "calc_from_t_dew_point", "calc_from_t_wet_bulb")
-CASES = [(name, variant) for name, info in psy.functions.items() for variant in info.variants]
+CASES = [
+    (name, variant) for name, info in psy.functions.items() for variant in info.variants
+]
 Rows = dict[tuple[str, str, str], list[list[str]]]
 
 
@@ -35,7 +37,9 @@ def fixture_path() -> Path:
     """Require the gate-generated reference file rather than skipping coverage."""
     value = os.environ.get("RICEMATH_PSYCHRO_FIXTURE_BITS")
     if not value:
-        pytest.fail("RICEMATH_PSYCHRO_FIXTURE_BITS must name the Rust fixture bits file")
+        pytest.fail(
+            "RICEMATH_PSYCHRO_FIXTURE_BITS must name the Rust fixture bits file"
+        )
     return Path(value)
 
 
@@ -65,7 +69,9 @@ def pack(value: float, precision: str) -> str:
     return struct.pack(">d" if precision == "F64" else ">f", value).hex()
 
 
-def check_error(error: psy.PsychroError, row: list[str], name: str, variant: str) -> None:
+def check_error(
+    error: psy.PsychroError, row: list[str], name: str, variant: str
+) -> None:
     """Match the portable code, encoded input index, kind and exception class."""
     _, code, _, kind, input_name = row
     expected_input = "" if input_name == "-" else input_name
@@ -146,17 +152,23 @@ def test_f32_errors(rows: Rows) -> None:
     """Given error fixtures, when called in f32, then every available error kind agrees."""
     seen = set()
     for name, variant in CASES:
-        for row, row64 in zip(rows["F32", name, variant], rows["F64", name, variant], strict=True):
+        for row, row64 in zip(
+            rows["F32", name, variant], rows["F64", name, variant], strict=True
+        ):
             if not int(row[1]):
                 continue
-            inputs = dict(zip(psy.functions[name].inputs, unpack(row[0], "F32"), strict=True))
+            inputs = dict(
+                zip(psy.functions[name].inputs, unpack(row[0], "F32"), strict=True)
+            )
             with pytest.raises(psy.PsychroError) as caught:
                 psy.call32(name, variant, inputs)
             check_error(caught.value, row, name, variant)
             seen.add(row[3])
             if row[1:2] + row[3:] == row64[1:2] + row64[3:]:
                 inputs64 = dict(
-                    zip(psy.functions[name].inputs, unpack(row64[0], "F64"), strict=True),
+                    zip(
+                        psy.functions[name].inputs, unpack(row64[0], "F64"), strict=True
+                    ),
                 )
                 with pytest.raises(psy.PsychroError) as caught64:
                     psy.call(name, variant, inputs64)

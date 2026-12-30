@@ -60,7 +60,9 @@ def _check_type(value: object) -> str:
         return "float"
     if isinstance(value, numbers.Rational):
         return "exact"
-    message = f"expected float, int, Fraction or numpy.float32, got {type(value).__name__}"
+    message = (
+        f"expected float, int, Fraction or numpy.float32, got {type(value).__name__}"
+    )
     raise TypeError(message)
 
 
@@ -69,7 +71,9 @@ def choose_form(reals: list[object]) -> str:
     kinds = {_check_type(v) for v in reals}
     if "f32" in kinds:
         if kinds != {"f32"}:
-            message = "numpy.float32 beside another type: use numpy.float32 for all numbers"
+            message = (
+                "numpy.float32 beside another type: use numpy.float32 for all numbers"
+            )
             raise TypeError(message)
         return "f32"
     return "ratio" if kinds == {"exact"} else "f64"
@@ -85,7 +89,9 @@ def _plain(value: object) -> float:
     except OverflowError:
         result = float("inf")
     if not math.isfinite(result) or Fraction(result) != rational:
-        message = f"{value} is not exact in a float (above 2**53 or not a binary fraction)"
+        message = (
+            f"{value} is not exact in a float (above 2**53 or not a binary fraction)"
+        )
         raise ValueError(message)
     return result
 
@@ -101,7 +107,7 @@ def _ratio(value: object, *, rounded: bool) -> Ratio:
     return Ratio(int(num), int(den))
 
 
-def _struct(name: str) -> Any:  # noqa: ANN401
+def _struct(name: str) -> Any:
     if name not in _CACHE:
         scalar = {
             "double": ctypes.c_double,
@@ -113,7 +119,7 @@ def _struct(name: str) -> Any:  # noqa: ANN401
     return _CACHE[name]
 
 
-def _out_class(ctype: str) -> Any:  # noqa: ANN401
+def _out_class(ctype: str) -> Any:
     plain = {
         "double": ctypes.c_double,
         "float": ctypes.c_float,
@@ -128,10 +134,10 @@ def _number(value: float, ctype: str, field: str, form: str) -> object:
         return bool(value) if field == "fog" else int(value)
     if form == "f32":
         return sys.modules["numpy"].float32(value)
-    return float(value)
+    return value
 
 
-def _result(obj: Any, ctype: str, field: str, form: str) -> object:  # noqa: ANN401
+def _result(obj: Any, ctype: str, field: str, form: str) -> object:
     if ctype == "rm_ratio":
         return Fraction(obj.num, obj.den)
     if ctype in STRUCTS:

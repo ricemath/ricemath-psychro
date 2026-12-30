@@ -79,7 +79,10 @@ def check_values(parts: list[str], inputs: dict[str, float], runs: tuple) -> lis
     got_map: dict[str, str] = {}
     try:
         got_map.update(
-            {k: encode(v, precision) for k, v in runs[0](name, variant, inputs).items()},
+            {
+                k: encode(v, precision)
+                for k, v in runs[0](name, variant, inputs).items()
+            },
         )
         if len(runs) > 1:
             full = runs[1](name, variant, inputs)
@@ -113,7 +116,9 @@ def replay(parts: list[str], diffs: list[str]) -> None:
     state = psy.moist_air if wide else psy.moist_air32
     runs = (invoke, state) if name in STATE_NAMES else (invoke,)
     found = (
-        check_error(parts, inputs, runs) if int(code) != 0 else check_values(parts, inputs, runs)
+        check_error(parts, inputs, runs)
+        if int(code) != 0
+        else check_values(parts, inputs, runs)
     )
     diffs.extend(f"{tag}: {item}" for item in found)
 
@@ -149,7 +154,9 @@ def test_every_fixture_line_equal_bits() -> None:
     for parts in rows:
         seen.add(parts[1])
         replay(parts, diffs)
-    diffs.extend(f"{name}: function has no line" for name in psy.functions if name not in seen)
+    diffs.extend(
+        f"{name}: function has no line" for name in psy.functions if name not in seen
+    )
     if diffs:
         shown = "\n".join(diffs[:MAX_REPORTED])
         pytest.fail(f"{len(diffs)} difference(s), first {MAX_REPORTED}:\n{shown}")

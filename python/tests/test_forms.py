@@ -1,10 +1,10 @@
 # Copyright (c) 2026 ricemath contributors
 """Number forms: f64, f32, ratio and integer forms of each function and the list coverage."""
-# ruff: noqa: INP001
 
 import ctypes
 import subprocess
 import sys
+from typing import Any
 from fractions import Fraction
 from pathlib import Path
 
@@ -41,7 +41,7 @@ def reference(name: str, args: tuple, *, single: bool) -> object | None:
     return None
 
 
-def same(got: object, want: object, relative: float) -> None:
+def same(got: Any, want: Any, relative: float) -> None:
     """Compare a result with the reference, key by key for a dict."""
     if isinstance(want, dict):
         check(isinstance(got, dict), expected=True)
@@ -73,7 +73,8 @@ def test_f32_form(case: tuple) -> None:
         pytest.skip("no f32 form: the page says why")
     spec = forms.SPECS[name]
     values = [
-        np.float32(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)
+        np.float32(a) if kind == "d" else a
+        for a, (_, kind) in zip(args, spec.inputs, strict=True)
     ]
     got = getattr(forms, name)(*values)
     want = reference(name, args, single=True)
@@ -82,7 +83,7 @@ def test_f32_form(case: tuple) -> None:
     same(got, getattr(forms, name)(*args), F32_RELATIVE)
 
 
-def exact_args(args: tuple, spec: object) -> list:
+def exact_args(args: tuple, spec: Any) -> list:
     """Return the example as Fractions for the real arguments."""
     return [
         Fraction(str(a)) if kind == "d" else a
@@ -99,7 +100,7 @@ def test_ratio_form(case: tuple) -> None:
     got = getattr(forms, name)(*values)
     if ratio == "exact":
         names = [n for n, _ in spec.inputs]
-        check(got, eval(formula, {}, dict(zip(names, values, strict=True))))  # noqa: S307 - the list
+        check(got, eval(formula, {}, dict(zip(names, values, strict=True))))  # the list
         check(isinstance(got, Fraction), expected=True)
     same(got, getattr(forms, name)(*args), RATIO_RELATIVE)
 
@@ -109,8 +110,14 @@ def test_integer_form(case: tuple) -> None:
     """Given ints, when the function runs, then the result is the plain result or the same error."""
     name, _key, args, _formula, _ratio = case
     spec = forms.SPECS[name]
-    ints = [round(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)]
-    plain = [float(a) if kind == "d" else a for a, (_, kind) in zip(ints, spec.inputs, strict=True)]
+    ints = [
+        round(a) if kind == "d" else a
+        for a, (_, kind) in zip(args, spec.inputs, strict=True)
+    ]
+    plain = [
+        float(a) if kind == "d" else a
+        for a, (_, kind) in zip(ints, spec.inputs, strict=True)
+    ]
     try:
         want = getattr(forms, name)(*plain)
     except PsychroError as error:
@@ -132,7 +139,8 @@ def test_2_53_plus_1_is_an_error(case: tuple) -> None:
         getattr(forms, name)(*mixed)
     if ratio == "rounded":
         whole = [
-            round(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)
+            round(a) if kind == "d" else a
+            for a, (_, kind) in zip(args, spec.inputs, strict=True)
         ]
         whole[reals[0]] = BIG
         with pytest.raises(ValueError, match=r"2\*\*53"):
@@ -162,7 +170,7 @@ def test_value_above_the_range_of_f32() -> None:
 
 def test_refused_types() -> None:
     """Given a bool, a string or mixed numpy.float32, when a function runs, then TypeError."""
-    for bad in (True, "20", None, np.bool_(True)):  # noqa: FBT003
+    for bad in (True, "20", None, np.bool_(True)):
         with pytest.raises(TypeError):
             forms.sat_vap_pres_si(bad)
     with pytest.raises(TypeError):
@@ -178,7 +186,7 @@ def test_numpy_is_not_imported_by_the_forms() -> None:
         "forms.sat_vap_pres_si(20.0); forms.sat_vap_pres_si(Fraction(41, 2))\n"
         "sys.exit(1 if 'numpy' in sys.modules else 0)\n"
     )
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-I", "-c", code],
         check=False,
         cwd=ROOT / "python",
@@ -194,7 +202,8 @@ def read_list() -> list[dict[str, str]]:
     lines = TSV.read_text(encoding="utf-8").splitlines()
     head = lines[0].split("\t")
     return [
-        dict(zip(head, [*line.split("\t"), *[""] * len(head)], strict=False)) for line in lines[1:]
+        dict(zip(head, [*line.split("\t"), *[""] * len(head)], strict=False))
+        for line in lines[1:]
     ]
 
 

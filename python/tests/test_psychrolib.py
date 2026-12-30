@@ -72,12 +72,16 @@ def test_each_function_follows_the_unit_system() -> None:
     counts: dict[tuple[str, str], int] = {}
     for precision, name, variant, bits, code, *_ in parse(read_lines())[0]:
         key = (name, variant)
-        if precision != "F64" or (counts.get(key, 0) >= ROWS_PER_VARIANT and code == "0"):
+        if precision != "F64" or (
+            counts.get(key, 0) >= ROWS_PER_VARIANT and code == "0"
+        ):
             continue
         counts[key] = counts.get(key, 0) + 1
         args = [decode(value, precision) for value in bits.split(",")]
         spec = SPECS[name]["variants"][variant]
-        check(tuple(value["name"] for value in spec["inputs"]), psy.functions[name].inputs)
+        check(
+            tuple(value["name"] for value in spec["inputs"]), psy.functions[name].inputs
+        )
         inputs = dict(zip(psy.functions[name].inputs, args, strict=True))
         psychrolib.SetUnitSystem(psychrolib.SI if variant == "si" else psychrolib.IP)
         function = getattr(psychrolib, SPECS[name]["upstream"]["name"])

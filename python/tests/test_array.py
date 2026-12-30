@@ -62,7 +62,9 @@ def test_length_and_32() -> None:
     """Given unequal lengths or f32 output, when run, then the error or dtype is right."""
     np = pytest.importorskip("numpy", reason="NumPy is not installed")
     with pytest.raises(psy.LengthMismatchError):
-        psy.call_array("moist_air_enthalpy", "si", {"t_dry_bulb": [1.0, 2.0], "hum_ratio": [0.01]})
+        psy.call_array(
+            "moist_air_enthalpy", "si", {"t_dry_bulb": [1.0, 2.0], "hum_ratio": [0.01]}
+        )
     values, _ = psy.call32_array("sat_vap_pres", "si", {"t_dry_bulb": [10.0]})
     check(values["sat_vap_pres"].dtype, np.dtype("float32"))
 
