@@ -1,0 +1,44 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+calc_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5, 101_325.0	
+calc_from_t_dew_point	yes	rounded	yes	rounded	yes		25.0, 15.0, 101_325.0	
+calc_from_t_wet_bulb	yes	rounded	yes	rounded	yes		25.0, 18.0, 101_325.0	
+degree_of_saturation	yes	rounded	yes	rounded	yes		25.0, 0.01, 101_325.0	
+dry_air_density	yes	rounded	yes	rounded	yes		25.0, 101_325.0	
+dry_air_enthalpy	yes	rounded	yes	rounded	yes		25.0	
+dry_air_volume	yes	rounded	yes	rounded	yes		25.0, 101_325.0	
+hum_ratio_from_enthalpy_and_t_dry_bulb	yes	rounded	yes	rounded	yes		-20000.0, -60.0	
+hum_ratio_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5, 101_325.0	
+hum_ratio_from_specific_hum	yes	rounded	yes	rounded	yes		0.0001	
+hum_ratio_from_t_dew_point	yes	rounded	yes	rounded	yes		15.0, 101_325.0	
+hum_ratio_from_t_wet_bulb	yes	rounded	yes	rounded	yes		25.0, 18.0, 101_325.0	
+hum_ratio_from_vap_pres	yes	rounded	yes	rounded	yes		1500.0, 101_325.0	
+moist_air_density	yes	rounded	yes	rounded	yes		25.0, 0.01, 101_325.0	
+moist_air_enthalpy	yes	rounded	yes	rounded	yes		25.0, 0.01	
+moist_air_volume	yes	rounded	yes	rounded	yes		25.0, 0.01, 101_325.0	
+rel_hum_from_hum_ratio	yes	rounded	yes	rounded	yes		?	
+rel_hum_from_t_dew_point	yes	rounded	yes	rounded	yes		?	
+rel_hum_from_t_wet_bulb	yes	rounded	yes	rounded	yes		?	
+rel_hum_from_vap_pres	yes	rounded	yes	rounded	yes		?	
+sat_air_enthalpy	yes	rounded	yes	rounded	yes		25.0, 101_325.0	
+sat_hum_ratio	yes	rounded	yes	rounded	yes		25.0, 101_325.0	
+sat_vap_pres	yes	rounded	yes	rounded	yes		25.0	
+sea_level_pressure	yes	rounded	yes	rounded	yes		95_000.0, 500.0, 15.0	
+specific_hum_from_hum_ratio	yes	rounded	yes	rounded	yes		0.01	
+standard_atm_pressure	yes	rounded	yes	rounded	yes		0.0	
+standard_atm_temperature	yes	rounded	yes	rounded	yes		0.0	
+station_pressure	yes	rounded	yes	rounded	yes		101_325.0, 500.0, 15.0	
+t_celsius_from_t_kelvin	yes	rounded	yes	rounded	yes		298.15	
+t_dew_point_from_hum_ratio	yes	rounded	yes	rounded	yes		?	
+t_dew_point_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5	
+t_dew_point_from_t_wet_bulb	yes	rounded	yes	rounded	yes		25.0, 18.0, 101325.0	
+t_dew_point_from_vap_pres	yes	rounded	yes	rounded	yes		?	
+t_dry_bulb_from_enthalpy_and_hum_ratio	yes	rounded	yes	rounded	yes		?	
+t_dry_bulb_from_moist_air_volume_and_hum_ratio	yes	rounded	yes	rounded	yes		?	
+t_kelvin_from_t_celsius	yes	rounded	yes	rounded	yes		25.0	
+t_wet_bulb_from_hum_ratio	yes	rounded	yes	rounded	yes		?	
+t_wet_bulb_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5, 101325.0	
+t_wet_bulb_from_t_dew_point	yes	rounded	yes	rounded	yes		25.0, 10.0, 101325.0	
+vap_pres_from_hum_ratio	yes	rounded	yes	rounded	yes		?	
+vap_pres_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5	
+vap_pres_from_t_dew_point	yes	rounded	yes	rounded	yes		10.0	
+vapor_pressure_deficit	yes	rounded	yes	rounded	yes		25.0, 0.01, 101325.0	
