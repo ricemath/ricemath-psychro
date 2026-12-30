@@ -17,8 +17,11 @@ import re
 import shutil
 import subprocess
 import sys
-from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 TSV = ROOT / "docs/number-forms.tsv"
@@ -164,7 +167,8 @@ def write_forms(specs: dict, used: dict) -> str:
     """Return the text of python/pyrmathpsychro/forms.py."""
     out = [
         f"# {NOTE}",
-        "# ruff: noqa: COM812, CPY001, D205, E501, ICN001, PYI041, Q000, RUF022, TC003, TID252, RUF100",
+        "# ruff: noqa: COM812, CPY001, D205, E501, ICN001, PYI041, Q000, RUF022, TC003,"
+        " TID252, RUF100",
         '"""Number forms: `float` gives the plain form, `int` or `Fraction` the ratio form,',
         "`numpy.float32` the `f32` form. The form that a function does not have is on the page",
         "`Number types` of python/README.md.",
@@ -254,7 +258,7 @@ def write_cases(cases: list[tuple], specs: dict) -> str:
 
 def write_shim(text: str) -> str:
     """Return forms.py: it names each function of generated/forms.py, with no star import."""
-    names = ast.literal_eval(re.search(r"^__all__ = (\[.*?\])$", text, re.S | re.M).group(1))
+    names = ast.literal_eval(re.search(r"^__all__ = (\[.*?\])$", text, re.DOTALL | re.MULTILINE).group(1))
     names = sorted({*names, "SPECS"}, key=lambda n: (not n.isupper(), n))
     lines = [
         f"# {NOTE}",
@@ -281,8 +285,10 @@ def layout(text: str, name: str) -> str:
     if exe is None:
         sys.stderr.write("ruff is needed to lay out the generated files\n")
         raise SystemExit(2)
-    done = subprocess.run(
-        [exe, "format", "--config", str(ROOT / "tools/lint/ruff.toml"), "--stdin-filename", name, "-"],
+    config = str(ROOT / "tools/lint/ruff.toml")
+    command = [exe, "format", "--config", config, "--stdin-filename", name, "-"]
+    done = subprocess.run(  # noqa: S603
+        command,
         input=text,
         capture_output=True,
         text=True,
