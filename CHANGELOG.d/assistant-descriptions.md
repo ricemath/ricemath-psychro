@@ -1,0 +1,1 @@
+- Tools: new `tools/check_assistant.py` and `docs/assistant/` (functions.json, questions.tsv) describe each public Python function for assistants; the wheel holds `pyrmathpsychro/assistant.json`. The gate runs the check and its self-test.
