@@ -101,7 +101,7 @@ def _ratio(value: object, *, rounded: bool) -> Ratio:
     return Ratio(int(num), int(den))
 
 
-def _struct(name: str) -> Any:
+def _struct(name: str) -> type:
     if name not in _CACHE:
         scalar = {
             "double": ctypes.c_double,
@@ -113,7 +113,7 @@ def _struct(name: str) -> Any:
     return _CACHE[name]
 
 
-def _out_class(ctype: str) -> Any:
+def _out_class(ctype: str) -> type:
     plain = {
         "double": ctypes.c_double,
         "float": ctypes.c_float,
@@ -131,7 +131,8 @@ def _number(value: float, ctype: str, field: str, form: str) -> object:
     return value
 
 
-def _result(obj: Any, ctype: str, field: str, form: str) -> object:
+def _result(out: object, ctype: str, field: str, form: str) -> object:
+    obj: Any = out
     if ctype == "rm_ratio":
         return Fraction(obj.num, obj.den)
     if ctype in STRUCTS:

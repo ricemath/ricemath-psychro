@@ -1,12 +1,14 @@
 # Copyright (c) 2026 ricemath contributors
 """Number forms: f64, f32, ratio and integer forms of each function and the list coverage."""
 
+import ast
 import ctypes
+import operator
 import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pytest
@@ -41,7 +43,7 @@ def reference(name: str, args: tuple, *, single: bool) -> object | None:
     return None
 
 
-def same(got: Any, want: Any, relative: float) -> None:
+def same(got: object, want: object, relative: float) -> None:
     """Compare a result with the reference, key by key for a dict."""
     if isinstance(want, dict):
         check(isinstance(got, dict), expected=True)
@@ -52,7 +54,10 @@ def same(got: Any, want: Any, relative: float) -> None:
     if isinstance(want, bool | int) or relative == 0:
         check(got, want)
     else:
-        check(float(got), pytest.approx(float(want), rel=relative, abs=1e-12))
+        check(
+            float(cast("float", got)),
+            pytest.approx(float(cast("float", want)), rel=relative, abs=1e-12),
+        )
 
 
 @pytest.mark.parametrize("case", CASES, ids=IDS)
@@ -82,7 +87,31 @@ def test_f32_form(case: tuple) -> None:
     same(got, getattr(forms, name)(*args), F32_RELATIVE)
 
 
-def exact_args(args: tuple, spec: Any) -> list:
+OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
+
+
+def evaluate(formula: str, names: dict[str, object]) -> object:
+    """Evaluate the exact formula of the list: names, numbers and + - * / only."""
+
+    def walk(node: ast.expr) -> Fraction:
+        if isinstance(node, ast.BinOp):
+            return OPS[type(node.op)](walk(node.left), walk(node.right))
+        if isinstance(node, ast.Name):
+            return Fraction(cast("Fraction", names[node.id]))
+        if isinstance(node, ast.Constant):
+            return Fraction(node.value)
+        message = f"unsupported formula: {formula}"
+        raise TypeError(message)
+
+    return walk(ast.parse(formula, mode="eval").body)
+
+
+def exact_args(args: tuple, spec: _forms.Spec) -> list:
     """Return the example as Fractions for the real arguments."""
     return [
         Fraction(str(a)) if kind == "d" else a
@@ -99,7 +128,7 @@ def test_ratio_form(case: tuple) -> None:
     got = getattr(forms, name)(*values)
     if ratio == "exact":
         names = [n for n, _ in spec.inputs]
-        check(got, eval(formula, {}, dict(zip(names, values, strict=True))))  # the list
+        check(got, evaluate(formula, dict(zip(names, values, strict=True))))  # the list
         check(isinstance(got, Fraction), expected=True)
     same(got, getattr(forms, name)(*args), RATIO_RELATIVE)
 

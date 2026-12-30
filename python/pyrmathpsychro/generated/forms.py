@@ -16,260 +16,1391 @@ from .._forms import Spec, run
 if TYPE_CHECKING:
     import numpy
 
-_forms.STRUCTS.update({
-    'rm_psychro_air_state': (('t_dry_bulb', 'double'), ('pressure', 'double'), ('rel_hum', 'double'), ('hum_ratio', 'double'), ('specific_hum', 'double'), ('t_wet_bulb', 'double'), ('t_dew_point', 'double'), ('vap_pres', 'double'), ('vapor_pressure_deficit', 'double'), ('enthalpy', 'double'), ('volume', 'double'), ('density', 'double'), ('degree_of_saturation', 'double')),
-    'rm_psychro_air_state_f32': (('t_dry_bulb', 'float'), ('pressure', 'float'), ('rel_hum', 'float'), ('hum_ratio', 'float'), ('specific_hum', 'float'), ('t_wet_bulb', 'float'), ('t_dew_point', 'float'), ('vap_pres', 'float'), ('vapor_pressure_deficit', 'float'), ('enthalpy', 'float'), ('volume', 'float'), ('density', 'float'), ('degree_of_saturation', 'float')),
-    'rm_psychro_coil_loads': (('condensate_flow', 'double'), ('total', 'double'), ('sensible', 'double'), ('latent', 'double'), ('sensible_heat_ratio', 'double')),
-    'rm_psychro_coil_loads_f32': (('condensate_flow', 'float'), ('total', 'float'), ('sensible', 'float'), ('latent', 'float'), ('sensible_heat_ratio', 'float')),
-    'rm_psychro_mix_result': (('dry_air_flow', 'double'), ('t_dry_bulb', 'double'), ('hum_ratio', 'double'), ('enthalpy', 'double'), ('rel_hum', 'double'), ('fog', 'int32_t')),
-    'rm_psychro_mix_result_f32': (('dry_air_flow', 'float'), ('t_dry_bulb', 'float'), ('hum_ratio', 'float'), ('enthalpy', 'float'), ('rel_hum', 'float'), ('fog', 'int32_t')),
-    'rm_psychro_process_state': (('t_dry_bulb', 'double'), ('hum_ratio', 'double'), ('enthalpy', 'double'), ('rel_hum', 'double')),
-    'rm_psychro_process_state_f32': (('t_dry_bulb', 'float'), ('hum_ratio', 'float'), ('enthalpy', 'float'), ('rel_hum', 'float')),
-})
+_forms.STRUCTS.update(
+    {
+        "rm_psychro_air_state": (
+            ("t_dry_bulb", "double"),
+            ("pressure", "double"),
+            ("rel_hum", "double"),
+            ("hum_ratio", "double"),
+            ("specific_hum", "double"),
+            ("t_wet_bulb", "double"),
+            ("t_dew_point", "double"),
+            ("vap_pres", "double"),
+            ("vapor_pressure_deficit", "double"),
+            ("enthalpy", "double"),
+            ("volume", "double"),
+            ("density", "double"),
+            ("degree_of_saturation", "double"),
+        ),
+        "rm_psychro_air_state_f32": (
+            ("t_dry_bulb", "float"),
+            ("pressure", "float"),
+            ("rel_hum", "float"),
+            ("hum_ratio", "float"),
+            ("specific_hum", "float"),
+            ("t_wet_bulb", "float"),
+            ("t_dew_point", "float"),
+            ("vap_pres", "float"),
+            ("vapor_pressure_deficit", "float"),
+            ("enthalpy", "float"),
+            ("volume", "float"),
+            ("density", "float"),
+            ("degree_of_saturation", "float"),
+        ),
+        "rm_psychro_coil_loads": (
+            ("condensate_flow", "double"),
+            ("total", "double"),
+            ("sensible", "double"),
+            ("latent", "double"),
+            ("sensible_heat_ratio", "double"),
+        ),
+        "rm_psychro_coil_loads_f32": (
+            ("condensate_flow", "float"),
+            ("total", "float"),
+            ("sensible", "float"),
+            ("latent", "float"),
+            ("sensible_heat_ratio", "float"),
+        ),
+        "rm_psychro_mix_result": (
+            ("dry_air_flow", "double"),
+            ("t_dry_bulb", "double"),
+            ("hum_ratio", "double"),
+            ("enthalpy", "double"),
+            ("rel_hum", "double"),
+            ("fog", "int32_t"),
+        ),
+        "rm_psychro_mix_result_f32": (
+            ("dry_air_flow", "float"),
+            ("t_dry_bulb", "float"),
+            ("hum_ratio", "float"),
+            ("enthalpy", "float"),
+            ("rel_hum", "float"),
+            ("fog", "int32_t"),
+        ),
+        "rm_psychro_process_state": (
+            ("t_dry_bulb", "double"),
+            ("hum_ratio", "double"),
+            ("enthalpy", "double"),
+            ("rel_hum", "double"),
+        ),
+        "rm_psychro_process_state_f32": (
+            ("t_dry_bulb", "float"),
+            ("hum_ratio", "float"),
+            ("enthalpy", "float"),
+            ("rel_hum", "float"),
+        ),
+    }
+)
 
 SPECS = {
-    'heat_index_f': Spec('heat_index_f', (('t_f', 'd'), ('rel_hum', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'heat_index_c': Spec('heat_index_c', (('t_c', 'd'), ('rel_hum', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'heat_index_f_or_air': Spec('heat_index_f_or_air', (('t_f', 'd'), ('rel_hum', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'heat_index_c_or_air': Spec('heat_index_c_or_air', (('t_c', 'd'), ('rel_hum', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'heat_index_in_fitted_range': Spec('heat_index_in_fitted_range', (('t_f', 'd'), ('rel_hum', 'd')), {'f64': (('out', 'int32_t'),), 'ratio': (('out', 'int32_t'),)}),
-    'wind_chill_f': Spec('wind_chill_f', (('t_f', 'd'), ('v_mph', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'wind_chill_f_or_air': Spec('wind_chill_f_or_air', (('t_f', 'd'), ('v_mph', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'wind_chill_c': Spec('wind_chill_c', (('t_c', 'd'), ('v_kmh', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'wind_chill_c_or_air': Spec('wind_chill_c_or_air', (('t_c', 'd'), ('v_kmh', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'humidex': Spec('humidex', (('t_c', 'd'), ('dew_point_c', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'humidex_from_rh': Spec('humidex_from_rh', (('t_c', 'd'), ('rel_hum', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'humidex_band': Spec('humidex_band', (('h', 'd'),), {'f64': (('out', 'int32_t'),), 'ratio': (('out', 'int32_t'),)}),
-    'calc_from_rel_hum_ip': Spec('calc_from_rel_hum_ip', (('t_dry_bulb', 'd'), ('rel_hum', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'), ('out_t_wet_bulb', 'double'), ('out_t_dew_point', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double')), 'f32': (('out_hum_ratio', 'float'), ('out_t_wet_bulb', 'float'), ('out_t_dew_point', 'float'), ('out_vap_pres', 'float'), ('out_moist_air_enthalpy', 'float'), ('out_moist_air_volume', 'float'), ('out_degree_of_saturation', 'float')), 'ratio': (('out_hum_ratio', 'double'), ('out_t_wet_bulb', 'double'), ('out_t_dew_point', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double'))}),
-    'calc_from_t_dew_point_ip': Spec('calc_from_t_dew_point_ip', (('t_dry_bulb', 'd'), ('t_dew_point', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'), ('out_t_wet_bulb', 'double'), ('out_rel_hum', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double')), 'f32': (('out_hum_ratio', 'float'), ('out_t_wet_bulb', 'float'), ('out_rel_hum', 'float'), ('out_vap_pres', 'float'), ('out_moist_air_enthalpy', 'float'), ('out_moist_air_volume', 'float'), ('out_degree_of_saturation', 'float')), 'ratio': (('out_hum_ratio', 'double'), ('out_t_wet_bulb', 'double'), ('out_rel_hum', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double'))}),
-    'calc_from_t_wet_bulb_ip': Spec('calc_from_t_wet_bulb_ip', (('t_dry_bulb', 'd'), ('t_wet_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'), ('out_t_dew_point', 'double'), ('out_rel_hum', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double')), 'f32': (('out_hum_ratio', 'float'), ('out_t_dew_point', 'float'), ('out_rel_hum', 'float'), ('out_vap_pres', 'float'), ('out_moist_air_enthalpy', 'float'), ('out_moist_air_volume', 'float'), ('out_degree_of_saturation', 'float')), 'ratio': (('out_hum_ratio', 'double'), ('out_t_dew_point', 'double'), ('out_rel_hum', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double'))}),
-    'degree_of_saturation_ip': Spec('degree_of_saturation_ip', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_degree_of_saturation', 'double'),), 'f32': (('out_degree_of_saturation', 'float'),), 'ratio': (('out_degree_of_saturation', 'double'),)}),
-    'dry_air_density_ip': Spec('dry_air_density_ip', (('t_dry_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_dry_air_density', 'double'),), 'f32': (('out_dry_air_density', 'float'),), 'ratio': (('out_dry_air_density', 'double'),)}),
-    'dry_air_enthalpy_ip': Spec('dry_air_enthalpy_ip', (('t_dry_bulb', 'd'),), {'f64': (('out_dry_air_enthalpy', 'double'),), 'f32': (('out_dry_air_enthalpy', 'float'),), 'ratio': (('out_dry_air_enthalpy', 'double'),)}),
-    'dry_air_volume_ip': Spec('dry_air_volume_ip', (('t_dry_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_dry_air_volume', 'double'),), 'f32': (('out_dry_air_volume', 'float'),), 'ratio': (('out_dry_air_volume', 'double'),)}),
-    'hum_ratio_from_enthalpy_and_t_dry_bulb_ip': Spec('hum_ratio_from_enthalpy_and_t_dry_bulb_ip', (('enthalpy', 'd'), ('t_dry_bulb', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_rel_hum_ip': Spec('hum_ratio_from_rel_hum_ip', (('t_dry_bulb', 'd'), ('rel_hum', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_specific_hum_ip': Spec('hum_ratio_from_specific_hum_ip', (('specific_hum', 'd'),), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_t_dew_point_ip': Spec('hum_ratio_from_t_dew_point_ip', (('t_dew_point', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_t_wet_bulb_ip': Spec('hum_ratio_from_t_wet_bulb_ip', (('t_dry_bulb', 'd'), ('t_wet_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_vap_pres_ip': Spec('hum_ratio_from_vap_pres_ip', (('vap_pres', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'moist_air_density_ip': Spec('moist_air_density_ip', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_moist_air_density', 'double'),), 'f32': (('out_moist_air_density', 'float'),), 'ratio': (('out_moist_air_density', 'double'),)}),
-    'moist_air_enthalpy_ip': Spec('moist_air_enthalpy_ip', (('t_dry_bulb', 'd'), ('hum_ratio', 'd')), {'f64': (('out_moist_air_enthalpy', 'double'),), 'f32': (('out_moist_air_enthalpy', 'float'),), 'ratio': (('out_moist_air_enthalpy', 'double'),)}),
-    'moist_air_volume_ip': Spec('moist_air_volume_ip', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_moist_air_volume', 'double'),), 'f32': (('out_moist_air_volume', 'float'),), 'ratio': (('out_moist_air_volume', 'double'),)}),
-    'rel_hum_from_hum_ratio_ip': Spec('rel_hum_from_hum_ratio_ip', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_rel_hum', 'double'),), 'f32': (('out_rel_hum', 'float'),), 'ratio': (('out_rel_hum', 'double'),)}),
-    'rel_hum_from_t_dew_point_ip': Spec('rel_hum_from_t_dew_point_ip', (('t_dry_bulb', 'd'), ('t_dew_point', 'd')), {'f64': (('out_rel_hum', 'double'),), 'f32': (('out_rel_hum', 'float'),), 'ratio': (('out_rel_hum', 'double'),)}),
-    'rel_hum_from_t_wet_bulb_ip': Spec('rel_hum_from_t_wet_bulb_ip', (('t_dry_bulb', 'd'), ('t_wet_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_rel_hum', 'double'),), 'f32': (('out_rel_hum', 'float'),), 'ratio': (('out_rel_hum', 'double'),)}),
-    'rel_hum_from_vap_pres_ip': Spec('rel_hum_from_vap_pres_ip', (('t_dry_bulb', 'd'), ('vap_pres', 'd')), {'f64': (('out_rel_hum', 'double'),), 'f32': (('out_rel_hum', 'float'),), 'ratio': (('out_rel_hum', 'double'),)}),
-    'sat_air_enthalpy_ip': Spec('sat_air_enthalpy_ip', (('t_dry_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_sat_air_enthalpy', 'double'),), 'f32': (('out_sat_air_enthalpy', 'float'),), 'ratio': (('out_sat_air_enthalpy', 'double'),)}),
-    'sat_hum_ratio_ip': Spec('sat_hum_ratio_ip', (('t_dry_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_sat_hum_ratio', 'double'),), 'f32': (('out_sat_hum_ratio', 'float'),), 'ratio': (('out_sat_hum_ratio', 'double'),)}),
-    'sat_vap_pres_ip': Spec('sat_vap_pres_ip', (('t_dry_bulb', 'd'),), {'f64': (('out_sat_vap_pres', 'double'),), 'f32': (('out_sat_vap_pres', 'float'),), 'ratio': (('out_sat_vap_pres', 'double'),)}),
-    'sea_level_pressure_ip': Spec('sea_level_pressure_ip', (('station_pressure', 'd'), ('altitude', 'd'), ('t_dry_bulb', 'd')), {'f64': (('out_sea_level_pressure', 'double'),), 'f32': (('out_sea_level_pressure', 'float'),), 'ratio': (('out_sea_level_pressure', 'double'),)}),
-    'specific_hum_from_hum_ratio_ip': Spec('specific_hum_from_hum_ratio_ip', (('hum_ratio', 'd'),), {'f64': (('out_specific_hum', 'double'),), 'f32': (('out_specific_hum', 'float'),), 'ratio': (('out_specific_hum', 'double'),)}),
-    'standard_atm_pressure_ip': Spec('standard_atm_pressure_ip', (('altitude', 'd'),), {'f64': (('out_standard_atm_pressure', 'double'),), 'f32': (('out_standard_atm_pressure', 'float'),), 'ratio': (('out_standard_atm_pressure', 'double'),)}),
-    'standard_atm_temperature_ip': Spec('standard_atm_temperature_ip', (('altitude', 'd'),), {'f64': (('out_standard_atm_temperature', 'double'),), 'f32': (('out_standard_atm_temperature', 'float'),), 'ratio': (('out_standard_atm_temperature', 'double'),)}),
-    'station_pressure_ip': Spec('station_pressure_ip', (('sea_level_pressure', 'd'), ('altitude', 'd'), ('t_dry_bulb', 'd')), {'f64': (('out_station_pressure', 'double'),), 'f32': (('out_station_pressure', 'float'),), 'ratio': (('out_station_pressure', 'double'),)}),
-    't_dew_point_from_hum_ratio_ip': Spec('t_dew_point_from_hum_ratio_ip', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_t_dew_point', 'double'),), 'f32': (('out_t_dew_point', 'float'),), 'ratio': (('out_t_dew_point', 'double'),)}),
-    't_dew_point_from_rel_hum_ip': Spec('t_dew_point_from_rel_hum_ip', (('t_dry_bulb', 'd'), ('rel_hum', 'd')), {'f64': (('out_t_dew_point', 'double'),), 'f32': (('out_t_dew_point', 'float'),), 'ratio': (('out_t_dew_point', 'double'),)}),
-    't_dew_point_from_t_wet_bulb_ip': Spec('t_dew_point_from_t_wet_bulb_ip', (('t_dry_bulb', 'd'), ('t_wet_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_t_dew_point', 'double'),), 'f32': (('out_t_dew_point', 'float'),), 'ratio': (('out_t_dew_point', 'double'),)}),
-    't_dew_point_from_vap_pres_ip': Spec('t_dew_point_from_vap_pres_ip', (('t_dry_bulb', 'd'), ('vap_pres', 'd')), {'f64': (('out_t_dew_point', 'double'),), 'f32': (('out_t_dew_point', 'float'),), 'ratio': (('out_t_dew_point', 'double'),)}),
-    't_dry_bulb_from_enthalpy_and_hum_ratio_ip': Spec('t_dry_bulb_from_enthalpy_and_hum_ratio_ip', (('enthalpy', 'd'), ('hum_ratio', 'd')), {'f64': (('out_t_dry_bulb', 'double'),), 'f32': (('out_t_dry_bulb', 'float'),), 'ratio': (('out_t_dry_bulb', 'double'),)}),
-    't_dry_bulb_from_moist_air_volume_and_hum_ratio_ip': Spec('t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip', (('volume', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_t_dry_bulb', 'double'),), 'f32': (('out_t_dry_bulb', 'float'),), 'ratio': (('out_t_dry_bulb', 'double'),)}),
-    't_fahrenheit_from_t_rankine_ip': Spec('t_fahrenheit_from_t_rankine_ip', (('t_rankine', 'd'),), {'f64': (('out_t_fahrenheit', 'double'),), 'f32': (('out_t_fahrenheit', 'float'),), 'ratio': (('out_t_fahrenheit', 'double'),)}),
-    't_rankine_from_t_fahrenheit_ip': Spec('t_rankine_from_t_fahrenheit_ip', (('t_fahrenheit', 'd'),), {'f64': (('out_t_rankine', 'double'),), 'f32': (('out_t_rankine', 'float'),), 'ratio': (('out_t_rankine', 'double'),)}),
-    't_wet_bulb_from_hum_ratio_ip': Spec('t_wet_bulb_from_hum_ratio_ip', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_t_wet_bulb', 'double'),), 'f32': (('out_t_wet_bulb', 'float'),), 'ratio': (('out_t_wet_bulb', 'double'),)}),
-    't_wet_bulb_from_rel_hum_ip': Spec('t_wet_bulb_from_rel_hum_ip', (('t_dry_bulb', 'd'), ('rel_hum', 'd'), ('pressure', 'd')), {'f64': (('out_t_wet_bulb', 'double'),), 'f32': (('out_t_wet_bulb', 'float'),), 'ratio': (('out_t_wet_bulb', 'double'),)}),
-    't_wet_bulb_from_t_dew_point_ip': Spec('t_wet_bulb_from_t_dew_point_ip', (('t_dry_bulb', 'd'), ('t_dew_point', 'd'), ('pressure', 'd')), {'f64': (('out_t_wet_bulb', 'double'),), 'f32': (('out_t_wet_bulb', 'float'),), 'ratio': (('out_t_wet_bulb', 'double'),)}),
-    'vap_pres_from_hum_ratio_ip': Spec('vap_pres_from_hum_ratio_ip', (('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_vap_pres', 'double'),), 'f32': (('out_vap_pres', 'float'),), 'ratio': (('out_vap_pres', 'double'),)}),
-    'vap_pres_from_rel_hum_ip': Spec('vap_pres_from_rel_hum_ip', (('t_dry_bulb', 'd'), ('rel_hum', 'd')), {'f64': (('out_vap_pres', 'double'),), 'f32': (('out_vap_pres', 'float'),), 'ratio': (('out_vap_pres', 'double'),)}),
-    'vap_pres_from_t_dew_point_ip': Spec('vap_pres_from_t_dew_point_ip', (('t_dew_point', 'd'),), {'f64': (('out_vap_pres', 'double'),), 'f32': (('out_vap_pres', 'float'),), 'ratio': (('out_vap_pres', 'double'),)}),
-    'vapor_pressure_deficit_ip': Spec('vapor_pressure_deficit_ip', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_vapor_pressure_deficit', 'double'),), 'f32': (('out_vapor_pressure_deficit', 'float'),), 'ratio': (('out_vapor_pressure_deficit', 'double'),)}),
-    'mix_streams_si': Spec('mix_streams_si', (('m1', 'd'), ('t1', 'd'), ('w1', 'd'), ('m2', 'd'), ('t2', 'd'), ('w2', 'd'), ('pressure', 'd')), {'f64': (('out', 'rm_psychro_mix_result'),), 'f32': (('out', 'rm_psychro_mix_result_f32'),), 'ratio': (('out', 'rm_psychro_mix_result'),)}),
-    'mix_streams_ip': Spec('mix_streams_ip', (('m1', 'd'), ('t1', 'd'), ('w1', 'd'), ('m2', 'd'), ('t2', 'd'), ('w2', 'd'), ('pressure', 'd')), {'f64': (('out', 'rm_psychro_mix_result'),), 'f32': (('out', 'rm_psychro_mix_result_f32'),), 'ratio': (('out', 'rm_psychro_mix_result'),)}),
-    'mix_fraction_for_temperature_si': Spec('mix_fraction_for_temperature_si', (('t1', 'd'), ('w1', 'd'), ('t2', 'd'), ('w2', 'd'), ('t_target', 'd'), ('pressure', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'mix_fraction_for_temperature_ip': Spec('mix_fraction_for_temperature_ip', (('t1', 'd'), ('w1', 'd'), ('t2', 'd'), ('w2', 'd'), ('t_target', 'd'), ('pressure', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'mix_fraction_for_humidity_si': Spec('mix_fraction_for_humidity_si', (('w1', 'd'), ('w2', 'd'), ('w_target', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'rm_ratio'),)}),
-    'mix_fraction_for_humidity_ip': Spec('mix_fraction_for_humidity_ip', (('w1', 'd'), ('w2', 'd'), ('w_target', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'rm_ratio'),)}),
-    'sensible_heat_si': Spec('sensible_heat_si', (('m', 'd'), ('t_in', 'd'), ('t_out', 'd'), ('w', 'd'), ('pressure', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'sensible_heat_ip': Spec('sensible_heat_ip', (('m', 'd'), ('t_in', 'd'), ('t_out', 'd'), ('w', 'd'), ('pressure', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'coil_loads_si': Spec('coil_loads_si', (('m', 'd'), ('t_in', 'd'), ('w_in', 'd'), ('t_out', 'd'), ('w_out', 'd'), ('t_condensate', 'd')), {'f64': (('out', 'rm_psychro_coil_loads'),), 'f32': (('out', 'rm_psychro_coil_loads_f32'),), 'ratio': (('out', 'rm_psychro_coil_loads'),)}),
-    'coil_loads_ip': Spec('coil_loads_ip', (('m', 'd'), ('t_in', 'd'), ('w_in', 'd'), ('t_out', 'd'), ('w_out', 'd'), ('t_condensate', 'd')), {'f64': (('out', 'rm_psychro_coil_loads'),), 'f32': (('out', 'rm_psychro_coil_loads_f32'),), 'ratio': (('out', 'rm_psychro_coil_loads'),)}),
-    'humidify_steam_si': Spec('humidify_steam_si', (('m', 'd'), ('t_in', 'd'), ('w_in', 'd'), ('steam_flow', 'd'), ('steam_enthalpy', 'd'), ('pressure', 'd')), {'f64': (('out', 'rm_psychro_process_state'),), 'f32': (('out', 'rm_psychro_process_state_f32'),), 'ratio': (('out', 'rm_psychro_process_state'),)}),
-    'humidify_steam_ip': Spec('humidify_steam_ip', (('m', 'd'), ('t_in', 'd'), ('w_in', 'd'), ('steam_flow', 'd'), ('steam_enthalpy', 'd'), ('pressure', 'd')), {'f64': (('out', 'rm_psychro_process_state'),), 'f32': (('out', 'rm_psychro_process_state_f32'),), 'ratio': (('out', 'rm_psychro_process_state'),)}),
-    'humidify_adiabatic_si': Spec('humidify_adiabatic_si', (('t_in', 'd'), ('w_in', 'd'), ('effectiveness', 'd'), ('pressure', 'd')), {'f64': (('out', 'rm_psychro_process_state'),), 'f32': (('out', 'rm_psychro_process_state_f32'),), 'ratio': (('out', 'rm_psychro_process_state'),)}),
-    'humidify_adiabatic_ip': Spec('humidify_adiabatic_ip', (('t_in', 'd'), ('w_in', 'd'), ('effectiveness', 'd'), ('pressure', 'd')), {'f64': (('out', 'rm_psychro_process_state'),), 'f32': (('out', 'rm_psychro_process_state_f32'),), 'ratio': (('out', 'rm_psychro_process_state'),)}),
-    'coil_bypass_si': Spec('coil_bypass_si', (('t_in', 'd'), ('w_in', 'd'), ('t_apparatus_dew_point', 'd'), ('bypass_factor', 'd'), ('pressure', 'd')), {'f64': (('out', 'rm_psychro_process_state'),), 'f32': (('out', 'rm_psychro_process_state_f32'),), 'ratio': (('out', 'rm_psychro_process_state'),)}),
-    'coil_bypass_ip': Spec('coil_bypass_ip', (('t_in', 'd'), ('w_in', 'd'), ('t_apparatus_dew_point', 'd'), ('bypass_factor', 'd'), ('pressure', 'd')), {'f64': (('out', 'rm_psychro_process_state'),), 'f32': (('out', 'rm_psychro_process_state_f32'),), 'ratio': (('out', 'rm_psychro_process_state'),)}),
-    'bypass_factor_of_si': Spec('bypass_factor_of_si', (('h_in', 'd'), ('h_out', 'd'), ('h_adp', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'rm_ratio'),)}),
-    'bypass_factor_of_ip': Spec('bypass_factor_of_ip', (('h_in', 'd'), ('h_out', 'd'), ('h_adp', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'rm_ratio'),)}),
-    'dry_air_mass_flow_si': Spec('dry_air_mass_flow_si', (('volume_flow', 'd'), ('t', 'd'), ('w', 'd'), ('pressure', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'dry_air_mass_flow_ip': Spec('dry_air_mass_flow_ip', (('volume_flow', 'd'), ('t', 'd'), ('w', 'd'), ('pressure', 'd')), {'f64': (('out', 'double'),), 'f32': (('out', 'float'),), 'ratio': (('out', 'double'),)}),
-    'calc_from_rel_hum_si': Spec('calc_from_rel_hum_si', (('t_dry_bulb', 'd'), ('rel_hum', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'), ('out_t_wet_bulb', 'double'), ('out_t_dew_point', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double')), 'f32': (('out_hum_ratio', 'float'), ('out_t_wet_bulb', 'float'), ('out_t_dew_point', 'float'), ('out_vap_pres', 'float'), ('out_moist_air_enthalpy', 'float'), ('out_moist_air_volume', 'float'), ('out_degree_of_saturation', 'float')), 'ratio': (('out_hum_ratio', 'double'), ('out_t_wet_bulb', 'double'), ('out_t_dew_point', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double'))}),
-    'calc_from_t_dew_point_si': Spec('calc_from_t_dew_point_si', (('t_dry_bulb', 'd'), ('t_dew_point', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'), ('out_t_wet_bulb', 'double'), ('out_rel_hum', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double')), 'f32': (('out_hum_ratio', 'float'), ('out_t_wet_bulb', 'float'), ('out_rel_hum', 'float'), ('out_vap_pres', 'float'), ('out_moist_air_enthalpy', 'float'), ('out_moist_air_volume', 'float'), ('out_degree_of_saturation', 'float')), 'ratio': (('out_hum_ratio', 'double'), ('out_t_wet_bulb', 'double'), ('out_rel_hum', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double'))}),
-    'calc_from_t_wet_bulb_si': Spec('calc_from_t_wet_bulb_si', (('t_dry_bulb', 'd'), ('t_wet_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'), ('out_t_dew_point', 'double'), ('out_rel_hum', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double')), 'f32': (('out_hum_ratio', 'float'), ('out_t_dew_point', 'float'), ('out_rel_hum', 'float'), ('out_vap_pres', 'float'), ('out_moist_air_enthalpy', 'float'), ('out_moist_air_volume', 'float'), ('out_degree_of_saturation', 'float')), 'ratio': (('out_hum_ratio', 'double'), ('out_t_dew_point', 'double'), ('out_rel_hum', 'double'), ('out_vap_pres', 'double'), ('out_moist_air_enthalpy', 'double'), ('out_moist_air_volume', 'double'), ('out_degree_of_saturation', 'double'))}),
-    'degree_of_saturation_si': Spec('degree_of_saturation_si', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_degree_of_saturation', 'double'),), 'f32': (('out_degree_of_saturation', 'float'),), 'ratio': (('out_degree_of_saturation', 'double'),)}),
-    'dry_air_density_si': Spec('dry_air_density_si', (('t_dry_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_dry_air_density', 'double'),), 'f32': (('out_dry_air_density', 'float'),), 'ratio': (('out_dry_air_density', 'double'),)}),
-    'dry_air_enthalpy_si': Spec('dry_air_enthalpy_si', (('t_dry_bulb', 'd'),), {'f64': (('out_dry_air_enthalpy', 'double'),), 'f32': (('out_dry_air_enthalpy', 'float'),), 'ratio': (('out_dry_air_enthalpy', 'double'),)}),
-    'dry_air_volume_si': Spec('dry_air_volume_si', (('t_dry_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_dry_air_volume', 'double'),), 'f32': (('out_dry_air_volume', 'float'),), 'ratio': (('out_dry_air_volume', 'double'),)}),
-    'hum_ratio_from_enthalpy_and_t_dry_bulb_si': Spec('hum_ratio_from_enthalpy_and_t_dry_bulb_si', (('enthalpy', 'd'), ('t_dry_bulb', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_rel_hum_si': Spec('hum_ratio_from_rel_hum_si', (('t_dry_bulb', 'd'), ('rel_hum', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_specific_hum_si': Spec('hum_ratio_from_specific_hum_si', (('specific_hum', 'd'),), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_t_dew_point_si': Spec('hum_ratio_from_t_dew_point_si', (('t_dew_point', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_t_wet_bulb_si': Spec('hum_ratio_from_t_wet_bulb_si', (('t_dry_bulb', 'd'), ('t_wet_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'hum_ratio_from_vap_pres_si': Spec('hum_ratio_from_vap_pres_si', (('vap_pres', 'd'), ('pressure', 'd')), {'f64': (('out_hum_ratio', 'double'),), 'f32': (('out_hum_ratio', 'float'),), 'ratio': (('out_hum_ratio', 'double'),)}),
-    'moist_air_density_si': Spec('moist_air_density_si', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_moist_air_density', 'double'),), 'f32': (('out_moist_air_density', 'float'),), 'ratio': (('out_moist_air_density', 'double'),)}),
-    'moist_air_enthalpy_si': Spec('moist_air_enthalpy_si', (('t_dry_bulb', 'd'), ('hum_ratio', 'd')), {'f64': (('out_moist_air_enthalpy', 'double'),), 'f32': (('out_moist_air_enthalpy', 'float'),), 'ratio': (('out_moist_air_enthalpy', 'double'),)}),
-    'moist_air_volume_si': Spec('moist_air_volume_si', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_moist_air_volume', 'double'),), 'f32': (('out_moist_air_volume', 'float'),), 'ratio': (('out_moist_air_volume', 'double'),)}),
-    'rel_hum_from_hum_ratio_si': Spec('rel_hum_from_hum_ratio_si', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_rel_hum', 'double'),), 'f32': (('out_rel_hum', 'float'),), 'ratio': (('out_rel_hum', 'double'),)}),
-    'rel_hum_from_t_dew_point_si': Spec('rel_hum_from_t_dew_point_si', (('t_dry_bulb', 'd'), ('t_dew_point', 'd')), {'f64': (('out_rel_hum', 'double'),), 'f32': (('out_rel_hum', 'float'),), 'ratio': (('out_rel_hum', 'double'),)}),
-    'rel_hum_from_t_wet_bulb_si': Spec('rel_hum_from_t_wet_bulb_si', (('t_dry_bulb', 'd'), ('t_wet_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_rel_hum', 'double'),), 'f32': (('out_rel_hum', 'float'),), 'ratio': (('out_rel_hum', 'double'),)}),
-    'rel_hum_from_vap_pres_si': Spec('rel_hum_from_vap_pres_si', (('t_dry_bulb', 'd'), ('vap_pres', 'd')), {'f64': (('out_rel_hum', 'double'),), 'f32': (('out_rel_hum', 'float'),), 'ratio': (('out_rel_hum', 'double'),)}),
-    'sat_air_enthalpy_si': Spec('sat_air_enthalpy_si', (('t_dry_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_sat_air_enthalpy', 'double'),), 'f32': (('out_sat_air_enthalpy', 'float'),), 'ratio': (('out_sat_air_enthalpy', 'double'),)}),
-    'sat_hum_ratio_si': Spec('sat_hum_ratio_si', (('t_dry_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_sat_hum_ratio', 'double'),), 'f32': (('out_sat_hum_ratio', 'float'),), 'ratio': (('out_sat_hum_ratio', 'double'),)}),
-    'sat_vap_pres_si': Spec('sat_vap_pres_si', (('t_dry_bulb', 'd'),), {'f64': (('out_sat_vap_pres', 'double'),), 'f32': (('out_sat_vap_pres', 'float'),), 'ratio': (('out_sat_vap_pres', 'double'),)}),
-    'sea_level_pressure_si': Spec('sea_level_pressure_si', (('station_pressure', 'd'), ('altitude', 'd'), ('t_dry_bulb', 'd')), {'f64': (('out_sea_level_pressure', 'double'),), 'f32': (('out_sea_level_pressure', 'float'),), 'ratio': (('out_sea_level_pressure', 'double'),)}),
-    'specific_hum_from_hum_ratio_si': Spec('specific_hum_from_hum_ratio_si', (('hum_ratio', 'd'),), {'f64': (('out_specific_hum', 'double'),), 'f32': (('out_specific_hum', 'float'),), 'ratio': (('out_specific_hum', 'double'),)}),
-    'standard_atm_pressure_si': Spec('standard_atm_pressure_si', (('altitude', 'd'),), {'f64': (('out_standard_atm_pressure', 'double'),), 'f32': (('out_standard_atm_pressure', 'float'),), 'ratio': (('out_standard_atm_pressure', 'double'),)}),
-    'standard_atm_temperature_si': Spec('standard_atm_temperature_si', (('altitude', 'd'),), {'f64': (('out_standard_atm_temperature', 'double'),), 'f32': (('out_standard_atm_temperature', 'float'),), 'ratio': (('out_standard_atm_temperature', 'double'),)}),
-    'station_pressure_si': Spec('station_pressure_si', (('sea_level_pressure', 'd'), ('altitude', 'd'), ('t_dry_bulb', 'd')), {'f64': (('out_station_pressure', 'double'),), 'f32': (('out_station_pressure', 'float'),), 'ratio': (('out_station_pressure', 'double'),)}),
-    't_celsius_from_t_kelvin_si': Spec('t_celsius_from_t_kelvin_si', (('t_kelvin', 'd'),), {'f64': (('out_t_celsius', 'double'),), 'f32': (('out_t_celsius', 'float'),), 'ratio': (('out_t_celsius', 'double'),)}),
-    't_dew_point_from_hum_ratio_si': Spec('t_dew_point_from_hum_ratio_si', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_t_dew_point', 'double'),), 'f32': (('out_t_dew_point', 'float'),), 'ratio': (('out_t_dew_point', 'double'),)}),
-    't_dew_point_from_rel_hum_si': Spec('t_dew_point_from_rel_hum_si', (('t_dry_bulb', 'd'), ('rel_hum', 'd')), {'f64': (('out_t_dew_point', 'double'),), 'f32': (('out_t_dew_point', 'float'),), 'ratio': (('out_t_dew_point', 'double'),)}),
-    't_dew_point_from_t_wet_bulb_si': Spec('t_dew_point_from_t_wet_bulb_si', (('t_dry_bulb', 'd'), ('t_wet_bulb', 'd'), ('pressure', 'd')), {'f64': (('out_t_dew_point', 'double'),), 'f32': (('out_t_dew_point', 'float'),), 'ratio': (('out_t_dew_point', 'double'),)}),
-    't_dew_point_from_vap_pres_si': Spec('t_dew_point_from_vap_pres_si', (('t_dry_bulb', 'd'), ('vap_pres', 'd')), {'f64': (('out_t_dew_point', 'double'),), 'f32': (('out_t_dew_point', 'float'),), 'ratio': (('out_t_dew_point', 'double'),)}),
-    't_dry_bulb_from_enthalpy_and_hum_ratio_si': Spec('t_dry_bulb_from_enthalpy_and_hum_ratio_si', (('enthalpy', 'd'), ('hum_ratio', 'd')), {'f64': (('out_t_dry_bulb', 'double'),), 'f32': (('out_t_dry_bulb', 'float'),), 'ratio': (('out_t_dry_bulb', 'double'),)}),
-    't_dry_bulb_from_moist_air_volume_and_hum_ratio_si': Spec('t_dry_bulb_from_moist_air_volume_and_hum_ratio_si', (('volume', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_t_dry_bulb', 'double'),), 'f32': (('out_t_dry_bulb', 'float'),), 'ratio': (('out_t_dry_bulb', 'double'),)}),
-    't_kelvin_from_t_celsius_si': Spec('t_kelvin_from_t_celsius_si', (('t_celsius', 'd'),), {'f64': (('out_t_kelvin', 'double'),), 'f32': (('out_t_kelvin', 'float'),), 'ratio': (('out_t_kelvin', 'double'),)}),
-    't_wet_bulb_from_hum_ratio_si': Spec('t_wet_bulb_from_hum_ratio_si', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_t_wet_bulb', 'double'),), 'f32': (('out_t_wet_bulb', 'float'),), 'ratio': (('out_t_wet_bulb', 'double'),)}),
-    't_wet_bulb_from_rel_hum_si': Spec('t_wet_bulb_from_rel_hum_si', (('t_dry_bulb', 'd'), ('rel_hum', 'd'), ('pressure', 'd')), {'f64': (('out_t_wet_bulb', 'double'),), 'f32': (('out_t_wet_bulb', 'float'),), 'ratio': (('out_t_wet_bulb', 'double'),)}),
-    't_wet_bulb_from_t_dew_point_si': Spec('t_wet_bulb_from_t_dew_point_si', (('t_dry_bulb', 'd'), ('t_dew_point', 'd'), ('pressure', 'd')), {'f64': (('out_t_wet_bulb', 'double'),), 'f32': (('out_t_wet_bulb', 'float'),), 'ratio': (('out_t_wet_bulb', 'double'),)}),
-    'vap_pres_from_hum_ratio_si': Spec('vap_pres_from_hum_ratio_si', (('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_vap_pres', 'double'),), 'f32': (('out_vap_pres', 'float'),), 'ratio': (('out_vap_pres', 'double'),)}),
-    'vap_pres_from_rel_hum_si': Spec('vap_pres_from_rel_hum_si', (('t_dry_bulb', 'd'), ('rel_hum', 'd')), {'f64': (('out_vap_pres', 'double'),), 'f32': (('out_vap_pres', 'float'),), 'ratio': (('out_vap_pres', 'double'),)}),
-    'vap_pres_from_t_dew_point_si': Spec('vap_pres_from_t_dew_point_si', (('t_dew_point', 'd'),), {'f64': (('out_vap_pres', 'double'),), 'f32': (('out_vap_pres', 'float'),), 'ratio': (('out_vap_pres', 'double'),)}),
-    'vapor_pressure_deficit_si': Spec('vapor_pressure_deficit_si', (('t_dry_bulb', 'd'), ('hum_ratio', 'd'), ('pressure', 'd')), {'f64': (('out_vapor_pressure_deficit', 'double'),), 'f32': (('out_vapor_pressure_deficit', 'float'),), 'ratio': (('out_vapor_pressure_deficit', 'double'),)}),
-    'air_state_si': Spec('air_state_si', (('t_dry_bulb', 'd'), ('kind', 'i'), ('second', 'd'), ('pressure', 'd')), {'f64': (('out', 'rm_psychro_air_state'),), 'f32': (('out', 'rm_psychro_air_state_f32'),), 'ratio': (('out', 'rm_psychro_air_state'),)}),
+    "heat_index_f": Spec(
+        "heat_index_f",
+        (("t_f", "d"), ("rel_hum", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "heat_index_c": Spec(
+        "heat_index_c",
+        (("t_c", "d"), ("rel_hum", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "heat_index_f_or_air": Spec(
+        "heat_index_f_or_air",
+        (("t_f", "d"), ("rel_hum", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "heat_index_c_or_air": Spec(
+        "heat_index_c_or_air",
+        (("t_c", "d"), ("rel_hum", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "heat_index_in_fitted_range": Spec(
+        "heat_index_in_fitted_range",
+        (("t_f", "d"), ("rel_hum", "d")),
+        {"f64": (("out", "int32_t"),), "ratio": (("out", "int32_t"),)},
+    ),
+    "wind_chill_f": Spec(
+        "wind_chill_f",
+        (("t_f", "d"), ("v_mph", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "wind_chill_f_or_air": Spec(
+        "wind_chill_f_or_air",
+        (("t_f", "d"), ("v_mph", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "wind_chill_c": Spec(
+        "wind_chill_c",
+        (("t_c", "d"), ("v_kmh", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "wind_chill_c_or_air": Spec(
+        "wind_chill_c_or_air",
+        (("t_c", "d"), ("v_kmh", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "humidex": Spec(
+        "humidex",
+        (("t_c", "d"), ("dew_point_c", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "humidex_from_rh": Spec(
+        "humidex_from_rh",
+        (("t_c", "d"), ("rel_hum", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "humidex_band": Spec(
+        "humidex_band",
+        (("h", "d"),),
+        {"f64": (("out", "int32_t"),), "ratio": (("out", "int32_t"),)},
+    ),
+    "calc_from_rel_hum_ip": Spec(
+        "calc_from_rel_hum_ip",
+        (("t_dry_bulb", "d"), ("rel_hum", "d"), ("pressure", "d")),
+        {
+            "f64": (
+                ("out_hum_ratio", "double"),
+                ("out_t_wet_bulb", "double"),
+                ("out_t_dew_point", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+            "f32": (
+                ("out_hum_ratio", "float"),
+                ("out_t_wet_bulb", "float"),
+                ("out_t_dew_point", "float"),
+                ("out_vap_pres", "float"),
+                ("out_moist_air_enthalpy", "float"),
+                ("out_moist_air_volume", "float"),
+                ("out_degree_of_saturation", "float"),
+            ),
+            "ratio": (
+                ("out_hum_ratio", "double"),
+                ("out_t_wet_bulb", "double"),
+                ("out_t_dew_point", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+        },
+    ),
+    "calc_from_t_dew_point_ip": Spec(
+        "calc_from_t_dew_point_ip",
+        (("t_dry_bulb", "d"), ("t_dew_point", "d"), ("pressure", "d")),
+        {
+            "f64": (
+                ("out_hum_ratio", "double"),
+                ("out_t_wet_bulb", "double"),
+                ("out_rel_hum", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+            "f32": (
+                ("out_hum_ratio", "float"),
+                ("out_t_wet_bulb", "float"),
+                ("out_rel_hum", "float"),
+                ("out_vap_pres", "float"),
+                ("out_moist_air_enthalpy", "float"),
+                ("out_moist_air_volume", "float"),
+                ("out_degree_of_saturation", "float"),
+            ),
+            "ratio": (
+                ("out_hum_ratio", "double"),
+                ("out_t_wet_bulb", "double"),
+                ("out_rel_hum", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+        },
+    ),
+    "calc_from_t_wet_bulb_ip": Spec(
+        "calc_from_t_wet_bulb_ip",
+        (("t_dry_bulb", "d"), ("t_wet_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (
+                ("out_hum_ratio", "double"),
+                ("out_t_dew_point", "double"),
+                ("out_rel_hum", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+            "f32": (
+                ("out_hum_ratio", "float"),
+                ("out_t_dew_point", "float"),
+                ("out_rel_hum", "float"),
+                ("out_vap_pres", "float"),
+                ("out_moist_air_enthalpy", "float"),
+                ("out_moist_air_volume", "float"),
+                ("out_degree_of_saturation", "float"),
+            ),
+            "ratio": (
+                ("out_hum_ratio", "double"),
+                ("out_t_dew_point", "double"),
+                ("out_rel_hum", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+        },
+    ),
+    "degree_of_saturation_ip": Spec(
+        "degree_of_saturation_ip",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_degree_of_saturation", "double"),),
+            "f32": (("out_degree_of_saturation", "float"),),
+            "ratio": (("out_degree_of_saturation", "double"),),
+        },
+    ),
+    "dry_air_density_ip": Spec(
+        "dry_air_density_ip",
+        (("t_dry_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_dry_air_density", "double"),),
+            "f32": (("out_dry_air_density", "float"),),
+            "ratio": (("out_dry_air_density", "double"),),
+        },
+    ),
+    "dry_air_enthalpy_ip": Spec(
+        "dry_air_enthalpy_ip",
+        (("t_dry_bulb", "d"),),
+        {
+            "f64": (("out_dry_air_enthalpy", "double"),),
+            "f32": (("out_dry_air_enthalpy", "float"),),
+            "ratio": (("out_dry_air_enthalpy", "double"),),
+        },
+    ),
+    "dry_air_volume_ip": Spec(
+        "dry_air_volume_ip",
+        (("t_dry_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_dry_air_volume", "double"),),
+            "f32": (("out_dry_air_volume", "float"),),
+            "ratio": (("out_dry_air_volume", "double"),),
+        },
+    ),
+    "hum_ratio_from_enthalpy_and_t_dry_bulb_ip": Spec(
+        "hum_ratio_from_enthalpy_and_t_dry_bulb_ip",
+        (("enthalpy", "d"), ("t_dry_bulb", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_rel_hum_ip": Spec(
+        "hum_ratio_from_rel_hum_ip",
+        (("t_dry_bulb", "d"), ("rel_hum", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_specific_hum_ip": Spec(
+        "hum_ratio_from_specific_hum_ip",
+        (("specific_hum", "d"),),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_t_dew_point_ip": Spec(
+        "hum_ratio_from_t_dew_point_ip",
+        (("t_dew_point", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_t_wet_bulb_ip": Spec(
+        "hum_ratio_from_t_wet_bulb_ip",
+        (("t_dry_bulb", "d"), ("t_wet_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_vap_pres_ip": Spec(
+        "hum_ratio_from_vap_pres_ip",
+        (("vap_pres", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "moist_air_density_ip": Spec(
+        "moist_air_density_ip",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_moist_air_density", "double"),),
+            "f32": (("out_moist_air_density", "float"),),
+            "ratio": (("out_moist_air_density", "double"),),
+        },
+    ),
+    "moist_air_enthalpy_ip": Spec(
+        "moist_air_enthalpy_ip",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d")),
+        {
+            "f64": (("out_moist_air_enthalpy", "double"),),
+            "f32": (("out_moist_air_enthalpy", "float"),),
+            "ratio": (("out_moist_air_enthalpy", "double"),),
+        },
+    ),
+    "moist_air_volume_ip": Spec(
+        "moist_air_volume_ip",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_moist_air_volume", "double"),),
+            "f32": (("out_moist_air_volume", "float"),),
+            "ratio": (("out_moist_air_volume", "double"),),
+        },
+    ),
+    "rel_hum_from_hum_ratio_ip": Spec(
+        "rel_hum_from_hum_ratio_ip",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_rel_hum", "double"),),
+            "f32": (("out_rel_hum", "float"),),
+            "ratio": (("out_rel_hum", "double"),),
+        },
+    ),
+    "rel_hum_from_t_dew_point_ip": Spec(
+        "rel_hum_from_t_dew_point_ip",
+        (("t_dry_bulb", "d"), ("t_dew_point", "d")),
+        {
+            "f64": (("out_rel_hum", "double"),),
+            "f32": (("out_rel_hum", "float"),),
+            "ratio": (("out_rel_hum", "double"),),
+        },
+    ),
+    "rel_hum_from_t_wet_bulb_ip": Spec(
+        "rel_hum_from_t_wet_bulb_ip",
+        (("t_dry_bulb", "d"), ("t_wet_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_rel_hum", "double"),),
+            "f32": (("out_rel_hum", "float"),),
+            "ratio": (("out_rel_hum", "double"),),
+        },
+    ),
+    "rel_hum_from_vap_pres_ip": Spec(
+        "rel_hum_from_vap_pres_ip",
+        (("t_dry_bulb", "d"), ("vap_pres", "d")),
+        {
+            "f64": (("out_rel_hum", "double"),),
+            "f32": (("out_rel_hum", "float"),),
+            "ratio": (("out_rel_hum", "double"),),
+        },
+    ),
+    "sat_air_enthalpy_ip": Spec(
+        "sat_air_enthalpy_ip",
+        (("t_dry_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_sat_air_enthalpy", "double"),),
+            "f32": (("out_sat_air_enthalpy", "float"),),
+            "ratio": (("out_sat_air_enthalpy", "double"),),
+        },
+    ),
+    "sat_hum_ratio_ip": Spec(
+        "sat_hum_ratio_ip",
+        (("t_dry_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_sat_hum_ratio", "double"),),
+            "f32": (("out_sat_hum_ratio", "float"),),
+            "ratio": (("out_sat_hum_ratio", "double"),),
+        },
+    ),
+    "sat_vap_pres_ip": Spec(
+        "sat_vap_pres_ip",
+        (("t_dry_bulb", "d"),),
+        {
+            "f64": (("out_sat_vap_pres", "double"),),
+            "f32": (("out_sat_vap_pres", "float"),),
+            "ratio": (("out_sat_vap_pres", "double"),),
+        },
+    ),
+    "sea_level_pressure_ip": Spec(
+        "sea_level_pressure_ip",
+        (("station_pressure", "d"), ("altitude", "d"), ("t_dry_bulb", "d")),
+        {
+            "f64": (("out_sea_level_pressure", "double"),),
+            "f32": (("out_sea_level_pressure", "float"),),
+            "ratio": (("out_sea_level_pressure", "double"),),
+        },
+    ),
+    "specific_hum_from_hum_ratio_ip": Spec(
+        "specific_hum_from_hum_ratio_ip",
+        (("hum_ratio", "d"),),
+        {
+            "f64": (("out_specific_hum", "double"),),
+            "f32": (("out_specific_hum", "float"),),
+            "ratio": (("out_specific_hum", "double"),),
+        },
+    ),
+    "standard_atm_pressure_ip": Spec(
+        "standard_atm_pressure_ip",
+        (("altitude", "d"),),
+        {
+            "f64": (("out_standard_atm_pressure", "double"),),
+            "f32": (("out_standard_atm_pressure", "float"),),
+            "ratio": (("out_standard_atm_pressure", "double"),),
+        },
+    ),
+    "standard_atm_temperature_ip": Spec(
+        "standard_atm_temperature_ip",
+        (("altitude", "d"),),
+        {
+            "f64": (("out_standard_atm_temperature", "double"),),
+            "f32": (("out_standard_atm_temperature", "float"),),
+            "ratio": (("out_standard_atm_temperature", "double"),),
+        },
+    ),
+    "station_pressure_ip": Spec(
+        "station_pressure_ip",
+        (("sea_level_pressure", "d"), ("altitude", "d"), ("t_dry_bulb", "d")),
+        {
+            "f64": (("out_station_pressure", "double"),),
+            "f32": (("out_station_pressure", "float"),),
+            "ratio": (("out_station_pressure", "double"),),
+        },
+    ),
+    "t_dew_point_from_hum_ratio_ip": Spec(
+        "t_dew_point_from_hum_ratio_ip",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_dew_point", "double"),),
+            "f32": (("out_t_dew_point", "float"),),
+            "ratio": (("out_t_dew_point", "double"),),
+        },
+    ),
+    "t_dew_point_from_rel_hum_ip": Spec(
+        "t_dew_point_from_rel_hum_ip",
+        (("t_dry_bulb", "d"), ("rel_hum", "d")),
+        {
+            "f64": (("out_t_dew_point", "double"),),
+            "f32": (("out_t_dew_point", "float"),),
+            "ratio": (("out_t_dew_point", "double"),),
+        },
+    ),
+    "t_dew_point_from_t_wet_bulb_ip": Spec(
+        "t_dew_point_from_t_wet_bulb_ip",
+        (("t_dry_bulb", "d"), ("t_wet_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_dew_point", "double"),),
+            "f32": (("out_t_dew_point", "float"),),
+            "ratio": (("out_t_dew_point", "double"),),
+        },
+    ),
+    "t_dew_point_from_vap_pres_ip": Spec(
+        "t_dew_point_from_vap_pres_ip",
+        (("t_dry_bulb", "d"), ("vap_pres", "d")),
+        {
+            "f64": (("out_t_dew_point", "double"),),
+            "f32": (("out_t_dew_point", "float"),),
+            "ratio": (("out_t_dew_point", "double"),),
+        },
+    ),
+    "t_dry_bulb_from_enthalpy_and_hum_ratio_ip": Spec(
+        "t_dry_bulb_from_enthalpy_and_hum_ratio_ip",
+        (("enthalpy", "d"), ("hum_ratio", "d")),
+        {
+            "f64": (("out_t_dry_bulb", "double"),),
+            "f32": (("out_t_dry_bulb", "float"),),
+            "ratio": (("out_t_dry_bulb", "double"),),
+        },
+    ),
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip": Spec(
+        "t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip",
+        (("volume", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_dry_bulb", "double"),),
+            "f32": (("out_t_dry_bulb", "float"),),
+            "ratio": (("out_t_dry_bulb", "double"),),
+        },
+    ),
+    "t_fahrenheit_from_t_rankine_ip": Spec(
+        "t_fahrenheit_from_t_rankine_ip",
+        (("t_rankine", "d"),),
+        {
+            "f64": (("out_t_fahrenheit", "double"),),
+            "f32": (("out_t_fahrenheit", "float"),),
+            "ratio": (("out_t_fahrenheit", "double"),),
+        },
+    ),
+    "t_rankine_from_t_fahrenheit_ip": Spec(
+        "t_rankine_from_t_fahrenheit_ip",
+        (("t_fahrenheit", "d"),),
+        {
+            "f64": (("out_t_rankine", "double"),),
+            "f32": (("out_t_rankine", "float"),),
+            "ratio": (("out_t_rankine", "double"),),
+        },
+    ),
+    "t_wet_bulb_from_hum_ratio_ip": Spec(
+        "t_wet_bulb_from_hum_ratio_ip",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_wet_bulb", "double"),),
+            "f32": (("out_t_wet_bulb", "float"),),
+            "ratio": (("out_t_wet_bulb", "double"),),
+        },
+    ),
+    "t_wet_bulb_from_rel_hum_ip": Spec(
+        "t_wet_bulb_from_rel_hum_ip",
+        (("t_dry_bulb", "d"), ("rel_hum", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_wet_bulb", "double"),),
+            "f32": (("out_t_wet_bulb", "float"),),
+            "ratio": (("out_t_wet_bulb", "double"),),
+        },
+    ),
+    "t_wet_bulb_from_t_dew_point_ip": Spec(
+        "t_wet_bulb_from_t_dew_point_ip",
+        (("t_dry_bulb", "d"), ("t_dew_point", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_wet_bulb", "double"),),
+            "f32": (("out_t_wet_bulb", "float"),),
+            "ratio": (("out_t_wet_bulb", "double"),),
+        },
+    ),
+    "vap_pres_from_hum_ratio_ip": Spec(
+        "vap_pres_from_hum_ratio_ip",
+        (("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_vap_pres", "double"),),
+            "f32": (("out_vap_pres", "float"),),
+            "ratio": (("out_vap_pres", "double"),),
+        },
+    ),
+    "vap_pres_from_rel_hum_ip": Spec(
+        "vap_pres_from_rel_hum_ip",
+        (("t_dry_bulb", "d"), ("rel_hum", "d")),
+        {
+            "f64": (("out_vap_pres", "double"),),
+            "f32": (("out_vap_pres", "float"),),
+            "ratio": (("out_vap_pres", "double"),),
+        },
+    ),
+    "vap_pres_from_t_dew_point_ip": Spec(
+        "vap_pres_from_t_dew_point_ip",
+        (("t_dew_point", "d"),),
+        {
+            "f64": (("out_vap_pres", "double"),),
+            "f32": (("out_vap_pres", "float"),),
+            "ratio": (("out_vap_pres", "double"),),
+        },
+    ),
+    "vapor_pressure_deficit_ip": Spec(
+        "vapor_pressure_deficit_ip",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_vapor_pressure_deficit", "double"),),
+            "f32": (("out_vapor_pressure_deficit", "float"),),
+            "ratio": (("out_vapor_pressure_deficit", "double"),),
+        },
+    ),
+    "mix_streams_si": Spec(
+        "mix_streams_si",
+        (
+            ("m1", "d"),
+            ("t1", "d"),
+            ("w1", "d"),
+            ("m2", "d"),
+            ("t2", "d"),
+            ("w2", "d"),
+            ("pressure", "d"),
+        ),
+        {
+            "f64": (("out", "rm_psychro_mix_result"),),
+            "f32": (("out", "rm_psychro_mix_result_f32"),),
+            "ratio": (("out", "rm_psychro_mix_result"),),
+        },
+    ),
+    "mix_streams_ip": Spec(
+        "mix_streams_ip",
+        (
+            ("m1", "d"),
+            ("t1", "d"),
+            ("w1", "d"),
+            ("m2", "d"),
+            ("t2", "d"),
+            ("w2", "d"),
+            ("pressure", "d"),
+        ),
+        {
+            "f64": (("out", "rm_psychro_mix_result"),),
+            "f32": (("out", "rm_psychro_mix_result_f32"),),
+            "ratio": (("out", "rm_psychro_mix_result"),),
+        },
+    ),
+    "mix_fraction_for_temperature_si": Spec(
+        "mix_fraction_for_temperature_si",
+        (("t1", "d"), ("w1", "d"), ("t2", "d"), ("w2", "d"), ("t_target", "d"), ("pressure", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "mix_fraction_for_temperature_ip": Spec(
+        "mix_fraction_for_temperature_ip",
+        (("t1", "d"), ("w1", "d"), ("t2", "d"), ("w2", "d"), ("t_target", "d"), ("pressure", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "mix_fraction_for_humidity_si": Spec(
+        "mix_fraction_for_humidity_si",
+        (("w1", "d"), ("w2", "d"), ("w_target", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "rm_ratio"),)},
+    ),
+    "mix_fraction_for_humidity_ip": Spec(
+        "mix_fraction_for_humidity_ip",
+        (("w1", "d"), ("w2", "d"), ("w_target", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "rm_ratio"),)},
+    ),
+    "sensible_heat_si": Spec(
+        "sensible_heat_si",
+        (("m", "d"), ("t_in", "d"), ("t_out", "d"), ("w", "d"), ("pressure", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "sensible_heat_ip": Spec(
+        "sensible_heat_ip",
+        (("m", "d"), ("t_in", "d"), ("t_out", "d"), ("w", "d"), ("pressure", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "coil_loads_si": Spec(
+        "coil_loads_si",
+        (
+            ("m", "d"),
+            ("t_in", "d"),
+            ("w_in", "d"),
+            ("t_out", "d"),
+            ("w_out", "d"),
+            ("t_condensate", "d"),
+        ),
+        {
+            "f64": (("out", "rm_psychro_coil_loads"),),
+            "f32": (("out", "rm_psychro_coil_loads_f32"),),
+            "ratio": (("out", "rm_psychro_coil_loads"),),
+        },
+    ),
+    "coil_loads_ip": Spec(
+        "coil_loads_ip",
+        (
+            ("m", "d"),
+            ("t_in", "d"),
+            ("w_in", "d"),
+            ("t_out", "d"),
+            ("w_out", "d"),
+            ("t_condensate", "d"),
+        ),
+        {
+            "f64": (("out", "rm_psychro_coil_loads"),),
+            "f32": (("out", "rm_psychro_coil_loads_f32"),),
+            "ratio": (("out", "rm_psychro_coil_loads"),),
+        },
+    ),
+    "humidify_steam_si": Spec(
+        "humidify_steam_si",
+        (
+            ("m", "d"),
+            ("t_in", "d"),
+            ("w_in", "d"),
+            ("steam_flow", "d"),
+            ("steam_enthalpy", "d"),
+            ("pressure", "d"),
+        ),
+        {
+            "f64": (("out", "rm_psychro_process_state"),),
+            "f32": (("out", "rm_psychro_process_state_f32"),),
+            "ratio": (("out", "rm_psychro_process_state"),),
+        },
+    ),
+    "humidify_steam_ip": Spec(
+        "humidify_steam_ip",
+        (
+            ("m", "d"),
+            ("t_in", "d"),
+            ("w_in", "d"),
+            ("steam_flow", "d"),
+            ("steam_enthalpy", "d"),
+            ("pressure", "d"),
+        ),
+        {
+            "f64": (("out", "rm_psychro_process_state"),),
+            "f32": (("out", "rm_psychro_process_state_f32"),),
+            "ratio": (("out", "rm_psychro_process_state"),),
+        },
+    ),
+    "humidify_adiabatic_si": Spec(
+        "humidify_adiabatic_si",
+        (("t_in", "d"), ("w_in", "d"), ("effectiveness", "d"), ("pressure", "d")),
+        {
+            "f64": (("out", "rm_psychro_process_state"),),
+            "f32": (("out", "rm_psychro_process_state_f32"),),
+            "ratio": (("out", "rm_psychro_process_state"),),
+        },
+    ),
+    "humidify_adiabatic_ip": Spec(
+        "humidify_adiabatic_ip",
+        (("t_in", "d"), ("w_in", "d"), ("effectiveness", "d"), ("pressure", "d")),
+        {
+            "f64": (("out", "rm_psychro_process_state"),),
+            "f32": (("out", "rm_psychro_process_state_f32"),),
+            "ratio": (("out", "rm_psychro_process_state"),),
+        },
+    ),
+    "coil_bypass_si": Spec(
+        "coil_bypass_si",
+        (
+            ("t_in", "d"),
+            ("w_in", "d"),
+            ("t_apparatus_dew_point", "d"),
+            ("bypass_factor", "d"),
+            ("pressure", "d"),
+        ),
+        {
+            "f64": (("out", "rm_psychro_process_state"),),
+            "f32": (("out", "rm_psychro_process_state_f32"),),
+            "ratio": (("out", "rm_psychro_process_state"),),
+        },
+    ),
+    "coil_bypass_ip": Spec(
+        "coil_bypass_ip",
+        (
+            ("t_in", "d"),
+            ("w_in", "d"),
+            ("t_apparatus_dew_point", "d"),
+            ("bypass_factor", "d"),
+            ("pressure", "d"),
+        ),
+        {
+            "f64": (("out", "rm_psychro_process_state"),),
+            "f32": (("out", "rm_psychro_process_state_f32"),),
+            "ratio": (("out", "rm_psychro_process_state"),),
+        },
+    ),
+    "bypass_factor_of_si": Spec(
+        "bypass_factor_of_si",
+        (("h_in", "d"), ("h_out", "d"), ("h_adp", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "rm_ratio"),)},
+    ),
+    "bypass_factor_of_ip": Spec(
+        "bypass_factor_of_ip",
+        (("h_in", "d"), ("h_out", "d"), ("h_adp", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "rm_ratio"),)},
+    ),
+    "dry_air_mass_flow_si": Spec(
+        "dry_air_mass_flow_si",
+        (("volume_flow", "d"), ("t", "d"), ("w", "d"), ("pressure", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "dry_air_mass_flow_ip": Spec(
+        "dry_air_mass_flow_ip",
+        (("volume_flow", "d"), ("t", "d"), ("w", "d"), ("pressure", "d")),
+        {"f64": (("out", "double"),), "f32": (("out", "float"),), "ratio": (("out", "double"),)},
+    ),
+    "calc_from_rel_hum_si": Spec(
+        "calc_from_rel_hum_si",
+        (("t_dry_bulb", "d"), ("rel_hum", "d"), ("pressure", "d")),
+        {
+            "f64": (
+                ("out_hum_ratio", "double"),
+                ("out_t_wet_bulb", "double"),
+                ("out_t_dew_point", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+            "f32": (
+                ("out_hum_ratio", "float"),
+                ("out_t_wet_bulb", "float"),
+                ("out_t_dew_point", "float"),
+                ("out_vap_pres", "float"),
+                ("out_moist_air_enthalpy", "float"),
+                ("out_moist_air_volume", "float"),
+                ("out_degree_of_saturation", "float"),
+            ),
+            "ratio": (
+                ("out_hum_ratio", "double"),
+                ("out_t_wet_bulb", "double"),
+                ("out_t_dew_point", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+        },
+    ),
+    "calc_from_t_dew_point_si": Spec(
+        "calc_from_t_dew_point_si",
+        (("t_dry_bulb", "d"), ("t_dew_point", "d"), ("pressure", "d")),
+        {
+            "f64": (
+                ("out_hum_ratio", "double"),
+                ("out_t_wet_bulb", "double"),
+                ("out_rel_hum", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+            "f32": (
+                ("out_hum_ratio", "float"),
+                ("out_t_wet_bulb", "float"),
+                ("out_rel_hum", "float"),
+                ("out_vap_pres", "float"),
+                ("out_moist_air_enthalpy", "float"),
+                ("out_moist_air_volume", "float"),
+                ("out_degree_of_saturation", "float"),
+            ),
+            "ratio": (
+                ("out_hum_ratio", "double"),
+                ("out_t_wet_bulb", "double"),
+                ("out_rel_hum", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+        },
+    ),
+    "calc_from_t_wet_bulb_si": Spec(
+        "calc_from_t_wet_bulb_si",
+        (("t_dry_bulb", "d"), ("t_wet_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (
+                ("out_hum_ratio", "double"),
+                ("out_t_dew_point", "double"),
+                ("out_rel_hum", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+            "f32": (
+                ("out_hum_ratio", "float"),
+                ("out_t_dew_point", "float"),
+                ("out_rel_hum", "float"),
+                ("out_vap_pres", "float"),
+                ("out_moist_air_enthalpy", "float"),
+                ("out_moist_air_volume", "float"),
+                ("out_degree_of_saturation", "float"),
+            ),
+            "ratio": (
+                ("out_hum_ratio", "double"),
+                ("out_t_dew_point", "double"),
+                ("out_rel_hum", "double"),
+                ("out_vap_pres", "double"),
+                ("out_moist_air_enthalpy", "double"),
+                ("out_moist_air_volume", "double"),
+                ("out_degree_of_saturation", "double"),
+            ),
+        },
+    ),
+    "degree_of_saturation_si": Spec(
+        "degree_of_saturation_si",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_degree_of_saturation", "double"),),
+            "f32": (("out_degree_of_saturation", "float"),),
+            "ratio": (("out_degree_of_saturation", "double"),),
+        },
+    ),
+    "dry_air_density_si": Spec(
+        "dry_air_density_si",
+        (("t_dry_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_dry_air_density", "double"),),
+            "f32": (("out_dry_air_density", "float"),),
+            "ratio": (("out_dry_air_density", "double"),),
+        },
+    ),
+    "dry_air_enthalpy_si": Spec(
+        "dry_air_enthalpy_si",
+        (("t_dry_bulb", "d"),),
+        {
+            "f64": (("out_dry_air_enthalpy", "double"),),
+            "f32": (("out_dry_air_enthalpy", "float"),),
+            "ratio": (("out_dry_air_enthalpy", "double"),),
+        },
+    ),
+    "dry_air_volume_si": Spec(
+        "dry_air_volume_si",
+        (("t_dry_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_dry_air_volume", "double"),),
+            "f32": (("out_dry_air_volume", "float"),),
+            "ratio": (("out_dry_air_volume", "double"),),
+        },
+    ),
+    "hum_ratio_from_enthalpy_and_t_dry_bulb_si": Spec(
+        "hum_ratio_from_enthalpy_and_t_dry_bulb_si",
+        (("enthalpy", "d"), ("t_dry_bulb", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_rel_hum_si": Spec(
+        "hum_ratio_from_rel_hum_si",
+        (("t_dry_bulb", "d"), ("rel_hum", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_specific_hum_si": Spec(
+        "hum_ratio_from_specific_hum_si",
+        (("specific_hum", "d"),),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_t_dew_point_si": Spec(
+        "hum_ratio_from_t_dew_point_si",
+        (("t_dew_point", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_t_wet_bulb_si": Spec(
+        "hum_ratio_from_t_wet_bulb_si",
+        (("t_dry_bulb", "d"), ("t_wet_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "hum_ratio_from_vap_pres_si": Spec(
+        "hum_ratio_from_vap_pres_si",
+        (("vap_pres", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_hum_ratio", "double"),),
+            "f32": (("out_hum_ratio", "float"),),
+            "ratio": (("out_hum_ratio", "double"),),
+        },
+    ),
+    "moist_air_density_si": Spec(
+        "moist_air_density_si",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_moist_air_density", "double"),),
+            "f32": (("out_moist_air_density", "float"),),
+            "ratio": (("out_moist_air_density", "double"),),
+        },
+    ),
+    "moist_air_enthalpy_si": Spec(
+        "moist_air_enthalpy_si",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d")),
+        {
+            "f64": (("out_moist_air_enthalpy", "double"),),
+            "f32": (("out_moist_air_enthalpy", "float"),),
+            "ratio": (("out_moist_air_enthalpy", "double"),),
+        },
+    ),
+    "moist_air_volume_si": Spec(
+        "moist_air_volume_si",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_moist_air_volume", "double"),),
+            "f32": (("out_moist_air_volume", "float"),),
+            "ratio": (("out_moist_air_volume", "double"),),
+        },
+    ),
+    "rel_hum_from_hum_ratio_si": Spec(
+        "rel_hum_from_hum_ratio_si",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_rel_hum", "double"),),
+            "f32": (("out_rel_hum", "float"),),
+            "ratio": (("out_rel_hum", "double"),),
+        },
+    ),
+    "rel_hum_from_t_dew_point_si": Spec(
+        "rel_hum_from_t_dew_point_si",
+        (("t_dry_bulb", "d"), ("t_dew_point", "d")),
+        {
+            "f64": (("out_rel_hum", "double"),),
+            "f32": (("out_rel_hum", "float"),),
+            "ratio": (("out_rel_hum", "double"),),
+        },
+    ),
+    "rel_hum_from_t_wet_bulb_si": Spec(
+        "rel_hum_from_t_wet_bulb_si",
+        (("t_dry_bulb", "d"), ("t_wet_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_rel_hum", "double"),),
+            "f32": (("out_rel_hum", "float"),),
+            "ratio": (("out_rel_hum", "double"),),
+        },
+    ),
+    "rel_hum_from_vap_pres_si": Spec(
+        "rel_hum_from_vap_pres_si",
+        (("t_dry_bulb", "d"), ("vap_pres", "d")),
+        {
+            "f64": (("out_rel_hum", "double"),),
+            "f32": (("out_rel_hum", "float"),),
+            "ratio": (("out_rel_hum", "double"),),
+        },
+    ),
+    "sat_air_enthalpy_si": Spec(
+        "sat_air_enthalpy_si",
+        (("t_dry_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_sat_air_enthalpy", "double"),),
+            "f32": (("out_sat_air_enthalpy", "float"),),
+            "ratio": (("out_sat_air_enthalpy", "double"),),
+        },
+    ),
+    "sat_hum_ratio_si": Spec(
+        "sat_hum_ratio_si",
+        (("t_dry_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_sat_hum_ratio", "double"),),
+            "f32": (("out_sat_hum_ratio", "float"),),
+            "ratio": (("out_sat_hum_ratio", "double"),),
+        },
+    ),
+    "sat_vap_pres_si": Spec(
+        "sat_vap_pres_si",
+        (("t_dry_bulb", "d"),),
+        {
+            "f64": (("out_sat_vap_pres", "double"),),
+            "f32": (("out_sat_vap_pres", "float"),),
+            "ratio": (("out_sat_vap_pres", "double"),),
+        },
+    ),
+    "sea_level_pressure_si": Spec(
+        "sea_level_pressure_si",
+        (("station_pressure", "d"), ("altitude", "d"), ("t_dry_bulb", "d")),
+        {
+            "f64": (("out_sea_level_pressure", "double"),),
+            "f32": (("out_sea_level_pressure", "float"),),
+            "ratio": (("out_sea_level_pressure", "double"),),
+        },
+    ),
+    "specific_hum_from_hum_ratio_si": Spec(
+        "specific_hum_from_hum_ratio_si",
+        (("hum_ratio", "d"),),
+        {
+            "f64": (("out_specific_hum", "double"),),
+            "f32": (("out_specific_hum", "float"),),
+            "ratio": (("out_specific_hum", "double"),),
+        },
+    ),
+    "standard_atm_pressure_si": Spec(
+        "standard_atm_pressure_si",
+        (("altitude", "d"),),
+        {
+            "f64": (("out_standard_atm_pressure", "double"),),
+            "f32": (("out_standard_atm_pressure", "float"),),
+            "ratio": (("out_standard_atm_pressure", "double"),),
+        },
+    ),
+    "standard_atm_temperature_si": Spec(
+        "standard_atm_temperature_si",
+        (("altitude", "d"),),
+        {
+            "f64": (("out_standard_atm_temperature", "double"),),
+            "f32": (("out_standard_atm_temperature", "float"),),
+            "ratio": (("out_standard_atm_temperature", "double"),),
+        },
+    ),
+    "station_pressure_si": Spec(
+        "station_pressure_si",
+        (("sea_level_pressure", "d"), ("altitude", "d"), ("t_dry_bulb", "d")),
+        {
+            "f64": (("out_station_pressure", "double"),),
+            "f32": (("out_station_pressure", "float"),),
+            "ratio": (("out_station_pressure", "double"),),
+        },
+    ),
+    "t_celsius_from_t_kelvin_si": Spec(
+        "t_celsius_from_t_kelvin_si",
+        (("t_kelvin", "d"),),
+        {
+            "f64": (("out_t_celsius", "double"),),
+            "f32": (("out_t_celsius", "float"),),
+            "ratio": (("out_t_celsius", "double"),),
+        },
+    ),
+    "t_dew_point_from_hum_ratio_si": Spec(
+        "t_dew_point_from_hum_ratio_si",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_dew_point", "double"),),
+            "f32": (("out_t_dew_point", "float"),),
+            "ratio": (("out_t_dew_point", "double"),),
+        },
+    ),
+    "t_dew_point_from_rel_hum_si": Spec(
+        "t_dew_point_from_rel_hum_si",
+        (("t_dry_bulb", "d"), ("rel_hum", "d")),
+        {
+            "f64": (("out_t_dew_point", "double"),),
+            "f32": (("out_t_dew_point", "float"),),
+            "ratio": (("out_t_dew_point", "double"),),
+        },
+    ),
+    "t_dew_point_from_t_wet_bulb_si": Spec(
+        "t_dew_point_from_t_wet_bulb_si",
+        (("t_dry_bulb", "d"), ("t_wet_bulb", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_dew_point", "double"),),
+            "f32": (("out_t_dew_point", "float"),),
+            "ratio": (("out_t_dew_point", "double"),),
+        },
+    ),
+    "t_dew_point_from_vap_pres_si": Spec(
+        "t_dew_point_from_vap_pres_si",
+        (("t_dry_bulb", "d"), ("vap_pres", "d")),
+        {
+            "f64": (("out_t_dew_point", "double"),),
+            "f32": (("out_t_dew_point", "float"),),
+            "ratio": (("out_t_dew_point", "double"),),
+        },
+    ),
+    "t_dry_bulb_from_enthalpy_and_hum_ratio_si": Spec(
+        "t_dry_bulb_from_enthalpy_and_hum_ratio_si",
+        (("enthalpy", "d"), ("hum_ratio", "d")),
+        {
+            "f64": (("out_t_dry_bulb", "double"),),
+            "f32": (("out_t_dry_bulb", "float"),),
+            "ratio": (("out_t_dry_bulb", "double"),),
+        },
+    ),
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio_si": Spec(
+        "t_dry_bulb_from_moist_air_volume_and_hum_ratio_si",
+        (("volume", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_dry_bulb", "double"),),
+            "f32": (("out_t_dry_bulb", "float"),),
+            "ratio": (("out_t_dry_bulb", "double"),),
+        },
+    ),
+    "t_kelvin_from_t_celsius_si": Spec(
+        "t_kelvin_from_t_celsius_si",
+        (("t_celsius", "d"),),
+        {
+            "f64": (("out_t_kelvin", "double"),),
+            "f32": (("out_t_kelvin", "float"),),
+            "ratio": (("out_t_kelvin", "double"),),
+        },
+    ),
+    "t_wet_bulb_from_hum_ratio_si": Spec(
+        "t_wet_bulb_from_hum_ratio_si",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_wet_bulb", "double"),),
+            "f32": (("out_t_wet_bulb", "float"),),
+            "ratio": (("out_t_wet_bulb", "double"),),
+        },
+    ),
+    "t_wet_bulb_from_rel_hum_si": Spec(
+        "t_wet_bulb_from_rel_hum_si",
+        (("t_dry_bulb", "d"), ("rel_hum", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_wet_bulb", "double"),),
+            "f32": (("out_t_wet_bulb", "float"),),
+            "ratio": (("out_t_wet_bulb", "double"),),
+        },
+    ),
+    "t_wet_bulb_from_t_dew_point_si": Spec(
+        "t_wet_bulb_from_t_dew_point_si",
+        (("t_dry_bulb", "d"), ("t_dew_point", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_t_wet_bulb", "double"),),
+            "f32": (("out_t_wet_bulb", "float"),),
+            "ratio": (("out_t_wet_bulb", "double"),),
+        },
+    ),
+    "vap_pres_from_hum_ratio_si": Spec(
+        "vap_pres_from_hum_ratio_si",
+        (("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_vap_pres", "double"),),
+            "f32": (("out_vap_pres", "float"),),
+            "ratio": (("out_vap_pres", "double"),),
+        },
+    ),
+    "vap_pres_from_rel_hum_si": Spec(
+        "vap_pres_from_rel_hum_si",
+        (("t_dry_bulb", "d"), ("rel_hum", "d")),
+        {
+            "f64": (("out_vap_pres", "double"),),
+            "f32": (("out_vap_pres", "float"),),
+            "ratio": (("out_vap_pres", "double"),),
+        },
+    ),
+    "vap_pres_from_t_dew_point_si": Spec(
+        "vap_pres_from_t_dew_point_si",
+        (("t_dew_point", "d"),),
+        {
+            "f64": (("out_vap_pres", "double"),),
+            "f32": (("out_vap_pres", "float"),),
+            "ratio": (("out_vap_pres", "double"),),
+        },
+    ),
+    "vapor_pressure_deficit_si": Spec(
+        "vapor_pressure_deficit_si",
+        (("t_dry_bulb", "d"), ("hum_ratio", "d"), ("pressure", "d")),
+        {
+            "f64": (("out_vapor_pressure_deficit", "double"),),
+            "f32": (("out_vapor_pressure_deficit", "float"),),
+            "ratio": (("out_vapor_pressure_deficit", "double"),),
+        },
+    ),
+    "air_state_si": Spec(
+        "air_state_si",
+        (("t_dry_bulb", "d"), ("kind", "i"), ("second", "d"), ("pressure", "d")),
+        {
+            "f64": (("out", "rm_psychro_air_state"),),
+            "f32": (("out", "rm_psychro_air_state_f32"),),
+            "ratio": (("out", "rm_psychro_air_state"),),
+        },
+    ),
 }
 
 __all__ = [
-    'heat_index_f',
-    'heat_index_c',
-    'heat_index_f_or_air',
-    'heat_index_c_or_air',
-    'heat_index_in_fitted_range',
-    'wind_chill_f',
-    'wind_chill_f_or_air',
-    'wind_chill_c',
-    'wind_chill_c_or_air',
-    'humidex',
-    'humidex_from_rh',
-    'humidex_band',
-    'calc_from_rel_hum_ip',
-    'calc_from_t_dew_point_ip',
-    'calc_from_t_wet_bulb_ip',
-    'degree_of_saturation_ip',
-    'dry_air_density_ip',
-    'dry_air_enthalpy_ip',
-    'dry_air_volume_ip',
-    'hum_ratio_from_enthalpy_and_t_dry_bulb_ip',
-    'hum_ratio_from_rel_hum_ip',
-    'hum_ratio_from_specific_hum_ip',
-    'hum_ratio_from_t_dew_point_ip',
-    'hum_ratio_from_t_wet_bulb_ip',
-    'hum_ratio_from_vap_pres_ip',
-    'moist_air_density_ip',
-    'moist_air_enthalpy_ip',
-    'moist_air_volume_ip',
-    'rel_hum_from_hum_ratio_ip',
-    'rel_hum_from_t_dew_point_ip',
-    'rel_hum_from_t_wet_bulb_ip',
-    'rel_hum_from_vap_pres_ip',
-    'sat_air_enthalpy_ip',
-    'sat_hum_ratio_ip',
-    'sat_vap_pres_ip',
-    'sea_level_pressure_ip',
-    'specific_hum_from_hum_ratio_ip',
-    'standard_atm_pressure_ip',
-    'standard_atm_temperature_ip',
-    'station_pressure_ip',
-    't_dew_point_from_hum_ratio_ip',
-    't_dew_point_from_rel_hum_ip',
-    't_dew_point_from_t_wet_bulb_ip',
-    't_dew_point_from_vap_pres_ip',
-    't_dry_bulb_from_enthalpy_and_hum_ratio_ip',
-    't_dry_bulb_from_moist_air_volume_and_hum_ratio_ip',
-    't_fahrenheit_from_t_rankine_ip',
-    't_rankine_from_t_fahrenheit_ip',
-    't_wet_bulb_from_hum_ratio_ip',
-    't_wet_bulb_from_rel_hum_ip',
-    't_wet_bulb_from_t_dew_point_ip',
-    'vap_pres_from_hum_ratio_ip',
-    'vap_pres_from_rel_hum_ip',
-    'vap_pres_from_t_dew_point_ip',
-    'vapor_pressure_deficit_ip',
-    'mix_streams_si',
-    'mix_streams_ip',
-    'mix_fraction_for_temperature_si',
-    'mix_fraction_for_temperature_ip',
-    'mix_fraction_for_humidity_si',
-    'mix_fraction_for_humidity_ip',
-    'sensible_heat_si',
-    'sensible_heat_ip',
-    'coil_loads_si',
-    'coil_loads_ip',
-    'humidify_steam_si',
-    'humidify_steam_ip',
-    'humidify_adiabatic_si',
-    'humidify_adiabatic_ip',
-    'coil_bypass_si',
-    'coil_bypass_ip',
-    'bypass_factor_of_si',
-    'bypass_factor_of_ip',
-    'dry_air_mass_flow_si',
-    'dry_air_mass_flow_ip',
-    'calc_from_rel_hum_si',
-    'calc_from_t_dew_point_si',
-    'calc_from_t_wet_bulb_si',
-    'degree_of_saturation_si',
-    'dry_air_density_si',
-    'dry_air_enthalpy_si',
-    'dry_air_volume_si',
-    'hum_ratio_from_enthalpy_and_t_dry_bulb_si',
-    'hum_ratio_from_rel_hum_si',
-    'hum_ratio_from_specific_hum_si',
-    'hum_ratio_from_t_dew_point_si',
-    'hum_ratio_from_t_wet_bulb_si',
-    'hum_ratio_from_vap_pres_si',
-    'moist_air_density_si',
-    'moist_air_enthalpy_si',
-    'moist_air_volume_si',
-    'rel_hum_from_hum_ratio_si',
-    'rel_hum_from_t_dew_point_si',
-    'rel_hum_from_t_wet_bulb_si',
-    'rel_hum_from_vap_pres_si',
-    'sat_air_enthalpy_si',
-    'sat_hum_ratio_si',
-    'sat_vap_pres_si',
-    'sea_level_pressure_si',
-    'specific_hum_from_hum_ratio_si',
-    'standard_atm_pressure_si',
-    'standard_atm_temperature_si',
-    'station_pressure_si',
-    't_celsius_from_t_kelvin_si',
-    't_dew_point_from_hum_ratio_si',
-    't_dew_point_from_rel_hum_si',
-    't_dew_point_from_t_wet_bulb_si',
-    't_dew_point_from_vap_pres_si',
-    't_dry_bulb_from_enthalpy_and_hum_ratio_si',
-    't_dry_bulb_from_moist_air_volume_and_hum_ratio_si',
-    't_kelvin_from_t_celsius_si',
-    't_wet_bulb_from_hum_ratio_si',
-    't_wet_bulb_from_rel_hum_si',
-    't_wet_bulb_from_t_dew_point_si',
-    'vap_pres_from_hum_ratio_si',
-    'vap_pres_from_rel_hum_si',
-    'vap_pres_from_t_dew_point_si',
-    'vapor_pressure_deficit_si',
-    'air_state_si',
+    "heat_index_f",
+    "heat_index_c",
+    "heat_index_f_or_air",
+    "heat_index_c_or_air",
+    "heat_index_in_fitted_range",
+    "wind_chill_f",
+    "wind_chill_f_or_air",
+    "wind_chill_c",
+    "wind_chill_c_or_air",
+    "humidex",
+    "humidex_from_rh",
+    "humidex_band",
+    "calc_from_rel_hum_ip",
+    "calc_from_t_dew_point_ip",
+    "calc_from_t_wet_bulb_ip",
+    "degree_of_saturation_ip",
+    "dry_air_density_ip",
+    "dry_air_enthalpy_ip",
+    "dry_air_volume_ip",
+    "hum_ratio_from_enthalpy_and_t_dry_bulb_ip",
+    "hum_ratio_from_rel_hum_ip",
+    "hum_ratio_from_specific_hum_ip",
+    "hum_ratio_from_t_dew_point_ip",
+    "hum_ratio_from_t_wet_bulb_ip",
+    "hum_ratio_from_vap_pres_ip",
+    "moist_air_density_ip",
+    "moist_air_enthalpy_ip",
+    "moist_air_volume_ip",
+    "rel_hum_from_hum_ratio_ip",
+    "rel_hum_from_t_dew_point_ip",
+    "rel_hum_from_t_wet_bulb_ip",
+    "rel_hum_from_vap_pres_ip",
+    "sat_air_enthalpy_ip",
+    "sat_hum_ratio_ip",
+    "sat_vap_pres_ip",
+    "sea_level_pressure_ip",
+    "specific_hum_from_hum_ratio_ip",
+    "standard_atm_pressure_ip",
+    "standard_atm_temperature_ip",
+    "station_pressure_ip",
+    "t_dew_point_from_hum_ratio_ip",
+    "t_dew_point_from_rel_hum_ip",
+    "t_dew_point_from_t_wet_bulb_ip",
+    "t_dew_point_from_vap_pres_ip",
+    "t_dry_bulb_from_enthalpy_and_hum_ratio_ip",
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip",
+    "t_fahrenheit_from_t_rankine_ip",
+    "t_rankine_from_t_fahrenheit_ip",
+    "t_wet_bulb_from_hum_ratio_ip",
+    "t_wet_bulb_from_rel_hum_ip",
+    "t_wet_bulb_from_t_dew_point_ip",
+    "vap_pres_from_hum_ratio_ip",
+    "vap_pres_from_rel_hum_ip",
+    "vap_pres_from_t_dew_point_ip",
+    "vapor_pressure_deficit_ip",
+    "mix_streams_si",
+    "mix_streams_ip",
+    "mix_fraction_for_temperature_si",
+    "mix_fraction_for_temperature_ip",
+    "mix_fraction_for_humidity_si",
+    "mix_fraction_for_humidity_ip",
+    "sensible_heat_si",
+    "sensible_heat_ip",
+    "coil_loads_si",
+    "coil_loads_ip",
+    "humidify_steam_si",
+    "humidify_steam_ip",
+    "humidify_adiabatic_si",
+    "humidify_adiabatic_ip",
+    "coil_bypass_si",
+    "coil_bypass_ip",
+    "bypass_factor_of_si",
+    "bypass_factor_of_ip",
+    "dry_air_mass_flow_si",
+    "dry_air_mass_flow_ip",
+    "calc_from_rel_hum_si",
+    "calc_from_t_dew_point_si",
+    "calc_from_t_wet_bulb_si",
+    "degree_of_saturation_si",
+    "dry_air_density_si",
+    "dry_air_enthalpy_si",
+    "dry_air_volume_si",
+    "hum_ratio_from_enthalpy_and_t_dry_bulb_si",
+    "hum_ratio_from_rel_hum_si",
+    "hum_ratio_from_specific_hum_si",
+    "hum_ratio_from_t_dew_point_si",
+    "hum_ratio_from_t_wet_bulb_si",
+    "hum_ratio_from_vap_pres_si",
+    "moist_air_density_si",
+    "moist_air_enthalpy_si",
+    "moist_air_volume_si",
+    "rel_hum_from_hum_ratio_si",
+    "rel_hum_from_t_dew_point_si",
+    "rel_hum_from_t_wet_bulb_si",
+    "rel_hum_from_vap_pres_si",
+    "sat_air_enthalpy_si",
+    "sat_hum_ratio_si",
+    "sat_vap_pres_si",
+    "sea_level_pressure_si",
+    "specific_hum_from_hum_ratio_si",
+    "standard_atm_pressure_si",
+    "standard_atm_temperature_si",
+    "station_pressure_si",
+    "t_celsius_from_t_kelvin_si",
+    "t_dew_point_from_hum_ratio_si",
+    "t_dew_point_from_rel_hum_si",
+    "t_dew_point_from_t_wet_bulb_si",
+    "t_dew_point_from_vap_pres_si",
+    "t_dry_bulb_from_enthalpy_and_hum_ratio_si",
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio_si",
+    "t_kelvin_from_t_celsius_si",
+    "t_wet_bulb_from_hum_ratio_si",
+    "t_wet_bulb_from_rel_hum_si",
+    "t_wet_bulb_from_t_dew_point_si",
+    "vap_pres_from_hum_ratio_si",
+    "vap_pres_from_rel_hum_si",
+    "vap_pres_from_t_dew_point_si",
+    "vapor_pressure_deficit_si",
+    "air_state_si",
 ]
+
 
 @overload
 def heat_index_f(t_f: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
@@ -280,9 +1411,10 @@ def heat_index_f(t_f: numpy.float32, rel_hum: numpy.float32, /) -> numpy.float32
 @overload
 def heat_index_f(t_f: float | int | Fraction, rel_hum: float | int | Fraction, /) -> float: ...
 
+
 def heat_index_f(*values):
     """Call heat_index_f in the form that the types of the arguments choose."""
-    return run(SPECS['heat_index_f'], values)
+    return run(SPECS["heat_index_f"], values)
 
 
 @overload
@@ -294,9 +1426,10 @@ def heat_index_c(t_c: numpy.float32, rel_hum: numpy.float32, /) -> numpy.float32
 @overload
 def heat_index_c(t_c: float | int | Fraction, rel_hum: float | int | Fraction, /) -> float: ...
 
+
 def heat_index_c(*values):
     """Call heat_index_c in the form that the types of the arguments choose."""
-    return run(SPECS['heat_index_c'], values)
+    return run(SPECS["heat_index_c"], values)
 
 
 @overload
@@ -306,11 +1439,14 @@ def heat_index_f_or_air(t_f: float, rel_hum: float, /) -> float: ...
 @overload
 def heat_index_f_or_air(t_f: numpy.float32, rel_hum: numpy.float32, /) -> numpy.float32: ...
 @overload
-def heat_index_f_or_air(t_f: float | int | Fraction, rel_hum: float | int | Fraction, /) -> float: ...
+def heat_index_f_or_air(
+    t_f: float | int | Fraction, rel_hum: float | int | Fraction, /
+) -> float: ...
+
 
 def heat_index_f_or_air(*values):
     """Call heat_index_f_or_air in the form that the types of the arguments choose."""
-    return run(SPECS['heat_index_f_or_air'], values)
+    return run(SPECS["heat_index_f_or_air"], values)
 
 
 @overload
@@ -320,11 +1456,14 @@ def heat_index_c_or_air(t_c: float, rel_hum: float, /) -> float: ...
 @overload
 def heat_index_c_or_air(t_c: numpy.float32, rel_hum: numpy.float32, /) -> numpy.float32: ...
 @overload
-def heat_index_c_or_air(t_c: float | int | Fraction, rel_hum: float | int | Fraction, /) -> float: ...
+def heat_index_c_or_air(
+    t_c: float | int | Fraction, rel_hum: float | int | Fraction, /
+) -> float: ...
+
 
 def heat_index_c_or_air(*values):
     """Call heat_index_c_or_air in the form that the types of the arguments choose."""
-    return run(SPECS['heat_index_c_or_air'], values)
+    return run(SPECS["heat_index_c_or_air"], values)
 
 
 @overload
@@ -332,11 +1471,14 @@ def heat_index_in_fitted_range(t_f: int | Fraction, rel_hum: int | Fraction, /) 
 @overload
 def heat_index_in_fitted_range(t_f: float, rel_hum: float, /) -> int: ...
 @overload
-def heat_index_in_fitted_range(t_f: float | int | Fraction, rel_hum: float | int | Fraction, /) -> int: ...
+def heat_index_in_fitted_range(
+    t_f: float | int | Fraction, rel_hum: float | int | Fraction, /
+) -> int: ...
+
 
 def heat_index_in_fitted_range(*values):
     """Call heat_index_in_fitted_range in the form that the types of the arguments choose."""
-    return run(SPECS['heat_index_in_fitted_range'], values)
+    return run(SPECS["heat_index_in_fitted_range"], values)
 
 
 @overload
@@ -348,9 +1490,10 @@ def wind_chill_f(t_f: numpy.float32, v_mph: numpy.float32, /) -> numpy.float32: 
 @overload
 def wind_chill_f(t_f: float | int | Fraction, v_mph: float | int | Fraction, /) -> float: ...
 
+
 def wind_chill_f(*values):
     """Call wind_chill_f in the form that the types of the arguments choose."""
-    return run(SPECS['wind_chill_f'], values)
+    return run(SPECS["wind_chill_f"], values)
 
 
 @overload
@@ -362,9 +1505,10 @@ def wind_chill_f_or_air(t_f: numpy.float32, v_mph: numpy.float32, /) -> numpy.fl
 @overload
 def wind_chill_f_or_air(t_f: float | int | Fraction, v_mph: float | int | Fraction, /) -> float: ...
 
+
 def wind_chill_f_or_air(*values):
     """Call wind_chill_f_or_air in the form that the types of the arguments choose."""
-    return run(SPECS['wind_chill_f_or_air'], values)
+    return run(SPECS["wind_chill_f_or_air"], values)
 
 
 @overload
@@ -376,9 +1520,10 @@ def wind_chill_c(t_c: numpy.float32, v_kmh: numpy.float32, /) -> numpy.float32: 
 @overload
 def wind_chill_c(t_c: float | int | Fraction, v_kmh: float | int | Fraction, /) -> float: ...
 
+
 def wind_chill_c(*values):
     """Call wind_chill_c in the form that the types of the arguments choose."""
-    return run(SPECS['wind_chill_c'], values)
+    return run(SPECS["wind_chill_c"], values)
 
 
 @overload
@@ -390,9 +1535,10 @@ def wind_chill_c_or_air(t_c: numpy.float32, v_kmh: numpy.float32, /) -> numpy.fl
 @overload
 def wind_chill_c_or_air(t_c: float | int | Fraction, v_kmh: float | int | Fraction, /) -> float: ...
 
+
 def wind_chill_c_or_air(*values):
     """Call wind_chill_c_or_air in the form that the types of the arguments choose."""
-    return run(SPECS['wind_chill_c_or_air'], values)
+    return run(SPECS["wind_chill_c_or_air"], values)
 
 
 @overload
@@ -404,9 +1550,10 @@ def humidex(t_c: numpy.float32, dew_point_c: numpy.float32, /) -> numpy.float32:
 @overload
 def humidex(t_c: float | int | Fraction, dew_point_c: float | int | Fraction, /) -> float: ...
 
+
 def humidex(*values):
     """Call humidex in the form that the types of the arguments choose."""
-    return run(SPECS['humidex'], values)
+    return run(SPECS["humidex"], values)
 
 
 @overload
@@ -418,9 +1565,10 @@ def humidex_from_rh(t_c: numpy.float32, rel_hum: numpy.float32, /) -> numpy.floa
 @overload
 def humidex_from_rh(t_c: float | int | Fraction, rel_hum: float | int | Fraction, /) -> float: ...
 
+
 def humidex_from_rh(*values):
     """Call humidex_from_rh in the form that the types of the arguments choose."""
-    return run(SPECS['humidex_from_rh'], values)
+    return run(SPECS["humidex_from_rh"], values)
 
 
 @overload
@@ -430,65 +1578,112 @@ def humidex_band(h: float, /) -> int: ...
 @overload
 def humidex_band(h: float | int | Fraction, /) -> int: ...
 
+
 def humidex_band(*values):
     """Call humidex_band in the form that the types of the arguments choose."""
-    return run(SPECS['humidex_band'], values)
+    return run(SPECS["humidex_band"], values)
 
 
 @overload
-def calc_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
+def calc_from_rel_hum_ip(
+    t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /
+) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def calc_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> dict[str, float]: ...
+def calc_from_rel_hum_ip(
+    t_dry_bulb: float, rel_hum: float, pressure: float, /
+) -> dict[str, float]: ...
 @overload
-def calc_from_rel_hum_ip(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32]: ...
+def calc_from_rel_hum_ip(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /
+) -> dict[str, numpy.float32]: ...
 @overload
-def calc_from_rel_hum_ip(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float]: ...
+def calc_from_rel_hum_ip(
+    t_dry_bulb: float | int | Fraction,
+    rel_hum: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float]: ...
+
 
 def calc_from_rel_hum_ip(*values):
     """Call calc_from_rel_hum_ip in the form that the types of the arguments choose."""
-    return run(SPECS['calc_from_rel_hum_ip'], values)
+    return run(SPECS["calc_from_rel_hum_ip"], values)
 
 
 @overload
-def calc_from_t_dew_point_ip(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
+def calc_from_t_dew_point_ip(
+    t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /
+) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def calc_from_t_dew_point_ip(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> dict[str, float]: ...
+def calc_from_t_dew_point_ip(
+    t_dry_bulb: float, t_dew_point: float, pressure: float, /
+) -> dict[str, float]: ...
 @overload
-def calc_from_t_dew_point_ip(t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32]: ...
+def calc_from_t_dew_point_ip(
+    t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, pressure: numpy.float32, /
+) -> dict[str, numpy.float32]: ...
 @overload
-def calc_from_t_dew_point_ip(t_dry_bulb: float | int | Fraction, t_dew_point: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float]: ...
+def calc_from_t_dew_point_ip(
+    t_dry_bulb: float | int | Fraction,
+    t_dew_point: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float]: ...
+
 
 def calc_from_t_dew_point_ip(*values):
     """Call calc_from_t_dew_point_ip in the form that the types of the arguments choose."""
-    return run(SPECS['calc_from_t_dew_point_ip'], values)
+    return run(SPECS["calc_from_t_dew_point_ip"], values)
 
 
 @overload
-def calc_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
+def calc_from_t_wet_bulb_ip(
+    t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /
+) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def calc_from_t_wet_bulb_ip(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> dict[str, float]: ...
+def calc_from_t_wet_bulb_ip(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> dict[str, float]: ...
 @overload
-def calc_from_t_wet_bulb_ip(t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32]: ...
+def calc_from_t_wet_bulb_ip(
+    t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /
+) -> dict[str, numpy.float32]: ...
 @overload
-def calc_from_t_wet_bulb_ip(t_dry_bulb: float | int | Fraction, t_wet_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float]: ...
+def calc_from_t_wet_bulb_ip(
+    t_dry_bulb: float | int | Fraction,
+    t_wet_bulb: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float]: ...
+
 
 def calc_from_t_wet_bulb_ip(*values):
     """Call calc_from_t_wet_bulb_ip in the form that the types of the arguments choose."""
-    return run(SPECS['calc_from_t_wet_bulb_ip'], values)
+    return run(SPECS["calc_from_t_wet_bulb_ip"], values)
 
 
 @overload
-def degree_of_saturation_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def degree_of_saturation_ip(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def degree_of_saturation_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def degree_of_saturation_ip(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def degree_of_saturation_ip(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def degree_of_saturation_ip(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def degree_of_saturation_ip(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def degree_of_saturation_ip(*values):
     """Call degree_of_saturation_ip in the form that the types of the arguments choose."""
-    return run(SPECS['degree_of_saturation_ip'], values)
+    return run(SPECS["degree_of_saturation_ip"], values)
 
 
 @overload
@@ -498,11 +1693,14 @@ def dry_air_density_ip(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
 def dry_air_density_ip(t_dry_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
 @overload
-def dry_air_density_ip(t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def dry_air_density_ip(
+    t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def dry_air_density_ip(*values):
     """Call dry_air_density_ip in the form that the types of the arguments choose."""
-    return run(SPECS['dry_air_density_ip'], values)
+    return run(SPECS["dry_air_density_ip"], values)
 
 
 @overload
@@ -514,9 +1712,10 @@ def dry_air_enthalpy_ip(t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
 @overload
 def dry_air_enthalpy_ip(t_dry_bulb: float | int | Fraction, /) -> float: ...
 
+
 def dry_air_enthalpy_ip(*values):
     """Call dry_air_enthalpy_ip in the form that the types of the arguments choose."""
-    return run(SPECS['dry_air_enthalpy_ip'], values)
+    return run(SPECS["dry_air_enthalpy_ip"], values)
 
 
 @overload
@@ -526,39 +1725,59 @@ def dry_air_volume_ip(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
 def dry_air_volume_ip(t_dry_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
 @overload
-def dry_air_volume_ip(t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def dry_air_volume_ip(
+    t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def dry_air_volume_ip(*values):
     """Call dry_air_volume_ip in the form that the types of the arguments choose."""
-    return run(SPECS['dry_air_volume_ip'], values)
+    return run(SPECS["dry_air_volume_ip"], values)
 
 
 @overload
-def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(
+    enthalpy: int | Fraction, t_dry_bulb: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy: float, t_dry_bulb: float, /) -> float: ...
 @overload
-def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy: numpy.float32, t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(
+    enthalpy: numpy.float32, t_dry_bulb: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy: float | int | Fraction, t_dry_bulb: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(
+    enthalpy: float | int | Fraction, t_dry_bulb: float | int | Fraction, /
+) -> float: ...
+
 
 def hum_ratio_from_enthalpy_and_t_dry_bulb_ip(*values):
     """Call hum_ratio_from_enthalpy_and_t_dry_bulb_ip in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_enthalpy_and_t_dry_bulb_ip'], values)
+    return run(SPECS["hum_ratio_from_enthalpy_and_t_dry_bulb_ip"], values)
 
 
 @overload
-def hum_ratio_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def hum_ratio_from_rel_hum_ip(
+    t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float: ...
 @overload
-def hum_ratio_from_rel_hum_ip(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_rel_hum_ip(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_rel_hum_ip(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_rel_hum_ip(
+    t_dry_bulb: float | int | Fraction,
+    rel_hum: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def hum_ratio_from_rel_hum_ip(*values):
     """Call hum_ratio_from_rel_hum_ip in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_rel_hum_ip'], values)
+    return run(SPECS["hum_ratio_from_rel_hum_ip"], values)
 
 
 @overload
@@ -570,37 +1789,57 @@ def hum_ratio_from_specific_hum_ip(specific_hum: numpy.float32, /) -> numpy.floa
 @overload
 def hum_ratio_from_specific_hum_ip(specific_hum: float | int | Fraction, /) -> float: ...
 
+
 def hum_ratio_from_specific_hum_ip(*values):
     """Call hum_ratio_from_specific_hum_ip in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_specific_hum_ip'], values)
+    return run(SPECS["hum_ratio_from_specific_hum_ip"], values)
 
 
 @overload
-def hum_ratio_from_t_dew_point_ip(t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def hum_ratio_from_t_dew_point_ip(
+    t_dew_point: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_t_dew_point_ip(t_dew_point: float, pressure: float, /) -> float: ...
 @overload
-def hum_ratio_from_t_dew_point_ip(t_dew_point: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_t_dew_point_ip(
+    t_dew_point: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_t_dew_point_ip(t_dew_point: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_t_dew_point_ip(
+    t_dew_point: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def hum_ratio_from_t_dew_point_ip(*values):
     """Call hum_ratio_from_t_dew_point_ip in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_t_dew_point_ip'], values)
+    return run(SPECS["hum_ratio_from_t_dew_point_ip"], values)
 
 
 @overload
-def hum_ratio_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def hum_ratio_from_t_wet_bulb_ip(
+    t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def hum_ratio_from_t_wet_bulb_ip(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
+def hum_ratio_from_t_wet_bulb_ip(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> float: ...
 @overload
-def hum_ratio_from_t_wet_bulb_ip(t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_t_wet_bulb_ip(
+    t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_t_wet_bulb_ip(t_dry_bulb: float | int | Fraction, t_wet_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_t_wet_bulb_ip(
+    t_dry_bulb: float | int | Fraction,
+    t_wet_bulb: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def hum_ratio_from_t_wet_bulb_ip(*values):
     """Call hum_ratio_from_t_wet_bulb_ip in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_t_wet_bulb_ip'], values)
+    return run(SPECS["hum_ratio_from_t_wet_bulb_ip"], values)
 
 
 @overload
@@ -608,27 +1847,42 @@ def hum_ratio_from_vap_pres_ip(vap_pres: int | Fraction, pressure: int | Fractio
 @overload
 def hum_ratio_from_vap_pres_ip(vap_pres: float, pressure: float, /) -> float: ...
 @overload
-def hum_ratio_from_vap_pres_ip(vap_pres: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_vap_pres_ip(
+    vap_pres: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_vap_pres_ip(vap_pres: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_vap_pres_ip(
+    vap_pres: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def hum_ratio_from_vap_pres_ip(*values):
     """Call hum_ratio_from_vap_pres_ip in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_vap_pres_ip'], values)
+    return run(SPECS["hum_ratio_from_vap_pres_ip"], values)
 
 
 @overload
-def moist_air_density_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def moist_air_density_ip(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_density_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def moist_air_density_ip(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def moist_air_density_ip(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def moist_air_density_ip(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def moist_air_density_ip(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def moist_air_density_ip(*values):
     """Call moist_air_density_ip in the form that the types of the arguments choose."""
-    return run(SPECS['moist_air_density_ip'], values)
+    return run(SPECS["moist_air_density_ip"], values)
 
 
 @overload
@@ -636,69 +1890,113 @@ def moist_air_enthalpy_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction,
 @overload
 def moist_air_enthalpy_ip(t_dry_bulb: float, hum_ratio: float, /) -> float: ...
 @overload
-def moist_air_enthalpy_ip(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, /) -> numpy.float32: ...
+def moist_air_enthalpy_ip(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def moist_air_enthalpy_ip(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, /) -> float: ...
+def moist_air_enthalpy_ip(
+    t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, /
+) -> float: ...
+
 
 def moist_air_enthalpy_ip(*values):
     """Call moist_air_enthalpy_ip in the form that the types of the arguments choose."""
-    return run(SPECS['moist_air_enthalpy_ip'], values)
+    return run(SPECS["moist_air_enthalpy_ip"], values)
 
 
 @overload
-def moist_air_volume_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def moist_air_volume_ip(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_volume_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def moist_air_volume_ip(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def moist_air_volume_ip(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def moist_air_volume_ip(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def moist_air_volume_ip(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def moist_air_volume_ip(*values):
     """Call moist_air_volume_ip in the form that the types of the arguments choose."""
-    return run(SPECS['moist_air_volume_ip'], values)
+    return run(SPECS["moist_air_volume_ip"], values)
 
 
 @overload
-def rel_hum_from_hum_ratio_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def rel_hum_from_hum_ratio_ip(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_hum_ratio_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def rel_hum_from_hum_ratio_ip(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def rel_hum_from_hum_ratio_ip(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def rel_hum_from_hum_ratio_ip(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def rel_hum_from_hum_ratio_ip(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def rel_hum_from_hum_ratio_ip(*values):
     """Call rel_hum_from_hum_ratio_ip in the form that the types of the arguments choose."""
-    return run(SPECS['rel_hum_from_hum_ratio_ip'], values)
+    return run(SPECS["rel_hum_from_hum_ratio_ip"], values)
 
 
 @overload
-def rel_hum_from_t_dew_point_ip(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def rel_hum_from_t_dew_point_ip(
+    t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_t_dew_point_ip(t_dry_bulb: float, t_dew_point: float, /) -> float: ...
 @overload
-def rel_hum_from_t_dew_point_ip(t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, /) -> numpy.float32: ...
+def rel_hum_from_t_dew_point_ip(
+    t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def rel_hum_from_t_dew_point_ip(t_dry_bulb: float | int | Fraction, t_dew_point: float | int | Fraction, /) -> float: ...
+def rel_hum_from_t_dew_point_ip(
+    t_dry_bulb: float | int | Fraction, t_dew_point: float | int | Fraction, /
+) -> float: ...
+
 
 def rel_hum_from_t_dew_point_ip(*values):
     """Call rel_hum_from_t_dew_point_ip in the form that the types of the arguments choose."""
-    return run(SPECS['rel_hum_from_t_dew_point_ip'], values)
+    return run(SPECS["rel_hum_from_t_dew_point_ip"], values)
 
 
 @overload
-def rel_hum_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def rel_hum_from_t_wet_bulb_ip(
+    t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def rel_hum_from_t_wet_bulb_ip(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
+def rel_hum_from_t_wet_bulb_ip(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> float: ...
 @overload
-def rel_hum_from_t_wet_bulb_ip(t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def rel_hum_from_t_wet_bulb_ip(
+    t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def rel_hum_from_t_wet_bulb_ip(t_dry_bulb: float | int | Fraction, t_wet_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def rel_hum_from_t_wet_bulb_ip(
+    t_dry_bulb: float | int | Fraction,
+    t_wet_bulb: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def rel_hum_from_t_wet_bulb_ip(*values):
     """Call rel_hum_from_t_wet_bulb_ip in the form that the types of the arguments choose."""
-    return run(SPECS['rel_hum_from_t_wet_bulb_ip'], values)
+    return run(SPECS["rel_hum_from_t_wet_bulb_ip"], values)
 
 
 @overload
@@ -706,13 +2004,18 @@ def rel_hum_from_vap_pres_ip(t_dry_bulb: int | Fraction, vap_pres: int | Fractio
 @overload
 def rel_hum_from_vap_pres_ip(t_dry_bulb: float, vap_pres: float, /) -> float: ...
 @overload
-def rel_hum_from_vap_pres_ip(t_dry_bulb: numpy.float32, vap_pres: numpy.float32, /) -> numpy.float32: ...
+def rel_hum_from_vap_pres_ip(
+    t_dry_bulb: numpy.float32, vap_pres: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def rel_hum_from_vap_pres_ip(t_dry_bulb: float | int | Fraction, vap_pres: float | int | Fraction, /) -> float: ...
+def rel_hum_from_vap_pres_ip(
+    t_dry_bulb: float | int | Fraction, vap_pres: float | int | Fraction, /
+) -> float: ...
+
 
 def rel_hum_from_vap_pres_ip(*values):
     """Call rel_hum_from_vap_pres_ip in the form that the types of the arguments choose."""
-    return run(SPECS['rel_hum_from_vap_pres_ip'], values)
+    return run(SPECS["rel_hum_from_vap_pres_ip"], values)
 
 
 @overload
@@ -722,11 +2025,14 @@ def sat_air_enthalpy_ip(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
 def sat_air_enthalpy_ip(t_dry_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
 @overload
-def sat_air_enthalpy_ip(t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def sat_air_enthalpy_ip(
+    t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def sat_air_enthalpy_ip(*values):
     """Call sat_air_enthalpy_ip in the form that the types of the arguments choose."""
-    return run(SPECS['sat_air_enthalpy_ip'], values)
+    return run(SPECS["sat_air_enthalpy_ip"], values)
 
 
 @overload
@@ -736,11 +2042,14 @@ def sat_hum_ratio_ip(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
 def sat_hum_ratio_ip(t_dry_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
 @overload
-def sat_hum_ratio_ip(t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def sat_hum_ratio_ip(
+    t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def sat_hum_ratio_ip(*values):
     """Call sat_hum_ratio_ip in the form that the types of the arguments choose."""
-    return run(SPECS['sat_hum_ratio_ip'], values)
+    return run(SPECS["sat_hum_ratio_ip"], values)
 
 
 @overload
@@ -752,23 +2061,36 @@ def sat_vap_pres_ip(t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
 @overload
 def sat_vap_pres_ip(t_dry_bulb: float | int | Fraction, /) -> float: ...
 
+
 def sat_vap_pres_ip(*values):
     """Call sat_vap_pres_ip in the form that the types of the arguments choose."""
-    return run(SPECS['sat_vap_pres_ip'], values)
+    return run(SPECS["sat_vap_pres_ip"], values)
 
 
 @overload
-def sea_level_pressure_ip(station_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def sea_level_pressure_ip(
+    station_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def sea_level_pressure_ip(station_pressure: float, altitude: float, t_dry_bulb: float, /) -> float: ...
+def sea_level_pressure_ip(
+    station_pressure: float, altitude: float, t_dry_bulb: float, /
+) -> float: ...
 @overload
-def sea_level_pressure_ip(station_pressure: numpy.float32, altitude: numpy.float32, t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
+def sea_level_pressure_ip(
+    station_pressure: numpy.float32, altitude: numpy.float32, t_dry_bulb: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def sea_level_pressure_ip(station_pressure: float | int | Fraction, altitude: float | int | Fraction, t_dry_bulb: float | int | Fraction, /) -> float: ...
+def sea_level_pressure_ip(
+    station_pressure: float | int | Fraction,
+    altitude: float | int | Fraction,
+    t_dry_bulb: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def sea_level_pressure_ip(*values):
     """Call sea_level_pressure_ip in the form that the types of the arguments choose."""
-    return run(SPECS['sea_level_pressure_ip'], values)
+    return run(SPECS["sea_level_pressure_ip"], values)
 
 
 @overload
@@ -780,9 +2102,10 @@ def specific_hum_from_hum_ratio_ip(hum_ratio: numpy.float32, /) -> numpy.float32
 @overload
 def specific_hum_from_hum_ratio_ip(hum_ratio: float | int | Fraction, /) -> float: ...
 
+
 def specific_hum_from_hum_ratio_ip(*values):
     """Call specific_hum_from_hum_ratio_ip in the form that the types of the arguments choose."""
-    return run(SPECS['specific_hum_from_hum_ratio_ip'], values)
+    return run(SPECS["specific_hum_from_hum_ratio_ip"], values)
 
 
 @overload
@@ -794,9 +2117,10 @@ def standard_atm_pressure_ip(altitude: numpy.float32, /) -> numpy.float32: ...
 @overload
 def standard_atm_pressure_ip(altitude: float | int | Fraction, /) -> float: ...
 
+
 def standard_atm_pressure_ip(*values):
     """Call standard_atm_pressure_ip in the form that the types of the arguments choose."""
-    return run(SPECS['standard_atm_pressure_ip'], values)
+    return run(SPECS["standard_atm_pressure_ip"], values)
 
 
 @overload
@@ -808,107 +2132,177 @@ def standard_atm_temperature_ip(altitude: numpy.float32, /) -> numpy.float32: ..
 @overload
 def standard_atm_temperature_ip(altitude: float | int | Fraction, /) -> float: ...
 
+
 def standard_atm_temperature_ip(*values):
     """Call standard_atm_temperature_ip in the form that the types of the arguments choose."""
-    return run(SPECS['standard_atm_temperature_ip'], values)
+    return run(SPECS["standard_atm_temperature_ip"], values)
 
 
 @overload
-def station_pressure_ip(sea_level_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def station_pressure_ip(
+    sea_level_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def station_pressure_ip(sea_level_pressure: float, altitude: float, t_dry_bulb: float, /) -> float: ...
+def station_pressure_ip(
+    sea_level_pressure: float, altitude: float, t_dry_bulb: float, /
+) -> float: ...
 @overload
-def station_pressure_ip(sea_level_pressure: numpy.float32, altitude: numpy.float32, t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
+def station_pressure_ip(
+    sea_level_pressure: numpy.float32, altitude: numpy.float32, t_dry_bulb: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def station_pressure_ip(sea_level_pressure: float | int | Fraction, altitude: float | int | Fraction, t_dry_bulb: float | int | Fraction, /) -> float: ...
+def station_pressure_ip(
+    sea_level_pressure: float | int | Fraction,
+    altitude: float | int | Fraction,
+    t_dry_bulb: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def station_pressure_ip(*values):
     """Call station_pressure_ip in the form that the types of the arguments choose."""
-    return run(SPECS['station_pressure_ip'], values)
+    return run(SPECS["station_pressure_ip"], values)
 
 
 @overload
-def t_dew_point_from_hum_ratio_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dew_point_from_hum_ratio_ip(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_dew_point_from_hum_ratio_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
+def t_dew_point_from_hum_ratio_ip(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float: ...
 @overload
-def t_dew_point_from_hum_ratio_ip(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_dew_point_from_hum_ratio_ip(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dew_point_from_hum_ratio_ip(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_dew_point_from_hum_ratio_ip(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_dew_point_from_hum_ratio_ip(*values):
     """Call t_dew_point_from_hum_ratio_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_dew_point_from_hum_ratio_ip'], values)
+    return run(SPECS["t_dew_point_from_hum_ratio_ip"], values)
 
 
 @overload
-def t_dew_point_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dew_point_from_rel_hum_ip(
+    t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, /) -> float: ...
 @overload
-def t_dew_point_from_rel_hum_ip(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, /) -> numpy.float32: ...
+def t_dew_point_from_rel_hum_ip(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dew_point_from_rel_hum_ip(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, /) -> float: ...
+def t_dew_point_from_rel_hum_ip(
+    t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, /
+) -> float: ...
+
 
 def t_dew_point_from_rel_hum_ip(*values):
     """Call t_dew_point_from_rel_hum_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_dew_point_from_rel_hum_ip'], values)
+    return run(SPECS["t_dew_point_from_rel_hum_ip"], values)
 
 
 @overload
-def t_dew_point_from_t_wet_bulb_ip(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dew_point_from_t_wet_bulb_ip(
+    t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_dew_point_from_t_wet_bulb_ip(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
+def t_dew_point_from_t_wet_bulb_ip(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> float: ...
 @overload
-def t_dew_point_from_t_wet_bulb_ip(t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_dew_point_from_t_wet_bulb_ip(
+    t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dew_point_from_t_wet_bulb_ip(t_dry_bulb: float | int | Fraction, t_wet_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_dew_point_from_t_wet_bulb_ip(
+    t_dry_bulb: float | int | Fraction,
+    t_wet_bulb: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_dew_point_from_t_wet_bulb_ip(*values):
     """Call t_dew_point_from_t_wet_bulb_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_dew_point_from_t_wet_bulb_ip'], values)
+    return run(SPECS["t_dew_point_from_t_wet_bulb_ip"], values)
 
 
 @overload
-def t_dew_point_from_vap_pres_ip(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dew_point_from_vap_pres_ip(
+    t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_vap_pres_ip(t_dry_bulb: float, vap_pres: float, /) -> float: ...
 @overload
-def t_dew_point_from_vap_pres_ip(t_dry_bulb: numpy.float32, vap_pres: numpy.float32, /) -> numpy.float32: ...
+def t_dew_point_from_vap_pres_ip(
+    t_dry_bulb: numpy.float32, vap_pres: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dew_point_from_vap_pres_ip(t_dry_bulb: float | int | Fraction, vap_pres: float | int | Fraction, /) -> float: ...
+def t_dew_point_from_vap_pres_ip(
+    t_dry_bulb: float | int | Fraction, vap_pres: float | int | Fraction, /
+) -> float: ...
+
 
 def t_dew_point_from_vap_pres_ip(*values):
     """Call t_dew_point_from_vap_pres_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_dew_point_from_vap_pres_ip'], values)
+    return run(SPECS["t_dew_point_from_vap_pres_ip"], values)
 
 
 @overload
-def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(
+    enthalpy: int | Fraction, hum_ratio: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy: float, hum_ratio: float, /) -> float: ...
 @overload
-def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy: numpy.float32, hum_ratio: numpy.float32, /) -> numpy.float32: ...
+def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(
+    enthalpy: numpy.float32, hum_ratio: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy: float | int | Fraction, hum_ratio: float | int | Fraction, /) -> float: ...
+def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(
+    enthalpy: float | int | Fraction, hum_ratio: float | int | Fraction, /
+) -> float: ...
+
 
 def t_dry_bulb_from_enthalpy_and_hum_ratio_ip(*values):
     """Call t_dry_bulb_from_enthalpy_and_hum_ratio_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_dry_bulb_from_enthalpy_and_hum_ratio_ip'], values)
+    return run(SPECS["t_dry_bulb_from_enthalpy_and_hum_ratio_ip"], values)
 
 
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(
+    volume: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume: float, hum_ratio: float, pressure: float, /) -> float: ...
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(
+    volume: float, hum_ratio: float, pressure: float, /
+) -> float: ...
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(
+    volume: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(
+    volume: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(*values):
     """Call t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip'], values)
+    return run(SPECS["t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip"], values)
 
 
 @overload
@@ -920,9 +2314,10 @@ def t_fahrenheit_from_t_rankine_ip(t_rankine: numpy.float32, /) -> numpy.float32
 @overload
 def t_fahrenheit_from_t_rankine_ip(t_rankine: float | int | Fraction, /) -> float: ...
 
+
 def t_fahrenheit_from_t_rankine_ip(*values):
     """Call t_fahrenheit_from_t_rankine_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_fahrenheit_from_t_rankine_ip'], values)
+    return run(SPECS["t_fahrenheit_from_t_rankine_ip"], values)
 
 
 @overload
@@ -934,51 +2329,86 @@ def t_rankine_from_t_fahrenheit_ip(t_fahrenheit: numpy.float32, /) -> numpy.floa
 @overload
 def t_rankine_from_t_fahrenheit_ip(t_fahrenheit: float | int | Fraction, /) -> float: ...
 
+
 def t_rankine_from_t_fahrenheit_ip(*values):
     """Call t_rankine_from_t_fahrenheit_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_rankine_from_t_fahrenheit_ip'], values)
+    return run(SPECS["t_rankine_from_t_fahrenheit_ip"], values)
 
 
 @overload
-def t_wet_bulb_from_hum_ratio_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_wet_bulb_from_hum_ratio_ip(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_wet_bulb_from_hum_ratio_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
+def t_wet_bulb_from_hum_ratio_ip(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float: ...
 @overload
-def t_wet_bulb_from_hum_ratio_ip(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_wet_bulb_from_hum_ratio_ip(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_wet_bulb_from_hum_ratio_ip(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_wet_bulb_from_hum_ratio_ip(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_wet_bulb_from_hum_ratio_ip(*values):
     """Call t_wet_bulb_from_hum_ratio_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_wet_bulb_from_hum_ratio_ip'], values)
+    return run(SPECS["t_wet_bulb_from_hum_ratio_ip"], values)
 
 
 @overload
-def t_wet_bulb_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_wet_bulb_from_rel_hum_ip(
+    t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_wet_bulb_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float: ...
 @overload
-def t_wet_bulb_from_rel_hum_ip(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_wet_bulb_from_rel_hum_ip(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_wet_bulb_from_rel_hum_ip(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_wet_bulb_from_rel_hum_ip(
+    t_dry_bulb: float | int | Fraction,
+    rel_hum: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_wet_bulb_from_rel_hum_ip(*values):
     """Call t_wet_bulb_from_rel_hum_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_wet_bulb_from_rel_hum_ip'], values)
+    return run(SPECS["t_wet_bulb_from_rel_hum_ip"], values)
 
 
 @overload
-def t_wet_bulb_from_t_dew_point_ip(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_wet_bulb_from_t_dew_point_ip(
+    t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_wet_bulb_from_t_dew_point_ip(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> float: ...
+def t_wet_bulb_from_t_dew_point_ip(
+    t_dry_bulb: float, t_dew_point: float, pressure: float, /
+) -> float: ...
 @overload
-def t_wet_bulb_from_t_dew_point_ip(t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_wet_bulb_from_t_dew_point_ip(
+    t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_wet_bulb_from_t_dew_point_ip(t_dry_bulb: float | int | Fraction, t_dew_point: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_wet_bulb_from_t_dew_point_ip(
+    t_dry_bulb: float | int | Fraction,
+    t_dew_point: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_wet_bulb_from_t_dew_point_ip(*values):
     """Call t_wet_bulb_from_t_dew_point_ip in the form that the types of the arguments choose."""
-    return run(SPECS['t_wet_bulb_from_t_dew_point_ip'], values)
+    return run(SPECS["t_wet_bulb_from_t_dew_point_ip"], values)
 
 
 @overload
@@ -986,13 +2416,18 @@ def vap_pres_from_hum_ratio_ip(hum_ratio: int | Fraction, pressure: int | Fracti
 @overload
 def vap_pres_from_hum_ratio_ip(hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def vap_pres_from_hum_ratio_ip(hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def vap_pres_from_hum_ratio_ip(
+    hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def vap_pres_from_hum_ratio_ip(hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def vap_pres_from_hum_ratio_ip(
+    hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def vap_pres_from_hum_ratio_ip(*values):
     """Call vap_pres_from_hum_ratio_ip in the form that the types of the arguments choose."""
-    return run(SPECS['vap_pres_from_hum_ratio_ip'], values)
+    return run(SPECS["vap_pres_from_hum_ratio_ip"], values)
 
 
 @overload
@@ -1000,13 +2435,18 @@ def vap_pres_from_rel_hum_ip(t_dry_bulb: int | Fraction, rel_hum: int | Fraction
 @overload
 def vap_pres_from_rel_hum_ip(t_dry_bulb: float, rel_hum: float, /) -> float: ...
 @overload
-def vap_pres_from_rel_hum_ip(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, /) -> numpy.float32: ...
+def vap_pres_from_rel_hum_ip(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def vap_pres_from_rel_hum_ip(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, /) -> float: ...
+def vap_pres_from_rel_hum_ip(
+    t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, /
+) -> float: ...
+
 
 def vap_pres_from_rel_hum_ip(*values):
     """Call vap_pres_from_rel_hum_ip in the form that the types of the arguments choose."""
-    return run(SPECS['vap_pres_from_rel_hum_ip'], values)
+    return run(SPECS["vap_pres_from_rel_hum_ip"], values)
 
 
 @overload
@@ -1018,359 +2458,826 @@ def vap_pres_from_t_dew_point_ip(t_dew_point: numpy.float32, /) -> numpy.float32
 @overload
 def vap_pres_from_t_dew_point_ip(t_dew_point: float | int | Fraction, /) -> float: ...
 
+
 def vap_pres_from_t_dew_point_ip(*values):
     """Call vap_pres_from_t_dew_point_ip in the form that the types of the arguments choose."""
-    return run(SPECS['vap_pres_from_t_dew_point_ip'], values)
+    return run(SPECS["vap_pres_from_t_dew_point_ip"], values)
 
 
 @overload
-def vapor_pressure_deficit_ip(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def vapor_pressure_deficit_ip(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vapor_pressure_deficit_ip(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def vapor_pressure_deficit_ip(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def vapor_pressure_deficit_ip(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def vapor_pressure_deficit_ip(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def vapor_pressure_deficit_ip(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def vapor_pressure_deficit_ip(*values):
     """Call vapor_pressure_deficit_ip in the form that the types of the arguments choose."""
-    return run(SPECS['vapor_pressure_deficit_ip'], values)
+    return run(SPECS["vapor_pressure_deficit_ip"], values)
 
 
 @overload
-def mix_streams_si(m1: int | Fraction, t1: int | Fraction, w1: int | Fraction, m2: int | Fraction, t2: int | Fraction, w2: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def mix_streams_si(
+    m1: int | Fraction,
+    t1: int | Fraction,
+    w1: int | Fraction,
+    m2: int | Fraction,
+    t2: int | Fraction,
+    w2: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def mix_streams_si(m1: float, t1: float, w1: float, m2: float, t2: float, w2: float, pressure: float, /) -> dict[str, float | bool]: ...
+def mix_streams_si(
+    m1: float, t1: float, w1: float, m2: float, t2: float, w2: float, pressure: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def mix_streams_si(m1: numpy.float32, t1: numpy.float32, w1: numpy.float32, m2: numpy.float32, t2: numpy.float32, w2: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def mix_streams_si(
+    m1: numpy.float32,
+    t1: numpy.float32,
+    w1: numpy.float32,
+    m2: numpy.float32,
+    t2: numpy.float32,
+    w2: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def mix_streams_si(m1: float | int | Fraction, t1: float | int | Fraction, w1: float | int | Fraction, m2: float | int | Fraction, t2: float | int | Fraction, w2: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def mix_streams_si(
+    m1: float | int | Fraction,
+    t1: float | int | Fraction,
+    w1: float | int | Fraction,
+    m2: float | int | Fraction,
+    t2: float | int | Fraction,
+    w2: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def mix_streams_si(*values):
     """Call mix_streams_si in the form that the types of the arguments choose."""
-    return run(SPECS['mix_streams_si'], values)
+    return run(SPECS["mix_streams_si"], values)
 
 
 @overload
-def mix_streams_ip(m1: int | Fraction, t1: int | Fraction, w1: int | Fraction, m2: int | Fraction, t2: int | Fraction, w2: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def mix_streams_ip(
+    m1: int | Fraction,
+    t1: int | Fraction,
+    w1: int | Fraction,
+    m2: int | Fraction,
+    t2: int | Fraction,
+    w2: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def mix_streams_ip(m1: float, t1: float, w1: float, m2: float, t2: float, w2: float, pressure: float, /) -> dict[str, float | bool]: ...
+def mix_streams_ip(
+    m1: float, t1: float, w1: float, m2: float, t2: float, w2: float, pressure: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def mix_streams_ip(m1: numpy.float32, t1: numpy.float32, w1: numpy.float32, m2: numpy.float32, t2: numpy.float32, w2: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def mix_streams_ip(
+    m1: numpy.float32,
+    t1: numpy.float32,
+    w1: numpy.float32,
+    m2: numpy.float32,
+    t2: numpy.float32,
+    w2: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def mix_streams_ip(m1: float | int | Fraction, t1: float | int | Fraction, w1: float | int | Fraction, m2: float | int | Fraction, t2: float | int | Fraction, w2: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def mix_streams_ip(
+    m1: float | int | Fraction,
+    t1: float | int | Fraction,
+    w1: float | int | Fraction,
+    m2: float | int | Fraction,
+    t2: float | int | Fraction,
+    w2: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def mix_streams_ip(*values):
     """Call mix_streams_ip in the form that the types of the arguments choose."""
-    return run(SPECS['mix_streams_ip'], values)
+    return run(SPECS["mix_streams_ip"], values)
 
 
 @overload
-def mix_fraction_for_temperature_si(t1: int | Fraction, w1: int | Fraction, t2: int | Fraction, w2: int | Fraction, t_target: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def mix_fraction_for_temperature_si(
+    t1: int | Fraction,
+    w1: int | Fraction,
+    t2: int | Fraction,
+    w2: int | Fraction,
+    t_target: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def mix_fraction_for_temperature_si(t1: float, w1: float, t2: float, w2: float, t_target: float, pressure: float, /) -> float: ...
+def mix_fraction_for_temperature_si(
+    t1: float, w1: float, t2: float, w2: float, t_target: float, pressure: float, /
+) -> float: ...
 @overload
-def mix_fraction_for_temperature_si(t1: numpy.float32, w1: numpy.float32, t2: numpy.float32, w2: numpy.float32, t_target: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def mix_fraction_for_temperature_si(
+    t1: numpy.float32,
+    w1: numpy.float32,
+    t2: numpy.float32,
+    w2: numpy.float32,
+    t_target: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> numpy.float32: ...
 @overload
-def mix_fraction_for_temperature_si(t1: float | int | Fraction, w1: float | int | Fraction, t2: float | int | Fraction, w2: float | int | Fraction, t_target: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def mix_fraction_for_temperature_si(
+    t1: float | int | Fraction,
+    w1: float | int | Fraction,
+    t2: float | int | Fraction,
+    w2: float | int | Fraction,
+    t_target: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def mix_fraction_for_temperature_si(*values):
     """Call mix_fraction_for_temperature_si in the form that the types of the arguments choose."""
-    return run(SPECS['mix_fraction_for_temperature_si'], values)
+    return run(SPECS["mix_fraction_for_temperature_si"], values)
 
 
 @overload
-def mix_fraction_for_temperature_ip(t1: int | Fraction, w1: int | Fraction, t2: int | Fraction, w2: int | Fraction, t_target: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def mix_fraction_for_temperature_ip(
+    t1: int | Fraction,
+    w1: int | Fraction,
+    t2: int | Fraction,
+    w2: int | Fraction,
+    t_target: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def mix_fraction_for_temperature_ip(t1: float, w1: float, t2: float, w2: float, t_target: float, pressure: float, /) -> float: ...
+def mix_fraction_for_temperature_ip(
+    t1: float, w1: float, t2: float, w2: float, t_target: float, pressure: float, /
+) -> float: ...
 @overload
-def mix_fraction_for_temperature_ip(t1: numpy.float32, w1: numpy.float32, t2: numpy.float32, w2: numpy.float32, t_target: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def mix_fraction_for_temperature_ip(
+    t1: numpy.float32,
+    w1: numpy.float32,
+    t2: numpy.float32,
+    w2: numpy.float32,
+    t_target: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> numpy.float32: ...
 @overload
-def mix_fraction_for_temperature_ip(t1: float | int | Fraction, w1: float | int | Fraction, t2: float | int | Fraction, w2: float | int | Fraction, t_target: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def mix_fraction_for_temperature_ip(
+    t1: float | int | Fraction,
+    w1: float | int | Fraction,
+    t2: float | int | Fraction,
+    w2: float | int | Fraction,
+    t_target: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def mix_fraction_for_temperature_ip(*values):
     """Call mix_fraction_for_temperature_ip in the form that the types of the arguments choose."""
-    return run(SPECS['mix_fraction_for_temperature_ip'], values)
+    return run(SPECS["mix_fraction_for_temperature_ip"], values)
 
 
 @overload
-def mix_fraction_for_humidity_si(w1: int | Fraction, w2: int | Fraction, w_target: int | Fraction, /) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
+def mix_fraction_for_humidity_si(
+    w1: int | Fraction, w2: int | Fraction, w_target: int | Fraction, /
+) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mix_fraction_for_humidity_si(w1: float, w2: float, w_target: float, /) -> float: ...
 @overload
-def mix_fraction_for_humidity_si(w1: numpy.float32, w2: numpy.float32, w_target: numpy.float32, /) -> numpy.float32: ...
+def mix_fraction_for_humidity_si(
+    w1: numpy.float32, w2: numpy.float32, w_target: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def mix_fraction_for_humidity_si(w1: float | int | Fraction, w2: float | int | Fraction, w_target: float | int | Fraction, /) -> float: ...
+def mix_fraction_for_humidity_si(
+    w1: float | int | Fraction, w2: float | int | Fraction, w_target: float | int | Fraction, /
+) -> float: ...
+
 
 def mix_fraction_for_humidity_si(*values):
     """Call mix_fraction_for_humidity_si in the form that the types of the arguments choose."""
-    return run(SPECS['mix_fraction_for_humidity_si'], values)
+    return run(SPECS["mix_fraction_for_humidity_si"], values)
 
 
 @overload
-def mix_fraction_for_humidity_ip(w1: int | Fraction, w2: int | Fraction, w_target: int | Fraction, /) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
+def mix_fraction_for_humidity_ip(
+    w1: int | Fraction, w2: int | Fraction, w_target: int | Fraction, /
+) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mix_fraction_for_humidity_ip(w1: float, w2: float, w_target: float, /) -> float: ...
 @overload
-def mix_fraction_for_humidity_ip(w1: numpy.float32, w2: numpy.float32, w_target: numpy.float32, /) -> numpy.float32: ...
+def mix_fraction_for_humidity_ip(
+    w1: numpy.float32, w2: numpy.float32, w_target: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def mix_fraction_for_humidity_ip(w1: float | int | Fraction, w2: float | int | Fraction, w_target: float | int | Fraction, /) -> float: ...
+def mix_fraction_for_humidity_ip(
+    w1: float | int | Fraction, w2: float | int | Fraction, w_target: float | int | Fraction, /
+) -> float: ...
+
 
 def mix_fraction_for_humidity_ip(*values):
     """Call mix_fraction_for_humidity_ip in the form that the types of the arguments choose."""
-    return run(SPECS['mix_fraction_for_humidity_ip'], values)
+    return run(SPECS["mix_fraction_for_humidity_ip"], values)
 
 
 @overload
-def sensible_heat_si(m: int | Fraction, t_in: int | Fraction, t_out: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def sensible_heat_si(
+    m: int | Fraction,
+    t_in: int | Fraction,
+    t_out: int | Fraction,
+    w: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def sensible_heat_si(m: float, t_in: float, t_out: float, w: float, pressure: float, /) -> float: ...
+def sensible_heat_si(
+    m: float, t_in: float, t_out: float, w: float, pressure: float, /
+) -> float: ...
 @overload
-def sensible_heat_si(m: numpy.float32, t_in: numpy.float32, t_out: numpy.float32, w: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def sensible_heat_si(
+    m: numpy.float32,
+    t_in: numpy.float32,
+    t_out: numpy.float32,
+    w: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> numpy.float32: ...
 @overload
-def sensible_heat_si(m: float | int | Fraction, t_in: float | int | Fraction, t_out: float | int | Fraction, w: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def sensible_heat_si(
+    m: float | int | Fraction,
+    t_in: float | int | Fraction,
+    t_out: float | int | Fraction,
+    w: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def sensible_heat_si(*values):
     """Call sensible_heat_si in the form that the types of the arguments choose."""
-    return run(SPECS['sensible_heat_si'], values)
+    return run(SPECS["sensible_heat_si"], values)
 
 
 @overload
-def sensible_heat_ip(m: int | Fraction, t_in: int | Fraction, t_out: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def sensible_heat_ip(
+    m: int | Fraction,
+    t_in: int | Fraction,
+    t_out: int | Fraction,
+    w: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def sensible_heat_ip(m: float, t_in: float, t_out: float, w: float, pressure: float, /) -> float: ...
+def sensible_heat_ip(
+    m: float, t_in: float, t_out: float, w: float, pressure: float, /
+) -> float: ...
 @overload
-def sensible_heat_ip(m: numpy.float32, t_in: numpy.float32, t_out: numpy.float32, w: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def sensible_heat_ip(
+    m: numpy.float32,
+    t_in: numpy.float32,
+    t_out: numpy.float32,
+    w: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> numpy.float32: ...
 @overload
-def sensible_heat_ip(m: float | int | Fraction, t_in: float | int | Fraction, t_out: float | int | Fraction, w: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def sensible_heat_ip(
+    m: float | int | Fraction,
+    t_in: float | int | Fraction,
+    t_out: float | int | Fraction,
+    w: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def sensible_heat_ip(*values):
     """Call sensible_heat_ip in the form that the types of the arguments choose."""
-    return run(SPECS['sensible_heat_ip'], values)
+    return run(SPECS["sensible_heat_ip"], values)
 
 
 @overload
-def coil_loads_si(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, t_out: int | Fraction, w_out: int | Fraction, t_condensate: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def coil_loads_si(
+    m: int | Fraction,
+    t_in: int | Fraction,
+    w_in: int | Fraction,
+    t_out: int | Fraction,
+    w_out: int | Fraction,
+    t_condensate: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def coil_loads_si(m: float, t_in: float, w_in: float, t_out: float, w_out: float, t_condensate: float, /) -> dict[str, float | bool]: ...
+def coil_loads_si(
+    m: float, t_in: float, w_in: float, t_out: float, w_out: float, t_condensate: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def coil_loads_si(m: numpy.float32, t_in: numpy.float32, w_in: numpy.float32, t_out: numpy.float32, w_out: numpy.float32, t_condensate: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def coil_loads_si(
+    m: numpy.float32,
+    t_in: numpy.float32,
+    w_in: numpy.float32,
+    t_out: numpy.float32,
+    w_out: numpy.float32,
+    t_condensate: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def coil_loads_si(m: float | int | Fraction, t_in: float | int | Fraction, w_in: float | int | Fraction, t_out: float | int | Fraction, w_out: float | int | Fraction, t_condensate: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def coil_loads_si(
+    m: float | int | Fraction,
+    t_in: float | int | Fraction,
+    w_in: float | int | Fraction,
+    t_out: float | int | Fraction,
+    w_out: float | int | Fraction,
+    t_condensate: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def coil_loads_si(*values):
     """Call coil_loads_si in the form that the types of the arguments choose."""
-    return run(SPECS['coil_loads_si'], values)
+    return run(SPECS["coil_loads_si"], values)
 
 
 @overload
-def coil_loads_ip(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, t_out: int | Fraction, w_out: int | Fraction, t_condensate: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def coil_loads_ip(
+    m: int | Fraction,
+    t_in: int | Fraction,
+    w_in: int | Fraction,
+    t_out: int | Fraction,
+    w_out: int | Fraction,
+    t_condensate: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def coil_loads_ip(m: float, t_in: float, w_in: float, t_out: float, w_out: float, t_condensate: float, /) -> dict[str, float | bool]: ...
+def coil_loads_ip(
+    m: float, t_in: float, w_in: float, t_out: float, w_out: float, t_condensate: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def coil_loads_ip(m: numpy.float32, t_in: numpy.float32, w_in: numpy.float32, t_out: numpy.float32, w_out: numpy.float32, t_condensate: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def coil_loads_ip(
+    m: numpy.float32,
+    t_in: numpy.float32,
+    w_in: numpy.float32,
+    t_out: numpy.float32,
+    w_out: numpy.float32,
+    t_condensate: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def coil_loads_ip(m: float | int | Fraction, t_in: float | int | Fraction, w_in: float | int | Fraction, t_out: float | int | Fraction, w_out: float | int | Fraction, t_condensate: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def coil_loads_ip(
+    m: float | int | Fraction,
+    t_in: float | int | Fraction,
+    w_in: float | int | Fraction,
+    t_out: float | int | Fraction,
+    w_out: float | int | Fraction,
+    t_condensate: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def coil_loads_ip(*values):
     """Call coil_loads_ip in the form that the types of the arguments choose."""
-    return run(SPECS['coil_loads_ip'], values)
+    return run(SPECS["coil_loads_ip"], values)
 
 
 @overload
-def humidify_steam_si(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, steam_flow: int | Fraction, steam_enthalpy: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def humidify_steam_si(
+    m: int | Fraction,
+    t_in: int | Fraction,
+    w_in: int | Fraction,
+    steam_flow: int | Fraction,
+    steam_enthalpy: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def humidify_steam_si(m: float, t_in: float, w_in: float, steam_flow: float, steam_enthalpy: float, pressure: float, /) -> dict[str, float | bool]: ...
+def humidify_steam_si(
+    m: float, t_in: float, w_in: float, steam_flow: float, steam_enthalpy: float, pressure: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def humidify_steam_si(m: numpy.float32, t_in: numpy.float32, w_in: numpy.float32, steam_flow: numpy.float32, steam_enthalpy: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def humidify_steam_si(
+    m: numpy.float32,
+    t_in: numpy.float32,
+    w_in: numpy.float32,
+    steam_flow: numpy.float32,
+    steam_enthalpy: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def humidify_steam_si(m: float | int | Fraction, t_in: float | int | Fraction, w_in: float | int | Fraction, steam_flow: float | int | Fraction, steam_enthalpy: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def humidify_steam_si(
+    m: float | int | Fraction,
+    t_in: float | int | Fraction,
+    w_in: float | int | Fraction,
+    steam_flow: float | int | Fraction,
+    steam_enthalpy: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def humidify_steam_si(*values):
     """Call humidify_steam_si in the form that the types of the arguments choose."""
-    return run(SPECS['humidify_steam_si'], values)
+    return run(SPECS["humidify_steam_si"], values)
 
 
 @overload
-def humidify_steam_ip(m: int | Fraction, t_in: int | Fraction, w_in: int | Fraction, steam_flow: int | Fraction, steam_enthalpy: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def humidify_steam_ip(
+    m: int | Fraction,
+    t_in: int | Fraction,
+    w_in: int | Fraction,
+    steam_flow: int | Fraction,
+    steam_enthalpy: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def humidify_steam_ip(m: float, t_in: float, w_in: float, steam_flow: float, steam_enthalpy: float, pressure: float, /) -> dict[str, float | bool]: ...
+def humidify_steam_ip(
+    m: float, t_in: float, w_in: float, steam_flow: float, steam_enthalpy: float, pressure: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def humidify_steam_ip(m: numpy.float32, t_in: numpy.float32, w_in: numpy.float32, steam_flow: numpy.float32, steam_enthalpy: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def humidify_steam_ip(
+    m: numpy.float32,
+    t_in: numpy.float32,
+    w_in: numpy.float32,
+    steam_flow: numpy.float32,
+    steam_enthalpy: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def humidify_steam_ip(m: float | int | Fraction, t_in: float | int | Fraction, w_in: float | int | Fraction, steam_flow: float | int | Fraction, steam_enthalpy: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def humidify_steam_ip(
+    m: float | int | Fraction,
+    t_in: float | int | Fraction,
+    w_in: float | int | Fraction,
+    steam_flow: float | int | Fraction,
+    steam_enthalpy: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def humidify_steam_ip(*values):
     """Call humidify_steam_ip in the form that the types of the arguments choose."""
-    return run(SPECS['humidify_steam_ip'], values)
+    return run(SPECS["humidify_steam_ip"], values)
 
 
 @overload
-def humidify_adiabatic_si(t_in: int | Fraction, w_in: int | Fraction, effectiveness: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def humidify_adiabatic_si(
+    t_in: int | Fraction,
+    w_in: int | Fraction,
+    effectiveness: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def humidify_adiabatic_si(t_in: float, w_in: float, effectiveness: float, pressure: float, /) -> dict[str, float | bool]: ...
+def humidify_adiabatic_si(
+    t_in: float, w_in: float, effectiveness: float, pressure: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def humidify_adiabatic_si(t_in: numpy.float32, w_in: numpy.float32, effectiveness: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def humidify_adiabatic_si(
+    t_in: numpy.float32,
+    w_in: numpy.float32,
+    effectiveness: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def humidify_adiabatic_si(t_in: float | int | Fraction, w_in: float | int | Fraction, effectiveness: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def humidify_adiabatic_si(
+    t_in: float | int | Fraction,
+    w_in: float | int | Fraction,
+    effectiveness: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def humidify_adiabatic_si(*values):
     """Call humidify_adiabatic_si in the form that the types of the arguments choose."""
-    return run(SPECS['humidify_adiabatic_si'], values)
+    return run(SPECS["humidify_adiabatic_si"], values)
 
 
 @overload
-def humidify_adiabatic_ip(t_in: int | Fraction, w_in: int | Fraction, effectiveness: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def humidify_adiabatic_ip(
+    t_in: int | Fraction,
+    w_in: int | Fraction,
+    effectiveness: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def humidify_adiabatic_ip(t_in: float, w_in: float, effectiveness: float, pressure: float, /) -> dict[str, float | bool]: ...
+def humidify_adiabatic_ip(
+    t_in: float, w_in: float, effectiveness: float, pressure: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def humidify_adiabatic_ip(t_in: numpy.float32, w_in: numpy.float32, effectiveness: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def humidify_adiabatic_ip(
+    t_in: numpy.float32,
+    w_in: numpy.float32,
+    effectiveness: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def humidify_adiabatic_ip(t_in: float | int | Fraction, w_in: float | int | Fraction, effectiveness: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def humidify_adiabatic_ip(
+    t_in: float | int | Fraction,
+    w_in: float | int | Fraction,
+    effectiveness: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def humidify_adiabatic_ip(*values):
     """Call humidify_adiabatic_ip in the form that the types of the arguments choose."""
-    return run(SPECS['humidify_adiabatic_ip'], values)
+    return run(SPECS["humidify_adiabatic_ip"], values)
 
 
 @overload
-def coil_bypass_si(t_in: int | Fraction, w_in: int | Fraction, t_apparatus_dew_point: int | Fraction, bypass_factor: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def coil_bypass_si(
+    t_in: int | Fraction,
+    w_in: int | Fraction,
+    t_apparatus_dew_point: int | Fraction,
+    bypass_factor: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def coil_bypass_si(t_in: float, w_in: float, t_apparatus_dew_point: float, bypass_factor: float, pressure: float, /) -> dict[str, float | bool]: ...
+def coil_bypass_si(
+    t_in: float, w_in: float, t_apparatus_dew_point: float, bypass_factor: float, pressure: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def coil_bypass_si(t_in: numpy.float32, w_in: numpy.float32, t_apparatus_dew_point: numpy.float32, bypass_factor: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def coil_bypass_si(
+    t_in: numpy.float32,
+    w_in: numpy.float32,
+    t_apparatus_dew_point: numpy.float32,
+    bypass_factor: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def coil_bypass_si(t_in: float | int | Fraction, w_in: float | int | Fraction, t_apparatus_dew_point: float | int | Fraction, bypass_factor: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def coil_bypass_si(
+    t_in: float | int | Fraction,
+    w_in: float | int | Fraction,
+    t_apparatus_dew_point: float | int | Fraction,
+    bypass_factor: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def coil_bypass_si(*values):
     """Call coil_bypass_si in the form that the types of the arguments choose."""
-    return run(SPECS['coil_bypass_si'], values)
+    return run(SPECS["coil_bypass_si"], values)
 
 
 @overload
-def coil_bypass_ip(t_in: int | Fraction, w_in: int | Fraction, t_apparatus_dew_point: int | Fraction, bypass_factor: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def coil_bypass_ip(
+    t_in: int | Fraction,
+    w_in: int | Fraction,
+    t_apparatus_dew_point: int | Fraction,
+    bypass_factor: int | Fraction,
+    pressure: int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def coil_bypass_ip(t_in: float, w_in: float, t_apparatus_dew_point: float, bypass_factor: float, pressure: float, /) -> dict[str, float | bool]: ...
+def coil_bypass_ip(
+    t_in: float, w_in: float, t_apparatus_dew_point: float, bypass_factor: float, pressure: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def coil_bypass_ip(t_in: numpy.float32, w_in: numpy.float32, t_apparatus_dew_point: numpy.float32, bypass_factor: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def coil_bypass_ip(
+    t_in: numpy.float32,
+    w_in: numpy.float32,
+    t_apparatus_dew_point: numpy.float32,
+    bypass_factor: numpy.float32,
+    pressure: numpy.float32,
+    /,
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def coil_bypass_ip(t_in: float | int | Fraction, w_in: float | int | Fraction, t_apparatus_dew_point: float | int | Fraction, bypass_factor: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def coil_bypass_ip(
+    t_in: float | int | Fraction,
+    w_in: float | int | Fraction,
+    t_apparatus_dew_point: float | int | Fraction,
+    bypass_factor: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def coil_bypass_ip(*values):
     """Call coil_bypass_ip in the form that the types of the arguments choose."""
-    return run(SPECS['coil_bypass_ip'], values)
+    return run(SPECS["coil_bypass_ip"], values)
 
 
 @overload
-def bypass_factor_of_si(h_in: int | Fraction, h_out: int | Fraction, h_adp: int | Fraction, /) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
+def bypass_factor_of_si(
+    h_in: int | Fraction, h_out: int | Fraction, h_adp: int | Fraction, /
+) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def bypass_factor_of_si(h_in: float, h_out: float, h_adp: float, /) -> float: ...
 @overload
-def bypass_factor_of_si(h_in: numpy.float32, h_out: numpy.float32, h_adp: numpy.float32, /) -> numpy.float32: ...
+def bypass_factor_of_si(
+    h_in: numpy.float32, h_out: numpy.float32, h_adp: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def bypass_factor_of_si(h_in: float | int | Fraction, h_out: float | int | Fraction, h_adp: float | int | Fraction, /) -> float: ...
+def bypass_factor_of_si(
+    h_in: float | int | Fraction, h_out: float | int | Fraction, h_adp: float | int | Fraction, /
+) -> float: ...
+
 
 def bypass_factor_of_si(*values):
     """Call bypass_factor_of_si in the form that the types of the arguments choose."""
-    return run(SPECS['bypass_factor_of_si'], values)
+    return run(SPECS["bypass_factor_of_si"], values)
 
 
 @overload
-def bypass_factor_of_ip(h_in: int | Fraction, h_out: int | Fraction, h_adp: int | Fraction, /) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
+def bypass_factor_of_ip(
+    h_in: int | Fraction, h_out: int | Fraction, h_adp: int | Fraction, /
+) -> Fraction: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def bypass_factor_of_ip(h_in: float, h_out: float, h_adp: float, /) -> float: ...
 @overload
-def bypass_factor_of_ip(h_in: numpy.float32, h_out: numpy.float32, h_adp: numpy.float32, /) -> numpy.float32: ...
+def bypass_factor_of_ip(
+    h_in: numpy.float32, h_out: numpy.float32, h_adp: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def bypass_factor_of_ip(h_in: float | int | Fraction, h_out: float | int | Fraction, h_adp: float | int | Fraction, /) -> float: ...
+def bypass_factor_of_ip(
+    h_in: float | int | Fraction, h_out: float | int | Fraction, h_adp: float | int | Fraction, /
+) -> float: ...
+
 
 def bypass_factor_of_ip(*values):
     """Call bypass_factor_of_ip in the form that the types of the arguments choose."""
-    return run(SPECS['bypass_factor_of_ip'], values)
+    return run(SPECS["bypass_factor_of_ip"], values)
 
 
 @overload
-def dry_air_mass_flow_si(volume_flow: int | Fraction, t: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def dry_air_mass_flow_si(
+    volume_flow: int | Fraction, t: int | Fraction, w: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_mass_flow_si(volume_flow: float, t: float, w: float, pressure: float, /) -> float: ...
 @overload
-def dry_air_mass_flow_si(volume_flow: numpy.float32, t: numpy.float32, w: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def dry_air_mass_flow_si(
+    volume_flow: numpy.float32, t: numpy.float32, w: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def dry_air_mass_flow_si(volume_flow: float | int | Fraction, t: float | int | Fraction, w: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def dry_air_mass_flow_si(
+    volume_flow: float | int | Fraction,
+    t: float | int | Fraction,
+    w: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def dry_air_mass_flow_si(*values):
     """Call dry_air_mass_flow_si in the form that the types of the arguments choose."""
-    return run(SPECS['dry_air_mass_flow_si'], values)
+    return run(SPECS["dry_air_mass_flow_si"], values)
 
 
 @overload
-def dry_air_mass_flow_ip(volume_flow: int | Fraction, t: int | Fraction, w: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def dry_air_mass_flow_ip(
+    volume_flow: int | Fraction, t: int | Fraction, w: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def dry_air_mass_flow_ip(volume_flow: float, t: float, w: float, pressure: float, /) -> float: ...
 @overload
-def dry_air_mass_flow_ip(volume_flow: numpy.float32, t: numpy.float32, w: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def dry_air_mass_flow_ip(
+    volume_flow: numpy.float32, t: numpy.float32, w: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def dry_air_mass_flow_ip(volume_flow: float | int | Fraction, t: float | int | Fraction, w: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def dry_air_mass_flow_ip(
+    volume_flow: float | int | Fraction,
+    t: float | int | Fraction,
+    w: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def dry_air_mass_flow_ip(*values):
     """Call dry_air_mass_flow_ip in the form that the types of the arguments choose."""
-    return run(SPECS['dry_air_mass_flow_ip'], values)
+    return run(SPECS["dry_air_mass_flow_ip"], values)
 
 
 @overload
-def calc_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
+def calc_from_rel_hum_si(
+    t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /
+) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def calc_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> dict[str, float]: ...
+def calc_from_rel_hum_si(
+    t_dry_bulb: float, rel_hum: float, pressure: float, /
+) -> dict[str, float]: ...
 @overload
-def calc_from_rel_hum_si(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32]: ...
+def calc_from_rel_hum_si(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /
+) -> dict[str, numpy.float32]: ...
 @overload
-def calc_from_rel_hum_si(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float]: ...
+def calc_from_rel_hum_si(
+    t_dry_bulb: float | int | Fraction,
+    rel_hum: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float]: ...
+
 
 def calc_from_rel_hum_si(*values):
     """Call calc_from_rel_hum_si in the form that the types of the arguments choose."""
-    return run(SPECS['calc_from_rel_hum_si'], values)
+    return run(SPECS["calc_from_rel_hum_si"], values)
 
 
 @overload
-def calc_from_t_dew_point_si(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
+def calc_from_t_dew_point_si(
+    t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /
+) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def calc_from_t_dew_point_si(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> dict[str, float]: ...
+def calc_from_t_dew_point_si(
+    t_dry_bulb: float, t_dew_point: float, pressure: float, /
+) -> dict[str, float]: ...
 @overload
-def calc_from_t_dew_point_si(t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32]: ...
+def calc_from_t_dew_point_si(
+    t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, pressure: numpy.float32, /
+) -> dict[str, numpy.float32]: ...
 @overload
-def calc_from_t_dew_point_si(t_dry_bulb: float | int | Fraction, t_dew_point: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float]: ...
+def calc_from_t_dew_point_si(
+    t_dry_bulb: float | int | Fraction,
+    t_dew_point: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float]: ...
+
 
 def calc_from_t_dew_point_si(*values):
     """Call calc_from_t_dew_point_si in the form that the types of the arguments choose."""
-    return run(SPECS['calc_from_t_dew_point_si'], values)
+    return run(SPECS["calc_from_t_dew_point_si"], values)
 
 
 @overload
-def calc_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
+def calc_from_t_wet_bulb_si(
+    t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /
+) -> dict[str, float]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def calc_from_t_wet_bulb_si(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> dict[str, float]: ...
+def calc_from_t_wet_bulb_si(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> dict[str, float]: ...
 @overload
-def calc_from_t_wet_bulb_si(t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32]: ...
+def calc_from_t_wet_bulb_si(
+    t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /
+) -> dict[str, numpy.float32]: ...
 @overload
-def calc_from_t_wet_bulb_si(t_dry_bulb: float | int | Fraction, t_wet_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float]: ...
+def calc_from_t_wet_bulb_si(
+    t_dry_bulb: float | int | Fraction,
+    t_wet_bulb: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float]: ...
+
 
 def calc_from_t_wet_bulb_si(*values):
     """Call calc_from_t_wet_bulb_si in the form that the types of the arguments choose."""
-    return run(SPECS['calc_from_t_wet_bulb_si'], values)
+    return run(SPECS["calc_from_t_wet_bulb_si"], values)
 
 
 @overload
-def degree_of_saturation_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def degree_of_saturation_si(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def degree_of_saturation_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def degree_of_saturation_si(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def degree_of_saturation_si(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def degree_of_saturation_si(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def degree_of_saturation_si(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def degree_of_saturation_si(*values):
     """Call degree_of_saturation_si in the form that the types of the arguments choose."""
-    return run(SPECS['degree_of_saturation_si'], values)
+    return run(SPECS["degree_of_saturation_si"], values)
 
 
 @overload
@@ -1380,11 +3287,14 @@ def dry_air_density_si(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
 def dry_air_density_si(t_dry_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
 @overload
-def dry_air_density_si(t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def dry_air_density_si(
+    t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def dry_air_density_si(*values):
     """Call dry_air_density_si in the form that the types of the arguments choose."""
-    return run(SPECS['dry_air_density_si'], values)
+    return run(SPECS["dry_air_density_si"], values)
 
 
 @overload
@@ -1396,9 +3306,10 @@ def dry_air_enthalpy_si(t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
 @overload
 def dry_air_enthalpy_si(t_dry_bulb: float | int | Fraction, /) -> float: ...
 
+
 def dry_air_enthalpy_si(*values):
     """Call dry_air_enthalpy_si in the form that the types of the arguments choose."""
-    return run(SPECS['dry_air_enthalpy_si'], values)
+    return run(SPECS["dry_air_enthalpy_si"], values)
 
 
 @overload
@@ -1408,39 +3319,59 @@ def dry_air_volume_si(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
 def dry_air_volume_si(t_dry_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
 @overload
-def dry_air_volume_si(t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def dry_air_volume_si(
+    t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def dry_air_volume_si(*values):
     """Call dry_air_volume_si in the form that the types of the arguments choose."""
-    return run(SPECS['dry_air_volume_si'], values)
+    return run(SPECS["dry_air_volume_si"], values)
 
 
 @overload
-def hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def hum_ratio_from_enthalpy_and_t_dry_bulb_si(
+    enthalpy: int | Fraction, t_dry_bulb: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy: float, t_dry_bulb: float, /) -> float: ...
 @overload
-def hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy: numpy.float32, t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_enthalpy_and_t_dry_bulb_si(
+    enthalpy: numpy.float32, t_dry_bulb: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy: float | int | Fraction, t_dry_bulb: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_enthalpy_and_t_dry_bulb_si(
+    enthalpy: float | int | Fraction, t_dry_bulb: float | int | Fraction, /
+) -> float: ...
+
 
 def hum_ratio_from_enthalpy_and_t_dry_bulb_si(*values):
     """Call hum_ratio_from_enthalpy_and_t_dry_bulb_si in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_enthalpy_and_t_dry_bulb_si'], values)
+    return run(SPECS["hum_ratio_from_enthalpy_and_t_dry_bulb_si"], values)
 
 
 @overload
-def hum_ratio_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def hum_ratio_from_rel_hum_si(
+    t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float: ...
 @overload
-def hum_ratio_from_rel_hum_si(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_rel_hum_si(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_rel_hum_si(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_rel_hum_si(
+    t_dry_bulb: float | int | Fraction,
+    rel_hum: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def hum_ratio_from_rel_hum_si(*values):
     """Call hum_ratio_from_rel_hum_si in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_rel_hum_si'], values)
+    return run(SPECS["hum_ratio_from_rel_hum_si"], values)
 
 
 @overload
@@ -1452,37 +3383,57 @@ def hum_ratio_from_specific_hum_si(specific_hum: numpy.float32, /) -> numpy.floa
 @overload
 def hum_ratio_from_specific_hum_si(specific_hum: float | int | Fraction, /) -> float: ...
 
+
 def hum_ratio_from_specific_hum_si(*values):
     """Call hum_ratio_from_specific_hum_si in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_specific_hum_si'], values)
+    return run(SPECS["hum_ratio_from_specific_hum_si"], values)
 
 
 @overload
-def hum_ratio_from_t_dew_point_si(t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def hum_ratio_from_t_dew_point_si(
+    t_dew_point: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def hum_ratio_from_t_dew_point_si(t_dew_point: float, pressure: float, /) -> float: ...
 @overload
-def hum_ratio_from_t_dew_point_si(t_dew_point: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_t_dew_point_si(
+    t_dew_point: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_t_dew_point_si(t_dew_point: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_t_dew_point_si(
+    t_dew_point: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def hum_ratio_from_t_dew_point_si(*values):
     """Call hum_ratio_from_t_dew_point_si in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_t_dew_point_si'], values)
+    return run(SPECS["hum_ratio_from_t_dew_point_si"], values)
 
 
 @overload
-def hum_ratio_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def hum_ratio_from_t_wet_bulb_si(
+    t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def hum_ratio_from_t_wet_bulb_si(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
+def hum_ratio_from_t_wet_bulb_si(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> float: ...
 @overload
-def hum_ratio_from_t_wet_bulb_si(t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_t_wet_bulb_si(
+    t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_t_wet_bulb_si(t_dry_bulb: float | int | Fraction, t_wet_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_t_wet_bulb_si(
+    t_dry_bulb: float | int | Fraction,
+    t_wet_bulb: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def hum_ratio_from_t_wet_bulb_si(*values):
     """Call hum_ratio_from_t_wet_bulb_si in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_t_wet_bulb_si'], values)
+    return run(SPECS["hum_ratio_from_t_wet_bulb_si"], values)
 
 
 @overload
@@ -1490,27 +3441,42 @@ def hum_ratio_from_vap_pres_si(vap_pres: int | Fraction, pressure: int | Fractio
 @overload
 def hum_ratio_from_vap_pres_si(vap_pres: float, pressure: float, /) -> float: ...
 @overload
-def hum_ratio_from_vap_pres_si(vap_pres: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def hum_ratio_from_vap_pres_si(
+    vap_pres: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def hum_ratio_from_vap_pres_si(vap_pres: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def hum_ratio_from_vap_pres_si(
+    vap_pres: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def hum_ratio_from_vap_pres_si(*values):
     """Call hum_ratio_from_vap_pres_si in the form that the types of the arguments choose."""
-    return run(SPECS['hum_ratio_from_vap_pres_si'], values)
+    return run(SPECS["hum_ratio_from_vap_pres_si"], values)
 
 
 @overload
-def moist_air_density_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def moist_air_density_si(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_density_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def moist_air_density_si(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def moist_air_density_si(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def moist_air_density_si(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def moist_air_density_si(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def moist_air_density_si(*values):
     """Call moist_air_density_si in the form that the types of the arguments choose."""
-    return run(SPECS['moist_air_density_si'], values)
+    return run(SPECS["moist_air_density_si"], values)
 
 
 @overload
@@ -1518,69 +3484,113 @@ def moist_air_enthalpy_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction,
 @overload
 def moist_air_enthalpy_si(t_dry_bulb: float, hum_ratio: float, /) -> float: ...
 @overload
-def moist_air_enthalpy_si(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, /) -> numpy.float32: ...
+def moist_air_enthalpy_si(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def moist_air_enthalpy_si(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, /) -> float: ...
+def moist_air_enthalpy_si(
+    t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, /
+) -> float: ...
+
 
 def moist_air_enthalpy_si(*values):
     """Call moist_air_enthalpy_si in the form that the types of the arguments choose."""
-    return run(SPECS['moist_air_enthalpy_si'], values)
+    return run(SPECS["moist_air_enthalpy_si"], values)
 
 
 @overload
-def moist_air_volume_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def moist_air_volume_si(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def moist_air_volume_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def moist_air_volume_si(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def moist_air_volume_si(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def moist_air_volume_si(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def moist_air_volume_si(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def moist_air_volume_si(*values):
     """Call moist_air_volume_si in the form that the types of the arguments choose."""
-    return run(SPECS['moist_air_volume_si'], values)
+    return run(SPECS["moist_air_volume_si"], values)
 
 
 @overload
-def rel_hum_from_hum_ratio_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def rel_hum_from_hum_ratio_si(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_hum_ratio_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def rel_hum_from_hum_ratio_si(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def rel_hum_from_hum_ratio_si(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def rel_hum_from_hum_ratio_si(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def rel_hum_from_hum_ratio_si(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def rel_hum_from_hum_ratio_si(*values):
     """Call rel_hum_from_hum_ratio_si in the form that the types of the arguments choose."""
-    return run(SPECS['rel_hum_from_hum_ratio_si'], values)
+    return run(SPECS["rel_hum_from_hum_ratio_si"], values)
 
 
 @overload
-def rel_hum_from_t_dew_point_si(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def rel_hum_from_t_dew_point_si(
+    t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rel_hum_from_t_dew_point_si(t_dry_bulb: float, t_dew_point: float, /) -> float: ...
 @overload
-def rel_hum_from_t_dew_point_si(t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, /) -> numpy.float32: ...
+def rel_hum_from_t_dew_point_si(
+    t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def rel_hum_from_t_dew_point_si(t_dry_bulb: float | int | Fraction, t_dew_point: float | int | Fraction, /) -> float: ...
+def rel_hum_from_t_dew_point_si(
+    t_dry_bulb: float | int | Fraction, t_dew_point: float | int | Fraction, /
+) -> float: ...
+
 
 def rel_hum_from_t_dew_point_si(*values):
     """Call rel_hum_from_t_dew_point_si in the form that the types of the arguments choose."""
-    return run(SPECS['rel_hum_from_t_dew_point_si'], values)
+    return run(SPECS["rel_hum_from_t_dew_point_si"], values)
 
 
 @overload
-def rel_hum_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def rel_hum_from_t_wet_bulb_si(
+    t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def rel_hum_from_t_wet_bulb_si(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
+def rel_hum_from_t_wet_bulb_si(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> float: ...
 @overload
-def rel_hum_from_t_wet_bulb_si(t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def rel_hum_from_t_wet_bulb_si(
+    t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def rel_hum_from_t_wet_bulb_si(t_dry_bulb: float | int | Fraction, t_wet_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def rel_hum_from_t_wet_bulb_si(
+    t_dry_bulb: float | int | Fraction,
+    t_wet_bulb: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def rel_hum_from_t_wet_bulb_si(*values):
     """Call rel_hum_from_t_wet_bulb_si in the form that the types of the arguments choose."""
-    return run(SPECS['rel_hum_from_t_wet_bulb_si'], values)
+    return run(SPECS["rel_hum_from_t_wet_bulb_si"], values)
 
 
 @overload
@@ -1588,13 +3598,18 @@ def rel_hum_from_vap_pres_si(t_dry_bulb: int | Fraction, vap_pres: int | Fractio
 @overload
 def rel_hum_from_vap_pres_si(t_dry_bulb: float, vap_pres: float, /) -> float: ...
 @overload
-def rel_hum_from_vap_pres_si(t_dry_bulb: numpy.float32, vap_pres: numpy.float32, /) -> numpy.float32: ...
+def rel_hum_from_vap_pres_si(
+    t_dry_bulb: numpy.float32, vap_pres: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def rel_hum_from_vap_pres_si(t_dry_bulb: float | int | Fraction, vap_pres: float | int | Fraction, /) -> float: ...
+def rel_hum_from_vap_pres_si(
+    t_dry_bulb: float | int | Fraction, vap_pres: float | int | Fraction, /
+) -> float: ...
+
 
 def rel_hum_from_vap_pres_si(*values):
     """Call rel_hum_from_vap_pres_si in the form that the types of the arguments choose."""
-    return run(SPECS['rel_hum_from_vap_pres_si'], values)
+    return run(SPECS["rel_hum_from_vap_pres_si"], values)
 
 
 @overload
@@ -1604,11 +3619,14 @@ def sat_air_enthalpy_si(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
 def sat_air_enthalpy_si(t_dry_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
 @overload
-def sat_air_enthalpy_si(t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def sat_air_enthalpy_si(
+    t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def sat_air_enthalpy_si(*values):
     """Call sat_air_enthalpy_si in the form that the types of the arguments choose."""
-    return run(SPECS['sat_air_enthalpy_si'], values)
+    return run(SPECS["sat_air_enthalpy_si"], values)
 
 
 @overload
@@ -1618,11 +3636,14 @@ def sat_hum_ratio_si(t_dry_bulb: float, pressure: float, /) -> float: ...
 @overload
 def sat_hum_ratio_si(t_dry_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
 @overload
-def sat_hum_ratio_si(t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def sat_hum_ratio_si(
+    t_dry_bulb: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def sat_hum_ratio_si(*values):
     """Call sat_hum_ratio_si in the form that the types of the arguments choose."""
-    return run(SPECS['sat_hum_ratio_si'], values)
+    return run(SPECS["sat_hum_ratio_si"], values)
 
 
 @overload
@@ -1634,23 +3655,36 @@ def sat_vap_pres_si(t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
 @overload
 def sat_vap_pres_si(t_dry_bulb: float | int | Fraction, /) -> float: ...
 
+
 def sat_vap_pres_si(*values):
     """Call sat_vap_pres_si in the form that the types of the arguments choose."""
-    return run(SPECS['sat_vap_pres_si'], values)
+    return run(SPECS["sat_vap_pres_si"], values)
 
 
 @overload
-def sea_level_pressure_si(station_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def sea_level_pressure_si(
+    station_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def sea_level_pressure_si(station_pressure: float, altitude: float, t_dry_bulb: float, /) -> float: ...
+def sea_level_pressure_si(
+    station_pressure: float, altitude: float, t_dry_bulb: float, /
+) -> float: ...
 @overload
-def sea_level_pressure_si(station_pressure: numpy.float32, altitude: numpy.float32, t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
+def sea_level_pressure_si(
+    station_pressure: numpy.float32, altitude: numpy.float32, t_dry_bulb: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def sea_level_pressure_si(station_pressure: float | int | Fraction, altitude: float | int | Fraction, t_dry_bulb: float | int | Fraction, /) -> float: ...
+def sea_level_pressure_si(
+    station_pressure: float | int | Fraction,
+    altitude: float | int | Fraction,
+    t_dry_bulb: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def sea_level_pressure_si(*values):
     """Call sea_level_pressure_si in the form that the types of the arguments choose."""
-    return run(SPECS['sea_level_pressure_si'], values)
+    return run(SPECS["sea_level_pressure_si"], values)
 
 
 @overload
@@ -1662,9 +3696,10 @@ def specific_hum_from_hum_ratio_si(hum_ratio: numpy.float32, /) -> numpy.float32
 @overload
 def specific_hum_from_hum_ratio_si(hum_ratio: float | int | Fraction, /) -> float: ...
 
+
 def specific_hum_from_hum_ratio_si(*values):
     """Call specific_hum_from_hum_ratio_si in the form that the types of the arguments choose."""
-    return run(SPECS['specific_hum_from_hum_ratio_si'], values)
+    return run(SPECS["specific_hum_from_hum_ratio_si"], values)
 
 
 @overload
@@ -1676,9 +3711,10 @@ def standard_atm_pressure_si(altitude: numpy.float32, /) -> numpy.float32: ...
 @overload
 def standard_atm_pressure_si(altitude: float | int | Fraction, /) -> float: ...
 
+
 def standard_atm_pressure_si(*values):
     """Call standard_atm_pressure_si in the form that the types of the arguments choose."""
-    return run(SPECS['standard_atm_pressure_si'], values)
+    return run(SPECS["standard_atm_pressure_si"], values)
 
 
 @overload
@@ -1690,23 +3726,36 @@ def standard_atm_temperature_si(altitude: numpy.float32, /) -> numpy.float32: ..
 @overload
 def standard_atm_temperature_si(altitude: float | int | Fraction, /) -> float: ...
 
+
 def standard_atm_temperature_si(*values):
     """Call standard_atm_temperature_si in the form that the types of the arguments choose."""
-    return run(SPECS['standard_atm_temperature_si'], values)
+    return run(SPECS["standard_atm_temperature_si"], values)
 
 
 @overload
-def station_pressure_si(sea_level_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def station_pressure_si(
+    sea_level_pressure: int | Fraction, altitude: int | Fraction, t_dry_bulb: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def station_pressure_si(sea_level_pressure: float, altitude: float, t_dry_bulb: float, /) -> float: ...
+def station_pressure_si(
+    sea_level_pressure: float, altitude: float, t_dry_bulb: float, /
+) -> float: ...
 @overload
-def station_pressure_si(sea_level_pressure: numpy.float32, altitude: numpy.float32, t_dry_bulb: numpy.float32, /) -> numpy.float32: ...
+def station_pressure_si(
+    sea_level_pressure: numpy.float32, altitude: numpy.float32, t_dry_bulb: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def station_pressure_si(sea_level_pressure: float | int | Fraction, altitude: float | int | Fraction, t_dry_bulb: float | int | Fraction, /) -> float: ...
+def station_pressure_si(
+    sea_level_pressure: float | int | Fraction,
+    altitude: float | int | Fraction,
+    t_dry_bulb: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def station_pressure_si(*values):
     """Call station_pressure_si in the form that the types of the arguments choose."""
-    return run(SPECS['station_pressure_si'], values)
+    return run(SPECS["station_pressure_si"], values)
 
 
 @overload
@@ -1718,93 +3767,151 @@ def t_celsius_from_t_kelvin_si(t_kelvin: numpy.float32, /) -> numpy.float32: ...
 @overload
 def t_celsius_from_t_kelvin_si(t_kelvin: float | int | Fraction, /) -> float: ...
 
+
 def t_celsius_from_t_kelvin_si(*values):
     """Call t_celsius_from_t_kelvin_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_celsius_from_t_kelvin_si'], values)
+    return run(SPECS["t_celsius_from_t_kelvin_si"], values)
 
 
 @overload
-def t_dew_point_from_hum_ratio_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dew_point_from_hum_ratio_si(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_dew_point_from_hum_ratio_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
+def t_dew_point_from_hum_ratio_si(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float: ...
 @overload
-def t_dew_point_from_hum_ratio_si(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_dew_point_from_hum_ratio_si(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dew_point_from_hum_ratio_si(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_dew_point_from_hum_ratio_si(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_dew_point_from_hum_ratio_si(*values):
     """Call t_dew_point_from_hum_ratio_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_dew_point_from_hum_ratio_si'], values)
+    return run(SPECS["t_dew_point_from_hum_ratio_si"], values)
 
 
 @overload
-def t_dew_point_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dew_point_from_rel_hum_si(
+    t_dry_bulb: int | Fraction, rel_hum: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, /) -> float: ...
 @overload
-def t_dew_point_from_rel_hum_si(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, /) -> numpy.float32: ...
+def t_dew_point_from_rel_hum_si(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dew_point_from_rel_hum_si(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, /) -> float: ...
+def t_dew_point_from_rel_hum_si(
+    t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, /
+) -> float: ...
+
 
 def t_dew_point_from_rel_hum_si(*values):
     """Call t_dew_point_from_rel_hum_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_dew_point_from_rel_hum_si'], values)
+    return run(SPECS["t_dew_point_from_rel_hum_si"], values)
 
 
 @overload
-def t_dew_point_from_t_wet_bulb_si(t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dew_point_from_t_wet_bulb_si(
+    t_dry_bulb: int | Fraction, t_wet_bulb: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_dew_point_from_t_wet_bulb_si(t_dry_bulb: float, t_wet_bulb: float, pressure: float, /) -> float: ...
+def t_dew_point_from_t_wet_bulb_si(
+    t_dry_bulb: float, t_wet_bulb: float, pressure: float, /
+) -> float: ...
 @overload
-def t_dew_point_from_t_wet_bulb_si(t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_dew_point_from_t_wet_bulb_si(
+    t_dry_bulb: numpy.float32, t_wet_bulb: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dew_point_from_t_wet_bulb_si(t_dry_bulb: float | int | Fraction, t_wet_bulb: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_dew_point_from_t_wet_bulb_si(
+    t_dry_bulb: float | int | Fraction,
+    t_wet_bulb: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_dew_point_from_t_wet_bulb_si(*values):
     """Call t_dew_point_from_t_wet_bulb_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_dew_point_from_t_wet_bulb_si'], values)
+    return run(SPECS["t_dew_point_from_t_wet_bulb_si"], values)
 
 
 @overload
-def t_dew_point_from_vap_pres_si(t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dew_point_from_vap_pres_si(
+    t_dry_bulb: int | Fraction, vap_pres: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dew_point_from_vap_pres_si(t_dry_bulb: float, vap_pres: float, /) -> float: ...
 @overload
-def t_dew_point_from_vap_pres_si(t_dry_bulb: numpy.float32, vap_pres: numpy.float32, /) -> numpy.float32: ...
+def t_dew_point_from_vap_pres_si(
+    t_dry_bulb: numpy.float32, vap_pres: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dew_point_from_vap_pres_si(t_dry_bulb: float | int | Fraction, vap_pres: float | int | Fraction, /) -> float: ...
+def t_dew_point_from_vap_pres_si(
+    t_dry_bulb: float | int | Fraction, vap_pres: float | int | Fraction, /
+) -> float: ...
+
 
 def t_dew_point_from_vap_pres_si(*values):
     """Call t_dew_point_from_vap_pres_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_dew_point_from_vap_pres_si'], values)
+    return run(SPECS["t_dew_point_from_vap_pres_si"], values)
 
 
 @overload
-def t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy: int | Fraction, hum_ratio: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dry_bulb_from_enthalpy_and_hum_ratio_si(
+    enthalpy: int | Fraction, hum_ratio: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy: float, hum_ratio: float, /) -> float: ...
 @overload
-def t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy: numpy.float32, hum_ratio: numpy.float32, /) -> numpy.float32: ...
+def t_dry_bulb_from_enthalpy_and_hum_ratio_si(
+    enthalpy: numpy.float32, hum_ratio: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy: float | int | Fraction, hum_ratio: float | int | Fraction, /) -> float: ...
+def t_dry_bulb_from_enthalpy_and_hum_ratio_si(
+    enthalpy: float | int | Fraction, hum_ratio: float | int | Fraction, /
+) -> float: ...
+
 
 def t_dry_bulb_from_enthalpy_and_hum_ratio_si(*values):
     """Call t_dry_bulb_from_enthalpy_and_hum_ratio_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_dry_bulb_from_enthalpy_and_hum_ratio_si'], values)
+    return run(SPECS["t_dry_bulb_from_enthalpy_and_hum_ratio_si"], values)
 
 
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(
+    volume: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume: float, hum_ratio: float, pressure: float, /) -> float: ...
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(
+    volume: float, hum_ratio: float, pressure: float, /
+) -> float: ...
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(
+    volume: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(
+    volume: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(*values):
     """Call t_dry_bulb_from_moist_air_volume_and_hum_ratio_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_dry_bulb_from_moist_air_volume_and_hum_ratio_si'], values)
+    return run(SPECS["t_dry_bulb_from_moist_air_volume_and_hum_ratio_si"], values)
 
 
 @overload
@@ -1816,51 +3923,86 @@ def t_kelvin_from_t_celsius_si(t_celsius: numpy.float32, /) -> numpy.float32: ..
 @overload
 def t_kelvin_from_t_celsius_si(t_celsius: float | int | Fraction, /) -> float: ...
 
+
 def t_kelvin_from_t_celsius_si(*values):
     """Call t_kelvin_from_t_celsius_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_kelvin_from_t_celsius_si'], values)
+    return run(SPECS["t_kelvin_from_t_celsius_si"], values)
 
 
 @overload
-def t_wet_bulb_from_hum_ratio_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_wet_bulb_from_hum_ratio_si(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_wet_bulb_from_hum_ratio_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
+def t_wet_bulb_from_hum_ratio_si(
+    t_dry_bulb: float, hum_ratio: float, pressure: float, /
+) -> float: ...
 @overload
-def t_wet_bulb_from_hum_ratio_si(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_wet_bulb_from_hum_ratio_si(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_wet_bulb_from_hum_ratio_si(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_wet_bulb_from_hum_ratio_si(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_wet_bulb_from_hum_ratio_si(*values):
     """Call t_wet_bulb_from_hum_ratio_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_wet_bulb_from_hum_ratio_si'], values)
+    return run(SPECS["t_wet_bulb_from_hum_ratio_si"], values)
 
 
 @overload
-def t_wet_bulb_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_wet_bulb_from_rel_hum_si(
+    t_dry_bulb: int | Fraction, rel_hum: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def t_wet_bulb_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, pressure: float, /) -> float: ...
 @overload
-def t_wet_bulb_from_rel_hum_si(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_wet_bulb_from_rel_hum_si(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_wet_bulb_from_rel_hum_si(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_wet_bulb_from_rel_hum_si(
+    t_dry_bulb: float | int | Fraction,
+    rel_hum: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_wet_bulb_from_rel_hum_si(*values):
     """Call t_wet_bulb_from_rel_hum_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_wet_bulb_from_rel_hum_si'], values)
+    return run(SPECS["t_wet_bulb_from_rel_hum_si"], values)
 
 
 @overload
-def t_wet_bulb_from_t_dew_point_si(t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def t_wet_bulb_from_t_dew_point_si(
+    t_dry_bulb: int | Fraction, t_dew_point: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def t_wet_bulb_from_t_dew_point_si(t_dry_bulb: float, t_dew_point: float, pressure: float, /) -> float: ...
+def t_wet_bulb_from_t_dew_point_si(
+    t_dry_bulb: float, t_dew_point: float, pressure: float, /
+) -> float: ...
 @overload
-def t_wet_bulb_from_t_dew_point_si(t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def t_wet_bulb_from_t_dew_point_si(
+    t_dry_bulb: numpy.float32, t_dew_point: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def t_wet_bulb_from_t_dew_point_si(t_dry_bulb: float | int | Fraction, t_dew_point: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def t_wet_bulb_from_t_dew_point_si(
+    t_dry_bulb: float | int | Fraction,
+    t_dew_point: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def t_wet_bulb_from_t_dew_point_si(*values):
     """Call t_wet_bulb_from_t_dew_point_si in the form that the types of the arguments choose."""
-    return run(SPECS['t_wet_bulb_from_t_dew_point_si'], values)
+    return run(SPECS["t_wet_bulb_from_t_dew_point_si"], values)
 
 
 @overload
@@ -1868,13 +4010,18 @@ def vap_pres_from_hum_ratio_si(hum_ratio: int | Fraction, pressure: int | Fracti
 @overload
 def vap_pres_from_hum_ratio_si(hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def vap_pres_from_hum_ratio_si(hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def vap_pres_from_hum_ratio_si(
+    hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def vap_pres_from_hum_ratio_si(hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def vap_pres_from_hum_ratio_si(
+    hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /
+) -> float: ...
+
 
 def vap_pres_from_hum_ratio_si(*values):
     """Call vap_pres_from_hum_ratio_si in the form that the types of the arguments choose."""
-    return run(SPECS['vap_pres_from_hum_ratio_si'], values)
+    return run(SPECS["vap_pres_from_hum_ratio_si"], values)
 
 
 @overload
@@ -1882,13 +4029,18 @@ def vap_pres_from_rel_hum_si(t_dry_bulb: int | Fraction, rel_hum: int | Fraction
 @overload
 def vap_pres_from_rel_hum_si(t_dry_bulb: float, rel_hum: float, /) -> float: ...
 @overload
-def vap_pres_from_rel_hum_si(t_dry_bulb: numpy.float32, rel_hum: numpy.float32, /) -> numpy.float32: ...
+def vap_pres_from_rel_hum_si(
+    t_dry_bulb: numpy.float32, rel_hum: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def vap_pres_from_rel_hum_si(t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, /) -> float: ...
+def vap_pres_from_rel_hum_si(
+    t_dry_bulb: float | int | Fraction, rel_hum: float | int | Fraction, /
+) -> float: ...
+
 
 def vap_pres_from_rel_hum_si(*values):
     """Call vap_pres_from_rel_hum_si in the form that the types of the arguments choose."""
-    return run(SPECS['vap_pres_from_rel_hum_si'], values)
+    return run(SPECS["vap_pres_from_rel_hum_si"], values)
 
 
 @overload
@@ -1900,34 +4052,58 @@ def vap_pres_from_t_dew_point_si(t_dew_point: numpy.float32, /) -> numpy.float32
 @overload
 def vap_pres_from_t_dew_point_si(t_dew_point: float | int | Fraction, /) -> float: ...
 
+
 def vap_pres_from_t_dew_point_si(*values):
     """Call vap_pres_from_t_dew_point_si in the form that the types of the arguments choose."""
-    return run(SPECS['vap_pres_from_t_dew_point_si'], values)
+    return run(SPECS["vap_pres_from_t_dew_point_si"], values)
 
 
 @overload
-def vapor_pressure_deficit_si(t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /) -> float: ...  # pyright: ignore[reportOverlappingOverload]
+def vapor_pressure_deficit_si(
+    t_dry_bulb: int | Fraction, hum_ratio: int | Fraction, pressure: int | Fraction, /
+) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def vapor_pressure_deficit_si(t_dry_bulb: float, hum_ratio: float, pressure: float, /) -> float: ...
 @overload
-def vapor_pressure_deficit_si(t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /) -> numpy.float32: ...
+def vapor_pressure_deficit_si(
+    t_dry_bulb: numpy.float32, hum_ratio: numpy.float32, pressure: numpy.float32, /
+) -> numpy.float32: ...
 @overload
-def vapor_pressure_deficit_si(t_dry_bulb: float | int | Fraction, hum_ratio: float | int | Fraction, pressure: float | int | Fraction, /) -> float: ...
+def vapor_pressure_deficit_si(
+    t_dry_bulb: float | int | Fraction,
+    hum_ratio: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> float: ...
+
 
 def vapor_pressure_deficit_si(*values):
     """Call vapor_pressure_deficit_si in the form that the types of the arguments choose."""
-    return run(SPECS['vapor_pressure_deficit_si'], values)
+    return run(SPECS["vapor_pressure_deficit_si"], values)
 
 
 @overload
-def air_state_si(t_dry_bulb: int | Fraction, kind: int, second: int | Fraction, pressure: int | Fraction, /) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
+def air_state_si(
+    t_dry_bulb: int | Fraction, kind: int, second: int | Fraction, pressure: int | Fraction, /
+) -> dict[str, float | bool]: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def air_state_si(t_dry_bulb: float, kind: int, second: float, pressure: float, /) -> dict[str, float | bool]: ...
+def air_state_si(
+    t_dry_bulb: float, kind: int, second: float, pressure: float, /
+) -> dict[str, float | bool]: ...
 @overload
-def air_state_si(t_dry_bulb: numpy.float32, kind: int, second: numpy.float32, pressure: numpy.float32, /) -> dict[str, numpy.float32 | bool]: ...
+def air_state_si(
+    t_dry_bulb: numpy.float32, kind: int, second: numpy.float32, pressure: numpy.float32, /
+) -> dict[str, numpy.float32 | bool]: ...
 @overload
-def air_state_si(t_dry_bulb: float | int | Fraction, kind: int, second: float | int | Fraction, pressure: float | int | Fraction, /) -> dict[str, float | bool]: ...
+def air_state_si(
+    t_dry_bulb: float | int | Fraction,
+    kind: int,
+    second: float | int | Fraction,
+    pressure: float | int | Fraction,
+    /,
+) -> dict[str, float | bool]: ...
+
 
 def air_state_si(*values):
     """Call air_state_si in the form that the types of the arguments choose."""
-    return run(SPECS['air_state_si'], values)
+    return run(SPECS["air_state_si"], values)
