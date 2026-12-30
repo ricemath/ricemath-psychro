@@ -2661,7 +2661,7 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_ratio(w1: RmRat
     let Some(q_w1) = Fraction::new(i128::from(w1.num), i128::from(w1.den)) else { return 257; };
     let Some(q_w2) = Fraction::new(i128::from(w2.num), i128::from(w2.den)) else { return 513; };
     let Some(q_w_target) = Fraction::new(i128::from(w_target.num), i128::from(w_target.den)) else { return 769; };
-    let value = || -> Option<Fraction> { Some(q_w_target.checked_sub(q_w2)?.checked_div(q_w1.checked_sub(q_w2)?)?) };
+    let value = || -> Option<Fraction> { q_w_target.checked_sub(q_w2)?.checked_div(q_w1.checked_sub(q_w2)?) };
     let Some(value) = value() else { return 1; };
     let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };
     // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.
@@ -2686,7 +2686,7 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_i64(w1: i64, w2
     let q_w1 = Fraction::from_int(i128::from(w1));
     let q_w2 = Fraction::from_int(i128::from(w2));
     let q_w_target = Fraction::from_int(i128::from(w_target));
-    let value = || -> Option<Fraction> { Some(q_w_target.checked_sub(q_w2)?.checked_div(q_w1.checked_sub(q_w2)?)?) };
+    let value = || -> Option<Fraction> { q_w_target.checked_sub(q_w2)?.checked_div(q_w1.checked_sub(q_w2)?) };
     let Some(value) = value() else { return 1; };
     let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };
     // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.
@@ -3019,7 +3019,7 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_ratio(h_in: RmRatio, h_o
     let Some(q_h_in) = Fraction::new(i128::from(h_in.num), i128::from(h_in.den)) else { return 257; };
     let Some(q_h_out) = Fraction::new(i128::from(h_out.num), i128::from(h_out.den)) else { return 513; };
     let Some(q_h_adp) = Fraction::new(i128::from(h_adp.num), i128::from(h_adp.den)) else { return 769; };
-    let value = || -> Option<Fraction> { Some(q_h_out.checked_sub(q_h_adp)?.checked_div(q_h_in.checked_sub(q_h_adp)?)?) };
+    let value = || -> Option<Fraction> { q_h_out.checked_sub(q_h_adp)?.checked_div(q_h_in.checked_sub(q_h_adp)?) };
     let Some(value) = value() else { return 1; };
     let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };
     // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.
@@ -3044,7 +3044,7 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_i64(h_in: i64, h_out: i6
     let q_h_in = Fraction::from_int(i128::from(h_in));
     let q_h_out = Fraction::from_int(i128::from(h_out));
     let q_h_adp = Fraction::from_int(i128::from(h_adp));
-    let value = || -> Option<Fraction> { Some(q_h_out.checked_sub(q_h_adp)?.checked_div(q_h_in.checked_sub(q_h_adp)?)?) };
+    let value = || -> Option<Fraction> { q_h_out.checked_sub(q_h_adp)?.checked_div(q_h_in.checked_sub(q_h_adp)?) };
     let Some(value) = value() else { return 1; };
     let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };
     // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.
@@ -3262,7 +3262,7 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_ratio(w1: RmRat
     let Some(q_w1) = Fraction::new(i128::from(w1.num), i128::from(w1.den)) else { return 257; };
     let Some(q_w2) = Fraction::new(i128::from(w2.num), i128::from(w2.den)) else { return 513; };
     let Some(q_w_target) = Fraction::new(i128::from(w_target.num), i128::from(w_target.den)) else { return 769; };
-    let value = || -> Option<Fraction> { Some(q_w_target.checked_sub(q_w2)?.checked_div(q_w1.checked_sub(q_w2)?)?) };
+    let value = || -> Option<Fraction> { q_w_target.checked_sub(q_w2)?.checked_div(q_w1.checked_sub(q_w2)?) };
     let Some(value) = value() else { return 1; };
     let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };
     // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.
@@ -3287,7 +3287,7 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_i64(w1: i64, w2
     let q_w1 = Fraction::from_int(i128::from(w1));
     let q_w2 = Fraction::from_int(i128::from(w2));
     let q_w_target = Fraction::from_int(i128::from(w_target));
-    let value = || -> Option<Fraction> { Some(q_w_target.checked_sub(q_w2)?.checked_div(q_w1.checked_sub(q_w2)?)?) };
+    let value = || -> Option<Fraction> { q_w_target.checked_sub(q_w2)?.checked_div(q_w1.checked_sub(q_w2)?) };
     let Some(value) = value() else { return 1; };
     let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };
     // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.
@@ -3620,7 +3620,7 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_ratio(h_in: RmRatio, h_o
     let Some(q_h_in) = Fraction::new(i128::from(h_in.num), i128::from(h_in.den)) else { return 257; };
     let Some(q_h_out) = Fraction::new(i128::from(h_out.num), i128::from(h_out.den)) else { return 513; };
     let Some(q_h_adp) = Fraction::new(i128::from(h_adp.num), i128::from(h_adp.den)) else { return 769; };
-    let value = || -> Option<Fraction> { Some(q_h_out.checked_sub(q_h_adp)?.checked_div(q_h_in.checked_sub(q_h_adp)?)?) };
+    let value = || -> Option<Fraction> { q_h_out.checked_sub(q_h_adp)?.checked_div(q_h_in.checked_sub(q_h_adp)?) };
     let Some(value) = value() else { return 1; };
     let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };
     // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.
@@ -3645,7 +3645,7 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_i64(h_in: i64, h_out: i6
     let q_h_in = Fraction::from_int(i128::from(h_in));
     let q_h_out = Fraction::from_int(i128::from(h_out));
     let q_h_adp = Fraction::from_int(i128::from(h_adp));
-    let value = || -> Option<Fraction> { Some(q_h_out.checked_sub(q_h_adp)?.checked_div(q_h_in.checked_sub(q_h_adp)?)?) };
+    let value = || -> Option<Fraction> { q_h_out.checked_sub(q_h_adp)?.checked_div(q_h_in.checked_sub(q_h_adp)?) };
     let Some(value) = value() else { return 1; };
     let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };
     // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.

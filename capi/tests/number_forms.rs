@@ -15,7 +15,9 @@ fn read(path: &str) -> String {
 
 fn number_types_section() -> String {
     let page = read("docs/c-api.md");
-    let start = page.find("## Number types").expect("docs/c-api.md has `## Number types`");
+    let start = page
+        .find("## Number types")
+        .expect("docs/c-api.md has `## Number types`");
     let rest = &page[start + 3..];
     let end = rest.find("\n## ").unwrap_or(rest.len());
     rest[..end].to_string()
@@ -42,7 +44,10 @@ fn every_form_of_the_list_is_in_the_header_or_the_page_says_why_not() {
         let names: Vec<String> = match module {
             "si" | "whole_task" => vec![format!("rm_psychro_{name}_si")],
             "ip" => vec![format!("rm_psychro_{name}_ip")],
-            "process" => vec![format!("rm_psychro_{name}_si"), format!("rm_psychro_{name}_ip")],
+            "process" => vec![
+                format!("rm_psychro_{name}_si"),
+                format!("rm_psychro_{name}_ip"),
+            ],
             "comfort" => vec![format!("rm_psychro_{name}")],
             _ => continue,
         };
@@ -101,11 +106,20 @@ fn an_exact_result_that_cannot_be_exact_is_an_error_or_exact() {
     let mut out = ratio(0, 1);
     // SAFETY: `out` is a local structure.
     let code = unsafe { rm_psychro_bypass_factor_of_si_i64(big, 2, 1, &raw mut out) };
-    assert_eq!((code & 255, code >> 8), (1, 1), "the integer is refused, not rounded");
+    assert_eq!(
+        (code & 255, code >> 8),
+        (1, 1),
+        "the integer is refused, not rounded"
+    );
     let mut out = ratio(0, 1);
     // SAFETY: `out` is a local structure.
     let code = unsafe {
-        rm_psychro_mix_fraction_for_humidity_si_ratio(ratio(1, 100), ratio(1, 250), ratio(1, 125), &raw mut out)
+        rm_psychro_mix_fraction_for_humidity_si_ratio(
+            ratio(1, 100),
+            ratio(1, 250),
+            ratio(1, 125),
+            &raw mut out,
+        )
     };
     assert_eq!((code, out.num, out.den), (0, 2, 3));
 }
@@ -120,7 +134,12 @@ fn a_denominator_of_0_is_an_error() {
     let mut exact = ratio(0, 1);
     // SAFETY: `exact` is a local structure.
     let code = unsafe {
-        rm_psychro_mix_fraction_for_humidity_si_ratio(ratio(1, 0), ratio(1, 250), ratio(1, 125), &raw mut exact)
+        rm_psychro_mix_fraction_for_humidity_si_ratio(
+            ratio(1, 0),
+            ratio(1, 250),
+            ratio(1, 125),
+            &raw mut exact,
+        )
     };
     assert_eq!((code & 255, code >> 8), (1, 1));
 }
@@ -130,7 +149,9 @@ fn a_result_above_the_range_of_f32_is_an_error() {
     // Given inputs whose result is above the range of `f32`, when the `_f32` form runs, then it is an error.
     let mut out = 5.0_f32;
     // SAFETY: `out` is a local number.
-    let code = unsafe { rm_psychro_dry_air_mass_flow_si_f32(3.0e38, 20.0, 0.005, 101_325.0, &raw mut out) };
+    let code = unsafe {
+        rm_psychro_dry_air_mass_flow_si_f32(3.0e38, 20.0, 0.005, 101_325.0, &raw mut out)
+    };
     assert_ne!(code, 0);
     assert_eq!(out.to_bits(), 5.0_f32.to_bits(), "no output on error");
 }

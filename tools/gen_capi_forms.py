@@ -14,6 +14,7 @@ library would have to allocate the converted array.
 from __future__ import annotations
 
 import ast
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -231,7 +232,7 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
             else:
                 lines.append(f"    let q_{q.name} = Fraction::from_int(i128::from({q.name}));")
         lines += [
-            f"    let value = || -> Option<Fraction> {{ Some({formula_chain(row['formula'])}) }};",
+            f"    let value = || -> Option<Fraction> {{ {formula_chain(row['formula']).removesuffix('?')} }};",
             "    let Some(value) = value() else { return 1; };",
             "    let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };",
             "    // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.",
@@ -489,6 +490,22 @@ def test_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
     return "\n".join(out)
 
 
+def formatted(text: str) -> str:
+    """Return the text of a Rust file as `cargo fmt` writes it."""
+    done = subprocess.run(
+        ["rustfmt", "--edition", "2024"],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=ROOT,
+    )
+    if done.returncode != 0:
+        print(done.stderr, file=sys.stderr)
+        raise SystemExit(1)
+    return done.stdout
+
+
 def main() -> int:
     """Write or check the files."""
     protos, structs, names = read_protos()
@@ -497,7 +514,7 @@ def main() -> int:
     files = {
         OUT_RS: rust_file(items, structs),
         OUT_H: header_file(items, structs),
-        OUT_TEST: test_file(items, structs, rows),
+        OUT_TEST: formatted(test_file(items, structs, rows)),
     }
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode == "--write":
