@@ -774,13 +774,19 @@ export interface BulkResult {
   code: number; values: Float64Array | null; status: Int32Array | null; stats: BulkSnapshot;
 }
 
+/** The air processes by unit system, with their number forms; the two exact ones have an `ExactResult`. */
+export type ProcessTables = {
+  readonly si: WithForms<ProcessFunctions, never, "mix_fraction_for_humidity" | "bypass_factor_of">;
+  readonly ip: WithForms<ProcessFunctions, never, "mix_fraction_for_humidity" | "bypass_factor_of">;
+};
+
 /** The loaded module: the function tables, the call helpers and the raw wasm exports. */
 export interface Psychro {
   readonly f64: F64Engine;
   statistics(options?: BulkOptions): BulkStatistics;
   bulk(name: FunctionName, variant: Variant, inputs: Record<string, ArrayLike<number>>, options?: BulkCallOptions): BulkResult;
-  readonly comfort: ComfortFunctions;
-  readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
+  readonly comfort: WithForms<ComfortFunctions, "heat_index_in_fitted_range" | "humidex_band">;
+  readonly process: ProcessTables;
   /** The whole state of moist air in one call. Throws `PsychroError` for a value out of range and `TypeError` when not exactly one second value is given. */
   air_state(input: AirStateInput): AirState;
   readonly uncertain: ComfortUncertainFunctions & ProcessUncertainFunctions;
