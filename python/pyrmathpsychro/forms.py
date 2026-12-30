@@ -5,6 +5,8 @@
 The functions are written by tools/gen_python_forms.py in `generated/forms.py`.
 """
 
+from .generated import forms as _generated
 from .generated.forms import *
-from .generated.forms import SPECS as SPECS
-from .generated.forms import __all__ as __all__
+
+SPECS = _generated.SPECS
+__all__ = _generated.__all__
