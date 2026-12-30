@@ -312,7 +312,7 @@ pub(crate) fn shift(name: &'static str, value: f64, delta: f64) -> Value {
     if sum.abs() > delta.abs() * 1e-12 {
         return finite_result(sum, name);
     }
-    let hundredths = (delta * 100.0).round();
+    let hundredths = math::round(delta * 100.0);
     let (product, product_error) = two_product(delta, 100.0);
     let low = ((hundredths - product) - product_error) / 100.0;
     let virtual_delta = sum - value;
