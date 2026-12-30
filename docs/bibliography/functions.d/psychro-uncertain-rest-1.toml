@@ -1,0 +1,15 @@
+
+["humidify_steam_u"]
+kind = "same-as"
+of = "humidify_steam"
+note = "Adds first-order standard deviations from central differences of the plain function; the values have the bits of the plain function."
+
+["humidify_adiabatic_u"]
+kind = "same-as"
+of = "humidify_adiabatic"
+note = "Adds first-order standard deviations from central differences of the plain function; the values have the bits of the plain function."
+
+["coil_bypass_u"]
+kind = "same-as"
+of = "coil_bypass"
+note = "Adds first-order standard deviations from central differences of the plain function; the values have the bits of the plain function."
