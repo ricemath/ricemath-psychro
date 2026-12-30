@@ -3083,7 +3083,7 @@ The Perl module is available from this repository. It is not on CPAN.
 - All 45 functions, in SI and IP units, with 64-bit and 32-bit numbers.
 - One error class for each kind of error.
 
-The [full CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md) has the notes for all languages.
+The [full CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.d/_frame.md) has the notes for all languages.
 
 ## Help
 

@@ -1981,7 +1981,7 @@ First release of `@ricemath/psychro` on npm.
 - The package has TypeScript types.
 - Results are the same, bit for bit, as the Rust crate gives for the same inputs.
 
-See the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md).
+See the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
