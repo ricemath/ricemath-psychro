@@ -60,9 +60,7 @@ def _check_type(value: object) -> str:
         return "float"
     if isinstance(value, numbers.Rational):
         return "exact"
-    message = (
-        f"expected float, int, Fraction or numpy.float32, got {type(value).__name__}"
-    )
+    message = f"expected float, int, Fraction or numpy.float32, got {type(value).__name__}"
     raise TypeError(message)
 
 
@@ -71,9 +69,7 @@ def choose_form(reals: list[object]) -> str:
     kinds = {_check_type(v) for v in reals}
     if "f32" in kinds:
         if kinds != {"f32"}:
-            message = (
-                "numpy.float32 beside another type: use numpy.float32 for all numbers"
-            )
+            message = "numpy.float32 beside another type: use numpy.float32 for all numbers"
             raise TypeError(message)
         return "f32"
     return "ratio" if kinds == {"exact"} else "f64"
@@ -89,14 +85,12 @@ def _plain(value: object) -> float:
     except OverflowError:
         result = float("inf")
     if not math.isfinite(result) or Fraction(result) != rational:
-        message = (
-            f"{value} is not exact in a float (above 2**53 or not a binary fraction)"
-        )
+        message = f"{value} is not exact in a float (above 2**53 or not a binary fraction)"
         raise ValueError(message)
     return result
 
 
-def _ratio(value: object, rounded: bool) -> Ratio:
+def _ratio(value: object, *, rounded: bool) -> Ratio:
     num, den = value.numerator, value.denominator  # type: ignore[attr-defined]
     if rounded and den == 1 and abs(num) > EXACT_LIMIT:
         message = f"{value} is above 2**53: a rounded result would hide the error"
@@ -107,7 +101,7 @@ def _ratio(value: object, rounded: bool) -> Ratio:
     return Ratio(int(num), int(den))
 
 
-def _struct(name: str) -> Any:
+def _struct(name: str) -> Any:  # noqa: ANN401
     if name not in _CACHE:
         scalar = {
             "double": ctypes.c_double,
@@ -119,7 +113,7 @@ def _struct(name: str) -> Any:
     return _CACHE[name]
 
 
-def _out_class(ctype: str) -> Any:
+def _out_class(ctype: str) -> Any:  # noqa: ANN401
     plain = {
         "double": ctypes.c_double,
         "float": ctypes.c_float,
@@ -137,7 +131,7 @@ def _number(value: float, ctype: str, field: str, form: str) -> object:
     return float(value)
 
 
-def _result(obj: Any, ctype: str, field: str, form: str) -> object:
+def _result(obj: Any, ctype: str, field: str, form: str) -> object:  # noqa: ANN401
     if ctype == "rm_ratio":
         return Fraction(obj.num, obj.den)
     if ctype in STRUCTS:
@@ -168,7 +162,7 @@ def run(spec: Spec, values: tuple[object, ...]) -> object:
         if form == "f32":
             arguments.append(ctypes.c_float(number))  # type: ignore[arg-type]
         elif form == "ratio":
-            arguments.append(_ratio(number, rounded))
+            arguments.append(_ratio(number, rounded=rounded))
         else:
             arguments.append(ctypes.c_double(number))  # type: ignore[arg-type]
     outputs = [(name.removeprefix("out_"), ctype) for name, ctype in spec.outs[form]]
@@ -182,7 +176,11 @@ def run(spec: Spec, values: tuple[object, ...]) -> object:
         index = status // 256 - 1
         field = spec.inputs[index][0] if 0 <= index < len(spec.inputs) else ""
         raise ERROR_TYPES.get(kind_name, PsychroError)(
-            status, kind_name, field, spec.name, ""
+            status,
+            kind_name,
+            field,
+            spec.name,
+            "",
         )
     results = {
         name: _result(o, ctype, name, form)
