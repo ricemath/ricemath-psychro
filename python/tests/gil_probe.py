@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Print the state of the GIL before and after the import of the package, as JSON."""
 
@@ -24,7 +25,7 @@ def main() -> None:
     before = gil_enabled()
     importlib.import_module("pyrmathpsychro")
 
-    print(json.dumps({"before": before, "after": gil_enabled()}))
+    sys.stdout.write(json.dumps({"before": before, "after": gil_enabled()}) + "\n")
 
 
 if __name__ == "__main__":
