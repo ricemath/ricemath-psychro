@@ -2467,9 +2467,12 @@ The `_ratio` result is exact only when the inputs are exact. It is an `f64`, so 
 ```rust
 use ricemath_psychro::si;
 
-let f64_form = si::dry_air_density(25.0, 101_325.0)?; // 1.1839581498317484
-let f32_form = si::dry_air_density_f32(25.0_f32, 101_325.0_f32)?; // 1.1839582
-let ratio_form = si::dry_air_density_ratio(25_i64, 101_325_i64)?; // 1.1839581498317484
+// f64 form: 1.1839581498317484
+let f64_form = si::dry_air_density(25.0, 101_325.0)?;
+// f32 form: 1.1839582
+let f32_form = si::dry_air_density_f32(25.0_f32, 101_325.0_f32)?;
+// ratio form: 1.1839581498317484
+let ratio_form = si::dry_air_density_ratio(25_i64, 101_325_i64)?;
 # Ok::<(), ricemath_psychro::Error>(())
 ```
 
@@ -2477,7 +2480,8 @@ let ratio_form = si::dry_air_density_ratio(25_i64, 101_325_i64)?; // 1.183958149
 use ricemath_psychro::si;
 use ricemath_psychro::uncertain::Measured;
 
-let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1)?)?; // value 3169.2164701436163
+// measured form: value 3169.2164701436163
+let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1)?)?;
 # Ok::<(), ricemath_psychro::Error>(())
 ```
 
