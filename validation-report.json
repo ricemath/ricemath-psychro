@@ -1,8 +1,8 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-  "commit": "aa1b737aa7903e1fefb43bf4738e4ee7c014903b",
-  "date": "2026-12-03",
-  "dirty": false,
+  "commit": "8cb8d22dd3e256f3ed48af9bc9ffb0d84b34173f",
+  "date": "2026-12-30",
+  "dirty": true,
   "functions": {
     "calc_from_rel_hum": {
       "exceptions": [],
@@ -2947,8 +2947,8 @@
         "si": {
           "cross_implementation": {
             "t_celsius": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 2.2737367544323207e-14,
+              "max_rel": 2.2737367544323207e-14,
               "rows": 8
             }
           },
@@ -2961,7 +2961,7 @@
               "bound_abs": 1e-9,
               "bound_rel": 2.3e-14,
               "max_abs": 2.842170943040401e-14,
-              "max_rel": 1.0,
+              "max_rel": 1.0658141036401514e-15,
               "rows": 6,
               "within_bound": true
             }
@@ -3498,8 +3498,8 @@
         "ip": {
           "cross_implementation": {
             "t_fahrenheit": {
-              "max_abs": 0.0,
-              "max_rel": 0.0,
+              "max_abs": 1.5916157281026246e-14,
+              "max_rel": 1.5916157281026246e-14,
               "rows": 10
             }
           },
@@ -3512,7 +3512,7 @@
               "bound_abs": 2e-9,
               "bound_rel": 1.7e-14,
               "max_abs": 2.842170943040401e-14,
-              "max_rel": 1.0,
+              "max_rel": 4.440892098500624e-16,
               "rows": 7,
               "within_bound": true
             }
