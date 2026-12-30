@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+air_state	yes	rounded	yes	rounded	yes		25.0, AirInput::RelativeHumidity(0.5), 101_325.0	
