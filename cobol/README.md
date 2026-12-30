@@ -1202,7 +1202,9 @@ This language has the 44 comfort and air process functions of the C library. A C
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-FOOTER_HERE
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
 ## Comfort and air process functions with an uncertainty
 
