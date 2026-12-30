@@ -5,6 +5,8 @@
  */
 "use strict";
 
+import { withForms } from "./forms.js";
+
 const textDecoder = new TextDecoder();
 
 /**
@@ -615,7 +617,7 @@ function bulkCall(exports, functions, name, variant, inputs, options = {}) {
 function wrap(instance) {
   const exports = /** @type {PsyExports} */ (/** @type {unknown} */ (instance.exports));
   const described = describe(exports);
-  return Object.freeze({
+  return withForms(Object.freeze({
     f64: members64(exports, described.functions),
     /** @param {import("./psychro.js").BulkOptions} [options] */
     statistics: (options = {}) => new BulkStatistics(exports, options),
@@ -656,7 +658,7 @@ function wrap(instance) {
     call32: function (name, variant, inputs) {
       return invoke(exports, described.functions, name, variant, inputs, true);
     },
-  });
+  }));
 }
 
 // Bytes of the psychro.wasm file packaged next to this file.

@@ -32,6 +32,8 @@
   },
   "files": [
     "psychro.js",
+    "forms.js",
+    "forms-table.js",
     "psychro.d.ts",
     "psychro.wasm",
     "README.md",
