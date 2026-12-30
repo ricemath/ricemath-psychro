@@ -1,0 +1,197 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	batch_kernel	-	-	-	-	-			no real number
+comfort	heat_index_f	yes	rounded	yes	rounded	yes		90.0, 0.85	
+comfort	heat_index_c	yes	rounded	yes	rounded	yes		35.0, 0.6	
+comfort	heat_index_f_or_air	yes	rounded	-	rounded	yes		70.0, 0.85	uncertain: to do
+comfort	heat_index_c_or_air	yes	rounded	-	rounded	yes		20.0, 0.6	uncertain: to do
+comfort	heat_index_in_fitted_range	yes	-	-	rounded	yes		80.0, 0.4	uncertain: the result is not a real number; f32: the generated code does not pass clippy for a result that is not a real number; the form is in comfort::single
+comfort	wind_chill_f	yes	rounded	yes	rounded	yes		0.0, 15.0	
+comfort	wind_chill_f_or_air	yes	rounded	-	rounded	yes		60.0, 15.0	uncertain: to do
+comfort	wind_chill_c	yes	rounded	yes	rounded	yes		-10.0, 30.0	
+comfort	wind_chill_c_or_air	yes	rounded	-	rounded	yes		20.0, 30.0	uncertain: to do
+comfort	humidex	yes	rounded	yes	rounded	yes		30.0, 15.0	
+comfort	humidex_from_rh	yes	rounded	yes	rounded	yes		30.0, 0.5	
+comfort	humidex_band	yes	-	-	rounded	yes		33.9	uncertain: the result is not a real number; f32: the generated code does not pass clippy for a result that is not a real number; the form is in comfort::single
+ip	calc_from_rel_hum	yes	rounded	yes	rounded	yes		77.0, 0.5, 14.696	
+ip	calc_from_t_dew_point	yes	rounded	yes	rounded	yes		77.0, 55.0, 14.696	
+ip	calc_from_t_wet_bulb	yes	rounded	yes	rounded	yes		77.0, 65.0, 14.696	
+ip	degree_of_saturation	yes	rounded	yes	rounded	yes		77.0, 0.01, 14.696	
+ip	dry_air_density	yes	rounded	yes	rounded	yes		77.0, 14.696	
+ip	dry_air_enthalpy	yes	rounded	yes	rounded	yes		77.0	
+ip	dry_air_volume	yes	rounded	yes	rounded	yes		77.0, 14.696	
+ip	hum_ratio_from_enthalpy_and_t_dry_bulb	yes	rounded	yes	rounded	yes		30.0, 77.0	
+ip	hum_ratio_from_rel_hum	yes	rounded	yes	rounded	yes		77.0, 0.5, 14.696	
+ip	hum_ratio_from_specific_hum	yes	rounded	yes	rounded	yes		0.01	
+ip	hum_ratio_from_t_dew_point	yes	rounded	yes	rounded	yes		55.0, 14.696	
+ip	hum_ratio_from_t_wet_bulb	yes	rounded	yes	rounded	yes		77.0, 65.0, 14.696	
+ip	hum_ratio_from_vap_pres	yes	rounded	yes	rounded	yes		0.23, 14.696	
+ip	moist_air_density	yes	rounded	yes	rounded	yes		77.0, 0.01, 14.696	
+ip	moist_air_enthalpy	yes	rounded	yes	rounded	yes		77.0, 0.01	
+ip	moist_air_volume	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
+ip	rel_hum_from_hum_ratio	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
+ip	rel_hum_from_t_dew_point	yes	rounded	yes	rounded	yes		77.0, 50.0	
+ip	rel_hum_from_t_wet_bulb	yes	rounded	yes	rounded	yes		77.0, 39.0, 14.696	
+ip	rel_hum_from_vap_pres	yes	rounded	yes	rounded	yes		77.0, 0.2	
+ip	sat_air_enthalpy	yes	rounded	yes	rounded	yes		77.0, 14.696	
+ip	sat_hum_ratio	yes	rounded	yes	rounded	yes		77.0, 14.696	
+ip	sat_vap_pres	yes	rounded	yes	rounded	yes		77.0	
+ip	sea_level_pressure	yes	rounded	yes	rounded	yes		13.1, 1000.0, 77.0	
+ip	specific_hum_from_hum_ratio	yes	rounded	yes	rounded	yes		0.01	
+ip	standard_atm_pressure	yes	rounded	yes	rounded	yes		1000.0	
+ip	standard_atm_temperature	yes	rounded	yes	rounded	yes		1000.0	
+ip	station_pressure	yes	rounded	yes	rounded	yes		14.696, 1000.0, 77.0	
+ip	t_dew_point_from_hum_ratio	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
+ip	t_dew_point_from_rel_hum	yes	rounded	yes	rounded	yes		77.0, 0.5	
+ip	t_dew_point_from_t_wet_bulb	yes	rounded	yes	rounded	yes		32.0, 32.0, 8.7	
+ip	t_dew_point_from_vap_pres	yes	rounded	yes	rounded	yes		77.0, 0.2	
+ip	t_dry_bulb_from_enthalpy_and_hum_ratio	yes	rounded	yes	rounded	yes		30.0, 0.0105	
+ip	t_dry_bulb_from_moist_air_volume_and_hum_ratio	yes	rounded	yes	rounded	yes		13.7, 0.01, 14.696	
+ip	t_fahrenheit_from_t_rankine	yes	rounded	yes	rounded	yes		419.67	
+ip	t_rankine_from_t_fahrenheit	yes	rounded	yes	rounded	yes		-40.0	
+ip	t_wet_bulb_from_hum_ratio	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
+ip	t_wet_bulb_from_rel_hum	yes	rounded	yes	rounded	yes		32.0, 1.0, 8.7	
+ip	t_wet_bulb_from_t_dew_point	yes	rounded	yes	rounded	yes		32.0, 32.0, 8.7	
+ip	vap_pres_from_hum_ratio	yes	rounded	yes	rounded	yes		1e-5, 8.7	
+ip	vap_pres_from_rel_hum	yes	rounded	yes	rounded	yes		32.0, 0.5	
+ip	vap_pres_from_t_dew_point	yes	rounded	yes	rounded	yes		32.0	
+ip	vapor_pressure_deficit	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
+ip32	calc_from_rel_hum	-	-	yes	-	-			no real number
+ip32	calc_from_t_dew_point	-	-	yes	-	-			no real number
+ip32	calc_from_t_wet_bulb	-	-	yes	-	-			no real number
+ip32	degree_of_saturation	-	-	yes	-	-			no real number
+ip32	dry_air_density	-	-	yes	-	-			no real number
+ip32	dry_air_enthalpy	-	-	yes	-	-			no real number
+ip32	dry_air_volume	-	-	yes	-	-			no real number
+ip32	hum_ratio_from_enthalpy_and_t_dry_bulb	-	-	yes	-	-			no real number
+ip32	hum_ratio_from_rel_hum	-	-	yes	-	-			no real number
+ip32	hum_ratio_from_specific_hum	-	-	yes	-	-			no real number
+ip32	hum_ratio_from_t_dew_point	-	-	yes	-	-			no real number
+ip32	hum_ratio_from_t_wet_bulb	-	-	yes	-	-			no real number
+ip32	hum_ratio_from_vap_pres	-	-	yes	-	-			no real number
+ip32	moist_air_density	-	-	yes	-	-			no real number
+ip32	moist_air_enthalpy	-	-	yes	-	-			no real number
+ip32	moist_air_volume	-	-	yes	-	-			no real number
+ip32	rel_hum_from_hum_ratio	-	-	yes	-	-			no real number
+ip32	rel_hum_from_t_dew_point	-	-	yes	-	-			no real number
+ip32	rel_hum_from_t_wet_bulb	-	-	yes	-	-			no real number
+ip32	rel_hum_from_vap_pres	-	-	yes	-	-			no real number
+ip32	sat_air_enthalpy	-	-	yes	-	-			no real number
+ip32	sat_hum_ratio	-	-	yes	-	-			no real number
+ip32	sat_vap_pres	-	-	yes	-	-			no real number
+ip32	sea_level_pressure	-	-	yes	-	-			no real number
+ip32	specific_hum_from_hum_ratio	-	-	yes	-	-			no real number
+ip32	standard_atm_pressure	-	-	yes	-	-			no real number
+ip32	standard_atm_temperature	-	-	yes	-	-			no real number
+ip32	station_pressure	-	-	yes	-	-			no real number
+ip32	t_dew_point_from_hum_ratio	-	-	yes	-	-			no real number
+ip32	t_dew_point_from_rel_hum	-	-	yes	-	-			no real number
+ip32	t_dew_point_from_t_wet_bulb	-	-	yes	-	-			no real number
+ip32	t_dew_point_from_vap_pres	-	-	yes	-	-			no real number
+ip32	t_dry_bulb_from_enthalpy_and_hum_ratio	-	-	yes	-	-			no real number
+ip32	t_dry_bulb_from_moist_air_volume_and_hum_ratio	-	-	yes	-	-			no real number
+ip32	t_fahrenheit_from_t_rankine	-	-	yes	-	-			no real number
+ip32	t_rankine_from_t_fahrenheit	-	-	yes	-	-			no real number
+ip32	t_wet_bulb_from_hum_ratio	-	-	yes	-	-			no real number
+ip32	t_wet_bulb_from_rel_hum	-	-	yes	-	-			no real number
+ip32	t_wet_bulb_from_t_dew_point	-	-	yes	-	-			no real number
+ip32	vap_pres_from_hum_ratio	-	-	yes	-	-			no real number
+ip32	vap_pres_from_rel_hum	-	-	yes	-	-			no real number
+ip32	vap_pres_from_t_dew_point	-	-	yes	-	-			no real number
+ip32	vapor_pressure_deficit	-	-	yes	-	-			no real number
+process	mix_streams	yes	rounded	yes	rounded	yes		1.0, 5.0, 0.004, 1.0, 25.0, 0.010, 101_325.0	
+process	mix_fraction_for_temperature	yes	rounded	-	rounded	yes		30.0, 0.012, 10.0, 0.004, 20.0, 101_325.0	uncertain: to do
+process	mix_fraction_for_humidity	yes	rounded	-	exact	yes	(w_target - w2) / (w1 - w2)	0.010, 0.004, 0.008	uncertain: to do
+process	sensible_heat	yes	rounded	-	rounded	yes		1.0, 10.0, 20.0, 0.005, 101_325.0	uncertain: to do
+process	coil_loads	yes	rounded	yes	rounded	yes		1.0, 30.0, 0.0140, 12.0, 0.0085, 12.0	
+process	humidify_steam	yes	rounded	-	rounded	yes		1.0, 20.0, 0.005, 0.002, 2.676e6, 101_325.0	uncertain: to do
+process	humidify_adiabatic	yes	rounded	-	rounded	yes		35.0, 0.010, 0.8, 101_325.0	uncertain: to do
+process	coil_bypass	yes	rounded	-	rounded	yes		28.0, 0.012, 8.0, 0.2, 101_325.0	uncertain: to do
+process	bypass_factor_of	yes	rounded	-	exact	yes	(h_out - h_adp) / (h_in - h_adp)	80_000.0, 40_000.0, 30_000.0	uncertain: to do
+process	dry_air_mass_flow	yes	rounded	-	rounded	yes		1.0, 20.0, 0.005, 101_325.0	uncertain: to do
+si	calc_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5, 101_325.0	
+si	calc_from_t_dew_point	yes	rounded	yes	rounded	yes		25.0, 15.0, 101_325.0	
+si	calc_from_t_wet_bulb	yes	rounded	yes	rounded	yes		25.0, 18.0, 101_325.0	
+si	degree_of_saturation	yes	rounded	yes	rounded	yes		25.0, 0.01, 101_325.0	
+si	dry_air_density	yes	rounded	yes	rounded	yes		25.0, 101_325.0	
+si	dry_air_enthalpy	yes	rounded	yes	rounded	yes		25.0	
+si	dry_air_volume	yes	rounded	yes	rounded	yes		25.0, 101_325.0	
+si	hum_ratio_from_enthalpy_and_t_dry_bulb	yes	rounded	yes	rounded	yes		-20000.0, -60.0	
+si	hum_ratio_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5, 101_325.0	
+si	hum_ratio_from_specific_hum	yes	rounded	yes	rounded	yes		0.0001	
+si	hum_ratio_from_t_dew_point	yes	rounded	yes	rounded	yes		15.0, 101_325.0	
+si	hum_ratio_from_t_wet_bulb	yes	rounded	yes	rounded	yes		25.0, 18.0, 101_325.0	
+si	hum_ratio_from_vap_pres	yes	rounded	yes	rounded	yes		1500.0, 101_325.0	
+si	moist_air_density	yes	rounded	yes	rounded	yes		25.0, 0.01, 101_325.0	
+si	moist_air_enthalpy	yes	rounded	yes	rounded	yes		25.0, 0.01	
+si	moist_air_volume	yes	rounded	yes	rounded	yes		25.0, 0.01, 101_325.0	
+si	rel_hum_from_hum_ratio	yes	rounded	yes	rounded	yes		25.0, 0.01, 101_325.0	
+si	rel_hum_from_t_dew_point	yes	rounded	yes	rounded	yes		25.0, 15.0	
+si	rel_hum_from_t_wet_bulb	yes	rounded	yes	rounded	yes		25.0, 18.0, 101_325.0	
+si	rel_hum_from_vap_pres	yes	rounded	yes	rounded	yes		25.0, 1500.0	
+si	sat_air_enthalpy	yes	rounded	yes	rounded	yes		25.0, 101_325.0	
+si	sat_hum_ratio	yes	rounded	yes	rounded	yes		25.0, 101_325.0	
+si	sat_vap_pres	yes	rounded	yes	rounded	yes		25.0	
+si	sea_level_pressure	yes	rounded	yes	rounded	yes		95_000.0, 500.0, 15.0	
+si	specific_hum_from_hum_ratio	yes	rounded	yes	rounded	yes		0.01	
+si	standard_atm_pressure	yes	rounded	yes	rounded	yes		0.0	
+si	standard_atm_temperature	yes	rounded	yes	rounded	yes		0.0	
+si	station_pressure	yes	rounded	yes	rounded	yes		101_325.0, 500.0, 15.0	
+si	t_celsius_from_t_kelvin	yes	rounded	yes	rounded	yes		298.15	
+si	t_dew_point_from_hum_ratio	yes	rounded	yes	rounded	yes		25.0, 0.01, 101_325.0	
+si	t_dew_point_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5	
+si	t_dew_point_from_t_wet_bulb	yes	rounded	yes	rounded	yes		25.0, 18.0, 101325.0	
+si	t_dew_point_from_vap_pres	yes	rounded	yes	rounded	yes		25.0, 1500.0	
+si	t_dry_bulb_from_enthalpy_and_hum_ratio	yes	rounded	yes	rounded	yes		50_000.0, 0.01	
+si	t_dry_bulb_from_moist_air_volume_and_hum_ratio	yes	rounded	yes	rounded	yes		0.86, 0.01, 101_325.0	
+si	t_kelvin_from_t_celsius	yes	rounded	yes	rounded	yes		25.0	
+si	t_wet_bulb_from_hum_ratio	yes	rounded	yes	rounded	yes		25.0, 0.01, 101_325.0	
+si	t_wet_bulb_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5, 101325.0	
+si	t_wet_bulb_from_t_dew_point	yes	rounded	yes	rounded	yes		25.0, 10.0, 101325.0	
+si	vap_pres_from_hum_ratio	yes	rounded	yes	rounded	yes		0.01, 101_325.0	
+si	vap_pres_from_rel_hum	yes	rounded	yes	rounded	yes		25.0, 0.5	
+si	vap_pres_from_t_dew_point	yes	rounded	yes	rounded	yes		10.0	
+si	vapor_pressure_deficit	yes	rounded	yes	rounded	yes		25.0, 0.01, 101325.0	
+si32	calc_from_rel_hum	-	-	yes	-	-			no real number
+si32	calc_from_t_dew_point	-	-	yes	-	-			no real number
+si32	calc_from_t_wet_bulb	-	-	yes	-	-			no real number
+si32	degree_of_saturation	-	-	yes	-	-			no real number
+si32	dry_air_density	-	-	yes	-	-			no real number
+si32	dry_air_enthalpy	-	-	yes	-	-			no real number
+si32	dry_air_volume	-	-	yes	-	-			no real number
+si32	hum_ratio_from_enthalpy_and_t_dry_bulb	-	-	yes	-	-			no real number
+si32	hum_ratio_from_rel_hum	-	-	yes	-	-			no real number
+si32	hum_ratio_from_specific_hum	-	-	yes	-	-			no real number
+si32	hum_ratio_from_t_dew_point	-	-	yes	-	-			no real number
+si32	hum_ratio_from_t_wet_bulb	-	-	yes	-	-			no real number
+si32	hum_ratio_from_vap_pres	-	-	yes	-	-			no real number
+si32	moist_air_density	-	-	yes	-	-			no real number
+si32	moist_air_enthalpy	-	-	yes	-	-			no real number
+si32	moist_air_volume	-	-	yes	-	-			no real number
+si32	rel_hum_from_hum_ratio	-	-	yes	-	-			no real number
+si32	rel_hum_from_t_dew_point	-	-	yes	-	-			no real number
+si32	rel_hum_from_t_wet_bulb	-	-	yes	-	-			no real number
+si32	rel_hum_from_vap_pres	-	-	yes	-	-			no real number
+si32	sat_air_enthalpy	-	-	yes	-	-			no real number
+si32	sat_hum_ratio	-	-	yes	-	-			no real number
+si32	sat_vap_pres	-	-	yes	-	-			no real number
+si32	sea_level_pressure	-	-	yes	-	-			no real number
+si32	specific_hum_from_hum_ratio	-	-	yes	-	-			no real number
+si32	standard_atm_pressure	-	-	yes	-	-			no real number
+si32	standard_atm_temperature	-	-	yes	-	-			no real number
+si32	station_pressure	-	-	yes	-	-			no real number
+si32	t_celsius_from_t_kelvin	-	-	yes	-	-			no real number
+si32	t_dew_point_from_hum_ratio	-	-	yes	-	-			no real number
+si32	t_dew_point_from_rel_hum	-	-	yes	-	-			no real number
+si32	t_dew_point_from_t_wet_bulb	-	-	yes	-	-			no real number
+si32	t_dew_point_from_vap_pres	-	-	yes	-	-			no real number
+si32	t_dry_bulb_from_enthalpy_and_hum_ratio	-	-	yes	-	-			no real number
+si32	t_dry_bulb_from_moist_air_volume_and_hum_ratio	-	-	yes	-	-			no real number
+si32	t_kelvin_from_t_celsius	-	-	yes	-	-			no real number
+si32	t_wet_bulb_from_hum_ratio	-	-	yes	-	-			no real number
+si32	t_wet_bulb_from_rel_hum	-	-	yes	-	-			no real number
+si32	t_wet_bulb_from_t_dew_point	-	-	yes	-	-			no real number
+si32	vap_pres_from_hum_ratio	-	-	yes	-	-			no real number
+si32	vap_pres_from_rel_hum	-	-	yes	-	-			no real number
+si32	vap_pres_from_t_dew_point	-	-	yes	-	-			no real number
+si32	vapor_pressure_deficit	-	-	yes	-	-			no real number
+whole_task	air_state	yes	rounded	yes	rounded	yes		25.0, AirInput::RelativeHumidity(0.5), 101_325.0	
