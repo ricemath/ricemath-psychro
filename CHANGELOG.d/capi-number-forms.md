@@ -1,0 +1,1 @@
+- C library: the forms `_f32`, `_ratio` and `_i64` of each function with real numbers (`ricemath_psychro_forms.h`), written by `tools/gen_capi_forms.py` from `docs/number-forms.tsv`.
