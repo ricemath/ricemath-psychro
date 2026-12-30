@@ -2486,7 +2486,7 @@ The formulas and the coefficients follow PsychroLib (MIT licence).
 The project read PsychroLib (the Python file) and its paper by Meyer and Thevenard (2019, JOSS 4(33), 1137).
 The dew point and the wet bulb are found by bisection (the search method in the list above).
 The project read no GPL or LGPL source.
-[PROVENANCE.md](https://github.com/ricemath/ricemath-psychro/blob/main/PROVENANCE.md) has the sources, the commit, the licences and what was read, in a table.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-psychro/blob/main/PROVENANCE.d/_frame.md) has the sources, the commit, the licences and what was read, in a table.
 Each [spec](https://github.com/ricemath/ricemath-psychro/blob/main/spec/psychro/) has the locator and the read state of each source.
 
 See also: ASHRAE Handbook, Fundamentals (2017), ch. 1. Further reading only. Nobody on this project has read the handbook. Its equation numbers come from PsychroLib and are written "as cited by PsychroLib".
@@ -2496,7 +2496,7 @@ See also: Hess, Introduction to Theoretical Meteorology (1959); Stull, Meteorolo
 
 ## Release notes
 
-Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md) has the full list.
+Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.d/_frame.md) has the full list.
 
 ### Unreleased
 
@@ -2535,7 +2535,7 @@ The [validation report](https://github.com/ricemath/ricemath-psychro/blob/main/v
 
 The counts for routes T and M are report rows. They do not show general coverage of the model.
 
-The [bibliography](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-psychro/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

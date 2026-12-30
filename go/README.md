@@ -2325,7 +2325,7 @@ The method is on `System`; the system holds the unit choice.
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.d/_frame.md).
 
 ### Go module 0.1.1 (no tag yet)
 

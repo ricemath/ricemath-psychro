@@ -3050,7 +3050,7 @@ sha256sum -c SHA256SUMS.txt
 
 - The C library `ricemath-psychro-capi` (`capi/`) has every function in SI and IP, in f64 and f32, with a header and `docs/c-api.md`. It also builds without the standard library for Cortex-M4F and M7 chips. It is in this repository only, not in a package registry.
 
-See the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.md).
+See the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-psychro/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
