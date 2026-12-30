@@ -73,8 +73,7 @@ def test_f32_form(case: tuple) -> None:
         pytest.skip("no f32 form: the page says why")
     spec = forms.SPECS[name]
     values = [
-        np.float32(a) if kind == "d" else a
-        for a, (_, kind) in zip(args, spec.inputs, strict=True)
+        np.float32(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)
     ]
     got = getattr(forms, name)(*values)
     want = reference(name, args, single=True)
@@ -110,14 +109,8 @@ def test_integer_form(case: tuple) -> None:
     """Given ints, when the function runs, then the result is the plain result or the same error."""
     name, _key, args, _formula, _ratio = case
     spec = forms.SPECS[name]
-    ints = [
-        round(a) if kind == "d" else a
-        for a, (_, kind) in zip(args, spec.inputs, strict=True)
-    ]
-    plain = [
-        float(a) if kind == "d" else a
-        for a, (_, kind) in zip(ints, spec.inputs, strict=True)
-    ]
+    ints = [round(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)]
+    plain = [float(a) if kind == "d" else a for a, (_, kind) in zip(ints, spec.inputs, strict=True)]
     try:
         want = getattr(forms, name)(*plain)
     except PsychroError as error:
@@ -139,8 +132,7 @@ def test_2_53_plus_1_is_an_error(case: tuple) -> None:
         getattr(forms, name)(*mixed)
     if ratio == "rounded":
         whole = [
-            round(a) if kind == "d" else a
-            for a, (_, kind) in zip(args, spec.inputs, strict=True)
+            round(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)
         ]
         whole[reals[0]] = BIG
         with pytest.raises(ValueError, match=r"2\*\*53"):
@@ -203,8 +195,7 @@ def read_list() -> list[dict[str, str]]:
     lines = TSV.read_text(encoding="utf-8").splitlines()
     head = lines[0].split("\t")
     return [
-        dict(zip(head, [*line.split("\t"), *[""] * len(head)], strict=False))
-        for line in lines[1:]
+        dict(zip(head, [*line.split("\t"), *[""] * len(head)], strict=False)) for line in lines[1:]
     ]
 
 

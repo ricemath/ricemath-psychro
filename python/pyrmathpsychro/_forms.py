@@ -60,9 +60,7 @@ def _check_type(value: object) -> str:
         return "float"
     if isinstance(value, numbers.Rational):
         return "exact"
-    message = (
-        f"expected float, int, Fraction or numpy.float32, got {type(value).__name__}"
-    )
+    message = f"expected float, int, Fraction or numpy.float32, got {type(value).__name__}"
     raise TypeError(message)
 
 
@@ -71,9 +69,7 @@ def choose_form(reals: list[object]) -> str:
     kinds = {_check_type(v) for v in reals}
     if "f32" in kinds:
         if kinds != {"f32"}:
-            message = (
-                "numpy.float32 beside another type: use numpy.float32 for all numbers"
-            )
+            message = "numpy.float32 beside another type: use numpy.float32 for all numbers"
             raise TypeError(message)
         return "f32"
     return "ratio" if kinds == {"exact"} else "f64"
@@ -89,9 +85,7 @@ def _plain(value: object) -> float:
     except OverflowError:
         result = float("inf")
     if not math.isfinite(result) or Fraction(result) != rational:
-        message = (
-            f"{value} is not exact in a float (above 2**53 or not a binary fraction)"
-        )
+        message = f"{value} is not exact in a float (above 2**53 or not a binary fraction)"
         raise ValueError(message)
     return result
 

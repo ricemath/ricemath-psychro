@@ -33,9 +33,7 @@ def test_fixture_bits(name: str, variant: str) -> None:
     """Given Rust fixture bits, when called, then all result and error bits agree."""
     count = 0
     info = psy.functions[name]
-    for line in (
-        Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines()
-    ):
+    for line in Path(os.environ["RICEMATH_PSYCHRO_FIXTURE_BITS"]).read_text().splitlines():
         if not line.startswith(f"F64 {name} {variant} "):
             continue
         _, _, _, args, code, output, kind, input_name = line.split()
@@ -54,9 +52,7 @@ def test_fixture_bits(name: str, variant: str) -> None:
             result = psy.call(name, variant, inputs)
             expected = output.split(",")
             check(tuple(result), info.outputs)
-            check(
-                [struct.pack(">d", value).hex() for value in result.values()], expected
-            )
+            check([struct.pack(">d", value).hex() for value in result.values()], expected)
         count += 1
         if count == SAMPLE_COUNT:
             break
@@ -99,9 +95,7 @@ def test_contract(tmp_path: Path) -> None:
         check(name in nodes or name in classes or name in variables, expected=True)
         obj = getattr(psy, name)
         if inspect.isfunction(obj):
-            expected = [
-                arg.arg for arg in nodes[name].args.args + nodes[name].args.kwonlyargs
-            ]
+            expected = [arg.arg for arg in nodes[name].args.args + nodes[name].args.kwonlyargs]
             # The stub lists positional names; `**statistics` is a catch-all, so it is left out.
             named = [
                 key
@@ -118,18 +112,12 @@ def test_contract(tmp_path: Path) -> None:
             check(list(inspect.signature(obj).parameters), expected)
         if isinstance(obj, type) and issubclass(obj, psy.PsychroError):
             own = [n for n in classes[name].body if isinstance(n, ast.FunctionDef)]
-            base = [
-                n
-                for n in classes["PsychroError"].body
-                if isinstance(n, ast.FunctionDef)
-            ]
+            base = [n for n in classes["PsychroError"].body if isinstance(n, ast.FunctionDef)]
             constructor = (own or base)[0]
             expected = [arg.arg for arg in constructor.args.args][1:]
             check(list(inspect.signature(obj).parameters), expected)
     version = next(
-        re.finditer(
-            r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE
-        ),
+        re.finditer(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE),
     )
     check(psy.__version__, version[1])
     check(len(psy.names), 45)
@@ -140,14 +128,8 @@ def test_contract(tmp_path: Path) -> None:
             for scalar, suffix in (("double", ""), ("float", "_f32")):
                 args = [f"{scalar} {key}" for key in info.inputs]
                 # A state result repeats the supplied humidity property; C does not return it.
-                args += [
-                    f"{scalar} *out_{key}"
-                    for key in info.outputs
-                    if key not in info.inputs
-                ]
-                signature = (
-                    f"int32_t rm_psychro_{name}_{variant}{suffix}({', '.join(args)});"
-                )
+                args += [f"{scalar} *out_{key}" for key in info.outputs if key not in info.inputs]
+                signature = f"int32_t rm_psychro_{name}_{variant}{suffix}({', '.join(args)});"
                 check(signature in header, expected=True)
 
     env = os.environ | {"RICEMATH_PSYCHRO_LIB": str(tmp_path / "missing.so")}
