@@ -49,6 +49,7 @@ class Proto(NamedTuple):
     name: str
     inputs: list[Param]
     out: Param | None
+    more: tuple[Param, ...] = ()
 
 
 def camel(text: str) -> str:
@@ -92,11 +93,11 @@ def read_protos() -> tuple[list[Proto], dict[str, list[str]], dict[str, str]]:
                 continue
             outs = [p for p in params if p.pointer and not p.ctype.startswith("const")]
             ins = [p for p in params if not p.pointer]
-            if len(outs) != 1 or len(outs) + len(ins) != len(params):
+            if not outs or len(outs) + len(ins) != len(params):
                 continue
             if not any(p.ctype == "double" for p in ins):
                 continue
-            protos.append(Proto(m.group(1), ins, outs[0]))
+            protos.append(Proto(m.group(1), ins, outs[0], tuple(outs[1:])))
     return protos, structs, names
 
 
@@ -185,7 +186,8 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
     args = ", ".join(
         f"{q.name}_" if q.ctype == "double" else q.name for q in p.inputs
     )
-    n_args = len(p.inputs) + 1
+    n_args = len(p.inputs) + 1 + len(p.more)
+    tail = ", ".join([out.name, *(m.name for m in p.more)])
     lines = [
         f"/// `{p.name}` with {'`f32` numbers' if kind == 'f32' else 'exact numbers'}; see the section `Number types` of docs/c-api.md.",
         "///",
@@ -239,7 +241,7 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
     if kind != "f32":
         lines += [
             "    // SAFETY: the plain function has the same pointer contract as this function.",
-            f"    unsafe {{ {p.name}({args}, {out.name}) }}",
+            f"    unsafe {{ {p.name}({args}, {tail}) }}",
             "}",
             "",
         ]
@@ -248,7 +250,7 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
     if out.ctype == "int32_t":
         lines += [
             "    // SAFETY: the plain function has the same pointer contract as this function.",
-            f"    unsafe {{ {p.name}({args}, {out.name}) }}",
+            f"    unsafe {{ {p.name}({args}, {tail}) }}",
             "}",
             "",
         ]
