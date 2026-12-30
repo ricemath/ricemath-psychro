@@ -171,4 +171,4 @@ def run(spec: Spec, values: tuple[object, ...]) -> object:
         name: _result(o, ctype, name, form)
         for o, (name, ctype) in zip(objects, outputs, strict=True)
     }
-    return results["out"] if list(results) == ["out"] else results
+    return next(iter(results.values())) if len(results) == 1 else results
