@@ -85,6 +85,8 @@ mod simd;
 mod single_precision;
 mod system;
 pub mod uncertain;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 pub mod whole_task;
 
 pub use error::{Error, ErrorKind};
