@@ -251,7 +251,7 @@ func (s *System) CoilLoads(m, tIn, wIn, tOut, wOut, tCondensate float64) (CoilLo
 	loads := CoilLoads{CondensateFlow: mc, Total: total, Sensible: sensible, Latent: total - sensible, SensibleHeatRatio: sensible / total}
 	for _, x := range []float64{loads.CondensateFlow, loads.Total, loads.Sensible, loads.Latent, loads.SensibleHeatRatio} {
 		if math.IsNaN(x) || math.IsInf(x, 0) {
-			return CoilLoads{}, &Error{Kind: NonFinite, Input: "total"}
+			return CoilLoads{}, &Error{Kind: OutOfRange, Input: "total"}
 		}
 	}
 	return loads, nil

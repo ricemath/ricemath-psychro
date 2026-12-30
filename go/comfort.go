@@ -106,14 +106,6 @@ func HeatIndexF(tF, relHum float64) (float64, error) {
 	return finiteResult(heatIndexFRaw(tF, relHum), "t_f")
 }
 
-// finiteResult turns an overflow to infinity or NaN into a NonFinite error.
-func finiteResult(x float64, name string) (float64, error) {
-	if math.IsNaN(x) || math.IsInf(x, 0) {
-		return 0, &Error{Kind: NonFinite, Input: name}
-	}
-	return x, nil
-}
-
 // HeatIndexC gives the heat index in degC with the Celsius coefficients. Inputs: air temperature
 // in degC (26.67 or more, that is 80 degF) and relative humidity (0.4 to 1). Errors: NonFinite, OutOfRange.
 func HeatIndexC(tC, relHum float64) (float64, error) {
