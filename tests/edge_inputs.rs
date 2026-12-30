@@ -21,13 +21,18 @@ const SPECIAL: [f64; 12] = [
     -1.0,
 ];
 
+/// Functions whose documentation says that NaN is a permitted input with a plain answer.
+/// `heat_index_in_fitted_range`: "A NaN gives `false`". `humidex_band`: "A NaN gives `Under20`".
+const NAN_PERMITTED: [&str; 2] = ["heat_index_in_fitted_range", "humidex_band"];
+
 /// Runs the call; a panic gives the name of the function.
 fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
+    let nan_permitted = NAN_PERMITTED.contains(&name);
     let result = catch_unwind(AssertUnwindSafe(call));
     let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
     if let Ok(value) = result {
         assert!(
-            !a.iter().any(|x| x.is_nan()),
+            nan_permitted || !a.iter().any(|x| x.is_nan()),
             "{name}{a:?}: NaN was accepted"
         );
         let text = format!("{value:?}");
