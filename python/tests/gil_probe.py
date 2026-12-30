@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Print the state of the GIL before and after the import of the package, as JSON."""
 
@@ -12,11 +11,11 @@ def gil_enabled() -> bool:
     return True if probe is None else bool(probe())
 
 
-def compare(before: bool, after: bool, free_threaded: bool) -> bool:
+def compare(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
     """Return True when the import did not turn the lock on (and a free-threaded build has none)."""
     if free_threaded:
-        return before is False and after is False
-    return before == after
+        return pair == (False, False)
+    return pair[0] == pair[1]
 
 
 def main() -> None:
