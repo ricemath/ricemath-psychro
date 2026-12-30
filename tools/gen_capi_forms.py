@@ -355,7 +355,8 @@ def rust_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
         "    pub den: i64,",
         "}",
         "",
-        '#[expect(clippy::cast_possible_truncation, reason = "this is the one rounding of a `_f32` form")]',
+        "#[expect(clippy::cast_possible_truncation, "
+        'reason = "this is the one rounding of a `_f32` form")]',
         "const fn narrow(x: f64) -> Option<f32> {",
         "    let y = x as f32;",
         "    if y.is_finite() || !x.is_finite() { Some(y) } else { None }",
@@ -468,7 +469,8 @@ TEST_HEAD = [
     "    x.num as f64 / x.den as f64",
     "}",
     "",
-    '#[expect(clippy::cast_possible_truncation, reason = "this is the one rounding of a `_f32` form")]',
+    "#[expect(clippy::cast_possible_truncation, "
+    'reason = "this is the one rounding of a `_f32` form")]',
     "fn f(x: f64) -> f32 {",
     "    x as f32",
     "}",
@@ -497,11 +499,12 @@ def test_inputs(p: Proto, kind: str, values: list[str]) -> tuple[list[str], list
     return plain, form
 
 
-def test_output(o: Param, kind: str, exact: bool, structs: dict[str, list[str]]) -> str:
+def test_output(o: Param, kind: str, structs: dict[str, list[str]], *, exact: bool) -> str:
     """Write the declaration of the two outputs of a test."""
     if o.ctype in structs:
         suffix = "F32" if kind == "f32" else ""
-        return f"    let (mut a, mut b): ({camel(o.ctype)}, {camel(o.ctype)}{suffix}) = (zero(), zero());"
+        pair = f"({camel(o.ctype)}, {camel(o.ctype)}{suffix})"
+        return f"    let (mut a, mut b): {pair} = (zero(), zero());"
     if o.ctype == "double":
         second = "f32" if kind == "f32" else "RmRatio" if exact else "f64"
         start = "0.0" if kind == "f32" else "r(0, 1)" if exact else "0.0"
@@ -509,7 +512,7 @@ def test_output(o: Param, kind: str, exact: bool, structs: dict[str, list[str]])
     return "    let (mut a, mut b) = (0_i32, 0_i32);"
 
 
-def test_asserts(o: Param, kind: str, exact: bool, structs: dict[str, list[str]]) -> list[str]:
+def test_asserts(o: Param, kind: str, structs: dict[str, list[str]], *, exact: bool) -> list[str]:
     """Write the comparisons of the two outputs."""
     if o.ctype in structs:
         result = []
@@ -546,7 +549,7 @@ def test_case(p: Proto, kind: str, row: dict[str, str], structs: dict[str, list[
     return [
         "#[test]",
         f"fn {p.name.removeprefix('rm_psychro_')}_{kind}() {{",
-        test_output(o, kind, exact, structs),
+        test_output(o, kind, structs, exact=exact),
         *[f"    let (mut a{i}, mut b{i}) = (0.0_f64, 0.0_f64);" for i in more],
         "    // SAFETY: the output is local and writable.",
         f"    let ca = unsafe {{ {p.name}({', '.join(plain)}, &raw mut a{extra_a}) }};",
@@ -554,7 +557,7 @@ def test_case(p: Proto, kind: str, row: dict[str, str], structs: dict[str, list[
         f"    let cb = unsafe {{ {p.name}_{kind}({', '.join(form)}, &raw mut b{extra_b}) }};",
         "    assert_eq!(ca, cb);",
         *[f"    assert_eq!(a{i}.to_bits(), b{i}.to_bits());" for i in more],
-        *test_asserts(o, kind, exact, structs),
+        *test_asserts(o, kind, structs, exact=exact),
         "}",
         "",
     ]
@@ -574,7 +577,7 @@ def test_file(
 def formatted(text: str) -> str:
     """Return the text of a Rust file as `cargo fmt` writes it."""
     done = subprocess.run(
-        [shutil.which("rustfmt") or "rustfmt", "--edition", "2024"],
+        ["/usr/bin/env", "rustfmt", "--edition", "2024"],
         input=text,
         capture_output=True,
         text=True,
