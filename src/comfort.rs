@@ -1121,3 +1121,8 @@ pub mod single {
         super::heat_index_in_fitted_range(f64::from(t_f), f64::from(rel_hum))
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/comfort.rs"]
+mod forms;
+pub use forms::*;

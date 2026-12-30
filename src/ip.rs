@@ -3586,3 +3586,8 @@ crate::uncertain::scalar_u!(
     t_rankine_from_t_fahrenheit_propagate,
     [t_fahrenheit]
 );
+
+#[rustfmt::skip]
+#[path = "generated/ip.rs"]
+mod forms;
+pub use forms::*;
