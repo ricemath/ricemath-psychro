@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """The package holds assistant.json, equal to docs/assistant/functions.json."""
 
