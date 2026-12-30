@@ -1,0 +1,4 @@
+Regenerate validation-report.json and site
+
+Output of the generators only; the commit field of the report is the only changed value.
+tests/tmp_print_examples.rs is present; no file of the base is deleted.
