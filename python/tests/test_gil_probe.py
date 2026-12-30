@@ -16,6 +16,13 @@ HERE = Path(__file__).resolve().parent
 FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 
+def search_path() -> str:
+    """Return PYTHONPATH with each entry absolute, as the child runs in another folder."""
+    given = os.environ.get("PYTHONPATH", "").split(os.pathsep)
+    entries = [str(Path(x).resolve()) for x in given if x]
+    return os.pathsep.join(entries or [str(HERE.parent)])
+
+
 def test_import_keeps_the_lock_state() -> None:
     """A fresh process has the same state before and after the import."""
     done = subprocess.run(
@@ -25,7 +32,7 @@ def test_import_keeps_the_lock_state() -> None:
         text=True,
         check=True,
         timeout=50,
-        env=os.environ | {"PYTHONPATH": os.environ.get("PYTHONPATH", str(HERE.parent))},
+        env=os.environ | {"PYTHONPATH": search_path()},
     )
     state = json.loads(done.stdout)
     pair = (state["before"], state["after"])
