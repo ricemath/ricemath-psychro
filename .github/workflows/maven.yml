@@ -103,18 +103,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/src/main/resources/native
-      - name: Pick a JDK of version 22 or later from the runner image
-        run: |
-          for name in $(compgen -e | grep '^JAVA_HOME_[0-9]*_' | sort -t_ -k3 -n -r); do
-            version=${name#JAVA_HOME_}; version=${version%%_*}
-            if [ "$version" -ge 22 ]; then
-              echo "JAVA_HOME=${!name}" >> "$GITHUB_ENV"
-              echo "${!name}/bin" >> "$GITHUB_PATH"
-              exit 0
-            fi
-          done
-          echo "ERROR: the runner image has no JDK of version 22 or later" >&2
-          exit 1
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build one jar with every platform library and run the replay from it
         run: |
           python3 java/gen_java.py
@@ -169,6 +161,11 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/src/main/resources/native
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: env.SKIP != '1'
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Deploy to Maven Central
         if: env.SKIP != '1'
         run: |

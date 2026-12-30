@@ -1,5 +1,7 @@
 # Fortran
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin](https://github.com/ricemath/ricemath-psychro/blob/main/kotlin/README.md) | [PHP](https://github.com/ricemath/ricemath-psychro/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-psychro/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-psychro/blob/main/vb/README.md)
+
 Use `ricemath_psychro` and pass numbers in the units named by the function.
 A status of zero means success. For example, saturation pressure at 25 degrees Celsius:
 
@@ -556,3 +558,14 @@ This language has the 44 comfort and air process functions of the C library. Eac
 ## Comfort and air process functions with an uncertainty
 
 The module `ricemath_psychro_comfort_uncertain` has `psychro_heat_index_f_u`, `psychro_heat_index_c_u`, `psychro_wind_chill_f_u`, `psychro_wind_chill_c_u`, `psychro_humidex_u`, `psychro_humidex_from_rh_u`, `psychro_mix_streams_si_u` and `psychro_coil_loads_si_u`. The first six also have a `_f32` form. Each input is a `rm_measured` (`value`, `std_dev`) passed by value. The inputs are independent. `fit_uncertainty` is in the unit of the result. The output is a `rm_measured_out` (`value`, `std_dev`, `note`) or a result type of such outputs. The function returns the status of the C library: 0 is success, and 6 + 256 * position is a bad standard deviation.
+
+## Release notes
+
+No release yet.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

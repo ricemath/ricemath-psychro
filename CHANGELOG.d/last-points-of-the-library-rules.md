@@ -1,0 +1,1 @@
+- Pages: the COBOL page has its footer and page mark in place of a placeholder, and the Fortran and Excel pages have the Languages line, a Release notes section and the footer.
