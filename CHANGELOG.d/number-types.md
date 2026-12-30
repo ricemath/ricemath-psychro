@@ -1,0 +1,1 @@
+- Add exact input numbers: `ExactNumber` for i32, u32, i64, u64, Fraction and (i64, i64) pairs; `_ratio` forms take them, `f64` refuses integers past 2^53.
