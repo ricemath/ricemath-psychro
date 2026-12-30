@@ -1,6 +1,7 @@
 # Copyright (c) 2026 ricemath contributors
 """Print the state of the GIL before and after the import of the package, as JSON."""
 
+import importlib
 import json
 import sys
 
@@ -21,7 +22,7 @@ def compare(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the lock state, import the package in this fresh process, read it again."""
     before = gil_enabled()
-    import pyrmathpsychro  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathpsychro")
 
     print(json.dumps({"before": before, "after": gil_enabled()}))
 

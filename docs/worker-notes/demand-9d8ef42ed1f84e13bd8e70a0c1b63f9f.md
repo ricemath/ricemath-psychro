@@ -1,0 +1,1 @@
+- fix RUF100: removed unneeded noqa; import via importlib, literal subprocess args, /usr/bin/env cargo

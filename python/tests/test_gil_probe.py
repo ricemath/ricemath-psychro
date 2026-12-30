@@ -15,7 +15,7 @@ FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 def test_import_keeps_the_lock_state() -> None:
     """A fresh process has the same state before and after the import."""
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=50
     )
     state = json.loads(done.stdout)
