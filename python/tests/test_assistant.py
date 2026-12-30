@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """The package holds assistant.json, equal to docs/assistant/functions.json."""
 
@@ -11,5 +12,9 @@ SOURCE = Path(__file__).resolve().parents[2] / "docs" / "assistant" / "functions
 def test_package_data_equals_docs_copy() -> None:
     """Given the package, when assistant.json is opened, then it equals the docs file."""
     packaged = resources.files("pyrmathpsychro").joinpath("assistant.json").read_bytes()
-    assert packaged == SOURCE.read_bytes()
-    assert json.loads(packaged)["library"] == "pyrmathpsychro"
+    if packaged != SOURCE.read_bytes():
+        msg = "assistant.json differs from docs/assistant/functions.json"
+        raise AssertionError(msg)
+    if json.loads(packaged)["library"] != "pyrmathpsychro":
+        msg = "wrong library name"
+        raise AssertionError(msg)
