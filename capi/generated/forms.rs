@@ -103,7 +103,6 @@ pub struct RmProcessStateF32 {
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
@@ -117,7 +116,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_ratio(t_dry_bulb: RmRat
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_i64(t_dry_bulb: i64, rel_hum: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
     let Some(rel_hum_) = rel_hum.to_f64() else { return 513; };
@@ -131,7 +129,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_i64(t_dry_bulb: i64, re
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
@@ -145,7 +142,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_ratio(t_dry_bulb: RmRat
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_i64(t_dry_bulb: i64, rel_hum: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
     let Some(rel_hum_) = rel_hum.to_f64() else { return 513; };
@@ -159,7 +155,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_i64(t_dry_bulb: i64, re
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_ratio(t_dry_bulb: RmRatio, t_dew_point: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 513; };
@@ -173,7 +168,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_ratio(t_dry_bulb: R
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_i64(t_dry_bulb: i64, t_dew_point: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
     let Some(t_dew_point_) = t_dew_point.to_f64() else { return 513; };
@@ -187,7 +181,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_i64(t_dry_bulb: i64
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_ratio(t_dry_bulb: RmRatio, t_dew_point: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 513; };
@@ -201,7 +194,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_ratio(t_dry_bulb: R
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_i64(t_dry_bulb: i64, t_dew_point: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
     let Some(t_dew_point_) = t_dew_point.to_f64() else { return 513; };
@@ -215,7 +207,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_i64(t_dry_bulb: i64
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
@@ -229,7 +220,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_ratio(t_dry_bulb: Rm
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_i64(t_dry_bulb: i64, t_wet_bulb: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
     let Some(t_wet_bulb_) = t_wet_bulb.to_f64() else { return 513; };
@@ -243,7 +233,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_i64(t_dry_bulb: i64,
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
@@ -257,7 +246,6 @@ pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_ratio(t_dry_bulb: Rm
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_i64(t_dry_bulb: i64, t_wet_bulb: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
     let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
     let Some(t_wet_bulb_) = t_wet_bulb.to_f64() else { return 513; };
@@ -2505,7 +2493,6 @@ pub unsafe extern "C" fn rm_psychro_humidex_band_i64(h: i64, out: *mut i32) -> i
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_mix_streams_si_f32(m1: f32, t1: f32, w1: f32, m2: f32, t2: f32, w2: f32, pressure: f32, out: *mut RmMixResultF32) -> i32 {
     let m1_ = f64::from(m1);
     let t1_ = f64::from(t1);
@@ -2538,7 +2525,6 @@ pub unsafe extern "C" fn rm_psychro_mix_streams_si_f32(m1: f32, t1: f32, w1: f32
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_mix_streams_si_ratio(m1: RmRatio, t1: RmRatio, w1: RmRatio, m2: RmRatio, t2: RmRatio, w2: RmRatio, pressure: RmRatio, out: *mut RmMixResult) -> i32 {
     let Some(m1_) = (if m1.den == 1 { m1.num.to_f64() } else { (m1.num, m1.den).to_f64() }) else { return 257; };
     let Some(t1_) = (if t1.den == 1 { t1.num.to_f64() } else { (t1.num, t1.den).to_f64() }) else { return 513; };
@@ -2556,7 +2542,6 @@ pub unsafe extern "C" fn rm_psychro_mix_streams_si_ratio(m1: RmRatio, t1: RmRati
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_mix_streams_si_i64(m1: i64, t1: i64, w1: i64, m2: i64, t2: i64, w2: i64, pressure: i64, out: *mut RmMixResult) -> i32 {
     let Some(m1_) = m1.to_f64() else { return 257; };
     let Some(t1_) = t1.to_f64() else { return 513; };
@@ -3106,7 +3091,6 @@ pub unsafe extern "C" fn rm_psychro_dry_air_mass_flow_si_i64(volume_flow: i64, t
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_mix_streams_ip_f32(m1: f32, t1: f32, w1: f32, m2: f32, t2: f32, w2: f32, pressure: f32, out: *mut RmMixResultF32) -> i32 {
     let m1_ = f64::from(m1);
     let t1_ = f64::from(t1);
@@ -3139,7 +3123,6 @@ pub unsafe extern "C" fn rm_psychro_mix_streams_ip_f32(m1: f32, t1: f32, w1: f32
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_mix_streams_ip_ratio(m1: RmRatio, t1: RmRatio, w1: RmRatio, m2: RmRatio, t2: RmRatio, w2: RmRatio, pressure: RmRatio, out: *mut RmMixResult) -> i32 {
     let Some(m1_) = (if m1.den == 1 { m1.num.to_f64() } else { (m1.num, m1.den).to_f64() }) else { return 257; };
     let Some(t1_) = (if t1.den == 1 { t1.num.to_f64() } else { (t1.num, t1.den).to_f64() }) else { return 513; };
@@ -3157,7 +3140,6 @@ pub unsafe extern "C" fn rm_psychro_mix_streams_ip_ratio(m1: RmRatio, t1: RmRati
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_mix_streams_ip_i64(m1: i64, t1: i64, w1: i64, m2: i64, t2: i64, w2: i64, pressure: i64, out: *mut RmMixResult) -> i32 {
     let Some(m1_) = m1.to_f64() else { return 257; };
     let Some(t1_) = t1.to_f64() else { return 513; };

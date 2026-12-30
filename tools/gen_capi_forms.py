@@ -190,7 +190,6 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
     args = ", ".join(
         f"{q.name}_" if q.ctype == "double" else q.name for q in p.inputs
     )
-    n_args = len(p.inputs) + 1 + len(p.more)
     tail = ", ".join([out.name, *(m.name for m in p.more)])
     lines = [
         f"/// `{p.name}` with {'`f32` numbers' if kind == 'f32' else 'exact numbers'}; see the section `Number types` of docs/c-api.md.",
@@ -199,10 +198,6 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
         "/// The output must be null or aligned and writable for one value.",
         "#[unsafe(no_mangle)]",
     ]
-    if n_args > 7:
-        lines.append(
-            '#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]'
-        )
     lines.append(f"pub unsafe extern \"C\" fn {p.name}_{kind}({r_sig}) -> i32 {{")
     exact = row["ratio"] == "exact" and kind != "f32"
     if exact:
@@ -388,12 +383,27 @@ def header_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[st
     return "\n".join(out)
 
 
+def grouped(text: str) -> str:
+    """Write a number with `_` between groups of 3 digits of its whole part."""
+    text = text.lstrip()
+    sign = "-" if text.startswith("-") else ""
+    whole, _, rest = text.lstrip("-").partition(".")
+    if "e" in whole:
+        return text
+    digits = ""
+    for i, c in enumerate(whole):
+        if i and (len(whole) - i) % 3 == 0:
+            digits += "_"
+        digits += c
+    return f"{sign}{digits}" + (f".{rest}" if rest else "")
+
+
 def literal(x: str, kind: str) -> str:
     """Return a Rust literal of an example value."""
     value = float(x.replace("_", ""))
     if kind == "f32":
-        return f"{value!r}_f32"
-    return f"{value!r}_f64"
+        return f"{grouped(repr(value))}_f32"
+    return f"{grouped(repr(value))}_f64"
 
 
 def test_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str, list[str]], rows: dict[str, dict[str, str]]) -> str:
@@ -441,11 +451,11 @@ def test_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
             elif kind == "ratio":
                 f = Fraction(v.replace("_", ""))
                 plain.append(literal(v, "f64"))
-                form.append(f"r({f.numerator}, {f.denominator})")
+                form.append(f"r({grouped(str(f.numerator))}, {grouped(str(f.denominator))})")
             else:
                 n = round(float(v.replace("_", "")))
-                plain.append(f"{float(n)!r}_f64")
-                form.append(f"{n}_i64")
+                plain.append(f"{grouped(repr(float(n)))}_f64")
+                form.append(f"{grouped(str(n))}_i64")
         o = p.out
         assert o is not None
         exact = row["ratio"] == "exact" and kind != "f32"
@@ -461,8 +471,10 @@ def test_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
         for i, _ in enumerate(p.more):
             test.append(f"    let (mut a{i}, mut b{i}) = (0.0_f64, 0.0_f64);")
         test += [
-            "    // SAFETY: both outputs are local and writable.",
-            f"    let (ca, cb) = unsafe {{ ({p.name}({', '.join(plain)}, &raw mut a{extra_a}), {p.name}_{kind}({', '.join(form)}, &raw mut b{extra_b})) }};",
+            "    // SAFETY: the output is local and writable.",
+            f"    let ca = unsafe {{ {p.name}({', '.join(plain)}, &raw mut a{extra_a}) }};",
+            "    // SAFETY: the output is local and writable.",
+            f"    let cb = unsafe {{ {p.name}_{kind}({', '.join(form)}, &raw mut b{extra_b}) }};",
             "    assert_eq!(ca, cb);",
         ]
         test += [f"    assert_eq!(a{i}.to_bits(), b{i}.to_bits());" for i, _ in enumerate(p.more)]

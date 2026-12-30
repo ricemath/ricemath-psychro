@@ -10,14 +10,12 @@ fn root() -> PathBuf {
 }
 
 fn read(path: &str) -> String {
-    fs::read_to_string(root().join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+    fs::read_to_string(root().join(path)).unwrap()
 }
 
 fn number_types_section() -> String {
     let page = read("docs/c-api.md");
-    let start = page
-        .find("## Number types")
-        .expect("docs/c-api.md has `## Number types`");
+    let start = page.find("## Number types").unwrap();
     let rest = &page[start + 3..];
     let end = rest.find("\n## ").unwrap_or(rest.len());
     rest[..end].to_string()
@@ -78,24 +76,18 @@ fn an_integer_above_2_pow_53_is_an_error() {
     let big = 9_007_199_254_740_993_i64;
     let mut out = 7.0_f64;
     // SAFETY: `out` is a local number.
-    let (a, b) = unsafe {
-        (
-            rm_psychro_heat_index_f_i64(big, 1, &raw mut out),
-            rm_psychro_heat_index_f_ratio(ratio(big, 1), ratio(1, 2), &raw mut out),
-        )
-    };
+    let a = unsafe { rm_psychro_heat_index_f_i64(big, 1, &raw mut out) };
+    // SAFETY: `out` is a local number.
+    let b = unsafe { rm_psychro_heat_index_f_ratio(ratio(big, 1), ratio(1, 2), &raw mut out) };
     assert_eq!((a & 255, a >> 8), (1, 1));
     assert_eq!((b & 255, b >> 8), (1, 1));
     assert_eq!(out.to_bits(), 7.0_f64.to_bits(), "no output on error");
     // 2^53 itself is exact: the form gives what the plain function gives.
     let mut plain = 0.0_f64;
     // SAFETY: `out` and `plain` are local numbers.
-    let (c, d) = unsafe {
-        (
-            rm_psychro_heat_index_f_i64(1 << 53, 1, &raw mut out),
-            rm_psychro_heat_index_f(9_007_199_254_740_992.0, 1.0, &raw mut plain),
-        )
-    };
+    let c = unsafe { rm_psychro_heat_index_f_i64(1 << 53, 1, &raw mut out) };
+    // SAFETY: `plain` is a local number.
+    let d = unsafe { rm_psychro_heat_index_f(9_007_199_254_740_992.0, 1.0, &raw mut plain) };
     assert_eq!(c, d);
 }
 

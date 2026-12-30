@@ -38,33 +38,34 @@ fn calc_from_rel_hum_si_ratio() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_rel_hum_si(
-                77.0_f64,
-                0.5_f64,
-                14.696_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_rel_hum_si_ratio(
-                r(77, 1),
-                r(1, 2),
-                r(1837, 125),
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_rel_hum_si(
+            77.0_f64,
+            0.5_f64,
+            14.696_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_rel_hum_si_ratio(
+            r(77, 1),
+            r(1, 2),
+            r(1_837, 125),
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -86,33 +87,34 @@ fn calc_from_rel_hum_si_i64() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_rel_hum_si(
-                77.0_f64,
-                0.0_f64,
-                15.0_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_rel_hum_si_i64(
-                77_i64,
-                0_i64,
-                15_i64,
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_rel_hum_si(
+            77.0_f64,
+            0.0_f64,
+            15.0_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_rel_hum_si_i64(
+            77_i64,
+            0_i64,
+            15_i64,
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -134,33 +136,34 @@ fn calc_from_rel_hum_ip_ratio() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_rel_hum_ip(
-                77.0_f64,
-                0.5_f64,
-                14.696_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_rel_hum_ip_ratio(
-                r(77, 1),
-                r(1, 2),
-                r(1837, 125),
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_rel_hum_ip(
+            77.0_f64,
+            0.5_f64,
+            14.696_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_rel_hum_ip_ratio(
+            r(77, 1),
+            r(1, 2),
+            r(1_837, 125),
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -182,33 +185,34 @@ fn calc_from_rel_hum_ip_i64() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_rel_hum_ip(
-                77.0_f64,
-                0.0_f64,
-                15.0_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_rel_hum_ip_i64(
-                77_i64,
-                0_i64,
-                15_i64,
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_rel_hum_ip(
+            77.0_f64,
+            0.0_f64,
+            15.0_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_rel_hum_ip_i64(
+            77_i64,
+            0_i64,
+            15_i64,
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -230,33 +234,34 @@ fn calc_from_t_dew_point_si_ratio() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_t_dew_point_si(
-                77.0_f64,
-                55.0_f64,
-                14.696_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_t_dew_point_si_ratio(
-                r(77, 1),
-                r(55, 1),
-                r(1837, 125),
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_t_dew_point_si(
+            77.0_f64,
+            55.0_f64,
+            14.696_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_t_dew_point_si_ratio(
+            r(77, 1),
+            r(55, 1),
+            r(1_837, 125),
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -278,33 +283,34 @@ fn calc_from_t_dew_point_si_i64() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_t_dew_point_si(
-                77.0_f64,
-                55.0_f64,
-                15.0_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_t_dew_point_si_i64(
-                77_i64,
-                55_i64,
-                15_i64,
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_t_dew_point_si(
+            77.0_f64,
+            55.0_f64,
+            15.0_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_t_dew_point_si_i64(
+            77_i64,
+            55_i64,
+            15_i64,
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -326,33 +332,34 @@ fn calc_from_t_dew_point_ip_ratio() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_t_dew_point_ip(
-                77.0_f64,
-                55.0_f64,
-                14.696_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_t_dew_point_ip_ratio(
-                r(77, 1),
-                r(55, 1),
-                r(1837, 125),
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_t_dew_point_ip(
+            77.0_f64,
+            55.0_f64,
+            14.696_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_t_dew_point_ip_ratio(
+            r(77, 1),
+            r(55, 1),
+            r(1_837, 125),
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -374,33 +381,34 @@ fn calc_from_t_dew_point_ip_i64() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_t_dew_point_ip(
-                77.0_f64,
-                55.0_f64,
-                15.0_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_t_dew_point_ip_i64(
-                77_i64,
-                55_i64,
-                15_i64,
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_t_dew_point_ip(
+            77.0_f64,
+            55.0_f64,
+            15.0_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_t_dew_point_ip_i64(
+            77_i64,
+            55_i64,
+            15_i64,
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -422,33 +430,34 @@ fn calc_from_t_wet_bulb_si_ratio() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_t_wet_bulb_si(
-                77.0_f64,
-                65.0_f64,
-                14.696_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_t_wet_bulb_si_ratio(
-                r(77, 1),
-                r(65, 1),
-                r(1837, 125),
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_t_wet_bulb_si(
+            77.0_f64,
+            65.0_f64,
+            14.696_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_t_wet_bulb_si_ratio(
+            r(77, 1),
+            r(65, 1),
+            r(1_837, 125),
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -470,33 +479,34 @@ fn calc_from_t_wet_bulb_si_i64() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_t_wet_bulb_si(
-                77.0_f64,
-                65.0_f64,
-                15.0_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_t_wet_bulb_si_i64(
-                77_i64,
-                65_i64,
-                15_i64,
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_t_wet_bulb_si(
+            77.0_f64,
+            65.0_f64,
+            15.0_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_t_wet_bulb_si_i64(
+            77_i64,
+            65_i64,
+            15_i64,
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -518,33 +528,34 @@ fn calc_from_t_wet_bulb_ip_ratio() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_t_wet_bulb_ip(
-                77.0_f64,
-                65.0_f64,
-                14.696_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_t_wet_bulb_ip_ratio(
-                r(77, 1),
-                r(65, 1),
-                r(1837, 125),
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_t_wet_bulb_ip(
+            77.0_f64,
+            65.0_f64,
+            14.696_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_t_wet_bulb_ip_ratio(
+            r(77, 1),
+            r(65, 1),
+            r(1_837, 125),
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -566,33 +577,34 @@ fn calc_from_t_wet_bulb_ip_i64() {
     let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
     let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
     let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_calc_from_t_wet_bulb_ip(
-                77.0_f64,
-                65.0_f64,
-                15.0_f64,
-                &raw mut a,
-                &raw mut a0,
-                &raw mut a1,
-                &raw mut a2,
-                &raw mut a3,
-                &raw mut a4,
-                &raw mut a5,
-            ),
-            rm_psychro_calc_from_t_wet_bulb_ip_i64(
-                77_i64,
-                65_i64,
-                15_i64,
-                &raw mut b,
-                &raw mut b0,
-                &raw mut b1,
-                &raw mut b2,
-                &raw mut b3,
-                &raw mut b4,
-                &raw mut b5,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_calc_from_t_wet_bulb_ip(
+            77.0_f64,
+            65.0_f64,
+            15.0_f64,
+            &raw mut a,
+            &raw mut a0,
+            &raw mut a1,
+            &raw mut a2,
+            &raw mut a3,
+            &raw mut a4,
+            &raw mut a5,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_calc_from_t_wet_bulb_ip_i64(
+            77_i64,
+            65_i64,
+            15_i64,
+            &raw mut b,
+            &raw mut b0,
+            &raw mut b1,
+            &raw mut b2,
+            &raw mut b3,
+            &raw mut b4,
+            &raw mut b5,
         )
     };
     assert_eq!(ca, cb);
@@ -608,12 +620,12 @@ fn calc_from_t_wet_bulb_ip_i64() {
 #[test]
 fn degree_of_saturation_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_degree_of_saturation_si(77.0_f64, 0.01_f64, 14.696_f64, &raw mut a),
-            rm_psychro_degree_of_saturation_si_ratio(r(77, 1), r(1, 100), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_degree_of_saturation_si(77.0_f64, 0.01_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_degree_of_saturation_si_ratio(r(77, 1), r(1, 100), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -622,13 +634,10 @@ fn degree_of_saturation_si_ratio() {
 #[test]
 fn degree_of_saturation_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_degree_of_saturation_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_degree_of_saturation_si_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_degree_of_saturation_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_degree_of_saturation_si_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -636,12 +645,12 @@ fn degree_of_saturation_si_i64() {
 #[test]
 fn degree_of_saturation_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_degree_of_saturation_ip(77.0_f64, 0.01_f64, 14.696_f64, &raw mut a),
-            rm_psychro_degree_of_saturation_ip_ratio(r(77, 1), r(1, 100), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_degree_of_saturation_ip(77.0_f64, 0.01_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_degree_of_saturation_ip_ratio(r(77, 1), r(1, 100), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -650,13 +659,10 @@ fn degree_of_saturation_ip_ratio() {
 #[test]
 fn degree_of_saturation_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_degree_of_saturation_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_degree_of_saturation_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_degree_of_saturation_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_degree_of_saturation_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -664,13 +670,10 @@ fn degree_of_saturation_ip_i64() {
 #[test]
 fn dry_air_density_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_density_si(77.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_dry_air_density_si_ratio(r(77, 1), r(1837, 125), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_density_si(77.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_density_si_ratio(r(77, 1), r(1_837, 125), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -678,13 +681,10 @@ fn dry_air_density_si_ratio() {
 #[test]
 fn dry_air_density_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_density_si(77.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_dry_air_density_si_i64(77_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_density_si(77.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_density_si_i64(77_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -692,13 +692,10 @@ fn dry_air_density_si_i64() {
 #[test]
 fn dry_air_density_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_density_ip(77.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_dry_air_density_ip_ratio(r(77, 1), r(1837, 125), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_density_ip(77.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_density_ip_ratio(r(77, 1), r(1_837, 125), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -706,13 +703,10 @@ fn dry_air_density_ip_ratio() {
 #[test]
 fn dry_air_density_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_density_ip(77.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_dry_air_density_ip_i64(77_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_density_ip(77.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_density_ip_i64(77_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -720,13 +714,10 @@ fn dry_air_density_ip_i64() {
 #[test]
 fn dry_air_enthalpy_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_enthalpy_si(77.0_f64, &raw mut a),
-            rm_psychro_dry_air_enthalpy_si_ratio(r(77, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_enthalpy_si(77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_enthalpy_si_ratio(r(77, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -734,13 +725,10 @@ fn dry_air_enthalpy_si_ratio() {
 #[test]
 fn dry_air_enthalpy_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_enthalpy_si(77.0_f64, &raw mut a),
-            rm_psychro_dry_air_enthalpy_si_i64(77_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_enthalpy_si(77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_enthalpy_si_i64(77_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -748,13 +736,10 @@ fn dry_air_enthalpy_si_i64() {
 #[test]
 fn dry_air_enthalpy_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_enthalpy_ip(77.0_f64, &raw mut a),
-            rm_psychro_dry_air_enthalpy_ip_ratio(r(77, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_enthalpy_ip(77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_enthalpy_ip_ratio(r(77, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -762,13 +747,10 @@ fn dry_air_enthalpy_ip_ratio() {
 #[test]
 fn dry_air_enthalpy_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_enthalpy_ip(77.0_f64, &raw mut a),
-            rm_psychro_dry_air_enthalpy_ip_i64(77_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_enthalpy_ip(77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_enthalpy_ip_i64(77_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -776,13 +758,10 @@ fn dry_air_enthalpy_ip_i64() {
 #[test]
 fn dry_air_volume_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_volume_si(77.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_dry_air_volume_si_ratio(r(77, 1), r(1837, 125), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_volume_si(77.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_volume_si_ratio(r(77, 1), r(1_837, 125), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -790,13 +769,10 @@ fn dry_air_volume_si_ratio() {
 #[test]
 fn dry_air_volume_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_volume_si(77.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_dry_air_volume_si_i64(77_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_volume_si(77.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_volume_si_i64(77_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -804,13 +780,10 @@ fn dry_air_volume_si_i64() {
 #[test]
 fn dry_air_volume_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_volume_ip(77.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_dry_air_volume_ip_ratio(r(77, 1), r(1837, 125), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_volume_ip(77.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_volume_ip_ratio(r(77, 1), r(1_837, 125), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -818,13 +791,10 @@ fn dry_air_volume_ip_ratio() {
 #[test]
 fn dry_air_volume_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_volume_ip(77.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_dry_air_volume_ip_i64(77_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_dry_air_volume_ip(77.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_dry_air_volume_ip_i64(77_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -832,16 +802,13 @@ fn dry_air_volume_ip_i64() {
 #[test]
 fn hum_ratio_from_enthalpy_and_t_dry_bulb_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(30.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_ratio(
-                r(30, 1),
-                r(77, 1),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(30.0_f64, 77.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_ratio(r(30, 1), r(77, 1), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -850,12 +817,13 @@ fn hum_ratio_from_enthalpy_and_t_dry_bulb_si_ratio() {
 #[test]
 fn hum_ratio_from_enthalpy_and_t_dry_bulb_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(30.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_i64(30_i64, 77_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(30.0_f64, 77.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_i64(30_i64, 77_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -864,16 +832,13 @@ fn hum_ratio_from_enthalpy_and_t_dry_bulb_si_i64() {
 #[test]
 fn hum_ratio_from_enthalpy_and_t_dry_bulb_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(30.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_ratio(
-                r(30, 1),
-                r(77, 1),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(30.0_f64, 77.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_ratio(r(30, 1), r(77, 1), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -882,12 +847,13 @@ fn hum_ratio_from_enthalpy_and_t_dry_bulb_ip_ratio() {
 #[test]
 fn hum_ratio_from_enthalpy_and_t_dry_bulb_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(30.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_i64(30_i64, 77_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(30.0_f64, 77.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_i64(30_i64, 77_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -896,12 +862,12 @@ fn hum_ratio_from_enthalpy_and_t_dry_bulb_ip_i64() {
 #[test]
 fn hum_ratio_from_rel_hum_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_rel_hum_si(77.0_f64, 0.5_f64, 14.696_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_rel_hum_si_ratio(r(77, 1), r(1, 2), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_hum_ratio_from_rel_hum_si(77.0_f64, 0.5_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_rel_hum_si_ratio(r(77, 1), r(1, 2), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -910,13 +876,11 @@ fn hum_ratio_from_rel_hum_si_ratio() {
 #[test]
 fn hum_ratio_from_rel_hum_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_rel_hum_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_rel_hum_si_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_hum_ratio_from_rel_hum_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_rel_hum_si_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -924,12 +888,12 @@ fn hum_ratio_from_rel_hum_si_i64() {
 #[test]
 fn hum_ratio_from_rel_hum_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_rel_hum_ip(77.0_f64, 0.5_f64, 14.696_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_rel_hum_ip_ratio(r(77, 1), r(1, 2), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_hum_ratio_from_rel_hum_ip(77.0_f64, 0.5_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_rel_hum_ip_ratio(r(77, 1), r(1, 2), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -938,13 +902,11 @@ fn hum_ratio_from_rel_hum_ip_ratio() {
 #[test]
 fn hum_ratio_from_rel_hum_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_rel_hum_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_rel_hum_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_hum_ratio_from_rel_hum_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_rel_hum_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -952,13 +914,10 @@ fn hum_ratio_from_rel_hum_ip_i64() {
 #[test]
 fn hum_ratio_from_specific_hum_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_specific_hum_si(0.01_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_specific_hum_si_ratio(r(1, 100), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_specific_hum_si(0.01_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_specific_hum_si_ratio(r(1, 100), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -966,13 +925,10 @@ fn hum_ratio_from_specific_hum_si_ratio() {
 #[test]
 fn hum_ratio_from_specific_hum_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_specific_hum_si(0.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_specific_hum_si_i64(0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_specific_hum_si(0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_specific_hum_si_i64(0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -980,13 +936,10 @@ fn hum_ratio_from_specific_hum_si_i64() {
 #[test]
 fn hum_ratio_from_specific_hum_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_specific_hum_ip(0.01_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_specific_hum_ip_ratio(r(1, 100), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_specific_hum_ip(0.01_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_specific_hum_ip_ratio(r(1, 100), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -994,13 +947,10 @@ fn hum_ratio_from_specific_hum_ip_ratio() {
 #[test]
 fn hum_ratio_from_specific_hum_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_specific_hum_ip(0.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_specific_hum_ip_i64(0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_specific_hum_ip(0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_specific_hum_ip_i64(0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1008,12 +958,11 @@ fn hum_ratio_from_specific_hum_ip_i64() {
 #[test]
 fn hum_ratio_from_t_dew_point_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_t_dew_point_si(55.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_t_dew_point_si_ratio(r(55, 1), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_t_dew_point_si(55.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_t_dew_point_si_ratio(r(55, 1), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1022,13 +971,10 @@ fn hum_ratio_from_t_dew_point_si_ratio() {
 #[test]
 fn hum_ratio_from_t_dew_point_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_t_dew_point_si(55.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_t_dew_point_si_i64(55_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_t_dew_point_si(55.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_t_dew_point_si_i64(55_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1036,12 +982,11 @@ fn hum_ratio_from_t_dew_point_si_i64() {
 #[test]
 fn hum_ratio_from_t_dew_point_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_t_dew_point_ip(55.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_t_dew_point_ip_ratio(r(55, 1), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_t_dew_point_ip(55.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_t_dew_point_ip_ratio(r(55, 1), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1050,13 +995,10 @@ fn hum_ratio_from_t_dew_point_ip_ratio() {
 #[test]
 fn hum_ratio_from_t_dew_point_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_t_dew_point_ip(55.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_t_dew_point_ip_i64(55_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_t_dew_point_ip(55.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_t_dew_point_ip_i64(55_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1064,17 +1006,13 @@ fn hum_ratio_from_t_dew_point_ip_i64() {
 #[test]
 fn hum_ratio_from_t_wet_bulb_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_t_wet_bulb_si(77.0_f64, 65.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_t_wet_bulb_si_ratio(
-                r(77, 1),
-                r(65, 1),
-                r(1837, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_hum_ratio_from_t_wet_bulb_si(77.0_f64, 65.0_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_t_wet_bulb_si_ratio(r(77, 1), r(65, 1), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1083,13 +1021,13 @@ fn hum_ratio_from_t_wet_bulb_si_ratio() {
 #[test]
 fn hum_ratio_from_t_wet_bulb_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_t_wet_bulb_si(77.0_f64, 65.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_t_wet_bulb_si_i64(77_i64, 65_i64, 15_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_hum_ratio_from_t_wet_bulb_si(77.0_f64, 65.0_f64, 15.0_f64, &raw mut a)
     };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_hum_ratio_from_t_wet_bulb_si_i64(77_i64, 65_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1097,17 +1035,13 @@ fn hum_ratio_from_t_wet_bulb_si_i64() {
 #[test]
 fn hum_ratio_from_t_wet_bulb_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_t_wet_bulb_ip(77.0_f64, 65.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_t_wet_bulb_ip_ratio(
-                r(77, 1),
-                r(65, 1),
-                r(1837, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_hum_ratio_from_t_wet_bulb_ip(77.0_f64, 65.0_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_t_wet_bulb_ip_ratio(r(77, 1), r(65, 1), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1116,13 +1050,13 @@ fn hum_ratio_from_t_wet_bulb_ip_ratio() {
 #[test]
 fn hum_ratio_from_t_wet_bulb_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_t_wet_bulb_ip(77.0_f64, 65.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_t_wet_bulb_ip_i64(77_i64, 65_i64, 15_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_hum_ratio_from_t_wet_bulb_ip(77.0_f64, 65.0_f64, 15.0_f64, &raw mut a)
     };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_hum_ratio_from_t_wet_bulb_ip_i64(77_i64, 65_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1130,12 +1064,11 @@ fn hum_ratio_from_t_wet_bulb_ip_i64() {
 #[test]
 fn hum_ratio_from_vap_pres_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_vap_pres_si(0.23_f64, 14.696_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_vap_pres_si_ratio(r(23, 100), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_vap_pres_si(0.23_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_vap_pres_si_ratio(r(23, 100), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1144,13 +1077,10 @@ fn hum_ratio_from_vap_pres_si_ratio() {
 #[test]
 fn hum_ratio_from_vap_pres_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_vap_pres_si(0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_vap_pres_si_i64(0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_vap_pres_si(0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_vap_pres_si_i64(0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1158,12 +1088,11 @@ fn hum_ratio_from_vap_pres_si_i64() {
 #[test]
 fn hum_ratio_from_vap_pres_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_vap_pres_ip(0.23_f64, 14.696_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_vap_pres_ip_ratio(r(23, 100), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_vap_pres_ip(0.23_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_hum_ratio_from_vap_pres_ip_ratio(r(23, 100), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1172,13 +1101,10 @@ fn hum_ratio_from_vap_pres_ip_ratio() {
 #[test]
 fn hum_ratio_from_vap_pres_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_hum_ratio_from_vap_pres_ip(0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_hum_ratio_from_vap_pres_ip_i64(0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_hum_ratio_from_vap_pres_ip(0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_hum_ratio_from_vap_pres_ip_i64(0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1186,12 +1112,11 @@ fn hum_ratio_from_vap_pres_ip_i64() {
 #[test]
 fn moist_air_density_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_density_si(77.0_f64, 0.01_f64, 14.696_f64, &raw mut a),
-            rm_psychro_moist_air_density_si_ratio(r(77, 1), r(1, 100), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_density_si(77.0_f64, 0.01_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_moist_air_density_si_ratio(r(77, 1), r(1, 100), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1200,13 +1125,10 @@ fn moist_air_density_si_ratio() {
 #[test]
 fn moist_air_density_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_density_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_moist_air_density_si_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_density_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_moist_air_density_si_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1214,12 +1136,11 @@ fn moist_air_density_si_i64() {
 #[test]
 fn moist_air_density_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_density_ip(77.0_f64, 0.01_f64, 14.696_f64, &raw mut a),
-            rm_psychro_moist_air_density_ip_ratio(r(77, 1), r(1, 100), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_density_ip(77.0_f64, 0.01_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_moist_air_density_ip_ratio(r(77, 1), r(1, 100), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1228,13 +1149,10 @@ fn moist_air_density_ip_ratio() {
 #[test]
 fn moist_air_density_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_density_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_moist_air_density_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_density_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_moist_air_density_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1242,13 +1160,10 @@ fn moist_air_density_ip_i64() {
 #[test]
 fn moist_air_enthalpy_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_enthalpy_si(77.0_f64, 0.01_f64, &raw mut a),
-            rm_psychro_moist_air_enthalpy_si_ratio(r(77, 1), r(1, 100), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_enthalpy_si(77.0_f64, 0.01_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_moist_air_enthalpy_si_ratio(r(77, 1), r(1, 100), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1256,13 +1171,10 @@ fn moist_air_enthalpy_si_ratio() {
 #[test]
 fn moist_air_enthalpy_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_enthalpy_si(77.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_moist_air_enthalpy_si_i64(77_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_enthalpy_si(77.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_moist_air_enthalpy_si_i64(77_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1270,13 +1182,10 @@ fn moist_air_enthalpy_si_i64() {
 #[test]
 fn moist_air_enthalpy_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_enthalpy_ip(77.0_f64, 0.01_f64, &raw mut a),
-            rm_psychro_moist_air_enthalpy_ip_ratio(r(77, 1), r(1, 100), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_enthalpy_ip(77.0_f64, 0.01_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_moist_air_enthalpy_ip_ratio(r(77, 1), r(1, 100), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1284,13 +1193,10 @@ fn moist_air_enthalpy_ip_ratio() {
 #[test]
 fn moist_air_enthalpy_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_enthalpy_ip(77.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_moist_air_enthalpy_ip_i64(77_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_enthalpy_ip(77.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_moist_air_enthalpy_ip_i64(77_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1298,12 +1204,11 @@ fn moist_air_enthalpy_ip_i64() {
 #[test]
 fn moist_air_volume_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_volume_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_moist_air_volume_si_ratio(r(77, 1), r(1, 250), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_volume_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_moist_air_volume_si_ratio(r(77, 1), r(1, 250), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1312,13 +1217,10 @@ fn moist_air_volume_si_ratio() {
 #[test]
 fn moist_air_volume_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_volume_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_moist_air_volume_si_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_volume_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_moist_air_volume_si_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1326,12 +1228,11 @@ fn moist_air_volume_si_i64() {
 #[test]
 fn moist_air_volume_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_volume_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_moist_air_volume_ip_ratio(r(77, 1), r(1, 250), r(1837, 125), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_volume_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_moist_air_volume_ip_ratio(r(77, 1), r(1, 250), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1340,13 +1241,10 @@ fn moist_air_volume_ip_ratio() {
 #[test]
 fn moist_air_volume_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_moist_air_volume_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_moist_air_volume_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_moist_air_volume_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_moist_air_volume_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1354,17 +1252,13 @@ fn moist_air_volume_ip_i64() {
 #[test]
 fn rel_hum_from_hum_ratio_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_hum_ratio_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_rel_hum_from_hum_ratio_si_ratio(
-                r(77, 1),
-                r(1, 250),
-                r(1837, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_rel_hum_from_hum_ratio_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_rel_hum_from_hum_ratio_si_ratio(r(77, 1), r(1, 250), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1373,13 +1267,11 @@ fn rel_hum_from_hum_ratio_si_ratio() {
 #[test]
 fn rel_hum_from_hum_ratio_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_hum_ratio_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_hum_ratio_si_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_rel_hum_from_hum_ratio_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_rel_hum_from_hum_ratio_si_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1387,17 +1279,13 @@ fn rel_hum_from_hum_ratio_si_i64() {
 #[test]
 fn rel_hum_from_hum_ratio_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_hum_ratio_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_rel_hum_from_hum_ratio_ip_ratio(
-                r(77, 1),
-                r(1, 250),
-                r(1837, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_rel_hum_from_hum_ratio_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_rel_hum_from_hum_ratio_ip_ratio(r(77, 1), r(1, 250), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1406,13 +1294,11 @@ fn rel_hum_from_hum_ratio_ip_ratio() {
 #[test]
 fn rel_hum_from_hum_ratio_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_hum_ratio_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_hum_ratio_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_rel_hum_from_hum_ratio_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_rel_hum_from_hum_ratio_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1420,13 +1306,11 @@ fn rel_hum_from_hum_ratio_ip_i64() {
 #[test]
 fn rel_hum_from_t_dew_point_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_t_dew_point_si(77.0_f64, 50.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_t_dew_point_si_ratio(r(77, 1), r(50, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_rel_hum_from_t_dew_point_si(77.0_f64, 50.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_rel_hum_from_t_dew_point_si_ratio(r(77, 1), r(50, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1434,13 +1318,10 @@ fn rel_hum_from_t_dew_point_si_ratio() {
 #[test]
 fn rel_hum_from_t_dew_point_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_t_dew_point_si(77.0_f64, 50.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_t_dew_point_si_i64(77_i64, 50_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_rel_hum_from_t_dew_point_si(77.0_f64, 50.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_rel_hum_from_t_dew_point_si_i64(77_i64, 50_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1448,13 +1329,11 @@ fn rel_hum_from_t_dew_point_si_i64() {
 #[test]
 fn rel_hum_from_t_dew_point_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_t_dew_point_ip(77.0_f64, 50.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_t_dew_point_ip_ratio(r(77, 1), r(50, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_rel_hum_from_t_dew_point_ip(77.0_f64, 50.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_rel_hum_from_t_dew_point_ip_ratio(r(77, 1), r(50, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1462,13 +1341,10 @@ fn rel_hum_from_t_dew_point_ip_ratio() {
 #[test]
 fn rel_hum_from_t_dew_point_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_t_dew_point_ip(77.0_f64, 50.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_t_dew_point_ip_i64(77_i64, 50_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_rel_hum_from_t_dew_point_ip(77.0_f64, 50.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_rel_hum_from_t_dew_point_ip_i64(77_i64, 50_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1476,17 +1352,13 @@ fn rel_hum_from_t_dew_point_ip_i64() {
 #[test]
 fn rel_hum_from_t_wet_bulb_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_t_wet_bulb_si(77.0_f64, 39.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_rel_hum_from_t_wet_bulb_si_ratio(
-                r(77, 1),
-                r(39, 1),
-                r(1837, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_rel_hum_from_t_wet_bulb_si(77.0_f64, 39.0_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_rel_hum_from_t_wet_bulb_si_ratio(r(77, 1), r(39, 1), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1495,13 +1367,12 @@ fn rel_hum_from_t_wet_bulb_si_ratio() {
 #[test]
 fn rel_hum_from_t_wet_bulb_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_t_wet_bulb_si(77.0_f64, 39.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_t_wet_bulb_si_i64(77_i64, 39_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_rel_hum_from_t_wet_bulb_si(77.0_f64, 39.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_rel_hum_from_t_wet_bulb_si_i64(77_i64, 39_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1509,17 +1380,13 @@ fn rel_hum_from_t_wet_bulb_si_i64() {
 #[test]
 fn rel_hum_from_t_wet_bulb_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_t_wet_bulb_ip(77.0_f64, 39.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_rel_hum_from_t_wet_bulb_ip_ratio(
-                r(77, 1),
-                r(39, 1),
-                r(1837, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_rel_hum_from_t_wet_bulb_ip(77.0_f64, 39.0_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_rel_hum_from_t_wet_bulb_ip_ratio(r(77, 1), r(39, 1), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1528,13 +1395,12 @@ fn rel_hum_from_t_wet_bulb_ip_ratio() {
 #[test]
 fn rel_hum_from_t_wet_bulb_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_t_wet_bulb_ip(77.0_f64, 39.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_t_wet_bulb_ip_i64(77_i64, 39_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_rel_hum_from_t_wet_bulb_ip(77.0_f64, 39.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_rel_hum_from_t_wet_bulb_ip_i64(77_i64, 39_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1542,13 +1408,10 @@ fn rel_hum_from_t_wet_bulb_ip_i64() {
 #[test]
 fn rel_hum_from_vap_pres_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_vap_pres_si(77.0_f64, 0.2_f64, &raw mut a),
-            rm_psychro_rel_hum_from_vap_pres_si_ratio(r(77, 1), r(1, 5), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_rel_hum_from_vap_pres_si(77.0_f64, 0.2_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_rel_hum_from_vap_pres_si_ratio(r(77, 1), r(1, 5), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1556,13 +1419,10 @@ fn rel_hum_from_vap_pres_si_ratio() {
 #[test]
 fn rel_hum_from_vap_pres_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_vap_pres_si(77.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_vap_pres_si_i64(77_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_rel_hum_from_vap_pres_si(77.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_rel_hum_from_vap_pres_si_i64(77_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1570,13 +1430,10 @@ fn rel_hum_from_vap_pres_si_i64() {
 #[test]
 fn rel_hum_from_vap_pres_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_vap_pres_ip(77.0_f64, 0.2_f64, &raw mut a),
-            rm_psychro_rel_hum_from_vap_pres_ip_ratio(r(77, 1), r(1, 5), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_rel_hum_from_vap_pres_ip(77.0_f64, 0.2_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_rel_hum_from_vap_pres_ip_ratio(r(77, 1), r(1, 5), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1584,13 +1441,10 @@ fn rel_hum_from_vap_pres_ip_ratio() {
 #[test]
 fn rel_hum_from_vap_pres_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_rel_hum_from_vap_pres_ip(77.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_rel_hum_from_vap_pres_ip_i64(77_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_rel_hum_from_vap_pres_ip(77.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_rel_hum_from_vap_pres_ip_i64(77_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1598,13 +1452,10 @@ fn rel_hum_from_vap_pres_ip_i64() {
 #[test]
 fn sat_air_enthalpy_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_air_enthalpy_si(77.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_sat_air_enthalpy_si_ratio(r(77, 1), r(1837, 125), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_air_enthalpy_si(77.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_air_enthalpy_si_ratio(r(77, 1), r(1_837, 125), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1612,13 +1463,10 @@ fn sat_air_enthalpy_si_ratio() {
 #[test]
 fn sat_air_enthalpy_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_air_enthalpy_si(77.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_sat_air_enthalpy_si_i64(77_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_air_enthalpy_si(77.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_air_enthalpy_si_i64(77_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1626,13 +1474,10 @@ fn sat_air_enthalpy_si_i64() {
 #[test]
 fn sat_air_enthalpy_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_air_enthalpy_ip(77.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_sat_air_enthalpy_ip_ratio(r(77, 1), r(1837, 125), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_air_enthalpy_ip(77.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_air_enthalpy_ip_ratio(r(77, 1), r(1_837, 125), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1640,13 +1485,10 @@ fn sat_air_enthalpy_ip_ratio() {
 #[test]
 fn sat_air_enthalpy_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_air_enthalpy_ip(77.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_sat_air_enthalpy_ip_i64(77_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_air_enthalpy_ip(77.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_air_enthalpy_ip_i64(77_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1654,13 +1496,10 @@ fn sat_air_enthalpy_ip_i64() {
 #[test]
 fn sat_hum_ratio_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_hum_ratio_si(77.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_sat_hum_ratio_si_ratio(r(77, 1), r(1837, 125), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_hum_ratio_si(77.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_hum_ratio_si_ratio(r(77, 1), r(1_837, 125), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1668,13 +1507,10 @@ fn sat_hum_ratio_si_ratio() {
 #[test]
 fn sat_hum_ratio_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_hum_ratio_si(77.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_sat_hum_ratio_si_i64(77_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_hum_ratio_si(77.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_hum_ratio_si_i64(77_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1682,13 +1518,10 @@ fn sat_hum_ratio_si_i64() {
 #[test]
 fn sat_hum_ratio_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_hum_ratio_ip(77.0_f64, 14.696_f64, &raw mut a),
-            rm_psychro_sat_hum_ratio_ip_ratio(r(77, 1), r(1837, 125), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_hum_ratio_ip(77.0_f64, 14.696_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_hum_ratio_ip_ratio(r(77, 1), r(1_837, 125), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1696,13 +1529,10 @@ fn sat_hum_ratio_ip_ratio() {
 #[test]
 fn sat_hum_ratio_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_hum_ratio_ip(77.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_sat_hum_ratio_ip_i64(77_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_hum_ratio_ip(77.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_hum_ratio_ip_i64(77_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1710,13 +1540,10 @@ fn sat_hum_ratio_ip_i64() {
 #[test]
 fn sat_vap_pres_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_vap_pres_si(77.0_f64, &raw mut a),
-            rm_psychro_sat_vap_pres_si_ratio(r(77, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_vap_pres_si(77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_vap_pres_si_ratio(r(77, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1724,13 +1551,10 @@ fn sat_vap_pres_si_ratio() {
 #[test]
 fn sat_vap_pres_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_vap_pres_si(77.0_f64, &raw mut a),
-            rm_psychro_sat_vap_pres_si_i64(77_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_vap_pres_si(77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_vap_pres_si_i64(77_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1738,13 +1562,10 @@ fn sat_vap_pres_si_i64() {
 #[test]
 fn sat_vap_pres_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_vap_pres_ip(77.0_f64, &raw mut a),
-            rm_psychro_sat_vap_pres_ip_ratio(r(77, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_vap_pres_ip(77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_vap_pres_ip_ratio(r(77, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1752,13 +1573,10 @@ fn sat_vap_pres_ip_ratio() {
 #[test]
 fn sat_vap_pres_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sat_vap_pres_ip(77.0_f64, &raw mut a),
-            rm_psychro_sat_vap_pres_ip_i64(77_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_sat_vap_pres_ip(77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sat_vap_pres_ip_i64(77_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1766,12 +1584,12 @@ fn sat_vap_pres_ip_i64() {
 #[test]
 fn sea_level_pressure_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sea_level_pressure_si(13.1_f64, 1000.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_sea_level_pressure_si_ratio(r(131, 10), r(1000, 1), r(77, 1), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_sea_level_pressure_si(13.1_f64, 1_000.0_f64, 77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_sea_level_pressure_si_ratio(r(131, 10), r(1_000, 1), r(77, 1), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1780,13 +1598,11 @@ fn sea_level_pressure_si_ratio() {
 #[test]
 fn sea_level_pressure_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sea_level_pressure_si(13.0_f64, 1000.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_sea_level_pressure_si_i64(13_i64, 1000_i64, 77_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_sea_level_pressure_si(13.0_f64, 1_000.0_f64, 77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sea_level_pressure_si_i64(13_i64, 1_000_i64, 77_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1794,12 +1610,12 @@ fn sea_level_pressure_si_i64() {
 #[test]
 fn sea_level_pressure_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sea_level_pressure_ip(13.1_f64, 1000.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_sea_level_pressure_ip_ratio(r(131, 10), r(1000, 1), r(77, 1), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_sea_level_pressure_ip(13.1_f64, 1_000.0_f64, 77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_sea_level_pressure_ip_ratio(r(131, 10), r(1_000, 1), r(77, 1), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -1808,13 +1624,11 @@ fn sea_level_pressure_ip_ratio() {
 #[test]
 fn sea_level_pressure_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sea_level_pressure_ip(13.0_f64, 1000.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_sea_level_pressure_ip_i64(13_i64, 1000_i64, 77_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_sea_level_pressure_ip(13.0_f64, 1_000.0_f64, 77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_sea_level_pressure_ip_i64(13_i64, 1_000_i64, 77_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1822,13 +1636,10 @@ fn sea_level_pressure_ip_i64() {
 #[test]
 fn specific_hum_from_hum_ratio_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_specific_hum_from_hum_ratio_si(0.01_f64, &raw mut a),
-            rm_psychro_specific_hum_from_hum_ratio_si_ratio(r(1, 100), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_specific_hum_from_hum_ratio_si(0.01_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_specific_hum_from_hum_ratio_si_ratio(r(1, 100), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1836,13 +1647,10 @@ fn specific_hum_from_hum_ratio_si_ratio() {
 #[test]
 fn specific_hum_from_hum_ratio_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_specific_hum_from_hum_ratio_si(0.0_f64, &raw mut a),
-            rm_psychro_specific_hum_from_hum_ratio_si_i64(0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_specific_hum_from_hum_ratio_si(0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_specific_hum_from_hum_ratio_si_i64(0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1850,13 +1658,10 @@ fn specific_hum_from_hum_ratio_si_i64() {
 #[test]
 fn specific_hum_from_hum_ratio_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_specific_hum_from_hum_ratio_ip(0.01_f64, &raw mut a),
-            rm_psychro_specific_hum_from_hum_ratio_ip_ratio(r(1, 100), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_specific_hum_from_hum_ratio_ip(0.01_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_specific_hum_from_hum_ratio_ip_ratio(r(1, 100), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1864,13 +1669,10 @@ fn specific_hum_from_hum_ratio_ip_ratio() {
 #[test]
 fn specific_hum_from_hum_ratio_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_specific_hum_from_hum_ratio_ip(0.0_f64, &raw mut a),
-            rm_psychro_specific_hum_from_hum_ratio_ip_i64(0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_specific_hum_from_hum_ratio_ip(0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_specific_hum_from_hum_ratio_ip_i64(0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1878,13 +1680,10 @@ fn specific_hum_from_hum_ratio_ip_i64() {
 #[test]
 fn standard_atm_pressure_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_standard_atm_pressure_si(1000.0_f64, &raw mut a),
-            rm_psychro_standard_atm_pressure_si_ratio(r(1000, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_standard_atm_pressure_si(1_000.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_standard_atm_pressure_si_ratio(r(1_000, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1892,13 +1691,10 @@ fn standard_atm_pressure_si_ratio() {
 #[test]
 fn standard_atm_pressure_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_standard_atm_pressure_si(1000.0_f64, &raw mut a),
-            rm_psychro_standard_atm_pressure_si_i64(1000_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_standard_atm_pressure_si(1_000.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_standard_atm_pressure_si_i64(1_000_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1906,13 +1702,10 @@ fn standard_atm_pressure_si_i64() {
 #[test]
 fn standard_atm_pressure_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_standard_atm_pressure_ip(1000.0_f64, &raw mut a),
-            rm_psychro_standard_atm_pressure_ip_ratio(r(1000, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_standard_atm_pressure_ip(1_000.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_standard_atm_pressure_ip_ratio(r(1_000, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1920,13 +1713,10 @@ fn standard_atm_pressure_ip_ratio() {
 #[test]
 fn standard_atm_pressure_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_standard_atm_pressure_ip(1000.0_f64, &raw mut a),
-            rm_psychro_standard_atm_pressure_ip_i64(1000_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_standard_atm_pressure_ip(1_000.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_standard_atm_pressure_ip_i64(1_000_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1934,13 +1724,10 @@ fn standard_atm_pressure_ip_i64() {
 #[test]
 fn standard_atm_temperature_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_standard_atm_temperature_si(1000.0_f64, &raw mut a),
-            rm_psychro_standard_atm_temperature_si_ratio(r(1000, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_standard_atm_temperature_si(1_000.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_standard_atm_temperature_si_ratio(r(1_000, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1948,13 +1735,10 @@ fn standard_atm_temperature_si_ratio() {
 #[test]
 fn standard_atm_temperature_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_standard_atm_temperature_si(1000.0_f64, &raw mut a),
-            rm_psychro_standard_atm_temperature_si_i64(1000_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_standard_atm_temperature_si(1_000.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_standard_atm_temperature_si_i64(1_000_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1962,13 +1746,10 @@ fn standard_atm_temperature_si_i64() {
 #[test]
 fn standard_atm_temperature_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_standard_atm_temperature_ip(1000.0_f64, &raw mut a),
-            rm_psychro_standard_atm_temperature_ip_ratio(r(1000, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_standard_atm_temperature_ip(1_000.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_standard_atm_temperature_ip_ratio(r(1_000, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1976,13 +1757,10 @@ fn standard_atm_temperature_ip_ratio() {
 #[test]
 fn standard_atm_temperature_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_standard_atm_temperature_ip(1000.0_f64, &raw mut a),
-            rm_psychro_standard_atm_temperature_ip_i64(1000_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_standard_atm_temperature_ip(1_000.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_standard_atm_temperature_ip_i64(1_000_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -1990,12 +1768,12 @@ fn standard_atm_temperature_ip_i64() {
 #[test]
 fn station_pressure_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_station_pressure_si(14.696_f64, 1000.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_station_pressure_si_ratio(r(1837, 125), r(1000, 1), r(77, 1), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_station_pressure_si(14.696_f64, 1_000.0_f64, 77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_station_pressure_si_ratio(r(1_837, 125), r(1_000, 1), r(77, 1), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2004,13 +1782,10 @@ fn station_pressure_si_ratio() {
 #[test]
 fn station_pressure_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_station_pressure_si(15.0_f64, 1000.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_station_pressure_si_i64(15_i64, 1000_i64, 77_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_station_pressure_si(15.0_f64, 1_000.0_f64, 77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_station_pressure_si_i64(15_i64, 1_000_i64, 77_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2018,12 +1793,12 @@ fn station_pressure_si_i64() {
 #[test]
 fn station_pressure_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_station_pressure_ip(14.696_f64, 1000.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_station_pressure_ip_ratio(r(1837, 125), r(1000, 1), r(77, 1), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_station_pressure_ip(14.696_f64, 1_000.0_f64, 77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_station_pressure_ip_ratio(r(1_837, 125), r(1_000, 1), r(77, 1), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2032,13 +1807,10 @@ fn station_pressure_ip_ratio() {
 #[test]
 fn station_pressure_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_station_pressure_ip(15.0_f64, 1000.0_f64, 77.0_f64, &raw mut a),
-            rm_psychro_station_pressure_ip_i64(15_i64, 1000_i64, 77_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_station_pressure_ip(15.0_f64, 1_000.0_f64, 77.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_station_pressure_ip_i64(15_i64, 1_000_i64, 77_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2046,13 +1818,10 @@ fn station_pressure_ip_i64() {
 #[test]
 fn t_celsius_from_t_kelvin_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_celsius_from_t_kelvin_si(298.15_f64, &raw mut a),
-            rm_psychro_t_celsius_from_t_kelvin_si_ratio(r(5963, 20), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_celsius_from_t_kelvin_si(298.15_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_celsius_from_t_kelvin_si_ratio(r(5_963, 20), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2060,13 +1829,10 @@ fn t_celsius_from_t_kelvin_si_ratio() {
 #[test]
 fn t_celsius_from_t_kelvin_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_celsius_from_t_kelvin_si(298.0_f64, &raw mut a),
-            rm_psychro_t_celsius_from_t_kelvin_si_i64(298_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_celsius_from_t_kelvin_si(298.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_celsius_from_t_kelvin_si_i64(298_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2074,16 +1840,17 @@ fn t_celsius_from_t_kelvin_si_i64() {
 #[test]
 fn t_dew_point_from_hum_ratio_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_hum_ratio_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_hum_ratio_si_ratio(
-                r(77, 1),
-                r(1, 250),
-                r(1837, 125),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dew_point_from_hum_ratio_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dew_point_from_hum_ratio_si_ratio(
+            r(77, 1),
+            r(1, 250),
+            r(1_837, 125),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2093,13 +1860,13 @@ fn t_dew_point_from_hum_ratio_si_ratio() {
 #[test]
 fn t_dew_point_from_hum_ratio_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_hum_ratio_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_hum_ratio_si_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dew_point_from_hum_ratio_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a)
     };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_dew_point_from_hum_ratio_si_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2107,16 +1874,17 @@ fn t_dew_point_from_hum_ratio_si_i64() {
 #[test]
 fn t_dew_point_from_hum_ratio_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_hum_ratio_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_hum_ratio_ip_ratio(
-                r(77, 1),
-                r(1, 250),
-                r(1837, 125),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dew_point_from_hum_ratio_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dew_point_from_hum_ratio_ip_ratio(
+            r(77, 1),
+            r(1, 250),
+            r(1_837, 125),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2126,13 +1894,13 @@ fn t_dew_point_from_hum_ratio_ip_ratio() {
 #[test]
 fn t_dew_point_from_hum_ratio_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_hum_ratio_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_hum_ratio_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dew_point_from_hum_ratio_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a)
     };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_dew_point_from_hum_ratio_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2140,13 +1908,10 @@ fn t_dew_point_from_hum_ratio_ip_i64() {
 #[test]
 fn t_dew_point_from_rel_hum_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_rel_hum_si(77.0_f64, 0.5_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_rel_hum_si_ratio(r(77, 1), r(1, 2), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_dew_point_from_rel_hum_si(77.0_f64, 0.5_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_dew_point_from_rel_hum_si_ratio(r(77, 1), r(1, 2), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2154,13 +1919,10 @@ fn t_dew_point_from_rel_hum_si_ratio() {
 #[test]
 fn t_dew_point_from_rel_hum_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_rel_hum_si(77.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_rel_hum_si_i64(77_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_dew_point_from_rel_hum_si(77.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_dew_point_from_rel_hum_si_i64(77_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2168,13 +1930,10 @@ fn t_dew_point_from_rel_hum_si_i64() {
 #[test]
 fn t_dew_point_from_rel_hum_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_rel_hum_ip(77.0_f64, 0.5_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_rel_hum_ip_ratio(r(77, 1), r(1, 2), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_dew_point_from_rel_hum_ip(77.0_f64, 0.5_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_dew_point_from_rel_hum_ip_ratio(r(77, 1), r(1, 2), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2182,13 +1941,10 @@ fn t_dew_point_from_rel_hum_ip_ratio() {
 #[test]
 fn t_dew_point_from_rel_hum_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_rel_hum_ip(77.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_rel_hum_ip_i64(77_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_dew_point_from_rel_hum_ip(77.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_dew_point_from_rel_hum_ip_i64(77_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2196,17 +1952,13 @@ fn t_dew_point_from_rel_hum_ip_i64() {
 #[test]
 fn t_dew_point_from_t_wet_bulb_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_t_wet_bulb_si(32.0_f64, 32.0_f64, 8.7_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_t_wet_bulb_si_ratio(
-                r(32, 1),
-                r(32, 1),
-                r(87, 10),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dew_point_from_t_wet_bulb_si(32.0_f64, 32.0_f64, 8.7_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dew_point_from_t_wet_bulb_si_ratio(r(32, 1), r(32, 1), r(87, 10), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2215,13 +1967,13 @@ fn t_dew_point_from_t_wet_bulb_si_ratio() {
 #[test]
 fn t_dew_point_from_t_wet_bulb_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_t_wet_bulb_si(32.0_f64, 32.0_f64, 9.0_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_t_wet_bulb_si_i64(32_i64, 32_i64, 9_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dew_point_from_t_wet_bulb_si(32.0_f64, 32.0_f64, 9.0_f64, &raw mut a)
     };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_dew_point_from_t_wet_bulb_si_i64(32_i64, 32_i64, 9_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2229,17 +1981,13 @@ fn t_dew_point_from_t_wet_bulb_si_i64() {
 #[test]
 fn t_dew_point_from_t_wet_bulb_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_t_wet_bulb_ip(32.0_f64, 32.0_f64, 8.7_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_t_wet_bulb_ip_ratio(
-                r(32, 1),
-                r(32, 1),
-                r(87, 10),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dew_point_from_t_wet_bulb_ip(32.0_f64, 32.0_f64, 8.7_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dew_point_from_t_wet_bulb_ip_ratio(r(32, 1), r(32, 1), r(87, 10), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2248,13 +1996,13 @@ fn t_dew_point_from_t_wet_bulb_ip_ratio() {
 #[test]
 fn t_dew_point_from_t_wet_bulb_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_t_wet_bulb_ip(32.0_f64, 32.0_f64, 9.0_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_t_wet_bulb_ip_i64(32_i64, 32_i64, 9_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dew_point_from_t_wet_bulb_ip(32.0_f64, 32.0_f64, 9.0_f64, &raw mut a)
     };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_dew_point_from_t_wet_bulb_ip_i64(32_i64, 32_i64, 9_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2262,13 +2010,11 @@ fn t_dew_point_from_t_wet_bulb_ip_i64() {
 #[test]
 fn t_dew_point_from_vap_pres_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_vap_pres_si(77.0_f64, 0.2_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_vap_pres_si_ratio(r(77, 1), r(1, 5), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_dew_point_from_vap_pres_si(77.0_f64, 0.2_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_dew_point_from_vap_pres_si_ratio(r(77, 1), r(1, 5), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2276,13 +2022,10 @@ fn t_dew_point_from_vap_pres_si_ratio() {
 #[test]
 fn t_dew_point_from_vap_pres_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_vap_pres_si(77.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_vap_pres_si_i64(77_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_dew_point_from_vap_pres_si(77.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_dew_point_from_vap_pres_si_i64(77_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2290,13 +2033,11 @@ fn t_dew_point_from_vap_pres_si_i64() {
 #[test]
 fn t_dew_point_from_vap_pres_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_vap_pres_ip(77.0_f64, 0.2_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_vap_pres_ip_ratio(r(77, 1), r(1, 5), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_dew_point_from_vap_pres_ip(77.0_f64, 0.2_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_dew_point_from_vap_pres_ip_ratio(r(77, 1), r(1, 5), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2304,13 +2045,10 @@ fn t_dew_point_from_vap_pres_ip_ratio() {
 #[test]
 fn t_dew_point_from_vap_pres_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dew_point_from_vap_pres_ip(77.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_t_dew_point_from_vap_pres_ip_i64(77_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_dew_point_from_vap_pres_ip(77.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_dew_point_from_vap_pres_ip_i64(77_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2318,15 +2056,16 @@ fn t_dew_point_from_vap_pres_ip_i64() {
 #[test]
 fn t_dry_bulb_from_enthalpy_and_hum_ratio_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(30.0_f64, 0.0105_f64, &raw mut a),
-            rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_ratio(
-                r(30, 1),
-                r(21, 2000),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(30.0_f64, 0.0105_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_ratio(
+            r(30, 1),
+            r(21, 2_000),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2336,12 +2075,13 @@ fn t_dry_bulb_from_enthalpy_and_hum_ratio_si_ratio() {
 #[test]
 fn t_dry_bulb_from_enthalpy_and_hum_ratio_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(30.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_i64(30_i64, 0_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(30.0_f64, 0.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_i64(30_i64, 0_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2350,15 +2090,16 @@ fn t_dry_bulb_from_enthalpy_and_hum_ratio_si_i64() {
 #[test]
 fn t_dry_bulb_from_enthalpy_and_hum_ratio_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(30.0_f64, 0.0105_f64, &raw mut a),
-            rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_ratio(
-                r(30, 1),
-                r(21, 2000),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(30.0_f64, 0.0105_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_ratio(
+            r(30, 1),
+            r(21, 2_000),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2368,12 +2109,13 @@ fn t_dry_bulb_from_enthalpy_and_hum_ratio_ip_ratio() {
 #[test]
 fn t_dry_bulb_from_enthalpy_and_hum_ratio_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(30.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_i64(30_i64, 0_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(30.0_f64, 0.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_i64(30_i64, 0_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2382,18 +2124,19 @@ fn t_dry_bulb_from_enthalpy_and_hum_ratio_ip_i64() {
 #[test]
 fn t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(
-                13.7_f64, 0.01_f64, 14.696_f64, &raw mut a,
-            ),
-            rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_ratio(
-                r(137, 10),
-                r(1, 100),
-                r(1837, 125),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(
+            13.7_f64, 0.01_f64, 14.696_f64, &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_ratio(
+            r(137, 10),
+            r(1, 100),
+            r(1_837, 125),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2403,15 +2146,16 @@ fn t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_ratio() {
 #[test]
 fn t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(
-                14.0_f64, 0.0_f64, 15.0_f64, &raw mut a,
-            ),
-            rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_i64(
-                14_i64, 0_i64, 15_i64, &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(
+            14.0_f64, 0.0_f64, 15.0_f64, &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_i64(
+            14_i64, 0_i64, 15_i64, &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2421,18 +2165,19 @@ fn t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_i64() {
 #[test]
 fn t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(
-                13.7_f64, 0.01_f64, 14.696_f64, &raw mut a,
-            ),
-            rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_ratio(
-                r(137, 10),
-                r(1, 100),
-                r(1837, 125),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(
+            13.7_f64, 0.01_f64, 14.696_f64, &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_ratio(
+            r(137, 10),
+            r(1, 100),
+            r(1_837, 125),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2442,15 +2187,16 @@ fn t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_ratio() {
 #[test]
 fn t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(
-                14.0_f64, 0.0_f64, 15.0_f64, &raw mut a,
-            ),
-            rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_i64(
-                14_i64, 0_i64, 15_i64, &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(
+            14.0_f64, 0.0_f64, 15.0_f64, &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_i64(
+            14_i64, 0_i64, 15_i64, &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2460,13 +2206,10 @@ fn t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_i64() {
 #[test]
 fn t_fahrenheit_from_t_rankine_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_fahrenheit_from_t_rankine_ip(419.67_f64, &raw mut a),
-            rm_psychro_t_fahrenheit_from_t_rankine_ip_ratio(r(41967, 100), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_fahrenheit_from_t_rankine_ip(419.67_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_fahrenheit_from_t_rankine_ip_ratio(r(41_967, 100), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2474,13 +2217,10 @@ fn t_fahrenheit_from_t_rankine_ip_ratio() {
 #[test]
 fn t_fahrenheit_from_t_rankine_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_fahrenheit_from_t_rankine_ip(420.0_f64, &raw mut a),
-            rm_psychro_t_fahrenheit_from_t_rankine_ip_i64(420_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_fahrenheit_from_t_rankine_ip(420.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_fahrenheit_from_t_rankine_ip_i64(420_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2488,13 +2228,10 @@ fn t_fahrenheit_from_t_rankine_ip_i64() {
 #[test]
 fn t_kelvin_from_t_celsius_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_kelvin_from_t_celsius_si(25.0_f64, &raw mut a),
-            rm_psychro_t_kelvin_from_t_celsius_si_ratio(r(25, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_kelvin_from_t_celsius_si(25.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_kelvin_from_t_celsius_si_ratio(r(25, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2502,13 +2239,10 @@ fn t_kelvin_from_t_celsius_si_ratio() {
 #[test]
 fn t_kelvin_from_t_celsius_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_kelvin_from_t_celsius_si(25.0_f64, &raw mut a),
-            rm_psychro_t_kelvin_from_t_celsius_si_i64(25_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_kelvin_from_t_celsius_si(25.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_kelvin_from_t_celsius_si_i64(25_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2516,13 +2250,10 @@ fn t_kelvin_from_t_celsius_si_i64() {
 #[test]
 fn t_rankine_from_t_fahrenheit_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_rankine_from_t_fahrenheit_ip(-40.0_f64, &raw mut a),
-            rm_psychro_t_rankine_from_t_fahrenheit_ip_ratio(r(-40, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_rankine_from_t_fahrenheit_ip(-40.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_rankine_from_t_fahrenheit_ip_ratio(r(-40, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2530,13 +2261,10 @@ fn t_rankine_from_t_fahrenheit_ip_ratio() {
 #[test]
 fn t_rankine_from_t_fahrenheit_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_rankine_from_t_fahrenheit_ip(-40.0_f64, &raw mut a),
-            rm_psychro_t_rankine_from_t_fahrenheit_ip_i64(-40_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_t_rankine_from_t_fahrenheit_ip(-40.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_rankine_from_t_fahrenheit_ip_i64(-40_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2544,16 +2272,17 @@ fn t_rankine_from_t_fahrenheit_ip_i64() {
 #[test]
 fn t_wet_bulb_from_hum_ratio_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_hum_ratio_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_hum_ratio_si_ratio(
-                r(77, 1),
-                r(1, 250),
-                r(1837, 125),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_wet_bulb_from_hum_ratio_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_wet_bulb_from_hum_ratio_si_ratio(
+            r(77, 1),
+            r(1, 250),
+            r(1_837, 125),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2563,13 +2292,12 @@ fn t_wet_bulb_from_hum_ratio_si_ratio() {
 #[test]
 fn t_wet_bulb_from_hum_ratio_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_hum_ratio_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_hum_ratio_si_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_si_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2577,16 +2305,17 @@ fn t_wet_bulb_from_hum_ratio_si_i64() {
 #[test]
 fn t_wet_bulb_from_hum_ratio_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_hum_ratio_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_hum_ratio_ip_ratio(
-                r(77, 1),
-                r(1, 250),
-                r(1837, 125),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_wet_bulb_from_hum_ratio_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_wet_bulb_from_hum_ratio_ip_ratio(
+            r(77, 1),
+            r(1, 250),
+            r(1_837, 125),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -2596,13 +2325,12 @@ fn t_wet_bulb_from_hum_ratio_ip_ratio() {
 #[test]
 fn t_wet_bulb_from_hum_ratio_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_hum_ratio_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_hum_ratio_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2610,12 +2338,12 @@ fn t_wet_bulb_from_hum_ratio_ip_i64() {
 #[test]
 fn t_wet_bulb_from_rel_hum_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_rel_hum_si(32.0_f64, 1.0_f64, 8.7_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_rel_hum_si_ratio(r(32, 1), r(1, 1), r(87, 10), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_t_wet_bulb_from_rel_hum_si(32.0_f64, 1.0_f64, 8.7_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_wet_bulb_from_rel_hum_si_ratio(r(32, 1), r(1, 1), r(87, 10), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2624,13 +2352,11 @@ fn t_wet_bulb_from_rel_hum_si_ratio() {
 #[test]
 fn t_wet_bulb_from_rel_hum_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_rel_hum_si(32.0_f64, 1.0_f64, 9.0_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_rel_hum_si_i64(32_i64, 1_i64, 9_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_t_wet_bulb_from_rel_hum_si(32.0_f64, 1.0_f64, 9.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_wet_bulb_from_rel_hum_si_i64(32_i64, 1_i64, 9_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2638,12 +2364,12 @@ fn t_wet_bulb_from_rel_hum_si_i64() {
 #[test]
 fn t_wet_bulb_from_rel_hum_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_rel_hum_ip(32.0_f64, 1.0_f64, 8.7_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_rel_hum_ip_ratio(r(32, 1), r(1, 1), r(87, 10), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_t_wet_bulb_from_rel_hum_ip(32.0_f64, 1.0_f64, 8.7_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_wet_bulb_from_rel_hum_ip_ratio(r(32, 1), r(1, 1), r(87, 10), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2652,13 +2378,11 @@ fn t_wet_bulb_from_rel_hum_ip_ratio() {
 #[test]
 fn t_wet_bulb_from_rel_hum_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_rel_hum_ip(32.0_f64, 1.0_f64, 9.0_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_rel_hum_ip_i64(32_i64, 1_i64, 9_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_t_wet_bulb_from_rel_hum_ip(32.0_f64, 1.0_f64, 9.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_t_wet_bulb_from_rel_hum_ip_i64(32_i64, 1_i64, 9_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2666,17 +2390,13 @@ fn t_wet_bulb_from_rel_hum_ip_i64() {
 #[test]
 fn t_wet_bulb_from_t_dew_point_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_t_dew_point_si(32.0_f64, 32.0_f64, 8.7_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_t_dew_point_si_ratio(
-                r(32, 1),
-                r(32, 1),
-                r(87, 10),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_wet_bulb_from_t_dew_point_si(32.0_f64, 32.0_f64, 8.7_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_wet_bulb_from_t_dew_point_si_ratio(r(32, 1), r(32, 1), r(87, 10), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2685,13 +2405,13 @@ fn t_wet_bulb_from_t_dew_point_si_ratio() {
 #[test]
 fn t_wet_bulb_from_t_dew_point_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_t_dew_point_si(32.0_f64, 32.0_f64, 9.0_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_t_dew_point_si_i64(32_i64, 32_i64, 9_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_wet_bulb_from_t_dew_point_si(32.0_f64, 32.0_f64, 9.0_f64, &raw mut a)
     };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_wet_bulb_from_t_dew_point_si_i64(32_i64, 32_i64, 9_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2699,17 +2419,13 @@ fn t_wet_bulb_from_t_dew_point_si_i64() {
 #[test]
 fn t_wet_bulb_from_t_dew_point_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_t_dew_point_ip(32.0_f64, 32.0_f64, 8.7_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_t_dew_point_ip_ratio(
-                r(32, 1),
-                r(32, 1),
-                r(87, 10),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_wet_bulb_from_t_dew_point_ip(32.0_f64, 32.0_f64, 8.7_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_t_wet_bulb_from_t_dew_point_ip_ratio(r(32, 1), r(32, 1), r(87, 10), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2718,13 +2434,13 @@ fn t_wet_bulb_from_t_dew_point_ip_ratio() {
 #[test]
 fn t_wet_bulb_from_t_dew_point_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_t_wet_bulb_from_t_dew_point_ip(32.0_f64, 32.0_f64, 9.0_f64, &raw mut a),
-            rm_psychro_t_wet_bulb_from_t_dew_point_ip_i64(32_i64, 32_i64, 9_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_t_wet_bulb_from_t_dew_point_ip(32.0_f64, 32.0_f64, 9.0_f64, &raw mut a)
     };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_t_wet_bulb_from_t_dew_point_ip_i64(32_i64, 32_i64, 9_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2732,12 +2448,11 @@ fn t_wet_bulb_from_t_dew_point_ip_i64() {
 #[test]
 fn vap_pres_from_hum_ratio_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_hum_ratio_si(1e-05_f64, 8.7_f64, &raw mut a),
-            rm_psychro_vap_pres_from_hum_ratio_si_ratio(r(1, 100000), r(87, 10), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_hum_ratio_si(1e-05_f64, 8.7_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_vap_pres_from_hum_ratio_si_ratio(r(1, 100_000), r(87, 10), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2746,13 +2461,10 @@ fn vap_pres_from_hum_ratio_si_ratio() {
 #[test]
 fn vap_pres_from_hum_ratio_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_hum_ratio_si(0.0_f64, 9.0_f64, &raw mut a),
-            rm_psychro_vap_pres_from_hum_ratio_si_i64(0_i64, 9_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_hum_ratio_si(0.0_f64, 9.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_hum_ratio_si_i64(0_i64, 9_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2760,12 +2472,11 @@ fn vap_pres_from_hum_ratio_si_i64() {
 #[test]
 fn vap_pres_from_hum_ratio_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_hum_ratio_ip(1e-05_f64, 8.7_f64, &raw mut a),
-            rm_psychro_vap_pres_from_hum_ratio_ip_ratio(r(1, 100000), r(87, 10), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_hum_ratio_ip(1e-05_f64, 8.7_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_vap_pres_from_hum_ratio_ip_ratio(r(1, 100_000), r(87, 10), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2774,13 +2485,10 @@ fn vap_pres_from_hum_ratio_ip_ratio() {
 #[test]
 fn vap_pres_from_hum_ratio_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_hum_ratio_ip(0.0_f64, 9.0_f64, &raw mut a),
-            rm_psychro_vap_pres_from_hum_ratio_ip_i64(0_i64, 9_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_hum_ratio_ip(0.0_f64, 9.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_hum_ratio_ip_i64(0_i64, 9_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2788,13 +2496,10 @@ fn vap_pres_from_hum_ratio_ip_i64() {
 #[test]
 fn vap_pres_from_rel_hum_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_rel_hum_si(32.0_f64, 0.5_f64, &raw mut a),
-            rm_psychro_vap_pres_from_rel_hum_si_ratio(r(32, 1), r(1, 2), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_rel_hum_si(32.0_f64, 0.5_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_rel_hum_si_ratio(r(32, 1), r(1, 2), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2802,13 +2507,10 @@ fn vap_pres_from_rel_hum_si_ratio() {
 #[test]
 fn vap_pres_from_rel_hum_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_rel_hum_si(32.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_vap_pres_from_rel_hum_si_i64(32_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_rel_hum_si(32.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_rel_hum_si_i64(32_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2816,13 +2518,10 @@ fn vap_pres_from_rel_hum_si_i64() {
 #[test]
 fn vap_pres_from_rel_hum_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_rel_hum_ip(32.0_f64, 0.5_f64, &raw mut a),
-            rm_psychro_vap_pres_from_rel_hum_ip_ratio(r(32, 1), r(1, 2), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_rel_hum_ip(32.0_f64, 0.5_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_rel_hum_ip_ratio(r(32, 1), r(1, 2), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2830,13 +2529,10 @@ fn vap_pres_from_rel_hum_ip_ratio() {
 #[test]
 fn vap_pres_from_rel_hum_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_rel_hum_ip(32.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_vap_pres_from_rel_hum_ip_i64(32_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_rel_hum_ip(32.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_rel_hum_ip_i64(32_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2844,13 +2540,10 @@ fn vap_pres_from_rel_hum_ip_i64() {
 #[test]
 fn vap_pres_from_t_dew_point_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_t_dew_point_si(32.0_f64, &raw mut a),
-            rm_psychro_vap_pres_from_t_dew_point_si_ratio(r(32, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_t_dew_point_si(32.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_t_dew_point_si_ratio(r(32, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2858,13 +2551,10 @@ fn vap_pres_from_t_dew_point_si_ratio() {
 #[test]
 fn vap_pres_from_t_dew_point_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_t_dew_point_si(32.0_f64, &raw mut a),
-            rm_psychro_vap_pres_from_t_dew_point_si_i64(32_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_t_dew_point_si(32.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_t_dew_point_si_i64(32_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2872,13 +2562,10 @@ fn vap_pres_from_t_dew_point_si_i64() {
 #[test]
 fn vap_pres_from_t_dew_point_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_t_dew_point_ip(32.0_f64, &raw mut a),
-            rm_psychro_vap_pres_from_t_dew_point_ip_ratio(r(32, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_t_dew_point_ip(32.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_t_dew_point_ip_ratio(r(32, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2886,13 +2573,10 @@ fn vap_pres_from_t_dew_point_ip_ratio() {
 #[test]
 fn vap_pres_from_t_dew_point_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vap_pres_from_t_dew_point_ip(32.0_f64, &raw mut a),
-            rm_psychro_vap_pres_from_t_dew_point_ip_i64(32_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_vap_pres_from_t_dew_point_ip(32.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vap_pres_from_t_dew_point_ip_i64(32_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2900,17 +2584,13 @@ fn vap_pres_from_t_dew_point_ip_i64() {
 #[test]
 fn vapor_pressure_deficit_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vapor_pressure_deficit_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_vapor_pressure_deficit_si_ratio(
-                r(77, 1),
-                r(1, 250),
-                r(1837, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_vapor_pressure_deficit_si(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_vapor_pressure_deficit_si_ratio(r(77, 1), r(1, 250), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2919,13 +2599,11 @@ fn vapor_pressure_deficit_si_ratio() {
 #[test]
 fn vapor_pressure_deficit_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vapor_pressure_deficit_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_vapor_pressure_deficit_si_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_vapor_pressure_deficit_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vapor_pressure_deficit_si_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2933,17 +2611,13 @@ fn vapor_pressure_deficit_si_i64() {
 #[test]
 fn vapor_pressure_deficit_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vapor_pressure_deficit_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a),
-            rm_psychro_vapor_pressure_deficit_ip_ratio(
-                r(77, 1),
-                r(1, 250),
-                r(1837, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_vapor_pressure_deficit_ip(77.0_f64, 0.004_f64, 14.696_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_vapor_pressure_deficit_ip_ratio(r(77, 1), r(1, 250), r(1_837, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -2952,13 +2626,11 @@ fn vapor_pressure_deficit_ip_ratio() {
 #[test]
 fn vapor_pressure_deficit_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_vapor_pressure_deficit_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_vapor_pressure_deficit_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_vapor_pressure_deficit_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_vapor_pressure_deficit_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2966,13 +2638,10 @@ fn vapor_pressure_deficit_ip_i64() {
 #[test]
 fn heat_index_f_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_f(90.0_f64, 0.85_f64, &raw mut a),
-            rm_psychro_heat_index_f_ratio(r(90, 1), r(17, 20), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_f(90.0_f64, 0.85_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_f_ratio(r(90, 1), r(17, 20), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2980,13 +2649,10 @@ fn heat_index_f_ratio() {
 #[test]
 fn heat_index_f_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_f(90.0_f64, 1.0_f64, &raw mut a),
-            rm_psychro_heat_index_f_i64(90_i64, 1_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_f(90.0_f64, 1.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_f_i64(90_i64, 1_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -2994,13 +2660,10 @@ fn heat_index_f_i64() {
 #[test]
 fn heat_index_c_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_c(35.0_f64, 0.6_f64, &raw mut a),
-            rm_psychro_heat_index_c_ratio(r(35, 1), r(3, 5), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_c(35.0_f64, 0.6_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_c_ratio(r(35, 1), r(3, 5), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3008,13 +2671,10 @@ fn heat_index_c_ratio() {
 #[test]
 fn heat_index_c_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_c(35.0_f64, 1.0_f64, &raw mut a),
-            rm_psychro_heat_index_c_i64(35_i64, 1_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_c(35.0_f64, 1.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_c_i64(35_i64, 1_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3022,13 +2682,10 @@ fn heat_index_c_i64() {
 #[test]
 fn heat_index_f_or_air_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_f_or_air(70.0_f64, 0.85_f64, &raw mut a),
-            rm_psychro_heat_index_f_or_air_ratio(r(70, 1), r(17, 20), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_f_or_air(70.0_f64, 0.85_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_f_or_air_ratio(r(70, 1), r(17, 20), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3036,13 +2693,10 @@ fn heat_index_f_or_air_ratio() {
 #[test]
 fn heat_index_f_or_air_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_f_or_air(70.0_f64, 1.0_f64, &raw mut a),
-            rm_psychro_heat_index_f_or_air_i64(70_i64, 1_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_f_or_air(70.0_f64, 1.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_f_or_air_i64(70_i64, 1_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3050,13 +2704,10 @@ fn heat_index_f_or_air_i64() {
 #[test]
 fn heat_index_c_or_air_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_c_or_air(20.0_f64, 0.6_f64, &raw mut a),
-            rm_psychro_heat_index_c_or_air_ratio(r(20, 1), r(3, 5), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_c_or_air(20.0_f64, 0.6_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_c_or_air_ratio(r(20, 1), r(3, 5), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3064,13 +2715,10 @@ fn heat_index_c_or_air_ratio() {
 #[test]
 fn heat_index_c_or_air_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_c_or_air(20.0_f64, 1.0_f64, &raw mut a),
-            rm_psychro_heat_index_c_or_air_i64(20_i64, 1_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_c_or_air(20.0_f64, 1.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_c_or_air_i64(20_i64, 1_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3078,13 +2726,10 @@ fn heat_index_c_or_air_i64() {
 #[test]
 fn wind_chill_f_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_wind_chill_f(0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_wind_chill_f_ratio(r(0, 1), r(15, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_wind_chill_f(0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_wind_chill_f_ratio(r(0, 1), r(15, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3092,13 +2737,10 @@ fn wind_chill_f_ratio() {
 #[test]
 fn wind_chill_f_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_wind_chill_f(0.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_wind_chill_f_i64(0_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_wind_chill_f(0.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_wind_chill_f_i64(0_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3106,13 +2748,10 @@ fn wind_chill_f_i64() {
 #[test]
 fn wind_chill_c_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_wind_chill_c(-10.0_f64, 30.0_f64, &raw mut a),
-            rm_psychro_wind_chill_c_ratio(r(-10, 1), r(30, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_wind_chill_c(-10.0_f64, 30.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_wind_chill_c_ratio(r(-10, 1), r(30, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3120,13 +2759,10 @@ fn wind_chill_c_ratio() {
 #[test]
 fn wind_chill_c_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_wind_chill_c(-10.0_f64, 30.0_f64, &raw mut a),
-            rm_psychro_wind_chill_c_i64(-10_i64, 30_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_wind_chill_c(-10.0_f64, 30.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_wind_chill_c_i64(-10_i64, 30_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3134,13 +2770,10 @@ fn wind_chill_c_i64() {
 #[test]
 fn wind_chill_f_or_air_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_wind_chill_f_or_air(60.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_wind_chill_f_or_air_ratio(r(60, 1), r(15, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_wind_chill_f_or_air(60.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_wind_chill_f_or_air_ratio(r(60, 1), r(15, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3148,13 +2781,10 @@ fn wind_chill_f_or_air_ratio() {
 #[test]
 fn wind_chill_f_or_air_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_wind_chill_f_or_air(60.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_wind_chill_f_or_air_i64(60_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_wind_chill_f_or_air(60.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_wind_chill_f_or_air_i64(60_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3162,13 +2792,10 @@ fn wind_chill_f_or_air_i64() {
 #[test]
 fn wind_chill_c_or_air_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_wind_chill_c_or_air(20.0_f64, 30.0_f64, &raw mut a),
-            rm_psychro_wind_chill_c_or_air_ratio(r(20, 1), r(30, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_wind_chill_c_or_air(20.0_f64, 30.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_wind_chill_c_or_air_ratio(r(20, 1), r(30, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3176,13 +2803,10 @@ fn wind_chill_c_or_air_ratio() {
 #[test]
 fn wind_chill_c_or_air_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_wind_chill_c_or_air(20.0_f64, 30.0_f64, &raw mut a),
-            rm_psychro_wind_chill_c_or_air_i64(20_i64, 30_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_wind_chill_c_or_air(20.0_f64, 30.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_wind_chill_c_or_air_i64(20_i64, 30_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3190,13 +2814,10 @@ fn wind_chill_c_or_air_i64() {
 #[test]
 fn humidex_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidex(30.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_humidex_ratio(r(30, 1), r(15, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_humidex(30.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_humidex_ratio(r(30, 1), r(15, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3204,13 +2825,10 @@ fn humidex_ratio() {
 #[test]
 fn humidex_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidex(30.0_f64, 15.0_f64, &raw mut a),
-            rm_psychro_humidex_i64(30_i64, 15_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_humidex(30.0_f64, 15.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_humidex_i64(30_i64, 15_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3218,13 +2836,10 @@ fn humidex_i64() {
 #[test]
 fn humidex_from_rh_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidex_from_rh(30.0_f64, 0.5_f64, &raw mut a),
-            rm_psychro_humidex_from_rh_ratio(r(30, 1), r(1, 2), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_humidex_from_rh(30.0_f64, 0.5_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_humidex_from_rh_ratio(r(30, 1), r(1, 2), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3232,13 +2847,10 @@ fn humidex_from_rh_ratio() {
 #[test]
 fn humidex_from_rh_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidex_from_rh(30.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_humidex_from_rh_i64(30_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_humidex_from_rh(30.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_humidex_from_rh_i64(30_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 }
@@ -3246,13 +2858,10 @@ fn humidex_from_rh_i64() {
 #[test]
 fn heat_index_in_fitted_range_ratio() {
     let (mut a, mut b) = (0_i32, 0_i32);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_in_fitted_range(80.0_f64, 0.4_f64, &raw mut a),
-            rm_psychro_heat_index_in_fitted_range_ratio(r(80, 1), r(2, 5), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_in_fitted_range(80.0_f64, 0.4_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_in_fitted_range_ratio(r(80, 1), r(2, 5), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a, b);
 }
@@ -3260,13 +2869,10 @@ fn heat_index_in_fitted_range_ratio() {
 #[test]
 fn heat_index_in_fitted_range_i64() {
     let (mut a, mut b) = (0_i32, 0_i32);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_heat_index_in_fitted_range(80.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_heat_index_in_fitted_range_i64(80_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_heat_index_in_fitted_range(80.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_heat_index_in_fitted_range_i64(80_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a, b);
 }
@@ -3274,13 +2880,10 @@ fn heat_index_in_fitted_range_i64() {
 #[test]
 fn humidex_band_ratio() {
     let (mut a, mut b) = (0_i32, 0_i32);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidex_band(33.9_f64, &raw mut a),
-            rm_psychro_humidex_band_ratio(r(339, 10), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_humidex_band(33.9_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_humidex_band_ratio(r(339, 10), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a, b);
 }
@@ -3288,13 +2891,10 @@ fn humidex_band_ratio() {
 #[test]
 fn humidex_band_i64() {
     let (mut a, mut b) = (0_i32, 0_i32);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidex_band(34.0_f64, &raw mut a),
-            rm_psychro_humidex_band_i64(34_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_humidex_band(34.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_humidex_band_i64(34_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a, b);
 }
@@ -3302,29 +2902,30 @@ fn humidex_band_i64() {
 #[test]
 fn mix_streams_si_f32() {
     let (mut a, mut b): (RmMixResult, RmMixResultF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_streams_si(
-                f64::from(1.0_f32),
-                f64::from(5.0_f32),
-                f64::from(0.004_f32),
-                f64::from(1.0_f32),
-                f64::from(25.0_f32),
-                f64::from(0.01_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_mix_streams_si_f32(
-                1.0_f32,
-                5.0_f32,
-                0.004_f32,
-                1.0_f32,
-                25.0_f32,
-                0.01_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_streams_si(
+            f64::from(1.0_f32),
+            f64::from(5.0_f32),
+            f64::from(0.004_f32),
+            f64::from(1.0_f32),
+            f64::from(25.0_f32),
+            f64::from(0.01_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_streams_si_f32(
+            1.0_f32,
+            5.0_f32,
+            0.004_f32,
+            1.0_f32,
+            25.0_f32,
+            0.01_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3339,29 +2940,30 @@ fn mix_streams_si_f32() {
 #[test]
 fn mix_streams_si_ratio() {
     let (mut a, mut b): (RmMixResult, RmMixResult) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_streams_si(
-                1.0_f64,
-                5.0_f64,
-                0.004_f64,
-                1.0_f64,
-                25.0_f64,
-                0.01_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_mix_streams_si_ratio(
-                r(1, 1),
-                r(5, 1),
-                r(1, 250),
-                r(1, 1),
-                r(25, 1),
-                r(1, 100),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_streams_si(
+            1.0_f64,
+            5.0_f64,
+            0.004_f64,
+            1.0_f64,
+            25.0_f64,
+            0.01_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_streams_si_ratio(
+            r(1, 1),
+            r(5, 1),
+            r(1, 250),
+            r(1, 1),
+            r(25, 1),
+            r(1, 100),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3376,22 +2978,30 @@ fn mix_streams_si_ratio() {
 #[test]
 fn mix_streams_si_i64() {
     let (mut a, mut b): (RmMixResult, RmMixResult) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_streams_si(
-                1.0_f64,
-                5.0_f64,
-                0.0_f64,
-                1.0_f64,
-                25.0_f64,
-                0.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_mix_streams_si_i64(
-                1_i64, 5_i64, 0_i64, 1_i64, 25_i64, 0_i64, 101325_i64, &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_streams_si(
+            1.0_f64,
+            5.0_f64,
+            0.0_f64,
+            1.0_f64,
+            25.0_f64,
+            0.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_streams_si_i64(
+            1_i64,
+            5_i64,
+            0_i64,
+            1_i64,
+            25_i64,
+            0_i64,
+            101_325_i64,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3406,27 +3016,28 @@ fn mix_streams_si_i64() {
 #[test]
 fn mix_fraction_for_temperature_si_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_temperature_si(
-                f64::from(30.0_f32),
-                f64::from(0.012_f32),
-                f64::from(10.0_f32),
-                f64::from(0.004_f32),
-                f64::from(20.0_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_mix_fraction_for_temperature_si_f32(
-                30.0_f32,
-                0.012_f32,
-                10.0_f32,
-                0.004_f32,
-                20.0_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_temperature_si(
+            f64::from(30.0_f32),
+            f64::from(0.012_f32),
+            f64::from(10.0_f32),
+            f64::from(0.004_f32),
+            f64::from(20.0_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_temperature_si_f32(
+            30.0_f32,
+            0.012_f32,
+            10.0_f32,
+            0.004_f32,
+            20.0_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3436,27 +3047,28 @@ fn mix_fraction_for_temperature_si_f32() {
 #[test]
 fn mix_fraction_for_temperature_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_temperature_si(
-                30.0_f64,
-                0.012_f64,
-                10.0_f64,
-                0.004_f64,
-                20.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_mix_fraction_for_temperature_si_ratio(
-                r(30, 1),
-                r(3, 250),
-                r(10, 1),
-                r(1, 250),
-                r(20, 1),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_temperature_si(
+            30.0_f64,
+            0.012_f64,
+            10.0_f64,
+            0.004_f64,
+            20.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_temperature_si_ratio(
+            r(30, 1),
+            r(3, 250),
+            r(10, 1),
+            r(1, 250),
+            r(20, 1),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3466,21 +3078,28 @@ fn mix_fraction_for_temperature_si_ratio() {
 #[test]
 fn mix_fraction_for_temperature_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_temperature_si(
-                30.0_f64,
-                0.0_f64,
-                10.0_f64,
-                0.0_f64,
-                20.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_mix_fraction_for_temperature_si_i64(
-                30_i64, 0_i64, 10_i64, 0_i64, 20_i64, 101325_i64, &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_temperature_si(
+            30.0_f64,
+            0.0_f64,
+            10.0_f64,
+            0.0_f64,
+            20.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_temperature_si_i64(
+            30_i64,
+            0_i64,
+            10_i64,
+            0_i64,
+            20_i64,
+            101_325_i64,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3490,17 +3109,18 @@ fn mix_fraction_for_temperature_si_i64() {
 #[test]
 fn mix_fraction_for_humidity_si_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_humidity_si(
-                f64::from(0.01_f32),
-                f64::from(0.004_f32),
-                f64::from(0.008_f32),
-                &raw mut a,
-            ),
-            rm_psychro_mix_fraction_for_humidity_si_f32(0.01_f32, 0.004_f32, 0.008_f32, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_humidity_si(
+            f64::from(0.01_f32),
+            f64::from(0.004_f32),
+            f64::from(0.008_f32),
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_humidity_si_f32(0.01_f32, 0.004_f32, 0.008_f32, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(f(a).to_bits(), b.to_bits());
@@ -3509,17 +3129,13 @@ fn mix_fraction_for_humidity_si_f32() {
 #[test]
 fn mix_fraction_for_humidity_si_ratio() {
     let (mut a, mut b): (f64, RmRatio) = (0.0, r(0, 1));
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_humidity_si(0.01_f64, 0.004_f64, 0.008_f64, &raw mut a),
-            rm_psychro_mix_fraction_for_humidity_si_ratio(
-                r(1, 100),
-                r(1, 250),
-                r(1, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_humidity_si(0.01_f64, 0.004_f64, 0.008_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_humidity_si_ratio(r(1, 100), r(1, 250), r(1, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert!(
@@ -3531,13 +3147,12 @@ fn mix_fraction_for_humidity_si_ratio() {
 #[test]
 fn mix_fraction_for_humidity_si_i64() {
     let (mut a, mut b): (f64, RmRatio) = (0.0, r(0, 1));
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_humidity_si(0.0_f64, 0.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_mix_fraction_for_humidity_si_i64(0_i64, 0_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_mix_fraction_for_humidity_si(0.0_f64, 0.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_mix_fraction_for_humidity_si_i64(0_i64, 0_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert!(
         (a - value(b)).abs() <= 1e-9 * a.abs().max(1e-300),
@@ -3548,25 +3163,26 @@ fn mix_fraction_for_humidity_si_i64() {
 #[test]
 fn sensible_heat_si_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sensible_heat_si(
-                f64::from(1.0_f32),
-                f64::from(10.0_f32),
-                f64::from(20.0_f32),
-                f64::from(0.005_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_sensible_heat_si_f32(
-                1.0_f32,
-                10.0_f32,
-                20.0_f32,
-                0.005_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_sensible_heat_si(
+            f64::from(1.0_f32),
+            f64::from(10.0_f32),
+            f64::from(20.0_f32),
+            f64::from(0.005_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_sensible_heat_si_f32(
+            1.0_f32,
+            10.0_f32,
+            20.0_f32,
+            0.005_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3576,25 +3192,26 @@ fn sensible_heat_si_f32() {
 #[test]
 fn sensible_heat_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sensible_heat_si(
-                1.0_f64,
-                10.0_f64,
-                20.0_f64,
-                0.005_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_sensible_heat_si_ratio(
-                r(1, 1),
-                r(10, 1),
-                r(20, 1),
-                r(1, 200),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_sensible_heat_si(
+            1.0_f64,
+            10.0_f64,
+            20.0_f64,
+            0.005_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_sensible_heat_si_ratio(
+            r(1, 1),
+            r(10, 1),
+            r(20, 1),
+            r(1, 200),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3604,19 +3221,20 @@ fn sensible_heat_si_ratio() {
 #[test]
 fn sensible_heat_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sensible_heat_si(
-                1.0_f64,
-                10.0_f64,
-                20.0_f64,
-                0.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_sensible_heat_si_i64(1_i64, 10_i64, 20_i64, 0_i64, 101325_i64, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_sensible_heat_si(
+            1.0_f64,
+            10.0_f64,
+            20.0_f64,
+            0.0_f64,
+            101_325.0_f64,
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_sensible_heat_si_i64(1_i64, 10_i64, 20_i64, 0_i64, 101_325_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -3625,21 +3243,22 @@ fn sensible_heat_si_i64() {
 #[test]
 fn coil_loads_si_f32() {
     let (mut a, mut b): (RmCoilLoads, RmCoilLoadsF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_loads_si(
-                f64::from(1.0_f32),
-                f64::from(30.0_f32),
-                f64::from(0.014_f32),
-                f64::from(12.0_f32),
-                f64::from(0.0085_f32),
-                f64::from(12.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_coil_loads_si_f32(
-                1.0_f32, 30.0_f32, 0.014_f32, 12.0_f32, 0.0085_f32, 12.0_f32, &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_loads_si(
+            f64::from(1.0_f32),
+            f64::from(30.0_f32),
+            f64::from(0.014_f32),
+            f64::from(12.0_f32),
+            f64::from(0.0085_f32),
+            f64::from(12.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_loads_si_f32(
+            1.0_f32, 30.0_f32, 0.014_f32, 12.0_f32, 0.0085_f32, 12.0_f32, &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3656,21 +3275,22 @@ fn coil_loads_si_f32() {
 #[test]
 fn coil_loads_si_ratio() {
     let (mut a, mut b): (RmCoilLoads, RmCoilLoads) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_loads_si(
-                1.0_f64, 30.0_f64, 0.014_f64, 12.0_f64, 0.0085_f64, 12.0_f64, &raw mut a,
-            ),
-            rm_psychro_coil_loads_si_ratio(
-                r(1, 1),
-                r(30, 1),
-                r(7, 500),
-                r(12, 1),
-                r(17, 2000),
-                r(12, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_loads_si(
+            1.0_f64, 30.0_f64, 0.014_f64, 12.0_f64, 0.0085_f64, 12.0_f64, &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_loads_si_ratio(
+            r(1, 1),
+            r(30, 1),
+            r(7, 500),
+            r(12, 1),
+            r(17, 2_000),
+            r(12, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3687,14 +3307,15 @@ fn coil_loads_si_ratio() {
 #[test]
 fn coil_loads_si_i64() {
     let (mut a, mut b): (RmCoilLoads, RmCoilLoads) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_loads_si(
-                1.0_f64, 30.0_f64, 0.0_f64, 12.0_f64, 0.0_f64, 12.0_f64, &raw mut a,
-            ),
-            rm_psychro_coil_loads_si_i64(1_i64, 30_i64, 0_i64, 12_i64, 0_i64, 12_i64, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_loads_si(
+            1.0_f64, 30.0_f64, 0.0_f64, 12.0_f64, 0.0_f64, 12.0_f64, &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_loads_si_i64(1_i64, 30_i64, 0_i64, 12_i64, 0_i64, 12_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.condensate_flow.to_bits(), b.condensate_flow.to_bits());
@@ -3710,27 +3331,28 @@ fn coil_loads_si_i64() {
 #[test]
 fn humidify_steam_si_f32() {
     let (mut a, mut b): (RmProcessState, RmProcessStateF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_steam_si(
-                f64::from(1.0_f32),
-                f64::from(20.0_f32),
-                f64::from(0.005_f32),
-                f64::from(0.002_f32),
-                f64::from(2676000.0_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_humidify_steam_si_f32(
-                1.0_f32,
-                20.0_f32,
-                0.005_f32,
-                0.002_f32,
-                2676000.0_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_steam_si(
+            f64::from(1.0_f32),
+            f64::from(20.0_f32),
+            f64::from(0.005_f32),
+            f64::from(0.002_f32),
+            f64::from(2_676_000.0_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_steam_si_f32(
+            1.0_f32,
+            20.0_f32,
+            0.005_f32,
+            0.002_f32,
+            2_676_000.0_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3743,27 +3365,28 @@ fn humidify_steam_si_f32() {
 #[test]
 fn humidify_steam_si_ratio() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_steam_si(
-                1.0_f64,
-                20.0_f64,
-                0.005_f64,
-                0.002_f64,
-                2676000.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_humidify_steam_si_ratio(
-                r(1, 1),
-                r(20, 1),
-                r(1, 200),
-                r(1, 500),
-                r(2676000, 1),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_steam_si(
+            1.0_f64,
+            20.0_f64,
+            0.005_f64,
+            0.002_f64,
+            2_676_000.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_steam_si_ratio(
+            r(1, 1),
+            r(20, 1),
+            r(1, 200),
+            r(1, 500),
+            r(2_676_000, 1),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3776,27 +3399,28 @@ fn humidify_steam_si_ratio() {
 #[test]
 fn humidify_steam_si_i64() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_steam_si(
-                1.0_f64,
-                20.0_f64,
-                0.0_f64,
-                0.0_f64,
-                2676000.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_humidify_steam_si_i64(
-                1_i64,
-                20_i64,
-                0_i64,
-                0_i64,
-                2676000_i64,
-                101325_i64,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_steam_si(
+            1.0_f64,
+            20.0_f64,
+            0.0_f64,
+            0.0_f64,
+            2_676_000.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_steam_si_i64(
+            1_i64,
+            20_i64,
+            0_i64,
+            0_i64,
+            2_676_000_i64,
+            101_325_i64,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3809,24 +3433,19 @@ fn humidify_steam_si_i64() {
 #[test]
 fn humidify_adiabatic_si_f32() {
     let (mut a, mut b): (RmProcessState, RmProcessStateF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_adiabatic_si(
-                f64::from(35.0_f32),
-                f64::from(0.01_f32),
-                f64::from(0.8_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_humidify_adiabatic_si_f32(
-                35.0_f32,
-                0.01_f32,
-                0.8_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_adiabatic_si(
+            f64::from(35.0_f32),
+            f64::from(0.01_f32),
+            f64::from(0.8_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_adiabatic_si_f32(35.0_f32, 0.01_f32, 0.8_f32, 101_325.0_f32, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(f(a.t_dry_bulb).to_bits(), b.t_dry_bulb.to_bits());
@@ -3838,17 +3457,18 @@ fn humidify_adiabatic_si_f32() {
 #[test]
 fn humidify_adiabatic_si_ratio() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_adiabatic_si(35.0_f64, 0.01_f64, 0.8_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_humidify_adiabatic_si_ratio(
-                r(35, 1),
-                r(1, 100),
-                r(4, 5),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_adiabatic_si(35.0_f64, 0.01_f64, 0.8_f64, 101_325.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_adiabatic_si_ratio(
+            r(35, 1),
+            r(1, 100),
+            r(4, 5),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3861,12 +3481,13 @@ fn humidify_adiabatic_si_ratio() {
 #[test]
 fn humidify_adiabatic_si_i64() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_adiabatic_si(35.0_f64, 0.0_f64, 1.0_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_humidify_adiabatic_si_i64(35_i64, 0_i64, 1_i64, 101325_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_adiabatic_si(35.0_f64, 0.0_f64, 1.0_f64, 101_325.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_adiabatic_si_i64(35_i64, 0_i64, 1_i64, 101_325_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.t_dry_bulb.to_bits(), b.t_dry_bulb.to_bits());
@@ -3878,25 +3499,26 @@ fn humidify_adiabatic_si_i64() {
 #[test]
 fn coil_bypass_si_f32() {
     let (mut a, mut b): (RmProcessState, RmProcessStateF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_bypass_si(
-                f64::from(28.0_f32),
-                f64::from(0.012_f32),
-                f64::from(8.0_f32),
-                f64::from(0.2_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_coil_bypass_si_f32(
-                28.0_f32,
-                0.012_f32,
-                8.0_f32,
-                0.2_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_bypass_si(
+            f64::from(28.0_f32),
+            f64::from(0.012_f32),
+            f64::from(8.0_f32),
+            f64::from(0.2_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_bypass_si_f32(
+            28.0_f32,
+            0.012_f32,
+            8.0_f32,
+            0.2_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3909,25 +3531,26 @@ fn coil_bypass_si_f32() {
 #[test]
 fn coil_bypass_si_ratio() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_bypass_si(
-                28.0_f64,
-                0.012_f64,
-                8.0_f64,
-                0.2_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_coil_bypass_si_ratio(
-                r(28, 1),
-                r(3, 250),
-                r(8, 1),
-                r(1, 5),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_bypass_si(
+            28.0_f64,
+            0.012_f64,
+            8.0_f64,
+            0.2_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_bypass_si_ratio(
+            r(28, 1),
+            r(3, 250),
+            r(8, 1),
+            r(1, 5),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -3940,19 +3563,20 @@ fn coil_bypass_si_ratio() {
 #[test]
 fn coil_bypass_si_i64() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_bypass_si(
-                28.0_f64,
-                0.0_f64,
-                8.0_f64,
-                0.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_coil_bypass_si_i64(28_i64, 0_i64, 8_i64, 0_i64, 101325_i64, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_bypass_si(
+            28.0_f64,
+            0.0_f64,
+            8.0_f64,
+            0.0_f64,
+            101_325.0_f64,
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_bypass_si_i64(28_i64, 0_i64, 8_i64, 0_i64, 101_325_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.t_dry_bulb.to_bits(), b.t_dry_bulb.to_bits());
@@ -3964,17 +3588,18 @@ fn coil_bypass_si_i64() {
 #[test]
 fn bypass_factor_of_si_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_bypass_factor_of_si(
-                f64::from(80000.0_f32),
-                f64::from(40000.0_f32),
-                f64::from(30000.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_bypass_factor_of_si_f32(80000.0_f32, 40000.0_f32, 30000.0_f32, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_bypass_factor_of_si(
+            f64::from(80_000.0_f32),
+            f64::from(40_000.0_f32),
+            f64::from(30_000.0_f32),
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_bypass_factor_of_si_f32(80_000.0_f32, 40_000.0_f32, 30_000.0_f32, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(f(a).to_bits(), b.to_bits());
@@ -3983,12 +3608,13 @@ fn bypass_factor_of_si_f32() {
 #[test]
 fn bypass_factor_of_si_ratio() {
     let (mut a, mut b): (f64, RmRatio) = (0.0, r(0, 1));
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_bypass_factor_of_si(80000.0_f64, 40000.0_f64, 30000.0_f64, &raw mut a),
-            rm_psychro_bypass_factor_of_si_ratio(r(80000, 1), r(40000, 1), r(30000, 1), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_bypass_factor_of_si(80_000.0_f64, 40_000.0_f64, 30_000.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_bypass_factor_of_si_ratio(r(80_000, 1), r(40_000, 1), r(30_000, 1), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert!(
@@ -4000,12 +3626,13 @@ fn bypass_factor_of_si_ratio() {
 #[test]
 fn bypass_factor_of_si_i64() {
     let (mut a, mut b): (f64, RmRatio) = (0.0, r(0, 1));
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_bypass_factor_of_si(80000.0_f64, 40000.0_f64, 30000.0_f64, &raw mut a),
-            rm_psychro_bypass_factor_of_si_i64(80000_i64, 40000_i64, 30000_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_bypass_factor_of_si(80_000.0_f64, 40_000.0_f64, 30_000.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_bypass_factor_of_si_i64(80_000_i64, 40_000_i64, 30_000_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert!(
@@ -4017,24 +3644,19 @@ fn bypass_factor_of_si_i64() {
 #[test]
 fn dry_air_mass_flow_si_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_mass_flow_si(
-                f64::from(1.0_f32),
-                f64::from(20.0_f32),
-                f64::from(0.005_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_dry_air_mass_flow_si_f32(
-                1.0_f32,
-                20.0_f32,
-                0.005_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_dry_air_mass_flow_si(
+            f64::from(1.0_f32),
+            f64::from(20.0_f32),
+            f64::from(0.005_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_dry_air_mass_flow_si_f32(1.0_f32, 20.0_f32, 0.005_f32, 101_325.0_f32, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(f(a).to_bits(), b.to_bits());
@@ -4043,17 +3665,18 @@ fn dry_air_mass_flow_si_f32() {
 #[test]
 fn dry_air_mass_flow_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_mass_flow_si(1.0_f64, 20.0_f64, 0.005_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_dry_air_mass_flow_si_ratio(
-                r(1, 1),
-                r(20, 1),
-                r(1, 200),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_dry_air_mass_flow_si(1.0_f64, 20.0_f64, 0.005_f64, 101_325.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_dry_air_mass_flow_si_ratio(
+            r(1, 1),
+            r(20, 1),
+            r(1, 200),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4063,12 +3686,13 @@ fn dry_air_mass_flow_si_ratio() {
 #[test]
 fn dry_air_mass_flow_si_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_mass_flow_si(1.0_f64, 20.0_f64, 0.0_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_dry_air_mass_flow_si_i64(1_i64, 20_i64, 0_i64, 101325_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_dry_air_mass_flow_si(1.0_f64, 20.0_f64, 0.0_f64, 101_325.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_dry_air_mass_flow_si_i64(1_i64, 20_i64, 0_i64, 101_325_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -4077,29 +3701,30 @@ fn dry_air_mass_flow_si_i64() {
 #[test]
 fn mix_streams_ip_f32() {
     let (mut a, mut b): (RmMixResult, RmMixResultF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_streams_ip(
-                f64::from(1.0_f32),
-                f64::from(5.0_f32),
-                f64::from(0.004_f32),
-                f64::from(1.0_f32),
-                f64::from(25.0_f32),
-                f64::from(0.01_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_mix_streams_ip_f32(
-                1.0_f32,
-                5.0_f32,
-                0.004_f32,
-                1.0_f32,
-                25.0_f32,
-                0.01_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_streams_ip(
+            f64::from(1.0_f32),
+            f64::from(5.0_f32),
+            f64::from(0.004_f32),
+            f64::from(1.0_f32),
+            f64::from(25.0_f32),
+            f64::from(0.01_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_streams_ip_f32(
+            1.0_f32,
+            5.0_f32,
+            0.004_f32,
+            1.0_f32,
+            25.0_f32,
+            0.01_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4114,29 +3739,30 @@ fn mix_streams_ip_f32() {
 #[test]
 fn mix_streams_ip_ratio() {
     let (mut a, mut b): (RmMixResult, RmMixResult) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_streams_ip(
-                1.0_f64,
-                5.0_f64,
-                0.004_f64,
-                1.0_f64,
-                25.0_f64,
-                0.01_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_mix_streams_ip_ratio(
-                r(1, 1),
-                r(5, 1),
-                r(1, 250),
-                r(1, 1),
-                r(25, 1),
-                r(1, 100),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_streams_ip(
+            1.0_f64,
+            5.0_f64,
+            0.004_f64,
+            1.0_f64,
+            25.0_f64,
+            0.01_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_streams_ip_ratio(
+            r(1, 1),
+            r(5, 1),
+            r(1, 250),
+            r(1, 1),
+            r(25, 1),
+            r(1, 100),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4151,22 +3777,30 @@ fn mix_streams_ip_ratio() {
 #[test]
 fn mix_streams_ip_i64() {
     let (mut a, mut b): (RmMixResult, RmMixResult) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_streams_ip(
-                1.0_f64,
-                5.0_f64,
-                0.0_f64,
-                1.0_f64,
-                25.0_f64,
-                0.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_mix_streams_ip_i64(
-                1_i64, 5_i64, 0_i64, 1_i64, 25_i64, 0_i64, 101325_i64, &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_streams_ip(
+            1.0_f64,
+            5.0_f64,
+            0.0_f64,
+            1.0_f64,
+            25.0_f64,
+            0.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_streams_ip_i64(
+            1_i64,
+            5_i64,
+            0_i64,
+            1_i64,
+            25_i64,
+            0_i64,
+            101_325_i64,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4181,27 +3815,28 @@ fn mix_streams_ip_i64() {
 #[test]
 fn mix_fraction_for_temperature_ip_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_temperature_ip(
-                f64::from(30.0_f32),
-                f64::from(0.012_f32),
-                f64::from(10.0_f32),
-                f64::from(0.004_f32),
-                f64::from(20.0_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_mix_fraction_for_temperature_ip_f32(
-                30.0_f32,
-                0.012_f32,
-                10.0_f32,
-                0.004_f32,
-                20.0_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_temperature_ip(
+            f64::from(30.0_f32),
+            f64::from(0.012_f32),
+            f64::from(10.0_f32),
+            f64::from(0.004_f32),
+            f64::from(20.0_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_temperature_ip_f32(
+            30.0_f32,
+            0.012_f32,
+            10.0_f32,
+            0.004_f32,
+            20.0_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4211,27 +3846,28 @@ fn mix_fraction_for_temperature_ip_f32() {
 #[test]
 fn mix_fraction_for_temperature_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_temperature_ip(
-                30.0_f64,
-                0.012_f64,
-                10.0_f64,
-                0.004_f64,
-                20.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_mix_fraction_for_temperature_ip_ratio(
-                r(30, 1),
-                r(3, 250),
-                r(10, 1),
-                r(1, 250),
-                r(20, 1),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_temperature_ip(
+            30.0_f64,
+            0.012_f64,
+            10.0_f64,
+            0.004_f64,
+            20.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_temperature_ip_ratio(
+            r(30, 1),
+            r(3, 250),
+            r(10, 1),
+            r(1, 250),
+            r(20, 1),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4241,21 +3877,28 @@ fn mix_fraction_for_temperature_ip_ratio() {
 #[test]
 fn mix_fraction_for_temperature_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_temperature_ip(
-                30.0_f64,
-                0.0_f64,
-                10.0_f64,
-                0.0_f64,
-                20.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_mix_fraction_for_temperature_ip_i64(
-                30_i64, 0_i64, 10_i64, 0_i64, 20_i64, 101325_i64, &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_temperature_ip(
+            30.0_f64,
+            0.0_f64,
+            10.0_f64,
+            0.0_f64,
+            20.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_temperature_ip_i64(
+            30_i64,
+            0_i64,
+            10_i64,
+            0_i64,
+            20_i64,
+            101_325_i64,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4265,17 +3908,18 @@ fn mix_fraction_for_temperature_ip_i64() {
 #[test]
 fn mix_fraction_for_humidity_ip_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_humidity_ip(
-                f64::from(0.01_f32),
-                f64::from(0.004_f32),
-                f64::from(0.008_f32),
-                &raw mut a,
-            ),
-            rm_psychro_mix_fraction_for_humidity_ip_f32(0.01_f32, 0.004_f32, 0.008_f32, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_humidity_ip(
+            f64::from(0.01_f32),
+            f64::from(0.004_f32),
+            f64::from(0.008_f32),
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_humidity_ip_f32(0.01_f32, 0.004_f32, 0.008_f32, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(f(a).to_bits(), b.to_bits());
@@ -4284,17 +3928,13 @@ fn mix_fraction_for_humidity_ip_f32() {
 #[test]
 fn mix_fraction_for_humidity_ip_ratio() {
     let (mut a, mut b): (f64, RmRatio) = (0.0, r(0, 1));
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_humidity_ip(0.01_f64, 0.004_f64, 0.008_f64, &raw mut a),
-            rm_psychro_mix_fraction_for_humidity_ip_ratio(
-                r(1, 100),
-                r(1, 250),
-                r(1, 125),
-                &raw mut b,
-            ),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_mix_fraction_for_humidity_ip(0.01_f64, 0.004_f64, 0.008_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_mix_fraction_for_humidity_ip_ratio(r(1, 100), r(1, 250), r(1, 125), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert!(
@@ -4306,13 +3946,12 @@ fn mix_fraction_for_humidity_ip_ratio() {
 #[test]
 fn mix_fraction_for_humidity_ip_i64() {
     let (mut a, mut b): (f64, RmRatio) = (0.0, r(0, 1));
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_mix_fraction_for_humidity_ip(0.0_f64, 0.0_f64, 0.0_f64, &raw mut a),
-            rm_psychro_mix_fraction_for_humidity_ip_i64(0_i64, 0_i64, 0_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca =
+        unsafe { rm_psychro_mix_fraction_for_humidity_ip(0.0_f64, 0.0_f64, 0.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_mix_fraction_for_humidity_ip_i64(0_i64, 0_i64, 0_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert!(
         (a - value(b)).abs() <= 1e-9 * a.abs().max(1e-300),
@@ -4323,25 +3962,26 @@ fn mix_fraction_for_humidity_ip_i64() {
 #[test]
 fn sensible_heat_ip_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sensible_heat_ip(
-                f64::from(1.0_f32),
-                f64::from(10.0_f32),
-                f64::from(20.0_f32),
-                f64::from(0.005_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_sensible_heat_ip_f32(
-                1.0_f32,
-                10.0_f32,
-                20.0_f32,
-                0.005_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_sensible_heat_ip(
+            f64::from(1.0_f32),
+            f64::from(10.0_f32),
+            f64::from(20.0_f32),
+            f64::from(0.005_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_sensible_heat_ip_f32(
+            1.0_f32,
+            10.0_f32,
+            20.0_f32,
+            0.005_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4351,25 +3991,26 @@ fn sensible_heat_ip_f32() {
 #[test]
 fn sensible_heat_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sensible_heat_ip(
-                1.0_f64,
-                10.0_f64,
-                20.0_f64,
-                0.005_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_sensible_heat_ip_ratio(
-                r(1, 1),
-                r(10, 1),
-                r(20, 1),
-                r(1, 200),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_sensible_heat_ip(
+            1.0_f64,
+            10.0_f64,
+            20.0_f64,
+            0.005_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_sensible_heat_ip_ratio(
+            r(1, 1),
+            r(10, 1),
+            r(20, 1),
+            r(1, 200),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4379,19 +4020,20 @@ fn sensible_heat_ip_ratio() {
 #[test]
 fn sensible_heat_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_sensible_heat_ip(
-                1.0_f64,
-                10.0_f64,
-                20.0_f64,
-                0.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_sensible_heat_ip_i64(1_i64, 10_i64, 20_i64, 0_i64, 101325_i64, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_sensible_heat_ip(
+            1.0_f64,
+            10.0_f64,
+            20.0_f64,
+            0.0_f64,
+            101_325.0_f64,
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_sensible_heat_ip_i64(1_i64, 10_i64, 20_i64, 0_i64, 101_325_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -4400,21 +4042,22 @@ fn sensible_heat_ip_i64() {
 #[test]
 fn coil_loads_ip_f32() {
     let (mut a, mut b): (RmCoilLoads, RmCoilLoadsF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_loads_ip(
-                f64::from(1.0_f32),
-                f64::from(30.0_f32),
-                f64::from(0.014_f32),
-                f64::from(12.0_f32),
-                f64::from(0.0085_f32),
-                f64::from(12.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_coil_loads_ip_f32(
-                1.0_f32, 30.0_f32, 0.014_f32, 12.0_f32, 0.0085_f32, 12.0_f32, &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_loads_ip(
+            f64::from(1.0_f32),
+            f64::from(30.0_f32),
+            f64::from(0.014_f32),
+            f64::from(12.0_f32),
+            f64::from(0.0085_f32),
+            f64::from(12.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_loads_ip_f32(
+            1.0_f32, 30.0_f32, 0.014_f32, 12.0_f32, 0.0085_f32, 12.0_f32, &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4431,21 +4074,22 @@ fn coil_loads_ip_f32() {
 #[test]
 fn coil_loads_ip_ratio() {
     let (mut a, mut b): (RmCoilLoads, RmCoilLoads) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_loads_ip(
-                1.0_f64, 30.0_f64, 0.014_f64, 12.0_f64, 0.0085_f64, 12.0_f64, &raw mut a,
-            ),
-            rm_psychro_coil_loads_ip_ratio(
-                r(1, 1),
-                r(30, 1),
-                r(7, 500),
-                r(12, 1),
-                r(17, 2000),
-                r(12, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_loads_ip(
+            1.0_f64, 30.0_f64, 0.014_f64, 12.0_f64, 0.0085_f64, 12.0_f64, &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_loads_ip_ratio(
+            r(1, 1),
+            r(30, 1),
+            r(7, 500),
+            r(12, 1),
+            r(17, 2_000),
+            r(12, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4462,14 +4106,15 @@ fn coil_loads_ip_ratio() {
 #[test]
 fn coil_loads_ip_i64() {
     let (mut a, mut b): (RmCoilLoads, RmCoilLoads) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_loads_ip(
-                1.0_f64, 30.0_f64, 0.0_f64, 12.0_f64, 0.0_f64, 12.0_f64, &raw mut a,
-            ),
-            rm_psychro_coil_loads_ip_i64(1_i64, 30_i64, 0_i64, 12_i64, 0_i64, 12_i64, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_loads_ip(
+            1.0_f64, 30.0_f64, 0.0_f64, 12.0_f64, 0.0_f64, 12.0_f64, &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_loads_ip_i64(1_i64, 30_i64, 0_i64, 12_i64, 0_i64, 12_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.condensate_flow.to_bits(), b.condensate_flow.to_bits());
@@ -4485,27 +4130,28 @@ fn coil_loads_ip_i64() {
 #[test]
 fn humidify_steam_ip_f32() {
     let (mut a, mut b): (RmProcessState, RmProcessStateF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_steam_ip(
-                f64::from(1.0_f32),
-                f64::from(20.0_f32),
-                f64::from(0.005_f32),
-                f64::from(0.002_f32),
-                f64::from(2676000.0_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_humidify_steam_ip_f32(
-                1.0_f32,
-                20.0_f32,
-                0.005_f32,
-                0.002_f32,
-                2676000.0_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_steam_ip(
+            f64::from(1.0_f32),
+            f64::from(20.0_f32),
+            f64::from(0.005_f32),
+            f64::from(0.002_f32),
+            f64::from(2_676_000.0_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_steam_ip_f32(
+            1.0_f32,
+            20.0_f32,
+            0.005_f32,
+            0.002_f32,
+            2_676_000.0_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4518,27 +4164,28 @@ fn humidify_steam_ip_f32() {
 #[test]
 fn humidify_steam_ip_ratio() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_steam_ip(
-                1.0_f64,
-                20.0_f64,
-                0.005_f64,
-                0.002_f64,
-                2676000.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_humidify_steam_ip_ratio(
-                r(1, 1),
-                r(20, 1),
-                r(1, 200),
-                r(1, 500),
-                r(2676000, 1),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_steam_ip(
+            1.0_f64,
+            20.0_f64,
+            0.005_f64,
+            0.002_f64,
+            2_676_000.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_steam_ip_ratio(
+            r(1, 1),
+            r(20, 1),
+            r(1, 200),
+            r(1, 500),
+            r(2_676_000, 1),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4551,27 +4198,28 @@ fn humidify_steam_ip_ratio() {
 #[test]
 fn humidify_steam_ip_i64() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_steam_ip(
-                1.0_f64,
-                20.0_f64,
-                0.0_f64,
-                0.0_f64,
-                2676000.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_humidify_steam_ip_i64(
-                1_i64,
-                20_i64,
-                0_i64,
-                0_i64,
-                2676000_i64,
-                101325_i64,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_steam_ip(
+            1.0_f64,
+            20.0_f64,
+            0.0_f64,
+            0.0_f64,
+            2_676_000.0_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_steam_ip_i64(
+            1_i64,
+            20_i64,
+            0_i64,
+            0_i64,
+            2_676_000_i64,
+            101_325_i64,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4584,24 +4232,19 @@ fn humidify_steam_ip_i64() {
 #[test]
 fn humidify_adiabatic_ip_f32() {
     let (mut a, mut b): (RmProcessState, RmProcessStateF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_adiabatic_ip(
-                f64::from(35.0_f32),
-                f64::from(0.01_f32),
-                f64::from(0.8_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_humidify_adiabatic_ip_f32(
-                35.0_f32,
-                0.01_f32,
-                0.8_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_adiabatic_ip(
+            f64::from(35.0_f32),
+            f64::from(0.01_f32),
+            f64::from(0.8_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_adiabatic_ip_f32(35.0_f32, 0.01_f32, 0.8_f32, 101_325.0_f32, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(f(a.t_dry_bulb).to_bits(), b.t_dry_bulb.to_bits());
@@ -4613,17 +4256,18 @@ fn humidify_adiabatic_ip_f32() {
 #[test]
 fn humidify_adiabatic_ip_ratio() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_adiabatic_ip(35.0_f64, 0.01_f64, 0.8_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_humidify_adiabatic_ip_ratio(
-                r(35, 1),
-                r(1, 100),
-                r(4, 5),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_adiabatic_ip(35.0_f64, 0.01_f64, 0.8_f64, 101_325.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_adiabatic_ip_ratio(
+            r(35, 1),
+            r(1, 100),
+            r(4, 5),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4636,12 +4280,13 @@ fn humidify_adiabatic_ip_ratio() {
 #[test]
 fn humidify_adiabatic_ip_i64() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_humidify_adiabatic_ip(35.0_f64, 0.0_f64, 1.0_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_humidify_adiabatic_ip_i64(35_i64, 0_i64, 1_i64, 101325_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_humidify_adiabatic_ip(35.0_f64, 0.0_f64, 1.0_f64, 101_325.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_humidify_adiabatic_ip_i64(35_i64, 0_i64, 1_i64, 101_325_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.t_dry_bulb.to_bits(), b.t_dry_bulb.to_bits());
@@ -4653,25 +4298,26 @@ fn humidify_adiabatic_ip_i64() {
 #[test]
 fn coil_bypass_ip_f32() {
     let (mut a, mut b): (RmProcessState, RmProcessStateF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_bypass_ip(
-                f64::from(28.0_f32),
-                f64::from(0.012_f32),
-                f64::from(8.0_f32),
-                f64::from(0.2_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_coil_bypass_ip_f32(
-                28.0_f32,
-                0.012_f32,
-                8.0_f32,
-                0.2_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_bypass_ip(
+            f64::from(28.0_f32),
+            f64::from(0.012_f32),
+            f64::from(8.0_f32),
+            f64::from(0.2_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_bypass_ip_f32(
+            28.0_f32,
+            0.012_f32,
+            8.0_f32,
+            0.2_f32,
+            101_325.0_f32,
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4684,25 +4330,26 @@ fn coil_bypass_ip_f32() {
 #[test]
 fn coil_bypass_ip_ratio() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_bypass_ip(
-                28.0_f64,
-                0.012_f64,
-                8.0_f64,
-                0.2_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_coil_bypass_ip_ratio(
-                r(28, 1),
-                r(3, 250),
-                r(8, 1),
-                r(1, 5),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_bypass_ip(
+            28.0_f64,
+            0.012_f64,
+            8.0_f64,
+            0.2_f64,
+            101_325.0_f64,
+            &raw mut a,
+        )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_bypass_ip_ratio(
+            r(28, 1),
+            r(3, 250),
+            r(8, 1),
+            r(1, 5),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4715,19 +4362,20 @@ fn coil_bypass_ip_ratio() {
 #[test]
 fn coil_bypass_ip_i64() {
     let (mut a, mut b): (RmProcessState, RmProcessState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_coil_bypass_ip(
-                28.0_f64,
-                0.0_f64,
-                8.0_f64,
-                0.0_f64,
-                101325.0_f64,
-                &raw mut a,
-            ),
-            rm_psychro_coil_bypass_ip_i64(28_i64, 0_i64, 8_i64, 0_i64, 101325_i64, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_coil_bypass_ip(
+            28.0_f64,
+            0.0_f64,
+            8.0_f64,
+            0.0_f64,
+            101_325.0_f64,
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_coil_bypass_ip_i64(28_i64, 0_i64, 8_i64, 0_i64, 101_325_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.t_dry_bulb.to_bits(), b.t_dry_bulb.to_bits());
@@ -4739,17 +4387,18 @@ fn coil_bypass_ip_i64() {
 #[test]
 fn bypass_factor_of_ip_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_bypass_factor_of_ip(
-                f64::from(80000.0_f32),
-                f64::from(40000.0_f32),
-                f64::from(30000.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_bypass_factor_of_ip_f32(80000.0_f32, 40000.0_f32, 30000.0_f32, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_bypass_factor_of_ip(
+            f64::from(80_000.0_f32),
+            f64::from(40_000.0_f32),
+            f64::from(30_000.0_f32),
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_bypass_factor_of_ip_f32(80_000.0_f32, 40_000.0_f32, 30_000.0_f32, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(f(a).to_bits(), b.to_bits());
@@ -4758,12 +4407,13 @@ fn bypass_factor_of_ip_f32() {
 #[test]
 fn bypass_factor_of_ip_ratio() {
     let (mut a, mut b): (f64, RmRatio) = (0.0, r(0, 1));
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_bypass_factor_of_ip(80000.0_f64, 40000.0_f64, 30000.0_f64, &raw mut a),
-            rm_psychro_bypass_factor_of_ip_ratio(r(80000, 1), r(40000, 1), r(30000, 1), &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_bypass_factor_of_ip(80_000.0_f64, 40_000.0_f64, 30_000.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_bypass_factor_of_ip_ratio(r(80_000, 1), r(40_000, 1), r(30_000, 1), &raw mut b)
     };
     assert_eq!(ca, cb);
     assert!(
@@ -4775,12 +4425,13 @@ fn bypass_factor_of_ip_ratio() {
 #[test]
 fn bypass_factor_of_ip_i64() {
     let (mut a, mut b): (f64, RmRatio) = (0.0, r(0, 1));
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_bypass_factor_of_ip(80000.0_f64, 40000.0_f64, 30000.0_f64, &raw mut a),
-            rm_psychro_bypass_factor_of_ip_i64(80000_i64, 40000_i64, 30000_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_bypass_factor_of_ip(80_000.0_f64, 40_000.0_f64, 30_000.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_bypass_factor_of_ip_i64(80_000_i64, 40_000_i64, 30_000_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert!(
@@ -4792,24 +4443,19 @@ fn bypass_factor_of_ip_i64() {
 #[test]
 fn dry_air_mass_flow_ip_f32() {
     let (mut a, mut b): (f64, f32) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_mass_flow_ip(
-                f64::from(1.0_f32),
-                f64::from(20.0_f32),
-                f64::from(0.005_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_dry_air_mass_flow_ip_f32(
-                1.0_f32,
-                20.0_f32,
-                0.005_f32,
-                101325.0_f32,
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_dry_air_mass_flow_ip(
+            f64::from(1.0_f32),
+            f64::from(20.0_f32),
+            f64::from(0.005_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
         )
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_dry_air_mass_flow_ip_f32(1.0_f32, 20.0_f32, 0.005_f32, 101_325.0_f32, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(f(a).to_bits(), b.to_bits());
@@ -4818,17 +4464,18 @@ fn dry_air_mass_flow_ip_f32() {
 #[test]
 fn dry_air_mass_flow_ip_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_mass_flow_ip(1.0_f64, 20.0_f64, 0.005_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_dry_air_mass_flow_ip_ratio(
-                r(1, 1),
-                r(20, 1),
-                r(1, 200),
-                r(101325, 1),
-                &raw mut b,
-            ),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_dry_air_mass_flow_ip(1.0_f64, 20.0_f64, 0.005_f64, 101_325.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_dry_air_mass_flow_ip_ratio(
+            r(1, 1),
+            r(20, 1),
+            r(1, 200),
+            r(101_325, 1),
+            &raw mut b,
         )
     };
     assert_eq!(ca, cb);
@@ -4838,12 +4485,13 @@ fn dry_air_mass_flow_ip_ratio() {
 #[test]
 fn dry_air_mass_flow_ip_i64() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_dry_air_mass_flow_ip(1.0_f64, 20.0_f64, 0.0_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_dry_air_mass_flow_ip_i64(1_i64, 20_i64, 0_i64, 101325_i64, &raw mut b),
-        )
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_dry_air_mass_flow_ip(1.0_f64, 20.0_f64, 0.0_f64, 101_325.0_f64, &raw mut a)
+    };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe {
+        rm_psychro_dry_air_mass_flow_ip_i64(1_i64, 20_i64, 0_i64, 101_325_i64, &raw mut b)
     };
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
@@ -4852,19 +4500,19 @@ fn dry_air_mass_flow_ip_i64() {
 #[test]
 fn air_state_si_f32() {
     let (mut a, mut b): (RmAirState, RmAirStateF32) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_air_state_si(
-                f64::from(25.0_f32),
-                0,
-                f64::from(0.5_f32),
-                f64::from(101325.0_f32),
-                &raw mut a,
-            ),
-            rm_psychro_air_state_si_f32(25.0_f32, 0, 0.5_f32, 101325.0_f32, &raw mut b),
+    // SAFETY: the output is local and writable.
+    let ca = unsafe {
+        rm_psychro_air_state_si(
+            f64::from(25.0_f32),
+            0,
+            f64::from(0.5_f32),
+            f64::from(101_325.0_f32),
+            &raw mut a,
         )
     };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_air_state_si_f32(25.0_f32, 0, 0.5_f32, 101_325.0_f32, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(f(a.t_dry_bulb).to_bits(), b.t_dry_bulb.to_bits());
     assert_eq!(f(a.pressure).to_bits(), b.pressure.to_bits());
@@ -4890,13 +4538,11 @@ fn air_state_si_f32() {
 #[test]
 fn air_state_si_ratio() {
     let (mut a, mut b): (RmAirState, RmAirState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_air_state_si(25.0_f64, 0, 0.5_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_air_state_si_ratio(r(25, 1), 0, r(1, 2), r(101325, 1), &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_air_state_si(25.0_f64, 0, 0.5_f64, 101_325.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb =
+        unsafe { rm_psychro_air_state_si_ratio(r(25, 1), 0, r(1, 2), r(101_325, 1), &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.t_dry_bulb.to_bits(), b.t_dry_bulb.to_bits());
     assert_eq!(a.pressure.to_bits(), b.pressure.to_bits());
@@ -4922,13 +4568,10 @@ fn air_state_si_ratio() {
 #[test]
 fn air_state_si_i64() {
     let (mut a, mut b): (RmAirState, RmAirState) = (zero(), zero());
-    // SAFETY: both outputs are local and writable.
-    let (ca, cb) = unsafe {
-        (
-            rm_psychro_air_state_si(25.0_f64, 0, 0.0_f64, 101325.0_f64, &raw mut a),
-            rm_psychro_air_state_si_i64(25_i64, 0, 0_i64, 101325_i64, &raw mut b),
-        )
-    };
+    // SAFETY: the output is local and writable.
+    let ca = unsafe { rm_psychro_air_state_si(25.0_f64, 0, 0.0_f64, 101_325.0_f64, &raw mut a) };
+    // SAFETY: the output is local and writable.
+    let cb = unsafe { rm_psychro_air_state_si_i64(25_i64, 0, 0_i64, 101_325_i64, &raw mut b) };
     assert_eq!(ca, cb);
     assert_eq!(a.t_dry_bulb.to_bits(), b.t_dry_bulb.to_bits());
     assert_eq!(a.pressure.to_bits(), b.pressure.to_bits());
