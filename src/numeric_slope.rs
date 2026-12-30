@@ -99,7 +99,7 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
                     .filter(|r| r.is_finite())
             };
             let part = slope(&g, *xi, *ui).ok_or(NO_SLOPE)? * ui;
-            *o = libm::hypot(*o, part);
+            *o = crate::math::sqrt(*o * *o + part * part);
         }
         let outside = |v: f64| f(&with_input(x, i, v)).is_none();
         if warning.is_none() && (outside(xi - 2.0 * ui) || outside(xi + 2.0 * ui)) {
@@ -128,11 +128,11 @@ mod tests {
                 "{a:?} {b}"
             );
         };
-        near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
+        near(slope(&|x| Some(crate::math::ln(x)), 1.2, 0.01), 1.0 / 1.2);
         near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
-        near(slope(&|x| Some(libm::exp(x)), 5.0, 1e-9), libm::exp(5.0));
+        near(slope(&|x| Some(crate::math::exp(x)), 5.0, 1e-9), crate::math::exp(5.0));
         near(
-            slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0),
+            slope(&|x| (x >= 0.0).then(|| crate::math::pow(x, 1.5)), 4.0, 9.0),
             3.0,
         );
         // The corner at 1 is nearer than the first step.
@@ -141,7 +141,7 @@ mod tests {
 
     #[test]
     fn an_edge_of_the_domain_uses_one_side() {
-        let s = slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 0.1).unwrap();
+        let s = slope(&|x| (x >= 0.0).then(|| crate::math::ln(1.0 + x)), 0.0, 0.1).unwrap();
         assert!((s - 1.0).abs() < 1e-7);
         let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1).unwrap();
         assert!((s - 4.0).abs() < 1e-7);
@@ -163,7 +163,7 @@ mod tests {
             None
         );
         assert_eq!(
-            slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1),
+            slope(&|x| (x >= 0.0).then(|| crate::math::sqrt(x)), 0.0, 0.1),
             None
         );
     }
