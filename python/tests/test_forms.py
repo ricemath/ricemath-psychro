@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from forms_cases import CASES, FORMS
+from pyrmathpsychro.generated.forms_cases import CASES, FORMS
 from pyrmathpsychro import _call, _forms, comfort, forms
 from pyrmathpsychro._errors import PsychroError
 
