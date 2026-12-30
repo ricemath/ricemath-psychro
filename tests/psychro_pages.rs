@@ -15,7 +15,25 @@ fn root() -> PathBuf {
 }
 
 fn read(rel: &str) -> String {
+    if rel == "CHANGELOG.md" {
+        return joined(rel);
+    }
     fs::read_to_string(root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
+}
+
+/// The text of a joined file, made at run time by `tools/parts.py` (the file may not exist yet).
+fn joined(name: &str) -> String {
+    let out = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{name}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
 }
 
 type NameFmt = fn(&str) -> String;

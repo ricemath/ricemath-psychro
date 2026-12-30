@@ -1,10 +1,22 @@
 //! CHANGELOG.md: the released section of version 0.1.2 and one Unreleased heading.
 
-use std::path::Path;
+/// The text of a joined file, made at run time by `tools/parts.py` (the file may not exist yet).
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{name}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
 
 fn changelog() -> String {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    std::fs::read_to_string(root.join("CHANGELOG.md")).unwrap()
+    joined("CHANGELOG.md")
 }
 
 #[test]

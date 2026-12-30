@@ -7,6 +7,7 @@ Before version 1.0, a change of the minor number can change the API.
 
 ## Unreleased
 
+<!-- parts -->
 - MATLAB/Octave tests restore the Octave path safely and fail on test files with no runnable tests.
 
 - GitHub check: the gate runs with corrected tool versions.

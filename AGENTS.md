@@ -61,7 +61,7 @@
 10. The Perl dist `perl/` (Math::RiceMath::Psychro) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
 11. The Ada crate `ada/` (`ricemath_psychro`, Ada 2022, generic over `Real`) ports the public API; Ada rows edit only `ada/` (the gate step and this item belong to row ADA-1; the document row also `docs/ada.md` and `README.md`), keep the Ada steps of `tools/gate.sh` green, return errors as values (never exceptions), and write a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason")` (or `pragma Warnings (Off, ...; reason)`) with a one-line reason.
 
-17. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`, or a line in `docs/missing-citations.txt` (never a new name in `first-gaps.txt`). `python3 -I tools/bibliography.py --check` runs in `tools/gate.sh`; `--write` makes the generated files (`works.bib`, `docs/pages/bibliography.md`, the `# References` part of each rustdoc, the Sources lines of `docs/pages/functions.md` and one README line). The form is in `docs/bibliography/README.md`.
+17. A new public function comes with its entry in `docs/bibliography/functions.d/WRITER.toml` and its method section in `docs/methods/`, or a line in `docs/missing-citations.d/WRITER.txt` (never a new name in `first-gaps.txt`). `python3 -I tools/bibliography.py --check` runs in `tools/gate.sh`; `--write` makes the generated files (`works.bib` and `docs/pages/bibliography.md`, which are not in git, the `# References` part of each rustdoc and the Sources lines of `docs/pages/functions.md`). The form is in `docs/bibliography/README.md`.
 
 12. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `PSYCHRO`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
@@ -86,3 +86,29 @@
 | `tools/speccheck/` | The spec checker (Rust) |
 | `python/` | The Python package `pyrmathpsychro`: the ctypes layer (`python/pyrmathpsychro/`) and the pyo3 module (`python/pyo3/`). The wheel is published by `.github/workflows/wheels.yml` (`docs/python-release.md`) |
 - The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold a package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
+
+## One file for each writer
+
+Many tasks run side by side, and two tasks never write the same file. The folder NAME.d/ makes the file NAME.EXT:
+`python3 -I tools/parts.py --write` joins `_frame.EXT` and the parts. Run it before you read a joined file or run a tool alone.
+Never commit a joined file and never change a `_frame` file: write your own part. WRITER is the name of your module or language;
+a later task for the same module uses the last part of its own task name. A part that says the same key as the frame replaces it.
+
+| For | Your file |
+|---|---|
+| a source that was read | `PROVENANCE.d/WRITER.KEY.md` (one table row) and `docs/bibliography/works.d/WRITER.KEY.toml` |
+| a remark on the sources | `PROVENANCE.d/WRITER.md` |
+| the change log | `CHANGELOG.d/WRITER.md` (lines that start with `- `) |
+| the register of the functions | `docs/bibliography/functions.d/WRITER.toml` |
+| a function with no source | `docs/missing-citations.d/WRITER.txt` (`name<TAB>reason`; `-name` removes a line of another file) |
+| lint exceptions | `tools/lint/baseline.d/WRITER.txt` (`PATH COUNT`; `-PATH` removes a line) |
+| a gate step | `tools/gate.d/NN-WRITER.sh` |
+| the rules of a language folder | `AGENTS.md` in that folder |
+
+A function cites only works of its own WRITER, of `seed` or of the frame. When another module has the source already, write your
+own file with the same KEY; the join keeps one. src/lib.rs, Cargo.toml, Cargo.lock, README.md, the pages in docs/ and this file have no part: only a
+task whose text names the file changes it, and two such tasks never run at the same time. A task for a new module needs a task
+before it that adds the empty module to src/lib.rs.
+`cargo test --offline` must also pass in a fresh clone where `tools/parts.py --write` never ran: a Rust test that reads a joined file gets its text at run time from `python3 -I tools/parts.py --show NAME` (`std::process::Command`, `current_dir` `CARGO_MANIFEST_DIR`), never with `include_str!` or a read of the joined file. A test that reads files outside of the package gets a line `"!/tests/NAME.rs"` in `include` of `Cargo.toml` when it cannot pass in the package.
+After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
+git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.

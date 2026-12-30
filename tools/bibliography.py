@@ -5,9 +5,10 @@ Data: docs/bibliography/works.toml, docs/bibliography/functions.toml, docs/metho
 docs/missing-citations.txt (the gap list) and docs/bibliography/first-gaps.txt (the names at the
 start; it only gets shorter). docs/bibliography/README.md explains the form.
 --write makes works.bib, docs/pages/bibliography.md, the "# References" part of each rustdoc,
-the "Sources" line of each function in docs/pages/functions.md and one README line.
+and the "Sources" line of each function in docs/pages/functions.md. works.bib and
+docs/pages/bibliography.md are not in git: both --write and --check write them.
 --check fails (exit 1), with the name and what to write, when the register is wrong or a written
-file differs from what --write gives.
+file that is in git differs from what --write gives.
 """
 import re
 import sys
@@ -22,7 +23,7 @@ ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 FN_RE = re.compile(r"^pub (?:const )?(?:unsafe )?fn (\w+)")
 M_RE = re.compile(r"^    pub (?:const )?(?:unsafe )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:<>, ]+\s+for\s+)?(\w+)")
-README_BEGIN, README_END = "<!-- bibliography:begin -->", "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def slug(heading: str) -> str:
@@ -64,7 +65,7 @@ def load(root: Path) -> tuple[dict, dict, dict, set]:
     p = root / "docs/missing-citations.txt"
     if p.exists():
         for line in p.read_text().splitlines():
-            if line.strip():
+            if line.strip() and line[0] != "#":
                 name, _, reason = line.partition("\t")
                 gaps[name] = reason.strip()
     first = set()
@@ -214,6 +215,13 @@ def check_spec(root: Path, works: dict, funcs: dict) -> list:
     return errs
 
 
+def write_if_new(root: Path, rel: str, text: str) -> None:
+    """Write a file when it is missing or old."""
+    (root / rel).parent.mkdir(parents=True, exist_ok=True)
+    if not (root / rel).exists() or (root / rel).read_text() != text:
+        (root / rel).write_text(text)
+
+
 def check(root: Path) -> list:
     """Return the list of failure messages."""
     works, funcs, gaps, first = load(root)
@@ -222,8 +230,11 @@ def check(root: Path) -> list:
     for name, e in sorted(funcs.items()):
         errs += check_entry(root, name, e, ctx)
     errs += check_spec(root, works, funcs)
+    rendered = render(root)
+    for rel in MADE:
+        write_if_new(root, rel, rendered.pop(rel))
     errs += [f"{p}: differs from `--write`; run python3 -I tools/bibliography.py --write"
-             for p, text in render(root).items()
+             for p, text in rendered.items()
              if not (root / p).exists() or (root / p).read_text() != text]
     return errs
 
@@ -424,20 +435,6 @@ def functions_page(root: Path, works: dict, funcs: dict, gaps: dict) -> str:
     return "\n".join(lines)
 
 
-def readme_text(root: Path) -> str:
-    """Return the text of README.md with the counts line."""
-    names, done, left = counts(root)
-    line = (f"{README_BEGIN}\nSources: {len(done)} of {len(names)} public functions show a "
-            f"complete source and method; {len(left)} are still open. See "
-            f"[the list of sources](docs/pages/bibliography.md).\n{README_END}\n")
-    text = (root / "README.md").read_text()
-    if README_BEGIN in text:
-        return re.sub(re.escape(README_BEGIN) + r".*?" + re.escape(README_END) + r"\n",
-                      lambda _: line, text, flags=re.DOTALL)
-    at = text.rfind("\n---\n")
-    return text[:at + 1] + line + "\n" + text[at + 1:] if at >= 0 else text + "\n" + line
-
-
 def render(root: Path) -> dict:
     """Return {relative path: text} of every file that `--write` makes."""
     works, funcs, gaps, _ = load(root)
@@ -446,8 +443,6 @@ def render(root: Path) -> dict:
     out.update(rustdoc_files(root, works, funcs))
     if (root / "docs/pages/functions.md").exists():
         out["docs/pages/functions.md"] = mark_paid(functions_page(root, works, funcs, gaps))
-    if (root / "README.md").exists():
-        out["README.md"] = readme_text(root)
     return out
 
 
@@ -469,9 +464,7 @@ def main(argv: list) -> int:
         return 0
     if "--write" in argv:
         for rel, text in render(root).items():
-            (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            if not (root / rel).exists() or (root / rel).read_text() != text:
-                (root / rel).write_text(text)
+            write_if_new(root, rel, text)
         return 0
     if "--check" in argv:
         errs = check(root)

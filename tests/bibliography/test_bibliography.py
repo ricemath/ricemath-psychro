@@ -145,9 +145,13 @@ class Sample(unittest.TestCase):
         self.fails("locator")
 
     def test_written_file_differs(self) -> None:
-        """A written file that differs from what --write gives fails."""
+        """A file in git that differs from what --write gives fails; the made files are written."""
         self.put("docs/bibliography/works.bib", "changed\n")
-        self.fails("works.bib", "differs")
+        assert run(self.root, "--check").returncode == 0
+        assert (self.root / "docs/bibliography/works.bib").read_text() != "changed\n"
+        self.put("docs/pages/bibliography.md", "changed\n")
+        assert run(self.root, "--check").returncode == 0
+        assert (self.root / "docs/pages/bibliography.md").read_text() != "changed\n"
         text = (self.root / "src/lib.rs").read_text()
         self.put("src/lib.rs", text.replace("# References", "# Refs"))
         self.fails("lib.rs")

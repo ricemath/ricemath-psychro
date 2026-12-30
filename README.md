@@ -2535,9 +2535,7 @@ The [validation report](https://github.com/ricemath/ricemath-psychro/blob/main/v
 
 The counts for routes T and M are report rows. They do not show general coverage of the model.
 
-<!-- bibliography:begin -->
-Sources: 81 of 81 public functions show a complete source and method; 0 are still open. See [the list of sources](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-psychro/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
