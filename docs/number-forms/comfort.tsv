@@ -1,0 +1,13 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+heat_index_f	yes	rounded	yes	rounded	yes		90.0, 0.85	
+heat_index_c	yes	rounded	yes	rounded	yes		35.0, 0.6	
+heat_index_f_or_air	yes	rounded	-	rounded	yes		70.0, 0.85	uncertain: to do
+heat_index_c_or_air	yes	rounded	-	rounded	yes		20.0, 0.6	uncertain: to do
+heat_index_in_fitted_range	yes	-	-	rounded	yes		80.0, 0.4	uncertain: the result is not a real number; f32: the generated code does not pass clippy for a result that is not a real number; the form is in comfort::single
+wind_chill_f	yes	rounded	yes	rounded	yes		0.0, 15.0	
+wind_chill_f_or_air	yes	rounded	-	rounded	yes		60.0, 15.0	uncertain: to do
+wind_chill_c	yes	rounded	yes	rounded	yes		-10.0, 30.0	
+wind_chill_c_or_air	yes	rounded	-	rounded	yes		20.0, 30.0	uncertain: to do
+humidex	yes	rounded	yes	rounded	yes		30.0, 15.0	
+humidex_from_rh	yes	rounded	yes	rounded	yes		30.0, 0.5	
+humidex_band	yes	-	-	rounded	yes		33.9	uncertain: the result is not a real number; f32: the generated code does not pass clippy for a result that is not a real number; the form is in comfort::single

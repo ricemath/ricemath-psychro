@@ -1,0 +1,44 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+calc_from_rel_hum	yes	rounded	yes	rounded	yes		77.0, 0.5, 14.696	
+calc_from_t_dew_point	yes	rounded	yes	rounded	yes		77.0, 55.0, 14.696	
+calc_from_t_wet_bulb	yes	rounded	yes	rounded	yes		77.0, 65.0, 14.696	
+degree_of_saturation	yes	rounded	yes	rounded	yes		77.0, 0.01, 14.696	
+dry_air_density	yes	rounded	yes	rounded	yes		77.0, 14.696	
+dry_air_enthalpy	yes	rounded	yes	rounded	yes		77.0	
+dry_air_volume	yes	rounded	yes	rounded	yes		77.0, 14.696	
+hum_ratio_from_enthalpy_and_t_dry_bulb	yes	rounded	yes	rounded	yes		30.0, 77.0	
+hum_ratio_from_rel_hum	yes	rounded	yes	rounded	yes		77.0, 0.5, 14.696	
+hum_ratio_from_specific_hum	yes	rounded	yes	rounded	yes		0.01	
+hum_ratio_from_t_dew_point	yes	rounded	yes	rounded	yes		55.0, 14.696	
+hum_ratio_from_t_wet_bulb	yes	rounded	yes	rounded	yes		77.0, 65.0, 14.696	
+hum_ratio_from_vap_pres	yes	rounded	yes	rounded	yes		0.23, 14.696	
+moist_air_density	yes	rounded	yes	rounded	yes		77.0, 0.01, 14.696	
+moist_air_enthalpy	yes	rounded	yes	rounded	yes		77.0, 0.01	
+moist_air_volume	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
+rel_hum_from_hum_ratio	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
+rel_hum_from_t_dew_point	yes	rounded	yes	rounded	yes		77.0, 50.0	
+rel_hum_from_t_wet_bulb	yes	rounded	yes	rounded	yes		77.0, 39.0, 14.696	
+rel_hum_from_vap_pres	yes	rounded	yes	rounded	yes		77.0, 0.2	
+sat_air_enthalpy	yes	rounded	yes	rounded	yes		77.0, 14.696	
+sat_hum_ratio	yes	rounded	yes	rounded	yes		77.0, 14.696	
+sat_vap_pres	yes	rounded	yes	rounded	yes		77.0	
+sea_level_pressure	yes	rounded	yes	rounded	yes		13.1, 1000.0, 77.0	
+specific_hum_from_hum_ratio	yes	rounded	yes	rounded	yes		0.01	
+standard_atm_pressure	yes	rounded	yes	rounded	yes		1000.0	
+standard_atm_temperature	yes	rounded	yes	rounded	yes		1000.0	
+station_pressure	yes	rounded	yes	rounded	yes		14.696, 1000.0, 77.0	
+t_dew_point_from_hum_ratio	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
+t_dew_point_from_rel_hum	yes	rounded	yes	rounded	yes		77.0, 0.5	
+t_dew_point_from_t_wet_bulb	yes	rounded	yes	rounded	yes		32.0, 32.0, 8.7	
+t_dew_point_from_vap_pres	yes	rounded	yes	rounded	yes		77.0, 0.2	
+t_dry_bulb_from_enthalpy_and_hum_ratio	yes	rounded	yes	rounded	yes		30.0, 0.0105	
+t_dry_bulb_from_moist_air_volume_and_hum_ratio	yes	rounded	yes	rounded	yes		13.7, 0.01, 14.696	
+t_fahrenheit_from_t_rankine	yes	rounded	yes	rounded	yes		419.67	
+t_rankine_from_t_fahrenheit	yes	rounded	yes	rounded	yes		-40.0	
+t_wet_bulb_from_hum_ratio	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
+t_wet_bulb_from_rel_hum	yes	rounded	yes	rounded	yes		32.0, 1.0, 8.7	
+t_wet_bulb_from_t_dew_point	yes	rounded	yes	rounded	yes		32.0, 32.0, 8.7	
+vap_pres_from_hum_ratio	yes	rounded	yes	rounded	yes		1e-5, 8.7	
+vap_pres_from_rel_hum	yes	rounded	yes	rounded	yes		32.0, 0.5	
+vap_pres_from_t_dew_point	yes	rounded	yes	rounded	yes		32.0	
+vapor_pressure_deficit	yes	rounded	yes	rounded	yes		77.0, 0.004, 14.696	
