@@ -166,7 +166,12 @@ def signature(p: Proto, kind: str, structs: dict[str, list[str]]) -> tuple[str, 
 
 def formula_chain(text: str) -> str:
     """Translate an exact formula to checked operations on `Fraction`."""
-    ops = {ast.Add: "checked_add", ast.Sub: "checked_sub", ast.Mult: "checked_mul", ast.Div: "checked_div"}
+    ops = {
+        ast.Add: "checked_add",
+        ast.Sub: "checked_sub",
+        ast.Mult: "checked_mul",
+        ast.Div: "checked_div",
+    }
 
     def walk(node: ast.AST) -> str:
         if isinstance(node, ast.Name):
@@ -187,9 +192,7 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
     out = p.out
     assert out is not None
     reals = [q for q in p.inputs if q.ctype == "double"]
-    args = ", ".join(
-        f"{q.name}_" if q.ctype == "double" else q.name for q in p.inputs
-    )
+    args = ", ".join(f"{q.name}_" if q.ctype == "double" else q.name for q in p.inputs)
     tail = ", ".join([out.name, *(m.name for m in p.more)])
     lines = [
         f"/// `{p.name}` with {'`f32` numbers' if kind == 'f32' else 'exact numbers'}; see the section `Number types` of docs/c-api.md.",
@@ -198,7 +201,7 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
         "/// The output must be null or aligned and writable for one value.",
         "#[unsafe(no_mangle)]",
     ]
-    lines.append(f"pub unsafe extern \"C\" fn {p.name}_{kind}({r_sig}) -> i32 {{")
+    lines.append(f'pub unsafe extern "C" fn {p.name}_{kind}({r_sig}) -> i32 {{')
     exact = row["ratio"] == "exact" and kind != "f32"
     if exact:
         lines[-1] = lines[-1].replace("*mut f64", "*mut RmRatio")
@@ -208,9 +211,13 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
         if kind == "f32":
             conv.append(f"    let {q.name}_ = f64::from({q.name});")
         elif kind == "ratio":
-            conv.append(f"    let Some({q.name}_) = (if {q.name}.den == 1 {{ {q.name}.num.to_f64() }} else {{ ({q.name}.num, {q.name}.den).to_f64() }}) else {{ return {code(k)}; }};")
+            conv.append(
+                f"    let Some({q.name}_) = (if {q.name}.den == 1 {{ {q.name}.num.to_f64() }} else {{ ({q.name}.num, {q.name}.den).to_f64() }}) else {{ return {code(k)}; }};"
+            )
         else:
-            conv.append(f"    let Some({q.name}_) = {q.name}.to_f64() else {{ return {code(k)}; }};")
+            conv.append(
+                f"    let Some({q.name}_) = {q.name}.to_f64() else {{ return {code(k)}; }};"
+            )
     lines += conv
     if exact:
         lines += [
@@ -223,7 +230,9 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
         for q in reals:
             k = p.inputs.index(q)
             if kind == "ratio":
-                lines.append(f"    let Some(q_{q.name}) = Fraction::new(i128::from({q.name}.num), i128::from({q.name}.den)) else {{ return {code(k)}; }};")
+                lines.append(
+                    f"    let Some(q_{q.name}) = Fraction::new(i128::from({q.name}.num), i128::from({q.name}.den)) else {{ return {code(k)}; }};"
+                )
             else:
                 lines.append(f"    let q_{q.name} = Fraction::from_int(i128::from({q.name}));")
         lines += [
@@ -281,7 +290,9 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
     for field in structs[out.ctype]:
         ftype, fname = field.split()
         if ftype == "double":
-            lines.append(f"        {fname}: match narrow(plain.{fname}) {{ Some(x) => x, None => return 4 }},")
+            lines.append(
+                f"        {fname}: match narrow(plain.{fname}) {{ Some(x) => x, None => return 4 }},"
+            )
         else:
             lines.append(f"        {fname}: plain.{fname},")
     lines += [
@@ -295,7 +306,9 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
     return "\n".join(lines)
 
 
-def plan(protos: list[Proto], rows: dict[str, dict[str, str]], names: dict[str, str]) -> list[tuple[Proto, str, dict[str, str]]]:
+def plan(
+    protos: list[Proto], rows: dict[str, dict[str, str]], names: dict[str, str]
+) -> list[tuple[Proto, str, dict[str, str]]]:
     """Return (prototype, form, row) for each form to write."""
     result = []
     for p in protos:
@@ -328,25 +341,37 @@ def rust_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
         "    pub den: i64,",
         "}",
         "",
-        "#[expect(clippy::cast_possible_truncation, reason = \"this is the one rounding of a `_f32` form\")]",
+        '#[expect(clippy::cast_possible_truncation, reason = "this is the one rounding of a `_f32` form")]',
         "const fn narrow(x: f64) -> Option<f32> {",
         "    let y = x as f32;",
         "    if y.is_finite() || !x.is_finite() { Some(y) } else { None }",
         "}",
         "",
     ]
-    used = sorted({p.out.ctype for p, k, _ in items if k == "f32" and p.out and p.out.ctype in structs})
+    used = sorted(
+        {p.out.ctype for p, k, _ in items if k == "f32" and p.out and p.out.ctype in structs}
+    )
     for ctype in used:
-        out += [f"/// `{ctype}` with `f32` fields.", "#[repr(C)]", "#[derive(Debug, Clone, Copy)]", f"pub struct {camel(ctype)}F32 {{"]
+        out += [
+            f"/// `{ctype}` with `f32` fields.",
+            "#[repr(C)]",
+            "#[derive(Debug, Clone, Copy)]",
+            f"pub struct {camel(ctype)}F32 {{",
+        ]
         for field in structs[ctype]:
             ftype, fname = field.split()
-            out += [f"    /// Field `{fname}`.", f"    pub {fname}: {'f32' if ftype == 'double' else 'i32'},"]
+            out += [
+                f"    /// Field `{fname}`.",
+                f"    pub {fname}: {'f32' if ftype == 'double' else 'i32'},",
+            ]
         out += ["}", ""]
     out += [rust_function(p, kind, row, structs) for p, kind, row in items]
     return "\n".join(out)
 
 
-def header_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str, list[str]]) -> str:
+def header_file(
+    items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str, list[str]]
+) -> str:
     """Write the header of the forms."""
     out = [
         f"/* {NOTE} */",
@@ -367,7 +392,9 @@ def header_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[st
         "    int64_t den;",
         "} rm_ratio;",
     ]
-    used = sorted({p.out.ctype for p, k, _ in items if k == "f32" and p.out and p.out.ctype in structs})
+    used = sorted(
+        {p.out.ctype for p, k, _ in items if k == "f32" and p.out and p.out.ctype in structs}
+    )
     for ctype in used:
         out.append("typedef struct {")
         for field in structs[ctype]:
@@ -406,7 +433,11 @@ def literal(x: str, kind: str) -> str:
     return f"{grouped(repr(value))}_f64"
 
 
-def test_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str, list[str]], rows: dict[str, dict[str, str]]) -> str:
+def test_file(
+    items: list[tuple[Proto, str, dict[str, str]]],
+    structs: dict[str, list[str]],
+    rows: dict[str, dict[str, str]],
+) -> str:
     """Write one test for each form of each function: the example against the plain function."""
     out = [
         f"// {NOTE}",
@@ -459,11 +490,15 @@ def test_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
         o = p.out
         assert o is not None
         exact = row["ratio"] == "exact" and kind != "f32"
-        test = [f"#[test]", f"fn {p.name.removeprefix('rm_psychro_')}_{kind}() {{"]
+        test = ["#[test]", f"fn {p.name.removeprefix('rm_psychro_')}_{kind}() {{"]
         if o.ctype in structs:
-            test.append(f"    let (mut a, mut b): ({camel(o.ctype)}, {camel(o.ctype)}{'F32' if kind == 'f32' else ''}) = (zero(), zero());")
+            test.append(
+                f"    let (mut a, mut b): ({camel(o.ctype)}, {camel(o.ctype)}{'F32' if kind == 'f32' else ''}) = (zero(), zero());"
+            )
         elif o.ctype == "double":
-            test.append(f"    let (mut a, mut b): (f64, {'f32' if kind == 'f32' else 'RmRatio' if exact else 'f64'}) = (0.0, {'0.0' if kind == 'f32' else 'r(0, 1)' if exact else '0.0'});")
+            test.append(
+                f"    let (mut a, mut b): (f64, {'f32' if kind == 'f32' else 'RmRatio' if exact else 'f64'}) = (0.0, {'0.0' if kind == 'f32' else 'r(0, 1)' if exact else '0.0'});"
+            )
         else:
             test.append("    let (mut a, mut b) = (0_i32, 0_i32);")
         extra_a = "".join(f", &raw mut a{i}" for i, _ in enumerate(p.more))
@@ -490,7 +525,9 @@ def test_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
         elif kind == "f32" and o.ctype == "double":
             test.append("    assert_eq!(f(a).to_bits(), b.to_bits());")
         elif exact:
-            test.append("    assert!((a - value(b)).abs() <= 1e-9 * a.abs().max(1e-300), \"{a} {b:?}\");")
+            test.append(
+                '    assert!((a - value(b)).abs() <= 1e-9 * a.abs().max(1e-300), "{a} {b:?}");'
+            )
         else:
             test.append(
                 "    assert_eq!(a.to_bits(), b.to_bits());"
@@ -534,9 +571,15 @@ def main() -> int:
             path.write_text(text, encoding="utf-8")
         return 0
     if mode == "--check":
-        stale = [str(p.relative_to(ROOT)) for p, t in files.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
+        stale = [
+            str(p.relative_to(ROOT))
+            for p, t in files.items()
+            if not p.exists() or p.read_text(encoding="utf-8") != t
+        ]
         if stale:
-            print("stale (run tools/gen_capi_forms.py --write): " + ", ".join(stale), file=sys.stderr)
+            print(
+                "stale (run tools/gen_capi_forms.py --write): " + ", ".join(stale), file=sys.stderr
+            )
             return 1
         return 0
     print(__doc__)
