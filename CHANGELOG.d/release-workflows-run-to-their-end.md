@@ -1,0 +1,1 @@
+- Release workflows: `cpan.yml` installs `cpanm` and sets PERL5LIB, `maven.yml` uses setup-java (Temurin 25) in each job with Java, and `c-release.yml` makes `target` before `cpu-level`. A test (`tests/release_workflow_programs.rs`) checks `LIB_` names and installs. The other release workflows were read and had no such fault.
