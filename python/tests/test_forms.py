@@ -1,5 +1,6 @@
 # Copyright (c) 2026 ricemath contributors
 """Number forms: f64, f32, ratio and integer forms of each function and the list coverage."""
+# ruff: noqa: INP001
 
 import ctypes
 import subprocess
@@ -177,8 +178,8 @@ def test_numpy_is_not_imported_by_the_forms() -> None:
         "forms.sat_vap_pres_si(20.0); forms.sat_vap_pres_si(Fraction(41, 2))\n"
         "sys.exit(1 if 'numpy' in sys.modules else 0)\n"
     )
-    done = subprocess.run(
-        [sys.executable, "-I", "-c", code],  # noqa: S603
+    done = subprocess.run(  # noqa: S603
+        [sys.executable, "-I", "-c", code],
         check=False,
         cwd=ROOT / "python",
         capture_output=True,
