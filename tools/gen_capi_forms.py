@@ -565,7 +565,7 @@ def test_file(
     structs: dict[str, list[str]],
 ) -> str:
     """Write one test for each form of each function: the example against the plain function."""
-    out = list(TEST_HEAD)
+    out = TEST_HEAD.copy()
     for p, kind, row in items:
         out += test_case(p, kind, row, structs)
     return "\n".join(out)
