@@ -61,8 +61,8 @@ fn readme_number_forms_block_2() -> Result<(), ricemath_psychro::Error> {
     use ricemath_psychro::uncertain::Measured;
 
     // measured form: value 3169.2164701436163
-    let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1)?)?;
-    assert!(p.value() > 0.0);
+    let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1).unwrap()).unwrap();
+    assert!(p.value > 0.0);
     Ok::<(), ricemath_psychro::Error>(())
 }
 
