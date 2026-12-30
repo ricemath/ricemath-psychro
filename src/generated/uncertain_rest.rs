@@ -15,12 +15,21 @@ use num_core::measured::{Measured, Uncertain};
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_psychro::uncertain_rest::heat_index_f_or_air_u(m(95.0, 0.3), m(0.6, 0.003)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`heat_index_f_or_air`](crate::comfort::heat_index_f_or_air): the plain function.
 pub fn heat_index_f_or_air_u(
     t_f: Measured<f64>,
     rel_hum: Measured<f64>,
@@ -55,12 +64,21 @@ pub fn heat_index_f_or_air_u(
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_psychro::uncertain_rest::heat_index_c_or_air_u(m(32.0, 0.2), m(0.6, 0.003)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`heat_index_c_or_air`](crate::comfort::heat_index_c_or_air): the plain function.
 pub fn heat_index_c_or_air_u(
     t_c: Measured<f64>,
     rel_hum: Measured<f64>,
@@ -95,12 +113,21 @@ pub fn heat_index_c_or_air_u(
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_psychro::uncertain_rest::wind_chill_f_or_air_u(m(20.0, 0.2), m(15.0, 0.3)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`wind_chill_f_or_air`](crate::comfort::wind_chill_f_or_air): the plain function.
 pub fn wind_chill_f_or_air_u(
     t_f: Measured<f64>,
     v_mph: Measured<f64>,
@@ -135,12 +162,21 @@ pub fn wind_chill_f_or_air_u(
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_psychro::uncertain_rest::wind_chill_c_or_air_u(m(-5.0, 0.2), m(30.0, 0.5)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`wind_chill_c_or_air`](crate::comfort::wind_chill_c_or_air): the plain function.
 pub fn wind_chill_c_or_air_u(
     t_c: Measured<f64>,
     v_kmh: Measured<f64>,
@@ -175,12 +211,21 @@ pub fn wind_chill_c_or_air_u(
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_psychro::uncertain_rest::mix_fraction_for_temperature_u(m(30.0, 0.1), m(0.012, 0.00005), m(10.0, 0.1), m(0.004, 0.00005), m(20.0, 0.1), m(101_325.0, 0.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`mix_fraction_for_temperature`](crate::process::mix_fraction_for_temperature): the plain function.
 pub fn mix_fraction_for_temperature_u(
     t1: Measured<f64>,
     w1: Measured<f64>,
@@ -240,12 +285,21 @@ pub fn mix_fraction_for_temperature_u(
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_psychro::uncertain_rest::mix_fraction_for_humidity_u(m(0.010, 0.00003), m(0.004, 0.00002), m(0.008, 0.00003)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`mix_fraction_for_humidity`](crate::process::mix_fraction_for_humidity): the plain function.
 pub fn mix_fraction_for_humidity_u(
     w1: Measured<f64>,
     w2: Measured<f64>,
@@ -282,12 +336,21 @@ pub fn mix_fraction_for_humidity_u(
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_psychro::uncertain_rest::sensible_heat_u(m(1.0, 0.005), m(10.0, 0.1), m(20.0, 0.1), m(0.005, 0.00002), m(101_325.0, 0.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`sensible_heat`](crate::process::sensible_heat): the plain function.
 pub fn sensible_heat_u(
     m: Measured<f64>,
     t_in: Measured<f64>,
@@ -343,12 +406,21 @@ pub fn sensible_heat_u(
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_psychro::uncertain_rest::bypass_factor_of_u(m(80_000.0, 200.0), m(40_000.0, 200.0), m(30_000.0, 200.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`bypass_factor_of`](crate::process::bypass_factor_of): the plain function.
 pub fn bypass_factor_of_u(
     h_in: Measured<f64>,
     h_out: Measured<f64>,
@@ -385,12 +457,21 @@ pub fn bypass_factor_of_u(
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_psychro::uncertain_rest::dry_air_mass_flow_u(m(1.0, 0.005), m(20.0, 0.1), m(0.005, 0.00002), m(101_325.0, 0.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`dry_air_mass_flow`](crate::process::dry_air_mass_flow): the plain function.
 pub fn dry_air_mass_flow_u(
     volume_flow: Measured<f64>,
     t: Measured<f64>,

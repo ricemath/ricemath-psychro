@@ -112,12 +112,21 @@ def wrapper(
 /// sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use {conf["crate"]}::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = {conf["crate"]}::uncertain_rest::{s["name"]}_u({example}).unwrap();
 /// assert!({first}.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`{s["name"]}`]({path}): the plain function.
 pub fn {s["name"]}_u{generic}({args}) -> Result<{out_type}, UncertainError> {{
     let plain_result = {call};
     let (spread, warning) = std_devs(

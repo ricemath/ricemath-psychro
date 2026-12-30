@@ -55,6 +55,11 @@ fn build<const N: usize>(
 /// Those of the plain function; no value where a slope is not finite or differs on the two sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::{process, Measured};
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
@@ -64,6 +69,10 @@ fn build<const N: usize>(
 /// ).unwrap();
 /// assert!(r.hum_ratio.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`humidify_steam`](crate::process::humidify_steam): the plain function.
 pub fn humidify_steam_u(
     m: Measured<f64>,
     t_in: Measured<f64>,
@@ -113,6 +122,11 @@ pub fn humidify_steam_u(
 /// Those of the plain function; no value where a slope is not finite or differs on the two sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::{process, Measured};
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
@@ -121,6 +135,10 @@ pub fn humidify_steam_u(
 /// ).unwrap();
 /// assert!(r.t_dry_bulb.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`humidify_adiabatic`](crate::process::humidify_adiabatic): the plain function.
 pub fn humidify_adiabatic_u(
     t_in: Measured<f64>,
     w_in: Measured<f64>,
@@ -150,6 +168,11 @@ pub fn humidify_adiabatic_u(
 /// Those of the plain function; no value where a slope is not finite or differs on the two sides.
 ///
 /// # Usage
+///
+/// Use it when the inputs are measurements with a standard deviation.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_psychro::{process, Measured};
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
@@ -158,6 +181,10 @@ pub fn humidify_adiabatic_u(
 /// ).unwrap();
 /// assert!(r.enthalpy.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`coil_bypass`](crate::process::coil_bypass): the plain function.
 pub fn coil_bypass_u(
     t_in: Measured<f64>,
     w_in: Measured<f64>,
