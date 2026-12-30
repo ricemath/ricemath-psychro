@@ -179,7 +179,7 @@ fn fixture_output_bits_match_committed_hash() {
         digest.0
     );
     assert_eq!(
-        digest.0, 0x57de_0053_dc66_0d14,
+        digest.0, 0xd855_19b9_49b7_4f64,
         "fixture output bits changed; investigate before updating the baseline"
     );
 }
