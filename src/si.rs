@@ -3762,3 +3762,8 @@ crate::uncertain::scalar_u!(
     t_kelvin_from_t_celsius_propagate,
     [t_celsius]
 );
+
+#[rustfmt::skip]
+#[path = "generated/si.rs"]
+mod forms;
+pub use forms::*;

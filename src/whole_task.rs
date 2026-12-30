@@ -270,3 +270,8 @@ pub fn air_state_u(
         degree_of_saturation: moist.degree_of_saturation,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/whole_task.rs"]
+mod forms;
+pub use forms::*;
