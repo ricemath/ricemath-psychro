@@ -2481,7 +2481,7 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_f32(w1: f32, w2
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_ratio(w1: RmRatio, w2: RmRatio, w_target: RmRatio, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_ratio(w1: RmRatio, w2: RmRatio, w_target: RmRatio, out: *mut RmRatio) -> i32 {
     let Some(w1_) = (w1.num, w1.den).to_f64() else { return 257; };
     let Some(w2_) = (w2.num, w2.den).to_f64() else { return 513; };
     let Some(w_target_) = (w_target.num, w_target.den).to_f64() else { return 769; };
@@ -2506,7 +2506,7 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_ratio(w1: RmRat
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_i64(w1: i64, w2: i64, w_target: i64, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_i64(w1: i64, w2: i64, w_target: i64, out: *mut RmRatio) -> i32 {
     let Some(w1_) = w1.to_f64() else { return 257; };
     let Some(w2_) = w2.to_f64() else { return 513; };
     let Some(w_target_) = w_target.to_f64() else { return 769; };
@@ -2839,7 +2839,7 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_f32(h_in: f32, h_out: f3
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_ratio(h_in: RmRatio, h_out: RmRatio, h_adp: RmRatio, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_ratio(h_in: RmRatio, h_out: RmRatio, h_adp: RmRatio, out: *mut RmRatio) -> i32 {
     let Some(h_in_) = (h_in.num, h_in.den).to_f64() else { return 257; };
     let Some(h_out_) = (h_out.num, h_out.den).to_f64() else { return 513; };
     let Some(h_adp_) = (h_adp.num, h_adp.den).to_f64() else { return 769; };
@@ -2864,7 +2864,7 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_ratio(h_in: RmRatio, h_o
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_i64(h_in: i64, h_out: i64, h_adp: i64, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_i64(h_in: i64, h_out: i64, h_adp: i64, out: *mut RmRatio) -> i32 {
     let Some(h_in_) = h_in.to_f64() else { return 257; };
     let Some(h_out_) = h_out.to_f64() else { return 513; };
     let Some(h_adp_) = h_adp.to_f64() else { return 769; };
@@ -3082,7 +3082,7 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_f32(w1: f32, w2
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_ratio(w1: RmRatio, w2: RmRatio, w_target: RmRatio, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_ratio(w1: RmRatio, w2: RmRatio, w_target: RmRatio, out: *mut RmRatio) -> i32 {
     let Some(w1_) = (w1.num, w1.den).to_f64() else { return 257; };
     let Some(w2_) = (w2.num, w2.den).to_f64() else { return 513; };
     let Some(w_target_) = (w_target.num, w_target.den).to_f64() else { return 769; };
@@ -3107,7 +3107,7 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_ratio(w1: RmRat
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_i64(w1: i64, w2: i64, w_target: i64, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_i64(w1: i64, w2: i64, w_target: i64, out: *mut RmRatio) -> i32 {
     let Some(w1_) = w1.to_f64() else { return 257; };
     let Some(w2_) = w2.to_f64() else { return 513; };
     let Some(w_target_) = w_target.to_f64() else { return 769; };
@@ -3440,7 +3440,7 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_f32(h_in: f32, h_out: f3
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_ratio(h_in: RmRatio, h_out: RmRatio, h_adp: RmRatio, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_ratio(h_in: RmRatio, h_out: RmRatio, h_adp: RmRatio, out: *mut RmRatio) -> i32 {
     let Some(h_in_) = (h_in.num, h_in.den).to_f64() else { return 257; };
     let Some(h_out_) = (h_out.num, h_out.den).to_f64() else { return 513; };
     let Some(h_adp_) = (h_adp.num, h_adp.den).to_f64() else { return 769; };
@@ -3465,7 +3465,7 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_ratio(h_in: RmRatio, h_o
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_i64(h_in: i64, h_out: i64, h_adp: i64, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_i64(h_in: i64, h_out: i64, h_adp: i64, out: *mut RmRatio) -> i32 {
     let Some(h_in_) = h_in.to_f64() else { return 257; };
     let Some(h_out_) = h_out.to_f64() else { return 513; };
     let Some(h_adp_) = h_adp.to_f64() else { return 769; };

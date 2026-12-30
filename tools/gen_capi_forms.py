@@ -199,6 +199,8 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
         )
     lines.append(f"pub unsafe extern \"C\" fn {p.name}_{kind}({r_sig}) -> i32 {{")
     exact = row["ratio"] == "exact" and kind != "f32"
+    if exact:
+        lines[-1] = lines[-1].replace("*mut f64", "*mut RmRatio")
     conv = []
     for q in reals:
         k = p.inputs.index(q)
