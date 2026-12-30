@@ -1,0 +1,2 @@
+- Repository: `tools/check_basics.py` checks the needed files, one version in all packages, pinned actions, links, wording and the crate file; the gate runs it. The packages of WebAssembly, Fortran and R have the version of the crate, `rust-toolchain.toml` names one exact Rust version, and `.gitattributes` sets the line ends.
+- Release: the crate file and the C archives have a parts list (SBOM, CycloneDX) and a build proof in a public repository, the C archives have a `pkg-config` file, and the release checks that the new version is compatible with the one on crates.io.
