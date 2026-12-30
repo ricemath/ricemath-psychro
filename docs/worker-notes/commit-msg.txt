@@ -1,0 +1,6 @@
+PSYCHRO-NUMBER-FORMS-C: fix ruff findings in gen_capi_forms.py
+
+Wrap long lines, make the exact flag keyword-only, call rustfmt through
+/usr/bin/env. Generated files are unchanged (--check passes).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

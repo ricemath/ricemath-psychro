@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import ast
 import re
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -195,7 +194,9 @@ def conversions(p: Proto, kind: str) -> list[str]:
             conv.append(f"    let {q.name}_ = f64::from({q.name});")
         elif kind == "ratio":
             conv.append(
-                f"    let Some({q.name}_) = (if {q.name}.den == 1 {{ {q.name}.num.to_f64() }} else {{ ({q.name}.num, {q.name}.den).to_f64() }}) else {{ return {code(k)}; }};"
+                f"    let Some({q.name}_) = (if {q.name}.den == 1 {{ {q.name}.num.to_f64() }}"
+                f" else {{ ({q.name}.num, {q.name}.den).to_f64() }})"
+                f" else {{ return {code(k)}; }};"
             )
         else:
             conv.append(
@@ -221,7 +222,8 @@ def exact_body(p: Proto, kind: str, row: dict[str, str], args: str) -> list[str]
     lines = [
         f"    if {out.name}.is_null() {{ return 5; }}",
         "    let mut plain = 0.0_f64;",
-        "    // SAFETY: `plain` is a local number; the plain function checks the range of the inputs.",
+        ("    // SAFETY: `plain` is a local number; the plain function checks the range"
+        " of the inputs."),
         f"    let status = unsafe {{ {p.name}({args}, &raw mut plain) }};",
         "    if status != 0 { return status; }",
     ]
@@ -231,16 +233,20 @@ def exact_body(p: Proto, kind: str, row: dict[str, str], args: str) -> list[str]
         k = p.inputs.index(q)
         if kind == "ratio":
             lines.append(
-                f"    let Some(q_{q.name}) = Fraction::new(i128::from({q.name}.num), i128::from({q.name}.den)) else {{ return {code(k)}; }};"
+                f"    let Some(q_{q.name}) = Fraction::new(i128::from({q.name}.num),"
+                f" i128::from({q.name}.den)) else {{ return {code(k)}; }};"
             )
         else:
             lines.append(f"    let q_{q.name} = Fraction::from_int(i128::from({q.name}));")
     return [
         *lines,
-        f"    let value = || -> Option<Fraction> {{ {formula_chain(row['formula']).removesuffix('?')} }};",
+        ("    let value = || -> Option<Fraction> {"
+        f" {formula_chain(row['formula']).removesuffix('?')} }};"),
         "    let Some(value) = value() else { return 1; };",
-        "    let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };",
-        "    // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.",
+        ("    let (Ok(num), Ok(den)) ="
+        " (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };"),
+        ("    // SAFETY: checked non-null above; the caller guarantees alignment"
+        " and writable storage."),
         f"    unsafe {{ {out.name}.write(RmRatio {{ num, den }}); }}",
         "    0",
         "}",
@@ -254,7 +260,8 @@ def f32_body(p: Proto, structs: dict[str, list[str]], args: str) -> list[str]:
     assert out is not None
     lines = [f"    if {out.name}.is_null() {{ return 5; }}"]
     write = [
-        "    // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.",
+        ("    // SAFETY: checked non-null above; the caller guarantees alignment"
+        " and writable storage."),
         f"    unsafe {{ {out.name}.write(value); }}",
         "    0",
         "}",
@@ -283,7 +290,8 @@ def f32_body(p: Proto, structs: dict[str, list[str]], args: str) -> list[str]:
         ftype, fname = field.split()
         if ftype == "double":
             lines.append(
-                f"        {fname}: match narrow(plain.{fname}) {{ Some(x) => x, None => return 4 }},"
+                f"        {fname}: match narrow(plain.{fname}) "
+                "{ Some(x) => x, None => return 4 },"
             )
         else:
             lines.append(f"        {fname}: plain.{fname},")
@@ -355,8 +363,8 @@ def rust_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
         "    pub den: i64,",
         "}",
         "",
-        "#[expect(clippy::cast_possible_truncation, "
-        'reason = "this is the one rounding of a `_f32` form")]',
+        ("#[expect(clippy::cast_possible_truncation, "
+        'reason = "this is the one rounding of a `_f32` form")]'),
         "const fn narrow(x: f64) -> Option<f32> {",
         "    let y = x as f32;",
         "    if y.is_finite() || !x.is_finite() { Some(y) } else { None }",
@@ -399,9 +407,12 @@ def header_file(
         'extern "C" {',
         "#endif",
         "/* Number forms. _f32 takes float and gives float; _ratio takes an rm_ratio for each real",
-        " * parameter; _i64 takes an int64_t for each real parameter (C turns an int64_t into a double",
-        " * with no message, also above 2^53; _i64 refuses such a number). A result that is exact is an",
-        " * rm_ratio, and a result that does not fit in it is an error. Codes as ricemath_psychro.h. */",
+        (" * parameter; _i64 takes an int64_t for each real parameter (C turns an int64_t into a"
+        " double"),
+        (" * with no message, also above 2^53; _i64 refuses such a number). A result that is exact"
+        " is an"),
+        (" * rm_ratio, and a result that does not fit in it is an error. Codes as"
+        " ricemath_psychro.h. */"),
         "typedef struct {",
         "    int64_t num;",
         "    int64_t den;",
@@ -469,8 +480,8 @@ TEST_HEAD = [
     "    x.num as f64 / x.den as f64",
     "}",
     "",
-    "#[expect(clippy::cast_possible_truncation, "
-    'reason = "this is the one rounding of a `_f32` form")]',
+    ("#[expect(clippy::cast_possible_truncation, "
+    'reason = "this is the one rounding of a `_f32` form")]'),
     "fn f(x: f64) -> f32 {",
     "    x as f32",
     "}",
