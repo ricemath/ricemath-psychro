@@ -178,7 +178,9 @@ def check_markers(root: Path) -> tuple[list[str], int]:
     f += [f"{p.relative_to(root).as_posix()}: {tag}"
           for p in files(root, {".py"}) if tag in read(p)]
     base: dict[str, int] = {}
-    for line in norm(read(root / "tools/lint/baseline.txt")):
+    parts = sorted((root / "tools/lint/baseline.d").glob("*.txt"))
+    text = "\n".join(read(x) for x in parts) or read(root / "tools/lint/baseline.txt")
+    for line in norm(text):
         path, _, c = line.rpartition(" ")
         base[path] = int(c) if c.isdigit() else -1
     f += [f"{x}: {counts.get(x, 0)} exceptions, baseline {base.get(x, 0)}"
