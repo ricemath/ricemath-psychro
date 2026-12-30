@@ -70,6 +70,9 @@ def check_file(path: Path) -> list[str]:
         m = PUB_FN.match(line)
         if not m or m.group(1).startswith("$"):
             continue
+        # The number-forms tool writes the docs of these forms from the plain function.
+        if "generated" in path.parts and m.group(1).endswith(("_f32", "_ratio")):
+            continue
         block = doc_block(lines, idx)
         heads = {b[3:].strip() for b in block if b[3:].strip().startswith("# ")}
         need = ["# Usage", "# Examples", "# See also"]
