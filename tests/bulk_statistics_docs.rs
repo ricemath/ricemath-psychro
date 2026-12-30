@@ -14,7 +14,7 @@ fn root() -> &'static Path {
 
 /// The text of a joined file, made at run time by `tools/parts.py` (the file may not exist yet).
 fn joined(name: &str) -> String {
-    let out = std::process::Command::new("python3")
+    let out = Command::new("python3")
         .args(["-I", "tools/parts.py", "--show", name])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
