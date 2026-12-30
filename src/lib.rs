@@ -23,6 +23,8 @@
 //! All numerical APIs remain available; [`Error`] implements
 //! [`core::fmt::Display`] in both modes and `std::error::Error` only with `std`.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! # Example
 //!
 //! ```
@@ -66,6 +68,7 @@ mod error;
 pub mod ip;
 pub mod ip32;
 mod math;
+mod number;
 pub mod process;
 pub mod si;
 pub mod si32;
@@ -84,6 +87,7 @@ pub mod uncertain;
 pub mod whole_task;
 
 pub use error::{Error, ErrorKind};
+pub use number::ExactNumber;
 pub use single_precision::MoistAir32;
 pub use system::MoistAir;
 pub use uncertain::{
