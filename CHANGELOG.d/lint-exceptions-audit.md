@@ -1,0 +1,1 @@
+- Lint exceptions audit: the two harness NOLINT lines now state why they stay; no other exception can be cleared.
