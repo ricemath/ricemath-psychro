@@ -167,7 +167,8 @@ def run(spec: Spec, values: tuple[object, ...]) -> object:
         index = status // 256 - 1
         field = spec.inputs[index][0] if 0 <= index < len(spec.inputs) else ""
         raise ERROR_TYPES.get(kind_name, PsychroError)(status, kind_name, field, spec.name, "")
-    results = {name: _result(o, ctype, name, form) for o, (name, ctype) in zip(objects, outputs, strict=True)}
-    if len(results) == 1 and "out" in results:
-        return results["out"]
-    return next(iter(results.values())) if len(results) == 1 and outputs[0][1] in STRUCTS else results
+    results = {
+        name: _result(o, ctype, name, form)
+        for o, (name, ctype) in zip(objects, outputs, strict=True)
+    }
+    return results["out"] if list(results) == ["out"] else results
