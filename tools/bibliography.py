@@ -65,7 +65,7 @@ def load(root: Path) -> tuple[dict, dict, dict, set]:
     p = root / "docs/missing-citations.txt"
     if p.exists():
         for line in p.read_text().splitlines():
-            if line.strip():
+            if line.strip() and line[0] != "#":
                 name, _, reason = line.partition("\t")
                 gaps[name] = reason.strip()
     first = set()
