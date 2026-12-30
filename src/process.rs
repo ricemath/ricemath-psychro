@@ -23,6 +23,9 @@
 //! ```
 
 use crate::error::{Error, ErrorKind};
+pub use crate::process_state_u::{
+    ProcessStateU, coil_bypass_u, humidify_adiabatic_u, humidify_steam_u,
+};
 use crate::uncertain::{Measured, Uncertain, UncertainError};
 use crate::{ip as ip_units, si as si_units};
 
