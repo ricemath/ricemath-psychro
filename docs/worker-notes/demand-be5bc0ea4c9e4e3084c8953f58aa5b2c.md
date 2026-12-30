@@ -1,0 +1,1 @@
+- tmp_print_examples.rs is present, no deletions vs base. Remaining: validation-report.json stale per gate; regenerate with the generator and docsgen, commit.
