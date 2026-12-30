@@ -2473,7 +2473,8 @@ let f64_form = si::dry_air_density(25.0, 101_325.0)?;
 let f32_form = si::dry_air_density_f32(25.0_f32, 101_325.0_f32)?;
 // ratio form: 1.1839581498317484
 let ratio_form = si::dry_air_density_ratio(25_i64, 101_325_i64)?;
-# Ok::<(), ricemath_psychro::Error>(())
+assert!(f64_form > 0.0 && f32_form > 0.0 && ratio_form > 0.0);
+Ok::<(), ricemath_psychro::Error>(())
 ```
 
 ```rust
@@ -2482,7 +2483,8 @@ use ricemath_psychro::uncertain::Measured;
 
 // measured form: value 3169.2164701436163
 let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1)?)?;
-# Ok::<(), ricemath_psychro::Error>(())
+assert!(p.value() > 0.0);
+Ok::<(), ricemath_psychro::Error>(())
 ```
 
 ## Numbers with an uncertainty

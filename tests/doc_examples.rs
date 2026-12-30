@@ -39,6 +39,33 @@ fn readme_f32_block_3() -> Result<(), ricemath_psychro::Error> {
     Ok::<(), ricemath_psychro::Error>(())
 }
 
+// Given the function forms in the README, when compiled, then each form is a tested copy.
+#[test]
+fn readme_number_forms_block_1() -> Result<(), ricemath_psychro::Error> {
+    use ricemath_psychro::si;
+
+    // f64 form: 1.1839581498317484
+    let f64_form = si::dry_air_density(25.0, 101_325.0)?;
+    // f32 form: 1.1839582
+    let f32_form = si::dry_air_density_f32(25.0_f32, 101_325.0_f32)?;
+    // ratio form: 1.1839581498317484
+    let ratio_form = si::dry_air_density_ratio(25_i64, 101_325_i64)?;
+    assert!(f64_form > 0.0 && f32_form > 0.0 && ratio_form > 0.0);
+    Ok::<(), ricemath_psychro::Error>(())
+}
+
+// Given the measured form in the README, when compiled, then it is a tested copy.
+#[test]
+fn readme_number_forms_block_2() -> Result<(), ricemath_psychro::Error> {
+    use ricemath_psychro::si;
+    use ricemath_psychro::uncertain::Measured;
+
+    // measured form: value 3169.2164701436163
+    let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1)?)?;
+    assert!(p.value() > 0.0);
+    Ok::<(), ricemath_psychro::Error>(())
+}
+
 #[test]
 fn dew_point_from_relative_humidity_block_1() -> Result<(), ricemath_psychro::Error> {
     use ricemath_psychro::{ErrorKind, si};
@@ -224,6 +251,8 @@ fn readme_program_blocks_have_tested_copies() {
         "readme_batch_values",
         "readme_errors_block_2",
         "readme_f32_block_3",
+        "readme_number_forms_block_1",
+        "readme_number_forms_block_2",
     ];
     let blocks = readme
         .split("\n```rust\n")
