@@ -1649,7 +1649,7 @@ fn heat_index_in_fitted_range_ratio() {
     // SAFETY: both outputs are local and writable.
     let (ca, cb) = unsafe { (rm_psychro_heat_index_in_fitted_range(80.0_f64, 0.4_f64, &raw mut a), rm_psychro_heat_index_in_fitted_range_ratio(r(80, 1), r(2, 5), &raw mut b)) };
     assert_eq!(ca, cb);
-    assert_eq!(a.to_bits(), b.to_bits());
+    assert_eq!(a, b);
 }
 
 #[test]
@@ -1658,7 +1658,7 @@ fn heat_index_in_fitted_range_i64() {
     // SAFETY: both outputs are local and writable.
     let (ca, cb) = unsafe { (rm_psychro_heat_index_in_fitted_range(80.0_f64, 0.0_f64, &raw mut a), rm_psychro_heat_index_in_fitted_range_i64(80_i64, 0_i64, &raw mut b)) };
     assert_eq!(ca, cb);
-    assert_eq!(a.to_bits(), b.to_bits());
+    assert_eq!(a, b);
 }
 
 #[test]
@@ -1667,7 +1667,7 @@ fn humidex_band_ratio() {
     // SAFETY: both outputs are local and writable.
     let (ca, cb) = unsafe { (rm_psychro_humidex_band(33.9_f64, &raw mut a), rm_psychro_humidex_band_ratio(r(339, 10), &raw mut b)) };
     assert_eq!(ca, cb);
-    assert_eq!(a.to_bits(), b.to_bits());
+    assert_eq!(a, b);
 }
 
 #[test]
@@ -1676,7 +1676,7 @@ fn humidex_band_i64() {
     // SAFETY: both outputs are local and writable.
     let (ca, cb) = unsafe { (rm_psychro_humidex_band(34.0_f64, &raw mut a), rm_psychro_humidex_band_i64(34_i64, &raw mut b)) };
     assert_eq!(ca, cb);
-    assert_eq!(a.to_bits(), b.to_bits());
+    assert_eq!(a, b);
 }
 
 #[test]

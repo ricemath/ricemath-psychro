@@ -469,7 +469,11 @@ def test_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
         elif exact:
             test.append("    assert!((a - value(b)).abs() <= 1e-9 * a.abs().max(1e-300), \"{a} {b:?}\");")
         else:
-            test.append("    assert_eq!(a.to_bits(), b.to_bits());")
+            test.append(
+                "    assert_eq!(a.to_bits(), b.to_bits());"
+                if o.ctype == "double"
+                else "    assert_eq!(a, b);"
+            )
         test += ["}", ""]
         out += test
     return "\n".join(out)
