@@ -6,11 +6,13 @@ use num_core::measured::{Measured, Uncertain};
 
 /// [`heat_index_f_or_air`](crate::comfort::heat_index_f_or_air) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```
@@ -44,11 +46,13 @@ pub fn heat_index_f_or_air_u(
 
 /// [`heat_index_c_or_air`](crate::comfort::heat_index_c_or_air) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```
@@ -82,11 +86,13 @@ pub fn heat_index_c_or_air_u(
 
 /// [`wind_chill_f_or_air`](crate::comfort::wind_chill_f_or_air) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```
@@ -120,11 +126,13 @@ pub fn wind_chill_f_or_air_u(
 
 /// [`wind_chill_c_or_air`](crate::comfort::wind_chill_c_or_air) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```
@@ -158,11 +166,13 @@ pub fn wind_chill_c_or_air_u(
 
 /// [`mix_fraction_for_temperature`](crate::process::mix_fraction_for_temperature) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```
@@ -221,11 +231,13 @@ pub fn mix_fraction_for_temperature_u(
 
 /// [`mix_fraction_for_humidity`](crate::process::mix_fraction_for_humidity) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```
@@ -261,11 +273,13 @@ pub fn mix_fraction_for_humidity_u(
 
 /// [`sensible_heat`](crate::process::sensible_heat) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```
@@ -320,11 +334,13 @@ pub fn sensible_heat_u(
 
 /// [`bypass_factor_of`](crate::process::bypass_factor_of) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```
@@ -360,11 +376,13 @@ pub fn bypass_factor_of_u(
 
 /// [`dry_air_mass_flow`](crate::process::dry_air_mass_flow) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```

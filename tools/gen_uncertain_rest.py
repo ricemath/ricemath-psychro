@@ -13,7 +13,6 @@ spaces), error (path of the error type), real (the trait of T).
 
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 from typing import Any
@@ -245,18 +244,16 @@ def main() -> int:
         ROOT / "src/generated/uncertain_rest.rs": HEAD
         + "//! Forms with uncertainty that are written from the plain functions by a tool.\n"
         f"{real_use}use crate::numeric_slope::std_devs;\nuse {conf['error']};\n{uses}"
-        "use num_core::measured::{Measured, Uncertain};\n"
-        + "".join(src),
+        "use num_core::measured::{Measured, Uncertain};\n" + "".join(src),
         ROOT / "tests/uncertain_rest.rs": HEAD
         + TEST_HEAD.replace("CRATE", conf["crate"])
         + "".join(tests),
     }
     # rustfmt gives the final form, so that `cargo fmt --check` and `--check` agree.
-    rustfmt = shutil.which("rustfmt") or "rustfmt"
     stale = []
     for path, body in text.items():
         final = subprocess.run(
-            [rustfmt, "--edition", "2024", "--emit", "stdout"],
+            ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,
