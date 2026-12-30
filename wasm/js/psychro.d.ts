@@ -17,7 +17,7 @@ export declare class PsychroError extends Error {
   input: string;
   fn: string;
   variant: string;
-  constructor(code: number, kind: string, input: string, fn: string, variant: string);
+  constructor(code: number, kind: string, input: string, fn: string, variant: string, text?: string);
 }
 
 /** With no argument, loads the psychro.wasm file packaged next to psychro.js. */
@@ -616,10 +616,30 @@ export type F64Functions = {
     Name extends `calc_from_${string}` ? readonly number[] : number;
 };
 
+/** An exact input of a `_ratio` form: a `bigint`, or `{ num, den }` with `bigint` parts. Both must be in the range of a 64-bit integer, and a `den` of 0 is an error. */
+export type Ratio = bigint | { readonly num: bigint; readonly den: bigint };
+
+/** The exact result of a `_ratio` form that has a formula: a reduced fraction with a positive `den`. */
+export type ExactResult = { readonly num: bigint; readonly den: bigint };
+
+/**
+ * A table with its number forms. `name_f32` takes numbers, rounds each one to single precision (`Math.fround`)
+ * and gives a single-precision result. `name_ratio` takes a `Ratio` for each input; the result is a `number`
+ * (an array of numbers for a function with several outputs), or an `ExactResult` for the names in `Exact`.
+ * The names in `NoF32` have no `_f32` form.
+ */
+export type WithForms<T, NoF32 extends string = never, Exact extends string = never> = T & {
+  readonly [K in Exclude<keyof T & string, NoF32> as `${K}_f32`]: T[K];
+} & {
+  readonly [K in keyof T & string as `${K}_ratio`]: (
+    ...inputs: Ratio[]
+  ) => K extends Exact ? ExactResult : T[K] extends (...inputs: never[]) => infer R ? R : never;
+};
+
 /** The f64 functions by unit system; the temperature conversions exist only in the system that they belong to. */
 export type F64Engine = {
-  readonly si: Omit<F64Functions, "t_rankine_from_t_fahrenheit" | "t_fahrenheit_from_t_rankine">;
-  readonly ip: Omit<F64Functions, "t_kelvin_from_t_celsius" | "t_celsius_from_t_kelvin">;
+  readonly si: WithForms<Omit<F64Functions, "t_rankine_from_t_fahrenheit" | "t_fahrenheit_from_t_rankine">>;
+  readonly ip: WithForms<Omit<F64Functions, "t_kelvin_from_t_celsius" | "t_celsius_from_t_kelvin">>;
 };
 
 /** Name of each comfort index function. */
@@ -754,13 +774,19 @@ export interface BulkResult {
   code: number; values: Float64Array | null; status: Int32Array | null; stats: BulkSnapshot;
 }
 
+/** The air processes by unit system, with their number forms; the two exact ones have an `ExactResult`. */
+export type ProcessTables = {
+  readonly si: WithForms<ProcessFunctions, never, "mix_fraction_for_humidity" | "bypass_factor_of">;
+  readonly ip: WithForms<ProcessFunctions, never, "mix_fraction_for_humidity" | "bypass_factor_of">;
+};
+
 /** The loaded module: the function tables, the call helpers and the raw wasm exports. */
 export interface Psychro {
   readonly f64: F64Engine;
   statistics(options?: BulkOptions): BulkStatistics;
   bulk(name: FunctionName, variant: Variant, inputs: Record<string, ArrayLike<number>>, options?: BulkCallOptions): BulkResult;
-  readonly comfort: ComfortFunctions;
-  readonly process: { readonly si: ProcessFunctions; readonly ip: ProcessFunctions };
+  readonly comfort: WithForms<ComfortFunctions, "heat_index_in_fitted_range" | "humidex_band">;
+  readonly process: ProcessTables;
   /** The whole state of moist air in one call. Throws `PsychroError` for a value out of range and `TypeError` when not exactly one second value is given. */
   air_state(input: AirStateInput): AirState;
   readonly uncertain: ComfortUncertainFunctions & ProcessUncertainFunctions;

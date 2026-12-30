@@ -1956,6 +1956,56 @@ It has `code`, `kind`, `input`, `fn` and `variant`.
 - A value such as `0.1` is not the same number in f32 as in f64.
 - One instance is for one thread and one call at a time.
 
+### Forms `_f32` and `_ratio`
+
+Each function has its plain form, which takes `number`. Two more forms add an ending to the name:
+`name_f32` and `name_ratio`. They are members of the same tables (`psy.f64.si`, `psy.f64.ip`, `psy.comfort`,
+`psy.process.si`, `psy.process.ip`), with the same input order.
+
+**`_f32`.** The inputs are `number`. Each one is rounded to single precision (`Math.fround`), the function runs,
+and the result is rounded one time to single precision. A value that does not fit in `f32` is a `PsychroError`.
+
+```js
+import { load } from "@ricemath/psychro";
+
+const psy = await load();
+console.log(psy.f64.si.sat_vap_pres(20));
+console.log(psy.f64.si.sat_vap_pres_f32(20));
+```
+
+```text
+2338.8037000739732
+2338.8037109375
+```
+
+**`_ratio`.** Each real input is a `bigint` or `{ num, den }` with `bigint` parts, also mixed. The parts must be in
+the range of a 64-bit integer. A denominator of 0 is a `PsychroError`. A whole number that `number` cannot hold
+(for example 2^53 + 1) is a `PsychroError`, not a rounded value. A fraction is rounded one time to the nearest `number`.
+The result is a `number`. Two functions have a formula of `+ - * /` only: `mix_fraction_for_humidity` and
+`bypass_factor_of`. With them the result is exact, a reduced `{ num, den }` with `bigint` parts.
+
+```js
+import { load } from "@ricemath/psychro";
+
+const psy = await load();
+console.log(psy.f64.si.sat_vap_pres_ratio(20n));
+console.log(psy.process.si.mix_fraction_for_humidity_ratio({ num: 10n, den: 1000n }, { num: 4n, den: 1000n }, { num: 8n, den: 1000n }));
+```
+
+```text
+2338.8037000739732
+{ num: 2n, den: 3n }
+```
+
+**Integers.** A `bigint` in a `_ratio` form is the integer form. A `number` that is a whole number is also
+accepted by the plain form.
+
+**No such form.** `air_state` takes an object and gives a record: it has no `_f32` and no `_ratio` form here,
+because its call copies fields in and out by name. `heat_index_in_fitted_range` and `humidex_band` have no `_f32`
+form: their result is a state or a class, not a real number. `bulk`, `statistics` and `uncertain` take lists or
+numbers with a standard deviation and keep the plain form. A function with the form in the list but without it here
+is named in this section.
+
 ## Accuracy
 
 The library was compared with a calculation that uses 50 digits, on every test row of the 45 functions. It was also compared with PsychroLib, another library, and with table values.

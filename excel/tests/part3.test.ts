@@ -7,6 +7,11 @@ import * as functions from "../src/functions.ts";
 const wasm = process.env.RICEMATH_PSYCHRO_WASM;
 assert.ok(wasm, "RICEMATH_PSYCHRO_WASM must name the wasm module");
 const wrapper = await load(readFileSync(wasm));
+/** Name of a plain f64 function: no `_f32` or `_ratio` form. */
+type PlainName = Exclude<
+  keyof typeof wrapper.f64.si & keyof typeof wrapper.f64.ip,
+  `${string}_f32` | `${string}_ratio`
+>;
 setEngine(wrapper);
 const cases: readonly ["ip" | "si", FunctionName, number[], number[]][] = [
   ["ip", "t_dry_bulb_from_enthalpy_and_hum_ratio", [30, 0.01], [0, 0]],
@@ -50,9 +55,7 @@ for (const [unit, name, ...inputs] of cases) {
     const fn = bound[id];
     assert.ok(fn, id);
     for (const args of inputs) {
-      const expected = wrapper.f64[unit][
-        name as keyof typeof wrapper.f64.si & keyof typeof wrapper.f64.ip
-      ](...args);
+      const expected = wrapper.f64[unit][name as PlainName](...args);
       const actual = fn(...args);
       if (typeof expected === "number") {
         assert.equal(typeof actual, "number");

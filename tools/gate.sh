@@ -5,6 +5,17 @@ set -euo pipefail
 # Include the preinstalled JavaScript tools as well as the language toolchains.
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    SCOPED=$(cat target/gate-scoped.sh)
+    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
 export CARGO_NET_OFFLINE=true
 # A missing program is an error in the gate, so the tests below cannot skip it silently.
 export RICEMATH_REPO_TESTS=1
@@ -337,6 +348,7 @@ node --test wasm/tests/readme.mjs
 node --test wasm/tests/comfort_uncertain.mjs
 node --test wasm/tests/air_state.mjs
 node --test wasm/tests/bulk_statistics.mjs
+node --test wasm/tests/number_forms.mjs
 
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
