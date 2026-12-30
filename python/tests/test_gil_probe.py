@@ -3,6 +3,7 @@
 """The compiled module declares gil_used = false: importing it does not turn the lock on."""
 
 import json
+import os
 import subprocess
 import sys
 import sysconfig
@@ -24,6 +25,7 @@ def test_import_keeps_the_lock_state() -> None:
         text=True,
         check=True,
         timeout=50,
+        env={**os.environ, "PYTHONPATH": str(HERE.parent)},
     )
     state = json.loads(done.stdout)
     pair = (state["before"], state["after"])

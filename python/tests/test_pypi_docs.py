@@ -45,7 +45,8 @@ def test_urls_and_readme() -> None:
     for key in ("Documentation", "Changelog"):
         check(bool(f"({urls[key]})" in readme), expected=True)
     check(bool(urls["Changelog"] == f"{BASE}CHANGELOG.md"), expected=True)
-    check((ROOT / "CHANGELOG.md").is_file(), expected=True)
+    # CHANGELOG.md is generated from CHANGELOG.d/ and is not tracked.
+    check((ROOT / "CHANGELOG.d" / "_frame.md").is_file(), expected=True)
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
