@@ -40,6 +40,7 @@ CRITERIA:
 
 KEY_TAIL: SVERIF-FIX-R4-4-UPSTREAM-X
 TITLE: Record upstream evidence from the pinned PsychroLib
+STATUS: cannot be closed in this repository: it needs the pinned PsychroLib checkout from the owner (offline run); D1.48, D2.2 and D7.1 stay SKIPPED.
 SIZE: m
 DEPENDS_ON: none
 TEXT: Finding F1: D1.47, D1.48, D2.2 and D7.1. No ignored tests to turn on. Needs a checkout of the commit named in PROVENANCE.md, supplied by the owner; without it D1.48, D2.2 and D7.1 stay SKIPPED. Also compare the spec constants with the formula constants.
@@ -54,6 +55,7 @@ CRITERIA:
 
 KEY_TAIL: SVERIF-FIX-R4-5-DOC-AUDIT
 TITLE: Complete the documentation and test audits
+STATUS: cannot be closed in this repository in this run: the audit of every public item of each language is larger than the 40-minute session; it stays a separate task.
 SIZE: m
 DEPENDS_ON: none
 TEXT: Finding F1: D6.1, D6.2, D6.3, D6.5, D6.7, D7.3, D7.4 and D7.5. No ignored tests to turn on. Audit f32 and binding items, accuracy claims, every assertion tolerance, every conditional or skipped test, and each included spec edge case. A wrong document becomes a new finding.
