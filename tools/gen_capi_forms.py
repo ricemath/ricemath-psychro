@@ -157,6 +157,9 @@ def signature(p: Proto, kind: str, structs: dict[str, list[str]]) -> tuple[str, 
         rust = camel(out.ctype) if out.ctype in structs else out.ctype.replace("int32_t", "i32")
         rust = "f64" if rust == "double" else rust
         r_args.append(f"{out.name}: *mut {rust}")
+        for m in p.more:
+            c_args.append(f"double *{m.name}")
+            r_args.append(f"{m.name}: *mut f64")
     return ", ".join(c_args), ", ".join(r_args)
 
 
@@ -209,7 +212,7 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
         if kind == "f32":
             conv.append(f"    let {q.name}_ = f64::from({q.name});")
         elif kind == "ratio":
-            conv.append(f"    let Some({q.name}_) = ({q.name}.num, {q.name}.den).to_f64() else {{ return {code(k)}; }};")
+            conv.append(f"    let Some({q.name}_) = (if {q.name}.den == 1 {{ {q.name}.num.to_f64() }} else {{ ({q.name}.num, {q.name}.den).to_f64() }}) else {{ return {code(k)}; }};")
         else:
             conv.append(f"    let Some({q.name}_) = {q.name}.to_f64() else {{ return {code(k)}; }};")
     lines += conv
@@ -303,7 +306,7 @@ def plan(protos: list[Proto], rows: dict[str, dict[str, str]], names: dict[str, 
         row = rows.get(base(p.name))
         if row is None:
             continue
-        if row["f32"] != "-" and f"{p.name}_f32" not in names:
+        if row["f32"] != "-" and f"{p.name}_f32" not in names and not p.more:
             result.append((p, "f32", row))
         if row["ratio"] != "-":
             result.append((p, "ratio", row))
@@ -452,11 +455,16 @@ def test_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
             test.append(f"    let (mut a, mut b): (f64, {'f32' if kind == 'f32' else 'RmRatio' if exact else 'f64'}) = (0.0, {'0.0' if kind == 'f32' else 'r(0, 1)' if exact else '0.0'});")
         else:
             test.append("    let (mut a, mut b) = (0_i32, 0_i32);")
+        extra_a = "".join(f", &raw mut a{i}" for i, _ in enumerate(p.more))
+        extra_b = "".join(f", &raw mut b{i}" for i, _ in enumerate(p.more))
+        for i, _ in enumerate(p.more):
+            test.append(f"    let (mut a{i}, mut b{i}) = (0.0_f64, 0.0_f64);")
         test += [
             "    // SAFETY: both outputs are local and writable.",
-            f"    let (ca, cb) = unsafe {{ ({p.name}({', '.join(plain)}, &raw mut a), {p.name}_{kind}({', '.join(form)}, &raw mut b)) }};",
+            f"    let (ca, cb) = unsafe {{ ({p.name}({', '.join(plain)}, &raw mut a{extra_a}), {p.name}_{kind}({', '.join(form)}, &raw mut b{extra_b})) }};",
             "    assert_eq!(ca, cb);",
         ]
+        test += [f"    assert_eq!(a{i}.to_bits(), b{i}.to_bits());" for i, _ in enumerate(p.more)]
         if o.ctype in structs:
             for field in structs[o.ctype]:
                 ftype, fname = field.split()

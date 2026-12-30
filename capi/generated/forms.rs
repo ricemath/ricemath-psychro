@@ -98,15 +98,183 @@ pub struct RmProcessStateF32 {
     pub rel_hum: f32,
 }
 
+/// `rm_psychro_calc_from_rel_hum_si` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_rel_hum_si(t_dry_bulb_, rel_hum_, pressure_, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_rel_hum_si` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_i64(t_dry_bulb: i64, rel_hum: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
+    let Some(rel_hum_) = rel_hum.to_f64() else { return 513; };
+    let Some(pressure_) = pressure.to_f64() else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_rel_hum_si(t_dry_bulb_, rel_hum_, pressure_, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_rel_hum_ip` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_rel_hum_ip(t_dry_bulb_, rel_hum_, pressure_, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_rel_hum_ip` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_i64(t_dry_bulb: i64, rel_hum: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
+    let Some(rel_hum_) = rel_hum.to_f64() else { return 513; };
+    let Some(pressure_) = pressure.to_f64() else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_rel_hum_ip(t_dry_bulb_, rel_hum_, pressure_, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_t_dew_point_si` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_ratio(t_dry_bulb: RmRatio, t_dew_point: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_t_dew_point_si(t_dry_bulb_, t_dew_point_, pressure_, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_t_dew_point_si` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_i64(t_dry_bulb: i64, t_dew_point: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
+    let Some(t_dew_point_) = t_dew_point.to_f64() else { return 513; };
+    let Some(pressure_) = pressure.to_f64() else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_t_dew_point_si(t_dry_bulb_, t_dew_point_, pressure_, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_t_dew_point_ip` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_ratio(t_dry_bulb: RmRatio, t_dew_point: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_t_dew_point_ip(t_dry_bulb_, t_dew_point_, pressure_, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_t_dew_point_ip` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_i64(t_dry_bulb: i64, t_dew_point: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
+    let Some(t_dew_point_) = t_dew_point.to_f64() else { return 513; };
+    let Some(pressure_) = pressure.to_f64() else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_t_dew_point_ip(t_dry_bulb_, t_dew_point_, pressure_, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_t_wet_bulb_si` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_t_wet_bulb_si(t_dry_bulb_, t_wet_bulb_, pressure_, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_t_wet_bulb_si` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_i64(t_dry_bulb: i64, t_wet_bulb: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
+    let Some(t_wet_bulb_) = t_wet_bulb.to_f64() else { return 513; };
+    let Some(pressure_) = pressure.to_f64() else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_t_wet_bulb_si(t_dry_bulb_, t_wet_bulb_, pressure_, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_t_wet_bulb_ip` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_t_wet_bulb_ip(t_dry_bulb_, t_wet_bulb_, pressure_, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
+/// `rm_psychro_calc_from_t_wet_bulb_ip` with exact numbers; see the section `Number types` of docs/c-api.md.
+///
+/// # Safety
+/// The output must be null or aligned and writable for one value.
+#[unsafe(no_mangle)]
+#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
+pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_i64(t_dry_bulb: i64, t_wet_bulb: i64, pressure: i64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+    let Some(t_dry_bulb_) = t_dry_bulb.to_f64() else { return 257; };
+    let Some(t_wet_bulb_) = t_wet_bulb.to_f64() else { return 513; };
+    let Some(pressure_) = pressure.to_f64() else { return 769; };
+    // SAFETY: the plain function has the same pointer contract as this function.
+    unsafe { rm_psychro_calc_from_t_wet_bulb_ip(t_dry_bulb_, t_wet_bulb_, pressure_, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+}
+
 /// `rm_psychro_degree_of_saturation_si` with exact numbers; see the section `Number types` of docs/c-api.md.
 ///
 /// # Safety
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_degree_of_saturation: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_degree_of_saturation_si(t_dry_bulb_, hum_ratio_, pressure_, out_degree_of_saturation) }
 }
@@ -130,9 +298,9 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_si_i64(t_dry_bulb: i64,
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_degree_of_saturation: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_degree_of_saturation_ip(t_dry_bulb_, hum_ratio_, pressure_, out_degree_of_saturation) }
 }
@@ -156,8 +324,8 @@ pub unsafe extern "C" fn rm_psychro_degree_of_saturation_ip_i64(t_dry_bulb: i64,
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_dry_air_density_si_ratio(t_dry_bulb: RmRatio, pressure: RmRatio, out_dry_air_density: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_dry_air_density_si(t_dry_bulb_, pressure_, out_dry_air_density) }
 }
@@ -180,8 +348,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_si_i64(t_dry_bulb: i64, pres
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_ratio(t_dry_bulb: RmRatio, pressure: RmRatio, out_dry_air_density: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_dry_air_density_ip(t_dry_bulb_, pressure_, out_dry_air_density) }
 }
@@ -204,7 +372,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_density_ip_i64(t_dry_bulb: i64, pres
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_ratio(t_dry_bulb: RmRatio, out_dry_air_enthalpy: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_dry_air_enthalpy_si(t_dry_bulb_, out_dry_air_enthalpy) }
 }
@@ -226,7 +394,7 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_si_i64(t_dry_bulb: i64, out
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_ratio(t_dry_bulb: RmRatio, out_dry_air_enthalpy: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_dry_air_enthalpy_ip(t_dry_bulb_, out_dry_air_enthalpy) }
 }
@@ -248,8 +416,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_enthalpy_ip_i64(t_dry_bulb: i64, out
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_ratio(t_dry_bulb: RmRatio, pressure: RmRatio, out_dry_air_volume: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_dry_air_volume_si(t_dry_bulb_, pressure_, out_dry_air_volume) }
 }
@@ -272,8 +440,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_si_i64(t_dry_bulb: i64, press
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_ratio(t_dry_bulb: RmRatio, pressure: RmRatio, out_dry_air_volume: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_dry_air_volume_ip(t_dry_bulb_, pressure_, out_dry_air_volume) }
 }
@@ -296,8 +464,8 @@ pub unsafe extern "C" fn rm_psychro_dry_air_volume_ip_i64(t_dry_bulb: i64, press
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_ratio(enthalpy: RmRatio, t_dry_bulb: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(enthalpy_) = (enthalpy.num, enthalpy.den).to_f64() else { return 257; };
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 513; };
+    let Some(enthalpy_) = (if enthalpy.den == 1 { enthalpy.num.to_f64() } else { (enthalpy.num, enthalpy.den).to_f64() }) else { return 257; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si(enthalpy_, t_dry_bulb_, out_hum_ratio) }
 }
@@ -320,8 +488,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_si_i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_ratio(enthalpy: RmRatio, t_dry_bulb: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(enthalpy_) = (enthalpy.num, enthalpy.den).to_f64() else { return 257; };
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 513; };
+    let Some(enthalpy_) = (if enthalpy.den == 1 { enthalpy.num.to_f64() } else { (enthalpy.num, enthalpy.den).to_f64() }) else { return 257; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip(enthalpy_, t_dry_bulb_, out_hum_ratio) }
 }
@@ -344,9 +512,9 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_enthalpy_and_t_dry_bulb_ip_i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_rel_hum_si(t_dry_bulb_, rel_hum_, pressure_, out_hum_ratio) }
 }
@@ -370,9 +538,9 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_si_i64(t_dry_bulb: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_rel_hum_ip(t_dry_bulb_, rel_hum_, pressure_, out_hum_ratio) }
 }
@@ -396,7 +564,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_rel_hum_ip_i64(t_dry_bulb: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_ratio(specific_hum: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(specific_hum_) = (specific_hum.num, specific_hum.den).to_f64() else { return 257; };
+    let Some(specific_hum_) = (if specific_hum.den == 1 { specific_hum.num.to_f64() } else { (specific_hum.num, specific_hum.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_specific_hum_si(specific_hum_, out_hum_ratio) }
 }
@@ -418,7 +586,7 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_si_i64(specific_
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_ratio(specific_hum: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(specific_hum_) = (specific_hum.num, specific_hum.den).to_f64() else { return 257; };
+    let Some(specific_hum_) = (if specific_hum.den == 1 { specific_hum.num.to_f64() } else { (specific_hum.num, specific_hum.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_specific_hum_ip(specific_hum_, out_hum_ratio) }
 }
@@ -440,8 +608,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_specific_hum_ip_i64(specific_
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_ratio(t_dew_point: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(t_dew_point_) = (t_dew_point.num, t_dew_point.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_t_dew_point_si(t_dew_point_, pressure_, out_hum_ratio) }
 }
@@ -464,8 +632,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_si_i64(t_dew_poin
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_ratio(t_dew_point: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(t_dew_point_) = (t_dew_point.num, t_dew_point.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_t_dew_point_ip(t_dew_point_, pressure_, out_hum_ratio) }
 }
@@ -488,9 +656,9 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_dew_point_ip_i64(t_dew_poin
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_wet_bulb_) = (t_wet_bulb.num, t_wet_bulb.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_t_wet_bulb_si(t_dry_bulb_, t_wet_bulb_, pressure_, out_hum_ratio) }
 }
@@ -514,9 +682,9 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_si_i64(t_dry_bulb:
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_wet_bulb_) = (t_wet_bulb.num, t_wet_bulb.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_t_wet_bulb_ip(t_dry_bulb_, t_wet_bulb_, pressure_, out_hum_ratio) }
 }
@@ -540,8 +708,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_t_wet_bulb_ip_i64(t_dry_bulb:
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_ratio(vap_pres: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(vap_pres_) = (vap_pres.num, vap_pres.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(vap_pres_) = (if vap_pres.den == 1 { vap_pres.num.to_f64() } else { (vap_pres.num, vap_pres.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_vap_pres_si(vap_pres_, pressure_, out_hum_ratio) }
 }
@@ -564,8 +732,8 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_si_i64(vap_pres: i64
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_ratio(vap_pres: RmRatio, pressure: RmRatio, out_hum_ratio: *mut f64) -> i32 {
-    let Some(vap_pres_) = (vap_pres.num, vap_pres.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(vap_pres_) = (if vap_pres.den == 1 { vap_pres.num.to_f64() } else { (vap_pres.num, vap_pres.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_hum_ratio_from_vap_pres_ip(vap_pres_, pressure_, out_hum_ratio) }
 }
@@ -588,9 +756,9 @@ pub unsafe extern "C" fn rm_psychro_hum_ratio_from_vap_pres_ip_i64(vap_pres: i64
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_moist_air_density_si_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_moist_air_density: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_moist_air_density_si(t_dry_bulb_, hum_ratio_, pressure_, out_moist_air_density) }
 }
@@ -614,9 +782,9 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_si_i64(t_dry_bulb: i64, hu
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_moist_air_density: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_moist_air_density_ip(t_dry_bulb_, hum_ratio_, pressure_, out_moist_air_density) }
 }
@@ -640,8 +808,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_density_ip_i64(t_dry_bulb: i64, hu
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, out_moist_air_enthalpy: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_moist_air_enthalpy_si(t_dry_bulb_, hum_ratio_, out_moist_air_enthalpy) }
 }
@@ -664,8 +832,8 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_si_i64(t_dry_bulb: i64, h
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, out_moist_air_enthalpy: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_moist_air_enthalpy_ip(t_dry_bulb_, hum_ratio_, out_moist_air_enthalpy) }
 }
@@ -688,9 +856,9 @@ pub unsafe extern "C" fn rm_psychro_moist_air_enthalpy_ip_i64(t_dry_bulb: i64, h
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_moist_air_volume: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_moist_air_volume_si(t_dry_bulb_, hum_ratio_, pressure_, out_moist_air_volume) }
 }
@@ -714,9 +882,9 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_si_i64(t_dry_bulb: i64, hum
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_moist_air_volume: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_moist_air_volume_ip(t_dry_bulb_, hum_ratio_, pressure_, out_moist_air_volume) }
 }
@@ -740,9 +908,9 @@ pub unsafe extern "C" fn rm_psychro_moist_air_volume_ip_i64(t_dry_bulb: i64, hum
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_rel_hum: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_rel_hum_from_hum_ratio_si(t_dry_bulb_, hum_ratio_, pressure_, out_rel_hum) }
 }
@@ -766,9 +934,9 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_si_i64(t_dry_bulb: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_rel_hum: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_rel_hum_from_hum_ratio_ip(t_dry_bulb_, hum_ratio_, pressure_, out_rel_hum) }
 }
@@ -792,8 +960,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_hum_ratio_ip_i64(t_dry_bulb: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_ratio(t_dry_bulb: RmRatio, t_dew_point: RmRatio, out_rel_hum: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_dew_point_) = (t_dew_point.num, t_dew_point.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_rel_hum_from_t_dew_point_si(t_dry_bulb_, t_dew_point_, out_rel_hum) }
 }
@@ -816,8 +984,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_si_i64(t_dry_bulb: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_ratio(t_dry_bulb: RmRatio, t_dew_point: RmRatio, out_rel_hum: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_dew_point_) = (t_dew_point.num, t_dew_point.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_rel_hum_from_t_dew_point_ip(t_dry_bulb_, t_dew_point_, out_rel_hum) }
 }
@@ -840,9 +1008,9 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_dew_point_ip_i64(t_dry_bulb: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_rel_hum: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_wet_bulb_) = (t_wet_bulb.num, t_wet_bulb.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_rel_hum_from_t_wet_bulb_si(t_dry_bulb_, t_wet_bulb_, pressure_, out_rel_hum) }
 }
@@ -866,9 +1034,9 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_si_i64(t_dry_bulb: i
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_rel_hum: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_wet_bulb_) = (t_wet_bulb.num, t_wet_bulb.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_rel_hum_from_t_wet_bulb_ip(t_dry_bulb_, t_wet_bulb_, pressure_, out_rel_hum) }
 }
@@ -892,8 +1060,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_t_wet_bulb_ip_i64(t_dry_bulb: i
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_ratio(t_dry_bulb: RmRatio, vap_pres: RmRatio, out_rel_hum: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(vap_pres_) = (vap_pres.num, vap_pres.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(vap_pres_) = (if vap_pres.den == 1 { vap_pres.num.to_f64() } else { (vap_pres.num, vap_pres.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_rel_hum_from_vap_pres_si(t_dry_bulb_, vap_pres_, out_rel_hum) }
 }
@@ -916,8 +1084,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_si_i64(t_dry_bulb: i64
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_ratio(t_dry_bulb: RmRatio, vap_pres: RmRatio, out_rel_hum: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(vap_pres_) = (vap_pres.num, vap_pres.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(vap_pres_) = (if vap_pres.den == 1 { vap_pres.num.to_f64() } else { (vap_pres.num, vap_pres.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_rel_hum_from_vap_pres_ip(t_dry_bulb_, vap_pres_, out_rel_hum) }
 }
@@ -940,8 +1108,8 @@ pub unsafe extern "C" fn rm_psychro_rel_hum_from_vap_pres_ip_i64(t_dry_bulb: i64
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_ratio(t_dry_bulb: RmRatio, pressure: RmRatio, out_sat_air_enthalpy: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sat_air_enthalpy_si(t_dry_bulb_, pressure_, out_sat_air_enthalpy) }
 }
@@ -964,8 +1132,8 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_si_i64(t_dry_bulb: i64, pre
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_ratio(t_dry_bulb: RmRatio, pressure: RmRatio, out_sat_air_enthalpy: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sat_air_enthalpy_ip(t_dry_bulb_, pressure_, out_sat_air_enthalpy) }
 }
@@ -988,8 +1156,8 @@ pub unsafe extern "C" fn rm_psychro_sat_air_enthalpy_ip_i64(t_dry_bulb: i64, pre
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_ratio(t_dry_bulb: RmRatio, pressure: RmRatio, out_sat_hum_ratio: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sat_hum_ratio_si(t_dry_bulb_, pressure_, out_sat_hum_ratio) }
 }
@@ -1012,8 +1180,8 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_si_i64(t_dry_bulb: i64, pressu
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_ratio(t_dry_bulb: RmRatio, pressure: RmRatio, out_sat_hum_ratio: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sat_hum_ratio_ip(t_dry_bulb_, pressure_, out_sat_hum_ratio) }
 }
@@ -1036,7 +1204,7 @@ pub unsafe extern "C" fn rm_psychro_sat_hum_ratio_ip_i64(t_dry_bulb: i64, pressu
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_ratio(t_dry_bulb: RmRatio, out_sat_vap_pres: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sat_vap_pres_si(t_dry_bulb_, out_sat_vap_pres) }
 }
@@ -1058,7 +1226,7 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_si_i64(t_dry_bulb: i64, out_sat
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_ratio(t_dry_bulb: RmRatio, out_sat_vap_pres: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sat_vap_pres_ip(t_dry_bulb_, out_sat_vap_pres) }
 }
@@ -1080,9 +1248,9 @@ pub unsafe extern "C" fn rm_psychro_sat_vap_pres_ip_i64(t_dry_bulb: i64, out_sat
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_ratio(station_pressure: RmRatio, altitude: RmRatio, t_dry_bulb: RmRatio, out_sea_level_pressure: *mut f64) -> i32 {
-    let Some(station_pressure_) = (station_pressure.num, station_pressure.den).to_f64() else { return 257; };
-    let Some(altitude_) = (altitude.num, altitude.den).to_f64() else { return 513; };
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 769; };
+    let Some(station_pressure_) = (if station_pressure.den == 1 { station_pressure.num.to_f64() } else { (station_pressure.num, station_pressure.den).to_f64() }) else { return 257; };
+    let Some(altitude_) = (if altitude.den == 1 { altitude.num.to_f64() } else { (altitude.num, altitude.den).to_f64() }) else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sea_level_pressure_si(station_pressure_, altitude_, t_dry_bulb_, out_sea_level_pressure) }
 }
@@ -1106,9 +1274,9 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_si_i64(station_pressure: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_ratio(station_pressure: RmRatio, altitude: RmRatio, t_dry_bulb: RmRatio, out_sea_level_pressure: *mut f64) -> i32 {
-    let Some(station_pressure_) = (station_pressure.num, station_pressure.den).to_f64() else { return 257; };
-    let Some(altitude_) = (altitude.num, altitude.den).to_f64() else { return 513; };
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 769; };
+    let Some(station_pressure_) = (if station_pressure.den == 1 { station_pressure.num.to_f64() } else { (station_pressure.num, station_pressure.den).to_f64() }) else { return 257; };
+    let Some(altitude_) = (if altitude.den == 1 { altitude.num.to_f64() } else { (altitude.num, altitude.den).to_f64() }) else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sea_level_pressure_ip(station_pressure_, altitude_, t_dry_bulb_, out_sea_level_pressure) }
 }
@@ -1132,7 +1300,7 @@ pub unsafe extern "C" fn rm_psychro_sea_level_pressure_ip_i64(station_pressure: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_ratio(hum_ratio: RmRatio, out_specific_hum: *mut f64) -> i32 {
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_specific_hum_from_hum_ratio_si(hum_ratio_, out_specific_hum) }
 }
@@ -1154,7 +1322,7 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_si_i64(hum_ratio
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_ratio(hum_ratio: RmRatio, out_specific_hum: *mut f64) -> i32 {
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_specific_hum_from_hum_ratio_ip(hum_ratio_, out_specific_hum) }
 }
@@ -1176,7 +1344,7 @@ pub unsafe extern "C" fn rm_psychro_specific_hum_from_hum_ratio_ip_i64(hum_ratio
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_ratio(altitude: RmRatio, out_standard_atm_pressure: *mut f64) -> i32 {
-    let Some(altitude_) = (altitude.num, altitude.den).to_f64() else { return 257; };
+    let Some(altitude_) = (if altitude.den == 1 { altitude.num.to_f64() } else { (altitude.num, altitude.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_standard_atm_pressure_si(altitude_, out_standard_atm_pressure) }
 }
@@ -1198,7 +1366,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_si_i64(altitude: i64, 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_ratio(altitude: RmRatio, out_standard_atm_pressure: *mut f64) -> i32 {
-    let Some(altitude_) = (altitude.num, altitude.den).to_f64() else { return 257; };
+    let Some(altitude_) = (if altitude.den == 1 { altitude.num.to_f64() } else { (altitude.num, altitude.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_standard_atm_pressure_ip(altitude_, out_standard_atm_pressure) }
 }
@@ -1220,7 +1388,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_pressure_ip_i64(altitude: i64, 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_ratio(altitude: RmRatio, out_standard_atm_temperature: *mut f64) -> i32 {
-    let Some(altitude_) = (altitude.num, altitude.den).to_f64() else { return 257; };
+    let Some(altitude_) = (if altitude.den == 1 { altitude.num.to_f64() } else { (altitude.num, altitude.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_standard_atm_temperature_si(altitude_, out_standard_atm_temperature) }
 }
@@ -1242,7 +1410,7 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_si_i64(altitude: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_ratio(altitude: RmRatio, out_standard_atm_temperature: *mut f64) -> i32 {
-    let Some(altitude_) = (altitude.num, altitude.den).to_f64() else { return 257; };
+    let Some(altitude_) = (if altitude.den == 1 { altitude.num.to_f64() } else { (altitude.num, altitude.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_standard_atm_temperature_ip(altitude_, out_standard_atm_temperature) }
 }
@@ -1264,9 +1432,9 @@ pub unsafe extern "C" fn rm_psychro_standard_atm_temperature_ip_i64(altitude: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_station_pressure_si_ratio(sea_level_pressure: RmRatio, altitude: RmRatio, t_dry_bulb: RmRatio, out_station_pressure: *mut f64) -> i32 {
-    let Some(sea_level_pressure_) = (sea_level_pressure.num, sea_level_pressure.den).to_f64() else { return 257; };
-    let Some(altitude_) = (altitude.num, altitude.den).to_f64() else { return 513; };
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 769; };
+    let Some(sea_level_pressure_) = (if sea_level_pressure.den == 1 { sea_level_pressure.num.to_f64() } else { (sea_level_pressure.num, sea_level_pressure.den).to_f64() }) else { return 257; };
+    let Some(altitude_) = (if altitude.den == 1 { altitude.num.to_f64() } else { (altitude.num, altitude.den).to_f64() }) else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_station_pressure_si(sea_level_pressure_, altitude_, t_dry_bulb_, out_station_pressure) }
 }
@@ -1290,9 +1458,9 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_si_i64(sea_level_pressure: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_station_pressure_ip_ratio(sea_level_pressure: RmRatio, altitude: RmRatio, t_dry_bulb: RmRatio, out_station_pressure: *mut f64) -> i32 {
-    let Some(sea_level_pressure_) = (sea_level_pressure.num, sea_level_pressure.den).to_f64() else { return 257; };
-    let Some(altitude_) = (altitude.num, altitude.den).to_f64() else { return 513; };
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 769; };
+    let Some(sea_level_pressure_) = (if sea_level_pressure.den == 1 { sea_level_pressure.num.to_f64() } else { (sea_level_pressure.num, sea_level_pressure.den).to_f64() }) else { return 257; };
+    let Some(altitude_) = (if altitude.den == 1 { altitude.num.to_f64() } else { (altitude.num, altitude.den).to_f64() }) else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_station_pressure_ip(sea_level_pressure_, altitude_, t_dry_bulb_, out_station_pressure) }
 }
@@ -1316,7 +1484,7 @@ pub unsafe extern "C" fn rm_psychro_station_pressure_ip_i64(sea_level_pressure: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_ratio(t_kelvin: RmRatio, out_t_celsius: *mut f64) -> i32 {
-    let Some(t_kelvin_) = (t_kelvin.num, t_kelvin.den).to_f64() else { return 257; };
+    let Some(t_kelvin_) = (if t_kelvin.den == 1 { t_kelvin.num.to_f64() } else { (t_kelvin.num, t_kelvin.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_celsius_from_t_kelvin_si(t_kelvin_, out_t_celsius) }
 }
@@ -1338,9 +1506,9 @@ pub unsafe extern "C" fn rm_psychro_t_celsius_from_t_kelvin_si_i64(t_kelvin: i64
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_t_dew_point: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dew_point_from_hum_ratio_si(t_dry_bulb_, hum_ratio_, pressure_, out_t_dew_point) }
 }
@@ -1364,9 +1532,9 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_si_i64(t_dry_bulb
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_t_dew_point: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dew_point_from_hum_ratio_ip(t_dry_bulb_, hum_ratio_, pressure_, out_t_dew_point) }
 }
@@ -1390,8 +1558,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_hum_ratio_ip_i64(t_dry_bulb
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, out_t_dew_point: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dew_point_from_rel_hum_si(t_dry_bulb_, rel_hum_, out_t_dew_point) }
 }
@@ -1414,8 +1582,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_si_i64(t_dry_bulb: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, out_t_dew_point: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dew_point_from_rel_hum_ip(t_dry_bulb_, rel_hum_, out_t_dew_point) }
 }
@@ -1438,9 +1606,9 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_rel_hum_ip_i64(t_dry_bulb: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_t_dew_point: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_wet_bulb_) = (t_wet_bulb.num, t_wet_bulb.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dew_point_from_t_wet_bulb_si(t_dry_bulb_, t_wet_bulb_, pressure_, out_t_dew_point) }
 }
@@ -1464,9 +1632,9 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_si_i64(t_dry_bul
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_ratio(t_dry_bulb: RmRatio, t_wet_bulb: RmRatio, pressure: RmRatio, out_t_dew_point: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_wet_bulb_) = (t_wet_bulb.num, t_wet_bulb.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_wet_bulb_) = (if t_wet_bulb.den == 1 { t_wet_bulb.num.to_f64() } else { (t_wet_bulb.num, t_wet_bulb.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dew_point_from_t_wet_bulb_ip(t_dry_bulb_, t_wet_bulb_, pressure_, out_t_dew_point) }
 }
@@ -1490,8 +1658,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_t_wet_bulb_ip_i64(t_dry_bul
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_ratio(t_dry_bulb: RmRatio, vap_pres: RmRatio, out_t_dew_point: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(vap_pres_) = (vap_pres.num, vap_pres.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(vap_pres_) = (if vap_pres.den == 1 { vap_pres.num.to_f64() } else { (vap_pres.num, vap_pres.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dew_point_from_vap_pres_si(t_dry_bulb_, vap_pres_, out_t_dew_point) }
 }
@@ -1514,8 +1682,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_si_i64(t_dry_bulb:
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_ratio(t_dry_bulb: RmRatio, vap_pres: RmRatio, out_t_dew_point: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(vap_pres_) = (vap_pres.num, vap_pres.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(vap_pres_) = (if vap_pres.den == 1 { vap_pres.num.to_f64() } else { (vap_pres.num, vap_pres.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dew_point_from_vap_pres_ip(t_dry_bulb_, vap_pres_, out_t_dew_point) }
 }
@@ -1538,8 +1706,8 @@ pub unsafe extern "C" fn rm_psychro_t_dew_point_from_vap_pres_ip_i64(t_dry_bulb:
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_ratio(enthalpy: RmRatio, hum_ratio: RmRatio, out_t_dry_bulb: *mut f64) -> i32 {
-    let Some(enthalpy_) = (enthalpy.num, enthalpy.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
+    let Some(enthalpy_) = (if enthalpy.den == 1 { enthalpy.num.to_f64() } else { (enthalpy.num, enthalpy.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si(enthalpy_, hum_ratio_, out_t_dry_bulb) }
 }
@@ -1562,8 +1730,8 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_si_i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_ratio(enthalpy: RmRatio, hum_ratio: RmRatio, out_t_dry_bulb: *mut f64) -> i32 {
-    let Some(enthalpy_) = (enthalpy.num, enthalpy.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
+    let Some(enthalpy_) = (if enthalpy.den == 1 { enthalpy.num.to_f64() } else { (enthalpy.num, enthalpy.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip(enthalpy_, hum_ratio_, out_t_dry_bulb) }
 }
@@ -1586,9 +1754,9 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_enthalpy_and_hum_ratio_ip_i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si_ratio(volume: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_t_dry_bulb: *mut f64) -> i32 {
-    let Some(volume_) = (volume.num, volume.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(volume_) = (if volume.den == 1 { volume.num.to_f64() } else { (volume.num, volume.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_si(volume_, hum_ratio_, pressure_, out_t_dry_bulb) }
 }
@@ -1612,9 +1780,9 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip_ratio(volume: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_t_dry_bulb: *mut f64) -> i32 {
-    let Some(volume_) = (volume.num, volume.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(volume_) = (if volume.den == 1 { volume.num.to_f64() } else { (volume.num, volume.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_ratio_ip(volume_, hum_ratio_, pressure_, out_t_dry_bulb) }
 }
@@ -1638,7 +1806,7 @@ pub unsafe extern "C" fn rm_psychro_t_dry_bulb_from_moist_air_volume_and_hum_rat
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_ratio(t_rankine: RmRatio, out_t_fahrenheit: *mut f64) -> i32 {
-    let Some(t_rankine_) = (t_rankine.num, t_rankine.den).to_f64() else { return 257; };
+    let Some(t_rankine_) = (if t_rankine.den == 1 { t_rankine.num.to_f64() } else { (t_rankine.num, t_rankine.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_fahrenheit_from_t_rankine_ip(t_rankine_, out_t_fahrenheit) }
 }
@@ -1660,7 +1828,7 @@ pub unsafe extern "C" fn rm_psychro_t_fahrenheit_from_t_rankine_ip_i64(t_rankine
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_ratio(t_celsius: RmRatio, out_t_kelvin: *mut f64) -> i32 {
-    let Some(t_celsius_) = (t_celsius.num, t_celsius.den).to_f64() else { return 257; };
+    let Some(t_celsius_) = (if t_celsius.den == 1 { t_celsius.num.to_f64() } else { (t_celsius.num, t_celsius.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_kelvin_from_t_celsius_si(t_celsius_, out_t_kelvin) }
 }
@@ -1682,7 +1850,7 @@ pub unsafe extern "C" fn rm_psychro_t_kelvin_from_t_celsius_si_i64(t_celsius: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_ratio(t_fahrenheit: RmRatio, out_t_rankine: *mut f64) -> i32 {
-    let Some(t_fahrenheit_) = (t_fahrenheit.num, t_fahrenheit.den).to_f64() else { return 257; };
+    let Some(t_fahrenheit_) = (if t_fahrenheit.den == 1 { t_fahrenheit.num.to_f64() } else { (t_fahrenheit.num, t_fahrenheit.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_rankine_from_t_fahrenheit_ip(t_fahrenheit_, out_t_rankine) }
 }
@@ -1704,9 +1872,9 @@ pub unsafe extern "C" fn rm_psychro_t_rankine_from_t_fahrenheit_ip_i64(t_fahrenh
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_t_wet_bulb: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_si(t_dry_bulb_, hum_ratio_, pressure_, out_t_wet_bulb) }
 }
@@ -1730,9 +1898,9 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_si_i64(t_dry_bulb:
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_t_wet_bulb: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_wet_bulb_from_hum_ratio_ip(t_dry_bulb_, hum_ratio_, pressure_, out_t_wet_bulb) }
 }
@@ -1756,9 +1924,9 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_hum_ratio_ip_i64(t_dry_bulb:
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, pressure: RmRatio, out_t_wet_bulb: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_wet_bulb_from_rel_hum_si(t_dry_bulb_, rel_hum_, pressure_, out_t_wet_bulb) }
 }
@@ -1782,9 +1950,9 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_si_i64(t_dry_bulb: i
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, pressure: RmRatio, out_t_wet_bulb: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_wet_bulb_from_rel_hum_ip(t_dry_bulb_, rel_hum_, pressure_, out_t_wet_bulb) }
 }
@@ -1808,9 +1976,9 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_rel_hum_ip_i64(t_dry_bulb: i
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_ratio(t_dry_bulb: RmRatio, t_dew_point: RmRatio, pressure: RmRatio, out_t_wet_bulb: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_dew_point_) = (t_dew_point.num, t_dew_point.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_wet_bulb_from_t_dew_point_si(t_dry_bulb_, t_dew_point_, pressure_, out_t_wet_bulb) }
 }
@@ -1834,9 +2002,9 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_si_i64(t_dry_bul
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_ratio(t_dry_bulb: RmRatio, t_dew_point: RmRatio, pressure: RmRatio, out_t_wet_bulb: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(t_dew_point_) = (t_dew_point.num, t_dew_point.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_t_wet_bulb_from_t_dew_point_ip(t_dry_bulb_, t_dew_point_, pressure_, out_t_wet_bulb) }
 }
@@ -1860,8 +2028,8 @@ pub unsafe extern "C" fn rm_psychro_t_wet_bulb_from_t_dew_point_ip_i64(t_dry_bul
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_ratio(hum_ratio: RmRatio, pressure: RmRatio, out_vap_pres: *mut f64) -> i32 {
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_vap_pres_from_hum_ratio_si(hum_ratio_, pressure_, out_vap_pres) }
 }
@@ -1884,8 +2052,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_si_i64(hum_ratio: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_ratio(hum_ratio: RmRatio, pressure: RmRatio, out_vap_pres: *mut f64) -> i32 {
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 257; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 513; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 257; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_vap_pres_from_hum_ratio_ip(hum_ratio_, pressure_, out_vap_pres) }
 }
@@ -1908,8 +2076,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_hum_ratio_ip_i64(hum_ratio: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, out_vap_pres: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_vap_pres_from_rel_hum_si(t_dry_bulb_, rel_hum_, out_vap_pres) }
 }
@@ -1932,8 +2100,8 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_si_i64(t_dry_bulb: i64
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_ratio(t_dry_bulb: RmRatio, rel_hum: RmRatio, out_vap_pres: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_vap_pres_from_rel_hum_ip(t_dry_bulb_, rel_hum_, out_vap_pres) }
 }
@@ -1956,7 +2124,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_rel_hum_ip_i64(t_dry_bulb: i64
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_ratio(t_dew_point: RmRatio, out_vap_pres: *mut f64) -> i32 {
-    let Some(t_dew_point_) = (t_dew_point.num, t_dew_point.den).to_f64() else { return 257; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_vap_pres_from_t_dew_point_si(t_dew_point_, out_vap_pres) }
 }
@@ -1978,7 +2146,7 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_si_i64(t_dew_point
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_ratio(t_dew_point: RmRatio, out_vap_pres: *mut f64) -> i32 {
-    let Some(t_dew_point_) = (t_dew_point.num, t_dew_point.den).to_f64() else { return 257; };
+    let Some(t_dew_point_) = (if t_dew_point.den == 1 { t_dew_point.num.to_f64() } else { (t_dew_point.num, t_dew_point.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_vap_pres_from_t_dew_point_ip(t_dew_point_, out_vap_pres) }
 }
@@ -2000,9 +2168,9 @@ pub unsafe extern "C" fn rm_psychro_vap_pres_from_t_dew_point_ip_i64(t_dew_point
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_vapor_pressure_deficit: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_vapor_pressure_deficit_si(t_dry_bulb_, hum_ratio_, pressure_, out_vapor_pressure_deficit) }
 }
@@ -2026,9 +2194,9 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_si_i64(t_dry_bulb: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip_ratio(t_dry_bulb: RmRatio, hum_ratio: RmRatio, pressure: RmRatio, out_vapor_pressure_deficit: *mut f64) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(hum_ratio_) = (hum_ratio.num, hum_ratio.den).to_f64() else { return 513; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 769; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(hum_ratio_) = (if hum_ratio.den == 1 { hum_ratio.num.to_f64() } else { (hum_ratio.num, hum_ratio.den).to_f64() }) else { return 513; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 769; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_vapor_pressure_deficit_ip(t_dry_bulb_, hum_ratio_, pressure_, out_vapor_pressure_deficit) }
 }
@@ -2052,8 +2220,8 @@ pub unsafe extern "C" fn rm_psychro_vapor_pressure_deficit_ip_i64(t_dry_bulb: i6
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_heat_index_f_ratio(t_f: RmRatio, rel_hum: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_f_) = (t_f.num, t_f.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_f_) = (if t_f.den == 1 { t_f.num.to_f64() } else { (t_f.num, t_f.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_heat_index_f(t_f_, rel_hum_, out) }
 }
@@ -2076,8 +2244,8 @@ pub unsafe extern "C" fn rm_psychro_heat_index_f_i64(t_f: i64, rel_hum: i64, out
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_heat_index_c_ratio(t_c: RmRatio, rel_hum: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_c_) = (t_c.num, t_c.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_c_) = (if t_c.den == 1 { t_c.num.to_f64() } else { (t_c.num, t_c.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_heat_index_c(t_c_, rel_hum_, out) }
 }
@@ -2100,8 +2268,8 @@ pub unsafe extern "C" fn rm_psychro_heat_index_c_i64(t_c: i64, rel_hum: i64, out
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_heat_index_f_or_air_ratio(t_f: RmRatio, rel_hum: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_f_) = (t_f.num, t_f.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_f_) = (if t_f.den == 1 { t_f.num.to_f64() } else { (t_f.num, t_f.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_heat_index_f_or_air(t_f_, rel_hum_, out) }
 }
@@ -2124,8 +2292,8 @@ pub unsafe extern "C" fn rm_psychro_heat_index_f_or_air_i64(t_f: i64, rel_hum: i
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_heat_index_c_or_air_ratio(t_c: RmRatio, rel_hum: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_c_) = (t_c.num, t_c.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_c_) = (if t_c.den == 1 { t_c.num.to_f64() } else { (t_c.num, t_c.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_heat_index_c_or_air(t_c_, rel_hum_, out) }
 }
@@ -2148,8 +2316,8 @@ pub unsafe extern "C" fn rm_psychro_heat_index_c_or_air_i64(t_c: i64, rel_hum: i
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_wind_chill_f_ratio(t_f: RmRatio, v_mph: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_f_) = (t_f.num, t_f.den).to_f64() else { return 257; };
-    let Some(v_mph_) = (v_mph.num, v_mph.den).to_f64() else { return 513; };
+    let Some(t_f_) = (if t_f.den == 1 { t_f.num.to_f64() } else { (t_f.num, t_f.den).to_f64() }) else { return 257; };
+    let Some(v_mph_) = (if v_mph.den == 1 { v_mph.num.to_f64() } else { (v_mph.num, v_mph.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_wind_chill_f(t_f_, v_mph_, out) }
 }
@@ -2172,8 +2340,8 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_f_i64(t_f: i64, v_mph: i64, out: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_wind_chill_c_ratio(t_c: RmRatio, v_kmh: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_c_) = (t_c.num, t_c.den).to_f64() else { return 257; };
-    let Some(v_kmh_) = (v_kmh.num, v_kmh.den).to_f64() else { return 513; };
+    let Some(t_c_) = (if t_c.den == 1 { t_c.num.to_f64() } else { (t_c.num, t_c.den).to_f64() }) else { return 257; };
+    let Some(v_kmh_) = (if v_kmh.den == 1 { v_kmh.num.to_f64() } else { (v_kmh.num, v_kmh.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_wind_chill_c(t_c_, v_kmh_, out) }
 }
@@ -2196,8 +2364,8 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_c_i64(t_c: i64, v_kmh: i64, out: 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_wind_chill_f_or_air_ratio(t_f: RmRatio, v_mph: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_f_) = (t_f.num, t_f.den).to_f64() else { return 257; };
-    let Some(v_mph_) = (v_mph.num, v_mph.den).to_f64() else { return 513; };
+    let Some(t_f_) = (if t_f.den == 1 { t_f.num.to_f64() } else { (t_f.num, t_f.den).to_f64() }) else { return 257; };
+    let Some(v_mph_) = (if v_mph.den == 1 { v_mph.num.to_f64() } else { (v_mph.num, v_mph.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_wind_chill_f_or_air(t_f_, v_mph_, out) }
 }
@@ -2220,8 +2388,8 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_f_or_air_i64(t_f: i64, v_mph: i64
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_wind_chill_c_or_air_ratio(t_c: RmRatio, v_kmh: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_c_) = (t_c.num, t_c.den).to_f64() else { return 257; };
-    let Some(v_kmh_) = (v_kmh.num, v_kmh.den).to_f64() else { return 513; };
+    let Some(t_c_) = (if t_c.den == 1 { t_c.num.to_f64() } else { (t_c.num, t_c.den).to_f64() }) else { return 257; };
+    let Some(v_kmh_) = (if v_kmh.den == 1 { v_kmh.num.to_f64() } else { (v_kmh.num, v_kmh.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_wind_chill_c_or_air(t_c_, v_kmh_, out) }
 }
@@ -2244,8 +2412,8 @@ pub unsafe extern "C" fn rm_psychro_wind_chill_c_or_air_i64(t_c: i64, v_kmh: i64
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_humidex_ratio(t_c: RmRatio, dew_point_c: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_c_) = (t_c.num, t_c.den).to_f64() else { return 257; };
-    let Some(dew_point_c_) = (dew_point_c.num, dew_point_c.den).to_f64() else { return 513; };
+    let Some(t_c_) = (if t_c.den == 1 { t_c.num.to_f64() } else { (t_c.num, t_c.den).to_f64() }) else { return 257; };
+    let Some(dew_point_c_) = (if dew_point_c.den == 1 { dew_point_c.num.to_f64() } else { (dew_point_c.num, dew_point_c.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_humidex(t_c_, dew_point_c_, out) }
 }
@@ -2268,8 +2436,8 @@ pub unsafe extern "C" fn rm_psychro_humidex_i64(t_c: i64, dew_point_c: i64, out:
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_humidex_from_rh_ratio(t_c: RmRatio, rel_hum: RmRatio, out: *mut f64) -> i32 {
-    let Some(t_c_) = (t_c.num, t_c.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_c_) = (if t_c.den == 1 { t_c.num.to_f64() } else { (t_c.num, t_c.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_humidex_from_rh(t_c_, rel_hum_, out) }
 }
@@ -2292,8 +2460,8 @@ pub unsafe extern "C" fn rm_psychro_humidex_from_rh_i64(t_c: i64, rel_hum: i64, 
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_heat_index_in_fitted_range_ratio(t_f: RmRatio, rel_hum: RmRatio, out: *mut i32) -> i32 {
-    let Some(t_f_) = (t_f.num, t_f.den).to_f64() else { return 257; };
-    let Some(rel_hum_) = (rel_hum.num, rel_hum.den).to_f64() else { return 513; };
+    let Some(t_f_) = (if t_f.den == 1 { t_f.num.to_f64() } else { (t_f.num, t_f.den).to_f64() }) else { return 257; };
+    let Some(rel_hum_) = (if rel_hum.den == 1 { rel_hum.num.to_f64() } else { (rel_hum.num, rel_hum.den).to_f64() }) else { return 513; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_heat_index_in_fitted_range(t_f_, rel_hum_, out) }
 }
@@ -2316,7 +2484,7 @@ pub unsafe extern "C" fn rm_psychro_heat_index_in_fitted_range_i64(t_f: i64, rel
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_humidex_band_ratio(h: RmRatio, out: *mut i32) -> i32 {
-    let Some(h_) = (h.num, h.den).to_f64() else { return 257; };
+    let Some(h_) = (if h.den == 1 { h.num.to_f64() } else { (h.num, h.den).to_f64() }) else { return 257; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_humidex_band(h_, out) }
 }
@@ -2372,13 +2540,13 @@ pub unsafe extern "C" fn rm_psychro_mix_streams_si_f32(m1: f32, t1: f32, w1: f32
 #[unsafe(no_mangle)]
 #[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_mix_streams_si_ratio(m1: RmRatio, t1: RmRatio, w1: RmRatio, m2: RmRatio, t2: RmRatio, w2: RmRatio, pressure: RmRatio, out: *mut RmMixResult) -> i32 {
-    let Some(m1_) = (m1.num, m1.den).to_f64() else { return 257; };
-    let Some(t1_) = (t1.num, t1.den).to_f64() else { return 513; };
-    let Some(w1_) = (w1.num, w1.den).to_f64() else { return 769; };
-    let Some(m2_) = (m2.num, m2.den).to_f64() else { return 1025; };
-    let Some(t2_) = (t2.num, t2.den).to_f64() else { return 1281; };
-    let Some(w2_) = (w2.num, w2.den).to_f64() else { return 1537; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1793; };
+    let Some(m1_) = (if m1.den == 1 { m1.num.to_f64() } else { (m1.num, m1.den).to_f64() }) else { return 257; };
+    let Some(t1_) = (if t1.den == 1 { t1.num.to_f64() } else { (t1.num, t1.den).to_f64() }) else { return 513; };
+    let Some(w1_) = (if w1.den == 1 { w1.num.to_f64() } else { (w1.num, w1.den).to_f64() }) else { return 769; };
+    let Some(m2_) = (if m2.den == 1 { m2.num.to_f64() } else { (m2.num, m2.den).to_f64() }) else { return 1025; };
+    let Some(t2_) = (if t2.den == 1 { t2.num.to_f64() } else { (t2.num, t2.den).to_f64() }) else { return 1281; };
+    let Some(w2_) = (if w2.den == 1 { w2.num.to_f64() } else { (w2.num, w2.den).to_f64() }) else { return 1537; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1793; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_mix_streams_si(m1_, t1_, w1_, m2_, t2_, w2_, pressure_, out) }
 }
@@ -2430,12 +2598,12 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_temperature_si_f32(t1: f32,
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_mix_fraction_for_temperature_si_ratio(t1: RmRatio, w1: RmRatio, t2: RmRatio, w2: RmRatio, t_target: RmRatio, pressure: RmRatio, out: *mut f64) -> i32 {
-    let Some(t1_) = (t1.num, t1.den).to_f64() else { return 257; };
-    let Some(w1_) = (w1.num, w1.den).to_f64() else { return 513; };
-    let Some(t2_) = (t2.num, t2.den).to_f64() else { return 769; };
-    let Some(w2_) = (w2.num, w2.den).to_f64() else { return 1025; };
-    let Some(t_target_) = (t_target.num, t_target.den).to_f64() else { return 1281; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1537; };
+    let Some(t1_) = (if t1.den == 1 { t1.num.to_f64() } else { (t1.num, t1.den).to_f64() }) else { return 257; };
+    let Some(w1_) = (if w1.den == 1 { w1.num.to_f64() } else { (w1.num, w1.den).to_f64() }) else { return 513; };
+    let Some(t2_) = (if t2.den == 1 { t2.num.to_f64() } else { (t2.num, t2.den).to_f64() }) else { return 769; };
+    let Some(w2_) = (if w2.den == 1 { w2.num.to_f64() } else { (w2.num, w2.den).to_f64() }) else { return 1025; };
+    let Some(t_target_) = (if t_target.den == 1 { t_target.num.to_f64() } else { (t_target.num, t_target.den).to_f64() }) else { return 1281; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1537; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_mix_fraction_for_temperature_si(t1_, w1_, t2_, w2_, t_target_, pressure_, out) }
 }
@@ -2482,9 +2650,9 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_f32(w1: f32, w2
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_si_ratio(w1: RmRatio, w2: RmRatio, w_target: RmRatio, out: *mut RmRatio) -> i32 {
-    let Some(w1_) = (w1.num, w1.den).to_f64() else { return 257; };
-    let Some(w2_) = (w2.num, w2.den).to_f64() else { return 513; };
-    let Some(w_target_) = (w_target.num, w_target.den).to_f64() else { return 769; };
+    let Some(w1_) = (if w1.den == 1 { w1.num.to_f64() } else { (w1.num, w1.den).to_f64() }) else { return 257; };
+    let Some(w2_) = (if w2.den == 1 { w2.num.to_f64() } else { (w2.num, w2.den).to_f64() }) else { return 513; };
+    let Some(w_target_) = (if w_target.den == 1 { w_target.num.to_f64() } else { (w_target.num, w_target.den).to_f64() }) else { return 769; };
     if out.is_null() { return 5; }
     let mut plain = 0.0_f64;
     // SAFETY: `plain` is a local number; the plain function checks the range of the inputs.
@@ -2554,11 +2722,11 @@ pub unsafe extern "C" fn rm_psychro_sensible_heat_si_f32(m: f32, t_in: f32, t_ou
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sensible_heat_si_ratio(m: RmRatio, t_in: RmRatio, t_out: RmRatio, w: RmRatio, pressure: RmRatio, out: *mut f64) -> i32 {
-    let Some(m_) = (m.num, m.den).to_f64() else { return 257; };
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 513; };
-    let Some(t_out_) = (t_out.num, t_out.den).to_f64() else { return 769; };
-    let Some(w_) = (w.num, w.den).to_f64() else { return 1025; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1281; };
+    let Some(m_) = (if m.den == 1 { m.num.to_f64() } else { (m.num, m.den).to_f64() }) else { return 257; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 513; };
+    let Some(t_out_) = (if t_out.den == 1 { t_out.num.to_f64() } else { (t_out.num, t_out.den).to_f64() }) else { return 769; };
+    let Some(w_) = (if w.den == 1 { w.num.to_f64() } else { (w.num, w.den).to_f64() }) else { return 1025; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1281; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sensible_heat_si(m_, t_in_, t_out_, w_, pressure_, out) }
 }
@@ -2614,12 +2782,12 @@ pub unsafe extern "C" fn rm_psychro_coil_loads_si_f32(m: f32, t_in: f32, w_in: f
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_coil_loads_si_ratio(m: RmRatio, t_in: RmRatio, w_in: RmRatio, t_out: RmRatio, w_out: RmRatio, t_condensate: RmRatio, out: *mut RmCoilLoads) -> i32 {
-    let Some(m_) = (m.num, m.den).to_f64() else { return 257; };
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 513; };
-    let Some(w_in_) = (w_in.num, w_in.den).to_f64() else { return 769; };
-    let Some(t_out_) = (t_out.num, t_out.den).to_f64() else { return 1025; };
-    let Some(w_out_) = (w_out.num, w_out.den).to_f64() else { return 1281; };
-    let Some(t_condensate_) = (t_condensate.num, t_condensate.den).to_f64() else { return 1537; };
+    let Some(m_) = (if m.den == 1 { m.num.to_f64() } else { (m.num, m.den).to_f64() }) else { return 257; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 513; };
+    let Some(w_in_) = (if w_in.den == 1 { w_in.num.to_f64() } else { (w_in.num, w_in.den).to_f64() }) else { return 769; };
+    let Some(t_out_) = (if t_out.den == 1 { t_out.num.to_f64() } else { (t_out.num, t_out.den).to_f64() }) else { return 1025; };
+    let Some(w_out_) = (if w_out.den == 1 { w_out.num.to_f64() } else { (w_out.num, w_out.den).to_f64() }) else { return 1281; };
+    let Some(t_condensate_) = (if t_condensate.den == 1 { t_condensate.num.to_f64() } else { (t_condensate.num, t_condensate.den).to_f64() }) else { return 1537; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_coil_loads_si(m_, t_in_, w_in_, t_out_, w_out_, t_condensate_, out) }
 }
@@ -2675,12 +2843,12 @@ pub unsafe extern "C" fn rm_psychro_humidify_steam_si_f32(m: f32, t_in: f32, w_i
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_humidify_steam_si_ratio(m: RmRatio, t_in: RmRatio, w_in: RmRatio, steam_flow: RmRatio, steam_enthalpy: RmRatio, pressure: RmRatio, out: *mut RmProcessState) -> i32 {
-    let Some(m_) = (m.num, m.den).to_f64() else { return 257; };
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 513; };
-    let Some(w_in_) = (w_in.num, w_in.den).to_f64() else { return 769; };
-    let Some(steam_flow_) = (steam_flow.num, steam_flow.den).to_f64() else { return 1025; };
-    let Some(steam_enthalpy_) = (steam_enthalpy.num, steam_enthalpy.den).to_f64() else { return 1281; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1537; };
+    let Some(m_) = (if m.den == 1 { m.num.to_f64() } else { (m.num, m.den).to_f64() }) else { return 257; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 513; };
+    let Some(w_in_) = (if w_in.den == 1 { w_in.num.to_f64() } else { (w_in.num, w_in.den).to_f64() }) else { return 769; };
+    let Some(steam_flow_) = (if steam_flow.den == 1 { steam_flow.num.to_f64() } else { (steam_flow.num, steam_flow.den).to_f64() }) else { return 1025; };
+    let Some(steam_enthalpy_) = (if steam_enthalpy.den == 1 { steam_enthalpy.num.to_f64() } else { (steam_enthalpy.num, steam_enthalpy.den).to_f64() }) else { return 1281; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1537; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_humidify_steam_si(m_, t_in_, w_in_, steam_flow_, steam_enthalpy_, pressure_, out) }
 }
@@ -2734,10 +2902,10 @@ pub unsafe extern "C" fn rm_psychro_humidify_adiabatic_si_f32(t_in: f32, w_in: f
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_humidify_adiabatic_si_ratio(t_in: RmRatio, w_in: RmRatio, effectiveness: RmRatio, pressure: RmRatio, out: *mut RmProcessState) -> i32 {
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 257; };
-    let Some(w_in_) = (w_in.num, w_in.den).to_f64() else { return 513; };
-    let Some(effectiveness_) = (effectiveness.num, effectiveness.den).to_f64() else { return 769; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1025; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 257; };
+    let Some(w_in_) = (if w_in.den == 1 { w_in.num.to_f64() } else { (w_in.num, w_in.den).to_f64() }) else { return 513; };
+    let Some(effectiveness_) = (if effectiveness.den == 1 { effectiveness.num.to_f64() } else { (effectiveness.num, effectiveness.den).to_f64() }) else { return 769; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1025; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_humidify_adiabatic_si(t_in_, w_in_, effectiveness_, pressure_, out) }
 }
@@ -2790,11 +2958,11 @@ pub unsafe extern "C" fn rm_psychro_coil_bypass_si_f32(t_in: f32, w_in: f32, t_a
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_coil_bypass_si_ratio(t_in: RmRatio, w_in: RmRatio, t_apparatus_dew_point: RmRatio, bypass_factor: RmRatio, pressure: RmRatio, out: *mut RmProcessState) -> i32 {
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 257; };
-    let Some(w_in_) = (w_in.num, w_in.den).to_f64() else { return 513; };
-    let Some(t_apparatus_dew_point_) = (t_apparatus_dew_point.num, t_apparatus_dew_point.den).to_f64() else { return 769; };
-    let Some(bypass_factor_) = (bypass_factor.num, bypass_factor.den).to_f64() else { return 1025; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1281; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 257; };
+    let Some(w_in_) = (if w_in.den == 1 { w_in.num.to_f64() } else { (w_in.num, w_in.den).to_f64() }) else { return 513; };
+    let Some(t_apparatus_dew_point_) = (if t_apparatus_dew_point.den == 1 { t_apparatus_dew_point.num.to_f64() } else { (t_apparatus_dew_point.num, t_apparatus_dew_point.den).to_f64() }) else { return 769; };
+    let Some(bypass_factor_) = (if bypass_factor.den == 1 { bypass_factor.num.to_f64() } else { (bypass_factor.num, bypass_factor.den).to_f64() }) else { return 1025; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1281; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_coil_bypass_si(t_in_, w_in_, t_apparatus_dew_point_, bypass_factor_, pressure_, out) }
 }
@@ -2840,9 +3008,9 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_f32(h_in: f32, h_out: f3
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_bypass_factor_of_si_ratio(h_in: RmRatio, h_out: RmRatio, h_adp: RmRatio, out: *mut RmRatio) -> i32 {
-    let Some(h_in_) = (h_in.num, h_in.den).to_f64() else { return 257; };
-    let Some(h_out_) = (h_out.num, h_out.den).to_f64() else { return 513; };
-    let Some(h_adp_) = (h_adp.num, h_adp.den).to_f64() else { return 769; };
+    let Some(h_in_) = (if h_in.den == 1 { h_in.num.to_f64() } else { (h_in.num, h_in.den).to_f64() }) else { return 257; };
+    let Some(h_out_) = (if h_out.den == 1 { h_out.num.to_f64() } else { (h_out.num, h_out.den).to_f64() }) else { return 513; };
+    let Some(h_adp_) = (if h_adp.den == 1 { h_adp.num.to_f64() } else { (h_adp.num, h_adp.den).to_f64() }) else { return 769; };
     if out.is_null() { return 5; }
     let mut plain = 0.0_f64;
     // SAFETY: `plain` is a local number; the plain function checks the range of the inputs.
@@ -2911,10 +3079,10 @@ pub unsafe extern "C" fn rm_psychro_dry_air_mass_flow_si_f32(volume_flow: f32, t
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_dry_air_mass_flow_si_ratio(volume_flow: RmRatio, t: RmRatio, w: RmRatio, pressure: RmRatio, out: *mut f64) -> i32 {
-    let Some(volume_flow_) = (volume_flow.num, volume_flow.den).to_f64() else { return 257; };
-    let Some(t_) = (t.num, t.den).to_f64() else { return 513; };
-    let Some(w_) = (w.num, w.den).to_f64() else { return 769; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1025; };
+    let Some(volume_flow_) = (if volume_flow.den == 1 { volume_flow.num.to_f64() } else { (volume_flow.num, volume_flow.den).to_f64() }) else { return 257; };
+    let Some(t_) = (if t.den == 1 { t.num.to_f64() } else { (t.num, t.den).to_f64() }) else { return 513; };
+    let Some(w_) = (if w.den == 1 { w.num.to_f64() } else { (w.num, w.den).to_f64() }) else { return 769; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1025; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_dry_air_mass_flow_si(volume_flow_, t_, w_, pressure_, out) }
 }
@@ -2973,13 +3141,13 @@ pub unsafe extern "C" fn rm_psychro_mix_streams_ip_f32(m1: f32, t1: f32, w1: f32
 #[unsafe(no_mangle)]
 #[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
 pub unsafe extern "C" fn rm_psychro_mix_streams_ip_ratio(m1: RmRatio, t1: RmRatio, w1: RmRatio, m2: RmRatio, t2: RmRatio, w2: RmRatio, pressure: RmRatio, out: *mut RmMixResult) -> i32 {
-    let Some(m1_) = (m1.num, m1.den).to_f64() else { return 257; };
-    let Some(t1_) = (t1.num, t1.den).to_f64() else { return 513; };
-    let Some(w1_) = (w1.num, w1.den).to_f64() else { return 769; };
-    let Some(m2_) = (m2.num, m2.den).to_f64() else { return 1025; };
-    let Some(t2_) = (t2.num, t2.den).to_f64() else { return 1281; };
-    let Some(w2_) = (w2.num, w2.den).to_f64() else { return 1537; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1793; };
+    let Some(m1_) = (if m1.den == 1 { m1.num.to_f64() } else { (m1.num, m1.den).to_f64() }) else { return 257; };
+    let Some(t1_) = (if t1.den == 1 { t1.num.to_f64() } else { (t1.num, t1.den).to_f64() }) else { return 513; };
+    let Some(w1_) = (if w1.den == 1 { w1.num.to_f64() } else { (w1.num, w1.den).to_f64() }) else { return 769; };
+    let Some(m2_) = (if m2.den == 1 { m2.num.to_f64() } else { (m2.num, m2.den).to_f64() }) else { return 1025; };
+    let Some(t2_) = (if t2.den == 1 { t2.num.to_f64() } else { (t2.num, t2.den).to_f64() }) else { return 1281; };
+    let Some(w2_) = (if w2.den == 1 { w2.num.to_f64() } else { (w2.num, w2.den).to_f64() }) else { return 1537; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1793; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_mix_streams_ip(m1_, t1_, w1_, m2_, t2_, w2_, pressure_, out) }
 }
@@ -3031,12 +3199,12 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_temperature_ip_f32(t1: f32,
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_mix_fraction_for_temperature_ip_ratio(t1: RmRatio, w1: RmRatio, t2: RmRatio, w2: RmRatio, t_target: RmRatio, pressure: RmRatio, out: *mut f64) -> i32 {
-    let Some(t1_) = (t1.num, t1.den).to_f64() else { return 257; };
-    let Some(w1_) = (w1.num, w1.den).to_f64() else { return 513; };
-    let Some(t2_) = (t2.num, t2.den).to_f64() else { return 769; };
-    let Some(w2_) = (w2.num, w2.den).to_f64() else { return 1025; };
-    let Some(t_target_) = (t_target.num, t_target.den).to_f64() else { return 1281; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1537; };
+    let Some(t1_) = (if t1.den == 1 { t1.num.to_f64() } else { (t1.num, t1.den).to_f64() }) else { return 257; };
+    let Some(w1_) = (if w1.den == 1 { w1.num.to_f64() } else { (w1.num, w1.den).to_f64() }) else { return 513; };
+    let Some(t2_) = (if t2.den == 1 { t2.num.to_f64() } else { (t2.num, t2.den).to_f64() }) else { return 769; };
+    let Some(w2_) = (if w2.den == 1 { w2.num.to_f64() } else { (w2.num, w2.den).to_f64() }) else { return 1025; };
+    let Some(t_target_) = (if t_target.den == 1 { t_target.num.to_f64() } else { (t_target.num, t_target.den).to_f64() }) else { return 1281; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1537; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_mix_fraction_for_temperature_ip(t1_, w1_, t2_, w2_, t_target_, pressure_, out) }
 }
@@ -3083,9 +3251,9 @@ pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_f32(w1: f32, w2
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_mix_fraction_for_humidity_ip_ratio(w1: RmRatio, w2: RmRatio, w_target: RmRatio, out: *mut RmRatio) -> i32 {
-    let Some(w1_) = (w1.num, w1.den).to_f64() else { return 257; };
-    let Some(w2_) = (w2.num, w2.den).to_f64() else { return 513; };
-    let Some(w_target_) = (w_target.num, w_target.den).to_f64() else { return 769; };
+    let Some(w1_) = (if w1.den == 1 { w1.num.to_f64() } else { (w1.num, w1.den).to_f64() }) else { return 257; };
+    let Some(w2_) = (if w2.den == 1 { w2.num.to_f64() } else { (w2.num, w2.den).to_f64() }) else { return 513; };
+    let Some(w_target_) = (if w_target.den == 1 { w_target.num.to_f64() } else { (w_target.num, w_target.den).to_f64() }) else { return 769; };
     if out.is_null() { return 5; }
     let mut plain = 0.0_f64;
     // SAFETY: `plain` is a local number; the plain function checks the range of the inputs.
@@ -3155,11 +3323,11 @@ pub unsafe extern "C" fn rm_psychro_sensible_heat_ip_f32(m: f32, t_in: f32, t_ou
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_sensible_heat_ip_ratio(m: RmRatio, t_in: RmRatio, t_out: RmRatio, w: RmRatio, pressure: RmRatio, out: *mut f64) -> i32 {
-    let Some(m_) = (m.num, m.den).to_f64() else { return 257; };
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 513; };
-    let Some(t_out_) = (t_out.num, t_out.den).to_f64() else { return 769; };
-    let Some(w_) = (w.num, w.den).to_f64() else { return 1025; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1281; };
+    let Some(m_) = (if m.den == 1 { m.num.to_f64() } else { (m.num, m.den).to_f64() }) else { return 257; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 513; };
+    let Some(t_out_) = (if t_out.den == 1 { t_out.num.to_f64() } else { (t_out.num, t_out.den).to_f64() }) else { return 769; };
+    let Some(w_) = (if w.den == 1 { w.num.to_f64() } else { (w.num, w.den).to_f64() }) else { return 1025; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1281; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_sensible_heat_ip(m_, t_in_, t_out_, w_, pressure_, out) }
 }
@@ -3215,12 +3383,12 @@ pub unsafe extern "C" fn rm_psychro_coil_loads_ip_f32(m: f32, t_in: f32, w_in: f
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_coil_loads_ip_ratio(m: RmRatio, t_in: RmRatio, w_in: RmRatio, t_out: RmRatio, w_out: RmRatio, t_condensate: RmRatio, out: *mut RmCoilLoads) -> i32 {
-    let Some(m_) = (m.num, m.den).to_f64() else { return 257; };
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 513; };
-    let Some(w_in_) = (w_in.num, w_in.den).to_f64() else { return 769; };
-    let Some(t_out_) = (t_out.num, t_out.den).to_f64() else { return 1025; };
-    let Some(w_out_) = (w_out.num, w_out.den).to_f64() else { return 1281; };
-    let Some(t_condensate_) = (t_condensate.num, t_condensate.den).to_f64() else { return 1537; };
+    let Some(m_) = (if m.den == 1 { m.num.to_f64() } else { (m.num, m.den).to_f64() }) else { return 257; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 513; };
+    let Some(w_in_) = (if w_in.den == 1 { w_in.num.to_f64() } else { (w_in.num, w_in.den).to_f64() }) else { return 769; };
+    let Some(t_out_) = (if t_out.den == 1 { t_out.num.to_f64() } else { (t_out.num, t_out.den).to_f64() }) else { return 1025; };
+    let Some(w_out_) = (if w_out.den == 1 { w_out.num.to_f64() } else { (w_out.num, w_out.den).to_f64() }) else { return 1281; };
+    let Some(t_condensate_) = (if t_condensate.den == 1 { t_condensate.num.to_f64() } else { (t_condensate.num, t_condensate.den).to_f64() }) else { return 1537; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_coil_loads_ip(m_, t_in_, w_in_, t_out_, w_out_, t_condensate_, out) }
 }
@@ -3276,12 +3444,12 @@ pub unsafe extern "C" fn rm_psychro_humidify_steam_ip_f32(m: f32, t_in: f32, w_i
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_humidify_steam_ip_ratio(m: RmRatio, t_in: RmRatio, w_in: RmRatio, steam_flow: RmRatio, steam_enthalpy: RmRatio, pressure: RmRatio, out: *mut RmProcessState) -> i32 {
-    let Some(m_) = (m.num, m.den).to_f64() else { return 257; };
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 513; };
-    let Some(w_in_) = (w_in.num, w_in.den).to_f64() else { return 769; };
-    let Some(steam_flow_) = (steam_flow.num, steam_flow.den).to_f64() else { return 1025; };
-    let Some(steam_enthalpy_) = (steam_enthalpy.num, steam_enthalpy.den).to_f64() else { return 1281; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1537; };
+    let Some(m_) = (if m.den == 1 { m.num.to_f64() } else { (m.num, m.den).to_f64() }) else { return 257; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 513; };
+    let Some(w_in_) = (if w_in.den == 1 { w_in.num.to_f64() } else { (w_in.num, w_in.den).to_f64() }) else { return 769; };
+    let Some(steam_flow_) = (if steam_flow.den == 1 { steam_flow.num.to_f64() } else { (steam_flow.num, steam_flow.den).to_f64() }) else { return 1025; };
+    let Some(steam_enthalpy_) = (if steam_enthalpy.den == 1 { steam_enthalpy.num.to_f64() } else { (steam_enthalpy.num, steam_enthalpy.den).to_f64() }) else { return 1281; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1537; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_humidify_steam_ip(m_, t_in_, w_in_, steam_flow_, steam_enthalpy_, pressure_, out) }
 }
@@ -3335,10 +3503,10 @@ pub unsafe extern "C" fn rm_psychro_humidify_adiabatic_ip_f32(t_in: f32, w_in: f
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_humidify_adiabatic_ip_ratio(t_in: RmRatio, w_in: RmRatio, effectiveness: RmRatio, pressure: RmRatio, out: *mut RmProcessState) -> i32 {
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 257; };
-    let Some(w_in_) = (w_in.num, w_in.den).to_f64() else { return 513; };
-    let Some(effectiveness_) = (effectiveness.num, effectiveness.den).to_f64() else { return 769; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1025; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 257; };
+    let Some(w_in_) = (if w_in.den == 1 { w_in.num.to_f64() } else { (w_in.num, w_in.den).to_f64() }) else { return 513; };
+    let Some(effectiveness_) = (if effectiveness.den == 1 { effectiveness.num.to_f64() } else { (effectiveness.num, effectiveness.den).to_f64() }) else { return 769; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1025; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_humidify_adiabatic_ip(t_in_, w_in_, effectiveness_, pressure_, out) }
 }
@@ -3391,11 +3559,11 @@ pub unsafe extern "C" fn rm_psychro_coil_bypass_ip_f32(t_in: f32, w_in: f32, t_a
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_coil_bypass_ip_ratio(t_in: RmRatio, w_in: RmRatio, t_apparatus_dew_point: RmRatio, bypass_factor: RmRatio, pressure: RmRatio, out: *mut RmProcessState) -> i32 {
-    let Some(t_in_) = (t_in.num, t_in.den).to_f64() else { return 257; };
-    let Some(w_in_) = (w_in.num, w_in.den).to_f64() else { return 513; };
-    let Some(t_apparatus_dew_point_) = (t_apparatus_dew_point.num, t_apparatus_dew_point.den).to_f64() else { return 769; };
-    let Some(bypass_factor_) = (bypass_factor.num, bypass_factor.den).to_f64() else { return 1025; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1281; };
+    let Some(t_in_) = (if t_in.den == 1 { t_in.num.to_f64() } else { (t_in.num, t_in.den).to_f64() }) else { return 257; };
+    let Some(w_in_) = (if w_in.den == 1 { w_in.num.to_f64() } else { (w_in.num, w_in.den).to_f64() }) else { return 513; };
+    let Some(t_apparatus_dew_point_) = (if t_apparatus_dew_point.den == 1 { t_apparatus_dew_point.num.to_f64() } else { (t_apparatus_dew_point.num, t_apparatus_dew_point.den).to_f64() }) else { return 769; };
+    let Some(bypass_factor_) = (if bypass_factor.den == 1 { bypass_factor.num.to_f64() } else { (bypass_factor.num, bypass_factor.den).to_f64() }) else { return 1025; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1281; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_coil_bypass_ip(t_in_, w_in_, t_apparatus_dew_point_, bypass_factor_, pressure_, out) }
 }
@@ -3441,9 +3609,9 @@ pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_f32(h_in: f32, h_out: f3
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_bypass_factor_of_ip_ratio(h_in: RmRatio, h_out: RmRatio, h_adp: RmRatio, out: *mut RmRatio) -> i32 {
-    let Some(h_in_) = (h_in.num, h_in.den).to_f64() else { return 257; };
-    let Some(h_out_) = (h_out.num, h_out.den).to_f64() else { return 513; };
-    let Some(h_adp_) = (h_adp.num, h_adp.den).to_f64() else { return 769; };
+    let Some(h_in_) = (if h_in.den == 1 { h_in.num.to_f64() } else { (h_in.num, h_in.den).to_f64() }) else { return 257; };
+    let Some(h_out_) = (if h_out.den == 1 { h_out.num.to_f64() } else { (h_out.num, h_out.den).to_f64() }) else { return 513; };
+    let Some(h_adp_) = (if h_adp.den == 1 { h_adp.num.to_f64() } else { (h_adp.num, h_adp.den).to_f64() }) else { return 769; };
     if out.is_null() { return 5; }
     let mut plain = 0.0_f64;
     // SAFETY: `plain` is a local number; the plain function checks the range of the inputs.
@@ -3512,10 +3680,10 @@ pub unsafe extern "C" fn rm_psychro_dry_air_mass_flow_ip_f32(volume_flow: f32, t
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_dry_air_mass_flow_ip_ratio(volume_flow: RmRatio, t: RmRatio, w: RmRatio, pressure: RmRatio, out: *mut f64) -> i32 {
-    let Some(volume_flow_) = (volume_flow.num, volume_flow.den).to_f64() else { return 257; };
-    let Some(t_) = (t.num, t.den).to_f64() else { return 513; };
-    let Some(w_) = (w.num, w.den).to_f64() else { return 769; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1025; };
+    let Some(volume_flow_) = (if volume_flow.den == 1 { volume_flow.num.to_f64() } else { (volume_flow.num, volume_flow.den).to_f64() }) else { return 257; };
+    let Some(t_) = (if t.den == 1 { t.num.to_f64() } else { (t.num, t.den).to_f64() }) else { return 513; };
+    let Some(w_) = (if w.den == 1 { w.num.to_f64() } else { (w.num, w.den).to_f64() }) else { return 769; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1025; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_dry_air_mass_flow_ip(volume_flow_, t_, w_, pressure_, out) }
 }
@@ -3575,9 +3743,9 @@ pub unsafe extern "C" fn rm_psychro_air_state_si_f32(t_dry_bulb: f32, kind: i32,
 /// The output must be null or aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_air_state_si_ratio(t_dry_bulb: RmRatio, kind: i32, second: RmRatio, pressure: RmRatio, out: *mut RmAirState) -> i32 {
-    let Some(t_dry_bulb_) = (t_dry_bulb.num, t_dry_bulb.den).to_f64() else { return 257; };
-    let Some(second_) = (second.num, second.den).to_f64() else { return 769; };
-    let Some(pressure_) = (pressure.num, pressure.den).to_f64() else { return 1025; };
+    let Some(t_dry_bulb_) = (if t_dry_bulb.den == 1 { t_dry_bulb.num.to_f64() } else { (t_dry_bulb.num, t_dry_bulb.den).to_f64() }) else { return 257; };
+    let Some(second_) = (if second.den == 1 { second.num.to_f64() } else { (second.num, second.den).to_f64() }) else { return 769; };
+    let Some(pressure_) = (if pressure.den == 1 { pressure.num.to_f64() } else { (pressure.num, pressure.den).to_f64() }) else { return 1025; };
     // SAFETY: the plain function has the same pointer contract as this function.
     unsafe { rm_psychro_air_state_si(t_dry_bulb_, kind, second_, pressure_, out) }
 }

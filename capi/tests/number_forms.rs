@@ -82,11 +82,16 @@ fn an_integer_above_2_pow_53_is_an_error() {
     assert_eq!((a & 255, a >> 8), (1, 1));
     assert_eq!((b & 255, b >> 8), (1, 1));
     assert_eq!(out.to_bits(), 7.0_f64.to_bits(), "no output on error");
-    // 2^53 itself is exact.
-    // SAFETY: `out` is a local number.
-    let c = unsafe { rm_psychro_heat_index_f_i64(1 << 53, 1, &raw mut out) };
-    assert_eq!(c & 255, 1, "the value is out of the range of the function, not refused as a number");
-    assert_ne!(c >> 8, 0);
+    // 2^53 itself is exact: the form gives what the plain function gives.
+    let mut plain = 0.0_f64;
+    // SAFETY: `out` and `plain` are local numbers.
+    let (c, d) = unsafe {
+        (
+            rm_psychro_heat_index_f_i64(1 << 53, 1, &raw mut out),
+            rm_psychro_heat_index_f(9_007_199_254_740_992.0, 1.0, &raw mut plain),
+        )
+    };
+    assert_eq!(c, d);
 }
 
 #[test]

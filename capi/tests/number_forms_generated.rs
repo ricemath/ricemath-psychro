@@ -24,6 +24,258 @@ fn f(x: f64) -> f32 {
 }
 
 #[test]
+fn calc_from_rel_hum_si_ratio() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_rel_hum_si(77.0_f64, 0.5_f64, 14.696_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_rel_hum_si_ratio(r(77, 1), r(1, 2), r(1837, 125), &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_rel_hum_si_i64() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_rel_hum_si(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_rel_hum_si_i64(77_i64, 0_i64, 15_i64, &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_rel_hum_ip_ratio() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_rel_hum_ip(77.0_f64, 0.5_f64, 14.696_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_rel_hum_ip_ratio(r(77, 1), r(1, 2), r(1837, 125), &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_rel_hum_ip_i64() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_rel_hum_ip(77.0_f64, 0.0_f64, 15.0_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_rel_hum_ip_i64(77_i64, 0_i64, 15_i64, &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_t_dew_point_si_ratio() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_t_dew_point_si(77.0_f64, 55.0_f64, 14.696_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_t_dew_point_si_ratio(r(77, 1), r(55, 1), r(1837, 125), &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_t_dew_point_si_i64() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_t_dew_point_si(77.0_f64, 55.0_f64, 15.0_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_t_dew_point_si_i64(77_i64, 55_i64, 15_i64, &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_t_dew_point_ip_ratio() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_t_dew_point_ip(77.0_f64, 55.0_f64, 14.696_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_t_dew_point_ip_ratio(r(77, 1), r(55, 1), r(1837, 125), &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_t_dew_point_ip_i64() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_t_dew_point_ip(77.0_f64, 55.0_f64, 15.0_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_t_dew_point_ip_i64(77_i64, 55_i64, 15_i64, &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_t_wet_bulb_si_ratio() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_t_wet_bulb_si(77.0_f64, 65.0_f64, 14.696_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_t_wet_bulb_si_ratio(r(77, 1), r(65, 1), r(1837, 125), &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_t_wet_bulb_si_i64() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_t_wet_bulb_si(77.0_f64, 65.0_f64, 15.0_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_t_wet_bulb_si_i64(77_i64, 65_i64, 15_i64, &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_t_wet_bulb_ip_ratio() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_t_wet_bulb_ip(77.0_f64, 65.0_f64, 14.696_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_t_wet_bulb_ip_ratio(r(77, 1), r(65, 1), r(1837, 125), &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
+fn calc_from_t_wet_bulb_ip_i64() {
+    let (mut a, mut b): (f64, f64) = (0.0, 0.0);
+    let (mut a0, mut b0) = (0.0_f64, 0.0_f64);
+    let (mut a1, mut b1) = (0.0_f64, 0.0_f64);
+    let (mut a2, mut b2) = (0.0_f64, 0.0_f64);
+    let (mut a3, mut b3) = (0.0_f64, 0.0_f64);
+    let (mut a4, mut b4) = (0.0_f64, 0.0_f64);
+    let (mut a5, mut b5) = (0.0_f64, 0.0_f64);
+    // SAFETY: both outputs are local and writable.
+    let (ca, cb) = unsafe { (rm_psychro_calc_from_t_wet_bulb_ip(77.0_f64, 65.0_f64, 15.0_f64, &raw mut a, &raw mut a0, &raw mut a1, &raw mut a2, &raw mut a3, &raw mut a4, &raw mut a5), rm_psychro_calc_from_t_wet_bulb_ip_i64(77_i64, 65_i64, 15_i64, &raw mut b, &raw mut b0, &raw mut b1, &raw mut b2, &raw mut b3, &raw mut b4, &raw mut b5)) };
+    assert_eq!(ca, cb);
+    assert_eq!(a0.to_bits(), b0.to_bits());
+    assert_eq!(a1.to_bits(), b1.to_bits());
+    assert_eq!(a2.to_bits(), b2.to_bits());
+    assert_eq!(a3.to_bits(), b3.to_bits());
+    assert_eq!(a4.to_bits(), b4.to_bits());
+    assert_eq!(a5.to_bits(), b5.to_bits());
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+
+#[test]
 fn degree_of_saturation_si_ratio() {
     let (mut a, mut b): (f64, f64) = (0.0, 0.0);
     // SAFETY: both outputs are local and writable.
