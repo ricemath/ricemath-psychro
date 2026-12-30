@@ -63,7 +63,6 @@ fn readme_number_forms_block_2() {
     // measured form: value 3169.2164701436163
     let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1).unwrap()).unwrap();
     assert!(p.value > 0.0);
-    
 }
 
 #[test]
