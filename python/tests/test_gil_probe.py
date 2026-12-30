@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """The compiled module declares gil_used = false: importing it does not turn the lock on."""
 
