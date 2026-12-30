@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Print the state of the GIL before and after the import of the package, as JSON."""
 
