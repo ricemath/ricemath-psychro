@@ -73,6 +73,10 @@ fn build<const N: usize>(
 /// # See also
 ///
 /// - [`humidify_steam`](crate::process::humidify_steam): the plain function.
+///
+/// # References
+///
+/// * Same method as `humidify_steam`.
 pub fn humidify_steam_u(
     m: Measured<f64>,
     t_in: Measured<f64>,
@@ -139,6 +143,10 @@ pub fn humidify_steam_u(
 /// # See also
 ///
 /// - [`humidify_adiabatic`](crate::process::humidify_adiabatic): the plain function.
+///
+/// # References
+///
+/// * Same method as `humidify_adiabatic`.
 pub fn humidify_adiabatic_u(
     t_in: Measured<f64>,
     w_in: Measured<f64>,
@@ -185,6 +193,10 @@ pub fn humidify_adiabatic_u(
 /// # See also
 ///
 /// - [`coil_bypass`](crate::process::coil_bypass): the plain function.
+///
+/// # References
+///
+/// * Same method as `coil_bypass`.
 pub fn coil_bypass_u(
     t_in: Measured<f64>,
     w_in: Measured<f64>,
