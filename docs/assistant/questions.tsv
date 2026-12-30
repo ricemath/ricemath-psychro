@@ -1,0 +1,26 @@
+What is the dew point, wet bulb and enthalpy of my room air?	air_state
+Give me the whole state of the air from two readings and the pressure	air_state
+I have a psychrometric chart point and want everything about it	air_state
+Which kernel runs my large calculations?	batch_kernel
+Which backend engine is used for bulk work?	batch_kernel
+Find the humidity ratio for one reading	call
+Calculate the vapor pressure from relative humidity	call
+Calculate the saturation pressure at a temperature	call
+Find the wet bulb temperature for one room	call
+What is the density of air at one temperature?	call
+Find the dew point from relative humidity for one reading	call
+I need single precision results for one reading	call32
+Calculate with 32-bit float numbers for a single set of values	call32
+Give me float32 psychrometrics for one reading	call32
+Calculate a column of values in single precision	call32_array
+Use numpy float32 arrays for many rows	call32_array
+Do a bulk calculation on a spreadsheet column	call_array
+Run one property over many rows with numpy arrays	call_array
+Do a vectorized pandas column calculation	call_array
+Is this function available in the IP unit system?	has
+Check that a function exists for SI	has
+Does the library support this variant?	has
+Give all properties of humid air in one record	moist_air
+Get every moist air property at once from temperature, humidity and pressure	moist_air
+Give one record with the eight air properties in single precision	moist_air32
+I want a humid air record in float32	moist_air32
