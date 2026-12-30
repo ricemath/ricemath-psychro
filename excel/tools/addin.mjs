@@ -27,6 +27,8 @@ export const BUILD_FILES = [
   "excel/generated/functions.json",
   "excel/manifest.xml",
   "wasm/js/psychro.js",
+  "wasm/js/forms.js",
+  "wasm/js/forms-table.js",
 ];
 
 function die(message) {
@@ -182,6 +184,8 @@ function commandBuild(out) {
     copyFileSync(at(from), join(dest, to));
   };
   copy("wasm/js/psychro.js", "wasm/js/psychro.js");
+  copy("wasm/js/forms.js", "wasm/js/forms.js");
+  copy("wasm/js/forms-table.js", "wasm/js/forms-table.js");
   copy("excel/src/functions.html", "excel/src/functions.html");
   copy(JSON_PATH, JSON_PATH);
   copy("excel/manifest.xml", "excel/manifest.xml");
