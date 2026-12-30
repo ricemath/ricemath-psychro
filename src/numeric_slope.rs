@@ -130,7 +130,10 @@ mod tests {
         };
         near(slope(&|x| Some(crate::math::ln(x)), 1.2, 0.01), 1.0 / 1.2);
         near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
-        near(slope(&|x| Some(crate::math::exp(x)), 5.0, 1e-9), crate::math::exp(5.0));
+        near(
+            slope(&|x| Some(crate::math::exp(x)), 5.0, 1e-9),
+            crate::math::exp(5.0),
+        );
         near(
             slope(&|x| (x >= 0.0).then(|| crate::math::pow(x, 1.5)), 4.0, 9.0),
             3.0,
