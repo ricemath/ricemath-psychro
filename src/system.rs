@@ -304,7 +304,36 @@ fn floor_hum_ratio(hum_ratio: f64) -> f64 {
 /// `t + delta` for the exact temperature conversions.
 pub(crate) fn shift(name: &'static str, value: f64, delta: f64) -> Value {
     check_finite(&[(name, value)])?;
-    finite_result(value + delta, name)
+    let sum = value + delta;
+    // `delta` is a decimal with two places (273.15 or 459.67), which a binary float holds only
+    // approximately. Where the sum cancels to a tiny number near the zero of the scale, the part
+    // of the decimal that the float lost is added back: the result then follows the decimal
+    // offset (finding F6, D2.3). Elsewhere the plain sum is kept, so usual results do not change.
+    if sum.abs() > delta.abs() * 1e-12 {
+        return finite_result(sum, name);
+    }
+    let hundredths = math::round(delta * 100.0);
+    let (product, product_error) = two_product(delta, 100.0);
+    let low = ((hundredths - product) - product_error) / 100.0;
+    let virtual_delta = sum - value;
+    let rounding = (value - (sum - virtual_delta)) + (delta - virtual_delta);
+    finite_result(sum + (rounding + low), name)
+}
+
+/// Splits `a` into two halves of 26 bits each (Veltkamp), so that their products are exact.
+fn split_26(a: f64) -> (f64, f64) {
+    let c = 134_217_729.0 * a;
+    let high = c - (c - a);
+    (high, a - high)
+}
+
+/// The product `a * b` and its rounding error, as an exact sum (Dekker), with no fused multiply.
+fn two_product(a: f64, b: f64) -> (f64, f64) {
+    let product = a * b;
+    let (a_high, a_low) = split_26(a);
+    let (b_high, b_low) = split_26(b);
+    let error = ((a_high * b_high - product) + a_high * b_low + a_low * b_high) + a_low * b_low;
+    (product, error)
 }
 
 // ---- bisection ---------------------------------------------------------------------------------

@@ -2,8 +2,8 @@ Recheck 3 (2026-12-08, base 7982deda), grade B. `cargo test --offline --test sve
 
 Open findings:
 - F1 (B), open, narrower: D1.47, D1.48, D2.2, D3.3, D3.11, D3.14, D3.20, D3.21, D4.2, D6.1, D6.2, D6.3, D6.5, D6.7, D7.1, D7.3, D7.4 and D7.5 stay SKIPPED. No test of F1 is ignored.
-- F6 (B), open: contract gap G1 (D2.3). The library adds the binary64 offset; near zero the result differs from the decimal formula by more than the relative O bound. Ignored test: `conversion_cancellation_meets_oracle_bounds`.
-- F7 (B), open: contract gap G2 (D3.4). Library and oracle differ by one ulp on which side of a vapor pressure range end is in range. Ignored test: `vap_pres_range_ends_agree_with_the_oracle`.
+- F6 (B), repaired: the conversions add back the part of the decimal offset that binary64 loses when the sum cancels near zero (D2.3). Proof: `conversion_cancellation_meets_oracle_bounds` runs without ignore and passes; `tests/offset_decimal_remainder.rs`. Result change in CHANGELOG.d/sverif-fix-open-findings.md.
+- F7 (B), open, cannot be closed in this repository now: the oracle takes the exact real saturation pressure at each range end, but the library `sat_vap_pres` at the ends is about 1e-14 relative (tens of ulp) away from it, and `tests/hardening.rs::dew_point_from_vap_pres_accepts_exactly_the_saturation_pressures_of_the_ends` requires the library to accept its own value at the ends. Both hold only if `sat_vap_pres` is correctly rounded at the ends (a double-double evaluation), which is a separate task. Ignored test: `vap_pres_range_ends_agree_with_the_oracle`.
 
 Closed in this recheck: the F1 statements D3.2, D3.5, D3.7, D3.8, D3.13, D3.15, D3.24 and D5.16 (evidence in the table); gap G3 (declared guards or f64 overflow) and gap G4 (documented f32 rounding to infinity). F2 stays closed with its exclusion (D3.22, D5.3, D5.5, D5.7, D5.9, D5.12 and D5.15 stay literally no; `bounded_sweep_finds_no_public_convergence_failure` passes). F3, F4 and F5 stay closed.
 
