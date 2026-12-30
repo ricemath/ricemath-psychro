@@ -96,7 +96,18 @@ func shift(name string, value, delta float64) (float64, error) {
 	if err := checkFinite(namedInput{name, value}); err != nil {
 		return 0, err
 	}
-	return finiteResult(value+delta, name)
+	// delta is a decimal with two places; add back the part a binary float loses, so that the
+	// cancellation near the zero of the scale follows the decimal offset (finding F6).
+	hundredths := math.Round(delta * 100.0)
+	low := math.FMA(delta, -100.0, hundredths) / 100.0
+	sum := float64(value + delta)
+	virtual := float64(sum - value)
+	rounding := float64(value-float64(sum-virtual)) + float64(delta-virtual)
+	result := float64(sum + float64(rounding+low))
+	if math.IsInf(result, 0) || math.IsNaN(result) {
+		result = sum
+	}
+	return finiteResult(result, name)
 }
 
 func bisect(lo, hi float64, maxIterations uint32, input string, atOrAbove func(float64) (bool, error)) (float64, error) {
