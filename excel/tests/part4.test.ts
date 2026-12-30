@@ -7,6 +7,8 @@ import * as functions from "../src/functions.ts";
 const wasm = process.env.RICEMATH_PSYCHRO_WASM;
 assert.ok(wasm, "RICEMATH_PSYCHRO_WASM must name the wasm module");
 const wrapper = await load(readFileSync(wasm));
+/** Name of a plain f64 function: no `_f32` or `_ratio` form. */
+type PlainName = Exclude<keyof typeof wrapper.f64.si, `${string}_f32` | `${string}_ratio`>;
 setEngine(wrapper);
 const cases: readonly [FunctionName, number[], number[]][] = [
   ["rel_hum_from_t_dew_point", [25, 15], [-10, -15]],
@@ -48,7 +50,7 @@ for (const [name, ...inputs] of cases) {
     const fn = bound[id];
     assert.ok(fn, id);
     for (const args of inputs) {
-      const expected = wrapper.f64.si[name as keyof typeof wrapper.f64.si](...args);
+      const expected = wrapper.f64.si[name as PlainName](...args);
       assert.equal(typeof expected, "number");
       const actual = fn(...args);
       assert.equal(typeof actual, "number");
