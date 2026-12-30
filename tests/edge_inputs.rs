@@ -90,13 +90,13 @@ const SI_GOOD: Good = Good {
     t_dew_point: 15.0,
     rel_hum: 0.5,
     hum_ratio: 0.01,
-    pressure: 101325.0,
+    pressure: 101_325.0,
     vap_pres: 1500.0,
-    enthalpy: 50000.0,
+    enthalpy: 50_000.0,
     specific_hum: 0.01,
     volume: 0.85,
-    station_pressure: 100000.0,
-    sea_level_pressure: 101325.0,
+    station_pressure: 100_000.0,
+    sea_level_pressure: 101_325.0,
     altitude: 100.0,
 };
 
@@ -204,20 +204,20 @@ fn comfort_functions() {
 fn process_functions() {
     use ricemath_psychro::process::*;
     sweeps! {
-        mix_streams(m1 = 1.0, t1 = 25.0, w1 = 0.01, m2 = 2.0, t2 = 15.0, w2 = 0.008, p = 101325.0)
+        mix_streams(m1 = 1.0, t1 = 25.0, w1 = 0.01, m2 = 2.0, t2 = 15.0, w2 = 0.008, p = 101_325.0)
             => mix_streams(m1, t1, w1, m2, t2, w2, p);
-        mix_fraction_for_temperature(t1 = 25.0, w1 = 0.01, t2 = 15.0, w2 = 0.008, tt = 20.0, p = 101325.0)
+        mix_fraction_for_temperature(t1 = 25.0, w1 = 0.01, t2 = 15.0, w2 = 0.008, tt = 20.0, p = 101_325.0)
             => mix_fraction_for_temperature(t1, w1, t2, w2, tt, p);
         mix_fraction_for_humidity(w1 = 0.01, w2 = 0.008, wt = 0.009) => mix_fraction_for_humidity(w1, w2, wt);
-        sensible_heat(m = 1.0, ti = 25.0, to = 15.0, w = 0.01, p = 101325.0) => sensible_heat(m, ti, to, w, p);
+        sensible_heat(m = 1.0, ti = 25.0, to = 15.0, w = 0.01, p = 101_325.0) => sensible_heat(m, ti, to, w, p);
         coil_loads(m = 1.0, ti = 28.0, wi = 0.012, to = 14.0, wo = 0.009, tc = 12.0)
             => coil_loads(m, ti, wi, to, wo, tc);
-        humidify_steam(m = 1.0, ti = 20.0, wi = 0.005, s = 0.001, h = 2.7e6, p = 101325.0)
+        humidify_steam(m = 1.0, ti = 20.0, wi = 0.005, s = 0.001, h = 2.7e6, p = 101_325.0)
             => humidify_steam(m, ti, wi, s, h, p);
-        humidify_adiabatic(ti = 25.0, wi = 0.005, e = 0.8, p = 101325.0) => humidify_adiabatic(ti, wi, e, p);
-        coil_bypass(ti = 28.0, wi = 0.012, ta = 8.0, bf = 0.2, p = 101325.0) => coil_bypass(ti, wi, ta, bf, p);
-        bypass_factor_of(hi = 60000.0, ho = 40000.0, ha = 20000.0) => bypass_factor_of(hi, ho, ha);
-        dry_air_mass_flow(v = 1.0, t = 25.0, w = 0.01, p = 101325.0) => dry_air_mass_flow(v, t, w, p);
+        humidify_adiabatic(ti = 25.0, wi = 0.005, e = 0.8, p = 101_325.0) => humidify_adiabatic(ti, wi, e, p);
+        coil_bypass(ti = 28.0, wi = 0.012, ta = 8.0, bf = 0.2, p = 101_325.0) => coil_bypass(ti, wi, ta, bf, p);
+        bypass_factor_of(hi = 60_000.0, ho = 40_000.0, ha = 20_000.0) => bypass_factor_of(hi, ho, ha);
+        dry_air_mass_flow(v = 1.0, t = 25.0, w = 0.01, p = 101_325.0) => dry_air_mass_flow(v, t, w, p);
     }
 }
 
@@ -231,7 +231,7 @@ fn whole_task_functions() {
     ];
     let seconds = [0.5, 15.0, 20.0];
     for (form, second) in forms.into_iter().zip(seconds) {
-        sweep("air_state", [25.0, second, 101325.0], |[t, s, p]| {
+        sweep("air_state", [25.0, second, 101_325.0], |[t, s, p]| {
             air_state(t, form(s), p)
         });
     }
