@@ -55,7 +55,7 @@ def build() -> str:
         cells = line.split("\t") + [""] * 9
         module, name, f32, ratio = cells[0], cells[1], cells[3], cells[5]
         formula, example = cells[7], cells[8]
-        if module not in GROUPS or (f32 == "-" and ratio == "-"):
+        if module not in GROUPS or f32 == ratio == "-":
             continue
         entry = {
             "name": name, "group": GROUPS[module],
