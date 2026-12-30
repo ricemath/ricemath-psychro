@@ -95,7 +95,14 @@ def test_chunks_threads_groups_and_empty() -> None:
     m = merged.summary
     ok(
         (m.count, m.failed, m.min, m.min_row, m.max, m.max_row)
-        == (whole.count, whole.failed, whole.min, whole.min_row, whole.max, whole.max_row),
+        == (
+            whole.count,
+            whole.failed,
+            whole.min,
+            whole.min_row,
+            whole.max,
+            whole.max_row,
+        ),
     )
     ok(math.isclose(m.mean, whole.mean, rel_tol=1e-9))
     ok(math.isclose(m.std_dev, whole.std_dev, rel_tol=1e-9))

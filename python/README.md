@@ -2384,6 +2384,43 @@ no_such_function (si): unknown_function
 - All forms give Python `float` values. An f32 value becomes a Python `float` with exactly the same value.
 - An f32 result has about 7 correct digits. An f64 result has about 15.
 
+The module `pyrmathpsychro.forms` has one name for each function, for example `sat_vap_pres_si`.
+The name looks at the types of the numbers that you give it, and it keeps the same name for each form:
+
+- All `float`: the plain form, with the same bits as `call`.
+- An `int` or a `fractions.Fraction` in all places: the ratio form. An exact result is a `Fraction`.
+- A `float` beside an `int` or a `Fraction`: the plain form. Each `int` must fit in a `float`; 2**53 + 1 is an error.
+- `numpy.float32` in all places: the f32 form. The package does not import numpy for you.
+- A `bool` is refused with `TypeError`.
+
+```python
+from fractions import Fraction
+
+import numpy as np
+from pyrmathpsychro import forms
+
+print(forms.sat_vap_pres_si(20.0))
+print(forms.sat_vap_pres_si(20))
+print(forms.sat_vap_pres_si(Fraction(41, 2)))
+print(forms.sat_vap_pres_si(np.float32(20.0)))
+print(forms.mix_fraction_for_humidity_si(Fraction(1, 100), Fraction(1, 250), Fraction(1, 125)))
+```
+
+```text
+2338.8037000739732
+2338.8037000739732
+2412.2307956853556
+2338.8037
+2/3
+```
+
+A function with a rounded result gives a `float` in the ratio form. `mix_fraction_for_humidity_si` and
+`bypass_factor_of_si` give an exact `Fraction`. For an `int` above 2**53, a rounded ratio form raises `ValueError`.
+
+Functions with no such form: `heat_index_in_fitted_range` and `humidex_band` have no f32 form (the result is not a
+real number). `batch_kernel` and the batch functions take arrays, and the library does not copy an array to
+convert it, so they keep only the f64 and f32 forms of `call_batch` and `call32_batch`.
+
 ## Uncertainty
 
 Plain calls do not change. To include measurement uncertainty, replace one input
