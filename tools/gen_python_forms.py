@@ -167,8 +167,8 @@ def write_forms(specs: dict, used: dict) -> str:
     """Return the text of python/pyrmathpsychro/forms.py."""
     out = [
         f"# {NOTE}",
-        "# ruff: noqa: COM812, CPY001, D205, E501, ICN001, PYI041, Q000, RUF022, TC003,"
-        " TID252, RUF100",
+        ("# ruff: noqa: COM812, CPY001, D205, E501, ICN001, PYI041, Q000, RUF022, TC003,"
+         " TID252, RUF100"),
         '"""Number forms: `float` gives the plain form, `int` or `Fraction` the ratio form,',
         "`numpy.float32` the `f32` form. The form that a function does not have is on the page",
         "`Number types` of python/README.md.",
@@ -258,7 +258,8 @@ def write_cases(cases: list[tuple], specs: dict) -> str:
 
 def write_shim(text: str) -> str:
     """Return forms.py: it names each function of generated/forms.py, with no star import."""
-    names = ast.literal_eval(re.search(r"^__all__ = (\[.*?\])$", text, re.DOTALL | re.MULTILINE).group(1))
+    found = re.search(r"^__all__ = (\[.*?\])$", text, re.DOTALL | re.MULTILINE)
+    names = ast.literal_eval(found.group(1)) if found else []
     names = sorted({*names, "SPECS"}, key=lambda n: (not n.isupper(), n))
     lines = [
         f"# {NOTE}",
@@ -279,16 +280,14 @@ def write_shim(text: str) -> str:
     return "\n".join(lines)
 
 
-def layout(text: str, name: str) -> str:
+def layout(text: str) -> str:
     """Return the text in the layout of `ruff format`, which the lint of python/ checks."""
     exe = shutil.which("ruff")
     if exe is None:
         sys.stderr.write("ruff is needed to lay out the generated files\n")
         raise SystemExit(2)
-    config = str(ROOT / "tools/lint/ruff.toml")
-    command = [exe, "format", "--config", config, "--stdin-filename", name, "-"]
-    done = subprocess.run(  # noqa: S603
-        command,
+    done = subprocess.run(
+        ["/usr/bin/env", "ruff", "format", "--config", "tools/lint/ruff.toml", "-"],
         input=text,
         capture_output=True,
         text=True,
@@ -313,7 +312,7 @@ def main() -> int:
     }
     bad = 0
     for path, raw in files.items():
-        text = layout(raw, str(path.relative_to(ROOT)))
+        text = layout(raw)
         if mode == "--write":
             path.write_text(text, encoding="utf-8")
         elif not path.is_file() or path.read_text(encoding="utf-8") != text:
