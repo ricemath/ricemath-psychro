@@ -1,0 +1,615 @@
+{
+ "library": "pyrmathpsychro",
+ "groups": [
+  {
+   "id": "whole",
+   "title": "Whole task in one call"
+  },
+  {
+   "id": "state",
+   "title": "Moist-air record"
+  },
+  {
+   "id": "single",
+   "title": "One property, one set of values"
+  },
+  {
+   "id": "bulk",
+   "title": "Many values at once"
+  },
+  {
+   "id": "catalog",
+   "title": "Find what exists"
+  }
+ ],
+ "functions": [
+  {
+   "function": "air_state",
+   "summary": "Whole state of moist air (dew point, wet bulb, enthalpy, density) from two readings and pressure",
+   "other_names": [
+    "air state",
+    "psychrometric state",
+    "dew point and wet bulb",
+    "all air properties",
+    "moist air state",
+    "psychrometric chart point"
+   ],
+   "group": "whole",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t_dry_bulb",
+     "unit": "degC",
+     "meaning": "Dry-bulb temperature, the air temperature a normal thermometer shows"
+    },
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "Total air pressure"
+    },
+    {
+     "name": "rel_hum",
+     "unit": "1",
+     "meaning": "Relative humidity as a fraction (0.5 is 50 %)"
+    },
+    {
+     "name": "t_dew_point",
+     "unit": "degC",
+     "meaning": "Dew-point temperature, instead of relative humidity"
+    },
+    {
+     "name": "t_wet_bulb",
+     "unit": "degC",
+     "meaning": "Wet-bulb temperature, instead of relative humidity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "t_dry_bulb",
+     "unit": "degC",
+     "meaning": "Dry-bulb temperature"
+    },
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "Total air pressure"
+    },
+    {
+     "name": "rel_hum",
+     "unit": "1",
+     "meaning": "Relative humidity as a fraction"
+    },
+    {
+     "name": "hum_ratio",
+     "unit": "kg/kg",
+     "meaning": "Mass of water per mass of dry air"
+    },
+    {
+     "name": "specific_hum",
+     "unit": "kg/kg",
+     "meaning": "Mass of water per mass of moist air"
+    },
+    {
+     "name": "t_wet_bulb",
+     "unit": "degC",
+     "meaning": "Wet-bulb temperature"
+    },
+    {
+     "name": "t_dew_point",
+     "unit": "degC",
+     "meaning": "Dew-point temperature"
+    },
+    {
+     "name": "vap_pres",
+     "unit": "Pa",
+     "meaning": "Partial pressure of water vapour"
+    },
+    {
+     "name": "vapor_pressure_deficit",
+     "unit": "Pa",
+     "meaning": "Saturation vapour pressure minus vapour pressure"
+    },
+    {
+     "name": "enthalpy",
+     "unit": "J/kg",
+     "meaning": "Heat content per kg of dry air"
+    },
+    {
+     "name": "volume",
+     "unit": "m3/kg",
+     "meaning": "Volume per kg of dry air"
+    },
+    {
+     "name": "density",
+     "unit": "kg/m3",
+     "meaning": "Mass of moist air per volume"
+    },
+    {
+     "name": "degree_of_saturation",
+     "unit": "1",
+     "meaning": "Humidity ratio divided by that of saturated air"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "t_dry_bulb": 25.0,
+     "pressure": 101325.0,
+     "rel_hum": 0.5
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "batch_kernel",
+   "summary": "Name of the code path that runs the calculations over many values",
+   "other_names": [
+    "kernel name",
+    "backend name",
+    "which engine runs bulk",
+    "simd kernel"
+   ],
+   "group": "bulk",
+   "whole_task": false,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "kernel",
+     "unit": "text",
+     "meaning": "Name of the kernel that evaluates the lanes"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "call",
+   "summary": "One air property by function name, such as dew point or humidity ratio, for one set of values",
+   "other_names": [
+    "psychrometric function",
+    "humidity ratio",
+    "dew point from relative humidity",
+    "vapor pressure",
+    "wet bulb temperature",
+    "enthalpy of moist air",
+    "air density",
+    "saturation pressure"
+   ],
+   "group": "single",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "name",
+     "unit": "text",
+     "meaning": "Name of the air function, for example hum_ratio_from_rel_hum"
+    },
+    {
+     "name": "variant",
+     "unit": "text",
+     "meaning": "Unit system: si or ip"
+    },
+    {
+     "name": "inputs",
+     "unit": "per function page",
+     "meaning": "Input names with their numbers; units follow the function page and the variant"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "hum_ratio",
+     "unit": "kg/kg",
+     "meaning": "Result of the function; the output name and unit follow the function page"
+    }
+   ],
+   "forms": [
+    "call_batch"
+   ],
+   "example": {
+    "arguments": {
+     "name": "hum_ratio_from_rel_hum",
+     "variant": "si",
+     "inputs": {
+      "t_dry_bulb": 25.0,
+      "rel_hum": 0.5,
+      "pressure": 101325.0
+     }
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "call32",
+   "summary": "One air property by function name for one set of values, in 32-bit single precision",
+   "other_names": [
+    "float32 psychrometrics",
+    "single precision",
+    "binary32",
+    "32-bit float",
+    "psychrometric function float"
+   ],
+   "group": "single",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "name",
+     "unit": "text",
+     "meaning": "Name of the air function, for example hum_ratio_from_rel_hum"
+    },
+    {
+     "name": "variant",
+     "unit": "text",
+     "meaning": "Unit system: si or ip"
+    },
+    {
+     "name": "inputs",
+     "unit": "per function page",
+     "meaning": "Input names with their numbers; units follow the function page and the variant"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "hum_ratio",
+     "unit": "kg/kg",
+     "meaning": "Result of the function; the output name and unit follow the function page"
+    }
+   ],
+   "forms": [
+    "call32_batch"
+   ],
+   "example": {
+    "arguments": {
+     "name": "hum_ratio_from_rel_hum",
+     "variant": "si",
+     "inputs": {
+      "t_dry_bulb": 25.0,
+      "rel_hum": 0.5,
+      "pressure": 101325.0
+     }
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "call32_array",
+   "summary": "One air property for lists or arrays of values at once, in 32-bit single precision",
+   "other_names": [
+    "float32 arrays",
+    "single precision arrays",
+    "numpy float32",
+    "many rows single precision",
+    "column of values float32"
+   ],
+   "group": "bulk",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "name",
+     "unit": "text",
+     "meaning": "Name of the air function, for example hum_ratio_from_rel_hum"
+    },
+    {
+     "name": "variant",
+     "unit": "text",
+     "meaning": "Unit system: si or ip"
+    },
+    {
+     "name": "inputs",
+     "unit": "per function page",
+     "meaning": "Input names with a list or array of numbers each; units follow the function page and the variant"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "per function page",
+     "meaning": "Dictionary of result arrays, then an array of status codes (0 is good)"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "name": "hum_ratio_from_rel_hum",
+     "variant": "si",
+     "inputs": {
+      "t_dry_bulb": [
+       25.0,
+       30.0
+      ],
+      "rel_hum": [
+       0.5,
+       0.5
+      ],
+      "pressure": [
+       101325.0,
+       101325.0
+      ]
+     }
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "call_array",
+   "summary": "One air property for lists or arrays of values at once, in double precision",
+   "other_names": [
+    "vectorized psychrometrics",
+    "numpy arrays",
+    "many rows",
+    "column of values",
+    "bulk calculation",
+    "spreadsheet column",
+    "pandas column"
+   ],
+   "group": "bulk",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "name",
+     "unit": "text",
+     "meaning": "Name of the air function, for example hum_ratio_from_rel_hum"
+    },
+    {
+     "name": "variant",
+     "unit": "text",
+     "meaning": "Unit system: si or ip"
+    },
+    {
+     "name": "inputs",
+     "unit": "per function page",
+     "meaning": "Input names with a list or array of numbers each; units follow the function page and the variant"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "per function page",
+     "meaning": "Dictionary of result arrays, then an array of status codes (0 is good)"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "name": "hum_ratio_from_rel_hum",
+     "variant": "si",
+     "inputs": {
+      "t_dry_bulb": [
+       25.0,
+       30.0
+      ],
+      "rel_hum": [
+       0.5,
+       0.5
+      ],
+      "pressure": [
+       101325.0,
+       101325.0
+      ]
+     }
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "has",
+   "summary": "Whether a named air function exists in the SI or the IP unit system",
+   "other_names": [
+    "is function available",
+    "function exists",
+    "supports unit system",
+    "check variant",
+    "SI or IP"
+   ],
+   "group": "catalog",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "name",
+     "unit": "text",
+     "meaning": "Name of the air function, for example hum_ratio_from_rel_hum"
+    },
+    {
+     "name": "variant",
+     "unit": "text",
+     "meaning": "Unit system: si or ip"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "True when the function supports the unit system"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "name": "hum_ratio_from_rel_hum",
+     "variant": "si"
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "moist_air",
+   "summary": "All eight moist-air properties in one record from temperature, humidity and pressure",
+   "other_names": [
+    "moist air record",
+    "all properties at once",
+    "state of humid air",
+    "psychrometric record",
+    "calc from rel hum",
+    "dew point wet bulb and enthalpy"
+   ],
+   "group": "state",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "name",
+     "unit": "text",
+     "meaning": "Name of a state function, for example calc_from_rel_hum"
+    },
+    {
+     "name": "variant",
+     "unit": "text",
+     "meaning": "Unit system: si or ip"
+    },
+    {
+     "name": "inputs",
+     "unit": "per function page",
+     "meaning": "Input names with their numbers; units follow the function page and the variant"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "hum_ratio",
+     "unit": "kg/kg",
+     "meaning": "Mass of water per mass of dry air"
+    },
+    {
+     "name": "t_wet_bulb",
+     "unit": "degC",
+     "meaning": "Wet-bulb temperature"
+    },
+    {
+     "name": "t_dew_point",
+     "unit": "degC",
+     "meaning": "Dew-point temperature"
+    },
+    {
+     "name": "rel_hum",
+     "unit": "1",
+     "meaning": "Relative humidity as a fraction (0.5 is 50 %)"
+    },
+    {
+     "name": "vap_pres",
+     "unit": "Pa",
+     "meaning": "Partial pressure of water vapour"
+    },
+    {
+     "name": "moist_air_enthalpy",
+     "unit": "J/kg",
+     "meaning": "Heat content per kg of dry air"
+    },
+    {
+     "name": "moist_air_volume",
+     "unit": "m3/kg",
+     "meaning": "Volume per kg of dry air"
+    },
+    {
+     "name": "degree_of_saturation",
+     "unit": "1",
+     "meaning": "Humidity ratio divided by that of saturated air"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "name": "calc_from_rel_hum",
+     "variant": "si",
+     "inputs": {
+      "t_dry_bulb": 25.0,
+      "rel_hum": 0.5,
+      "pressure": 101325.0
+     }
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "moist_air32",
+   "summary": "All eight moist-air properties in one record, in 32-bit single precision",
+   "other_names": [
+    "float32 moist air record",
+    "single precision moist air",
+    "binary32 state",
+    "humid air float32"
+   ],
+   "group": "state",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "name",
+     "unit": "text",
+     "meaning": "Name of a state function, for example calc_from_rel_hum"
+    },
+    {
+     "name": "variant",
+     "unit": "text",
+     "meaning": "Unit system: si or ip"
+    },
+    {
+     "name": "inputs",
+     "unit": "per function page",
+     "meaning": "Input names with their numbers; units follow the function page and the variant"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "hum_ratio",
+     "unit": "kg/kg",
+     "meaning": "Mass of water per mass of dry air"
+    },
+    {
+     "name": "t_wet_bulb",
+     "unit": "degC",
+     "meaning": "Wet-bulb temperature"
+    },
+    {
+     "name": "t_dew_point",
+     "unit": "degC",
+     "meaning": "Dew-point temperature"
+    },
+    {
+     "name": "rel_hum",
+     "unit": "1",
+     "meaning": "Relative humidity as a fraction (0.5 is 50 %)"
+    },
+    {
+     "name": "vap_pres",
+     "unit": "Pa",
+     "meaning": "Partial pressure of water vapour"
+    },
+    {
+     "name": "moist_air_enthalpy",
+     "unit": "J/kg",
+     "meaning": "Heat content per kg of dry air"
+    },
+    {
+     "name": "moist_air_volume",
+     "unit": "m3/kg",
+     "meaning": "Volume per kg of dry air"
+    },
+    {
+     "name": "degree_of_saturation",
+     "unit": "1",
+     "meaning": "Humidity ratio divided by that of saturated air"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "name": "calc_from_rel_hum",
+     "variant": "si",
+     "inputs": {
+      "t_dry_bulb": 25.0,
+      "rel_hum": 0.5,
+      "pressure": 101325.0
+     }
+    },
+    "result": null
+   },
+   "source": "definition"
+  }
+ ]
+}
