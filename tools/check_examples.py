@@ -329,6 +329,12 @@ GO_MOD = (
 )
 
 
+def copy_js_modules(dest: Path) -> None:
+    """Copy the JavaScript modules of the package that an example imports."""
+    for name in ("psychro.js", "forms.js", "forms-table.js"):
+        shutil.copy(ROOT / "wasm" / "js" / name, dest / name)
+
+
 def run_native(blocks: list[Block]) -> None:
     """Run the blocks of the languages that the gate has."""
     capi = ROOT / "target" / "release"
@@ -375,8 +381,7 @@ def run_native(blocks: list[Block]) -> None:
             compare(b, run([sys.executable, "main.py"], d, env))
         elif b.tag == "js":
             (d / "main.mjs").write_text(b.code, encoding="utf-8")
-            for js_name in ("psychro.js", "forms.js", "forms-table.js"):
-                shutil.copy(ROOT / "wasm" / "js" / js_name, d / js_name)
+            copy_js_modules(d)
             compare(b, run(["node", "main.mjs", str(wasm)], d))
         elif b.tag == "go":
             prog = gomod / f"b{n}"
