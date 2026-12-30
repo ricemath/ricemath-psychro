@@ -69,7 +69,9 @@ pub mod ip;
 pub mod ip32;
 mod math;
 mod number;
+mod numeric_slope;
 pub mod process;
+mod process_state_u;
 pub mod si;
 pub mod si32;
 #[cfg(feature = "simd")]
@@ -84,6 +86,8 @@ mod simd;
 mod single_precision;
 mod system;
 pub mod uncertain;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 pub mod whole_task;
 
 pub use error::{Error, ErrorKind};
