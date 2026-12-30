@@ -25,3 +25,4 @@ excel TS tests: narrow key type excluding _ratio/_f32
 - 2026-12-30T15:22:36Z launcher: no commit for 60 s; 1640 s elapsed. Files changed so far: docs/worker-notes/demand-dfdc511bb8b547da80a8b88e2f9992bd.md, excel/tests/part3.test.ts, excel/tests/part4.test.ts, tools/check_examples.py.
 - 2026-12-30T15:23:54Z launcher: no commit for 60 s; 1719 s elapsed. Files changed so far: docs/worker-notes/demand-dfdc511bb8b547da80a8b88e2f9992bd.md, excel/tests/part3.test.ts, excel/tests/part4.test.ts, tools/check_examples.py.
 - 2026-12-30T15:24:57Z launcher: no commit for 60 s; 1781 s elapsed. Files changed so far: docs/worker-notes/demand-dfdc511bb8b547da80a8b88e2f9992bd.md, excel/tests/part3.test.ts, excel/tests/part4.test.ts, tools/check_examples.py.
+dispatch.test.ts filter form keys; rerun gate

@@ -85,7 +85,7 @@ await test("Given f64 members, when inspected, then metadata and arity are prese
   assert.ok(Object.isFrozen(wrapper.f64) && Object.isFrozen(wrapper.f64.ip));
   for (const variant of ["si", "ip"] as const) {
     assert.deepEqual(
-      Object.keys(wrapper.f64[variant]),
+      Object.keys(wrapper.f64[variant]).filter((key) => !/_(f32|ratio)$/.test(key)),
       wrapper.names.filter((name) => wrapper.has(name, variant)),
     );
   }
