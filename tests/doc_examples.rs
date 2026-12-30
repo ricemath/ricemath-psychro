@@ -56,14 +56,14 @@ fn readme_number_forms_block_1() -> Result<(), ricemath_psychro::Error> {
 
 // Given the measured form in the README, when compiled, then it is a tested copy.
 #[test]
-fn readme_number_forms_block_2() -> Result<(), ricemath_psychro::Error> {
+fn readme_number_forms_block_2() {
     use ricemath_psychro::si;
     use ricemath_psychro::uncertain::Measured;
 
     // measured form: value 3169.2164701436163
     let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1).unwrap()).unwrap();
     assert!(p.value > 0.0);
-    Ok::<(), ricemath_psychro::Error>(())
+    
 }
 
 #[test]

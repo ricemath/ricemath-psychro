@@ -846,8 +846,7 @@ let ratio_form = si::dry_air_density_ratio(25_i64, 101_325_i64)?; // 1.183958149
 use ricemath_psychro::si;
 use ricemath_psychro::uncertain::Measured;
 
-let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1)?)?; // value 3169.2164701436163
-# Ok::<(), ricemath_psychro::Error>(())
+let p = si::sat_vap_pres_u(Measured::new(25.0, 0.1).unwrap()).unwrap(); // value 3169.2164701436163
 ```
 
 ## Relative humidity
