@@ -253,7 +253,7 @@ def main() -> int:
     """Write or check the generated files."""
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode not in ("--write", "--check"):
-        sys.stderr.write(str(__doc__))
+        sys.stderr.write(__doc__ or "")
         return 2
     specs, used, cases = build()
     files = {OUT_FORMS: write_forms(specs, used), OUT_CASES: write_cases(cases, specs)}

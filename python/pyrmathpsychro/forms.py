@@ -9,4 +9,5 @@ from .generated import forms as _generated
 from .generated.forms import *
 
 SPECS = _generated.SPECS
-__all__ = _generated.__all__
+__all__: list[str] = []
+__all__ += _generated.__all__
