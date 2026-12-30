@@ -1,6 +1,6 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-  "commit": "8cb8d22dd3e256f3ed48af9bc9ffb0d84b34173f",
+  "commit": "292fc25f1083511aff17e96478ee1acca66c24de",
   "date": "2026-12-30",
   "dirty": true,
   "functions": {
