@@ -98,9 +98,13 @@ func shift(name string, value, delta float64) (float64, error) {
 	}
 	// delta is a decimal with two places; add back the part a binary float loses, so that the
 	// cancellation near the zero of the scale follows the decimal offset (finding F6).
+	// Only where the sum is tiny against delta; elsewhere the plain sum is kept.
+	sum := float64(value + delta)
+	if math.Abs(sum) > math.Abs(delta)*1e-12 {
+		return finiteResult(sum, name)
+	}
 	hundredths := math.Round(delta * 100.0)
 	low := math.FMA(delta, -100.0, hundredths) / 100.0
-	sum := float64(value + delta)
 	virtual := float64(sum - value)
 	rounding := float64(value-float64(sum-virtual)) + float64(delta-virtual)
 	result := float64(sum + float64(rounding+low))
