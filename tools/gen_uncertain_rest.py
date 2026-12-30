@@ -13,6 +13,7 @@ spaces), error (path of the error type), real (the trait of T).
 
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 from typing import Any
@@ -85,11 +86,16 @@ def wrapper(
     back = (lambda e: f"T::from_f64({e})") if s["generic"] else (lambda e: e)
     if s["count"]:
         end = (
-            f"    let mut out = [Uncertain {{ value: {back('0.0')}, std_dev: {back('0.0')}, warning }}; {s['count']}];\n"
-            f"    for ((o, v), d) in out.iter_mut().zip(plain_result).zip(spread) {{\n        o.value = v;\n        o.std_dev = {back('d')};\n    }}\n    Ok(out)\n"
+            f"    let mut out = [Uncertain {{ value: {back('0.0')}, "
+            f"std_dev: {back('0.0')}, warning }}; {s['count']}];\n"
+            "    for ((o, v), d) in out.iter_mut().zip(plain_result).zip(spread) {\n"
+            f"        o.value = v;\n        o.std_dev = {back('d')};\n    }}\n    Ok(out)\n"
         )
     else:
-        end = f"    let [d] = spread;\n    Ok(Uncertain {{ value: plain_result, std_dev: {back('d')}, warning }})\n"
+        end = (
+            "    let [d] = spread;\n"
+            f"    Ok(Uncertain {{ value: plain_result, std_dev: {back('d')}, warning }})\n"
+        )
     example = ", ".join(
         f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=False)
     )
@@ -98,11 +104,13 @@ def wrapper(
     return f"""
 /// [`{s["name"]}`]({path}) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are checked
+/// from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the two
+/// sides.
 ///
 /// # Usage
 /// ```
@@ -141,8 +149,15 @@ impl Random {
     }
 }
 
-/// Compares each standard deviation with the spread of 4000 samples; 5 % is more than four times the error of the sample.
-fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]) {
+/// Compares each standard deviation with the spread of 4000 samples; 5 % is more than four times
+/// the error of the sample.
+fn check<const N: usize, const M: usize>(
+    name: &str,
+    x: [f64; N],
+    u: [f64; N],
+    f: impl Fn(&[f64; N]) -> [f64; M],
+    got: [(f64, f64); M],
+) {
     let mut random = Random(20_261_226);
     let centre = f(&x);
     let (mut sum, mut square) = ([0.0; M], [0.0; M]);
@@ -161,7 +176,8 @@ fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f
     for j in 0..M {
         let spread = libm::sqrt((square[j] - sum[j] * sum[j] / n) / (n - 1.0));
         assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
-        assert!((got[j].1 - spread).abs() <= 0.05 * spread + 1e-300, "{name}: result {j}: {} and {spread}", got[j].1);
+        let off = (got[j].1 - spread).abs();
+        assert!(off <= 0.05 * spread + 1e-300, "{name}: result {j}: {} and {spread}", got[j].1);
     }
 }
 
@@ -189,12 +205,15 @@ def test(
         + ").unwrap()"
     )
     got = "r.map(|r| (r.value, r.std_dev))" if s["count"] else "[(r.value, r.std_dev)]"
+    args = ", ".join(names[i] for i in real)
+    xs = ", ".join(values[i] for i in real)
+    us = ", ".join("0.0" if sds[i] == "-" else sds[i] for i in real)
     return f"""
 #[test]
 fn {s["name"]}_u_agrees_with_monte_carlo() {{
     let r = {form};
-    let f = |[{", ".join(names[i] for i in real)}]: &[f64; {len(real)}]| {call if s["count"] else "[" + call + "]"};
-    check("{s["name"]}", [{", ".join(values[i] for i in real)}], [{", ".join("0.0" if sds[i] == "-" else sds[i] for i in real)}], f, {got});
+    let f = |[{args}]: &[f64; {len(real)}]| {call if s["count"] else "[" + call + "]"};
+    check("{s["name"]}", [{xs}], [{us}], f, {got});
 }}
 """
 
@@ -212,7 +231,10 @@ def main() -> int:
             values, sds = ([grouped(p.strip()) for p in part.split(";")] for part in (values, sds))
             s = signature(*name.rsplit("::", 1))
             if not len(values) == len(sds) == len(s["params"]):
-                msg = f"{name}: {len(s['params'])} arguments, {len(values)} values, {len(sds)} standard deviations"
+                msg = (
+                    f"{name}: {len(s['params'])} arguments, {len(values)} values, "
+                    f"{len(sds)} standard deviations"
+                )
                 raise SystemExit(msg)
             generic = generic or s["generic"]
             src.append(wrapper(s, conf, values, sds))
@@ -222,17 +244,19 @@ def main() -> int:
     text = {
         ROOT / "src/generated/uncertain_rest.rs": HEAD
         + "//! Forms with uncertainty that are written from the plain functions by a tool.\n"
-        f"{real_use}use crate::numeric_slope::std_devs;\nuse {conf['error']};\n{uses}use num_core::measured::{{Measured, Uncertain}};\n"
+        f"{real_use}use crate::numeric_slope::std_devs;\nuse {conf['error']};\n{uses}"
+        "use num_core::measured::{Measured, Uncertain};\n"
         + "".join(src),
         ROOT / "tests/uncertain_rest.rs": HEAD
         + TEST_HEAD.replace("CRATE", conf["crate"])
         + "".join(tests),
     }
     # rustfmt gives the final form, so that `cargo fmt --check` and `--check` agree.
+    rustfmt = shutil.which("rustfmt") or "rustfmt"
     stale = []
     for path, body in text.items():
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+            [rustfmt, "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,
