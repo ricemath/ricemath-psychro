@@ -1,0 +1,1 @@
+- Python package: the module `pyrmathpsychro.forms` has the f32, integer and ratio forms of each function under one name, written by `tools/gen_python_forms.py` from `docs/number-forms.tsv`.
