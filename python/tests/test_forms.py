@@ -9,9 +9,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from pyrmathpsychro.generated.forms_cases import CASES, FORMS
 from pyrmathpsychro import _call, _forms, comfort, forms
 from pyrmathpsychro._errors import PsychroError
+from pyrmathpsychro.generated.forms_cases import CASES, FORMS
 from test_call import check
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,7 +43,7 @@ def reference(name: str, args: tuple, *, single: bool) -> object | None:
 def same(got: object, want: object, relative: float) -> None:
     """Compare a result with the reference, key by key for a dict."""
     if isinstance(want, dict):
-        check(isinstance(got, dict), True)
+        check(isinstance(got, dict), expected=True)
         for key, value in got.items():
             if key in want:
                 same(value, want[key], relative)
@@ -57,7 +57,7 @@ def same(got: object, want: object, relative: float) -> None:
 @pytest.mark.parametrize("case", CASES, ids=IDS)
 def test_plain_form_keeps_the_bits(case: tuple) -> None:
     """Given floats, when the function runs, then the result is the same as the present binding."""
-    name, _key, args, formula, ratio = case
+    name, _key, args, _formula, _ratio = case
     got = getattr(forms, name)(*args)
     want = reference(name, args, single=False)
     if want is not None:
@@ -67,7 +67,7 @@ def test_plain_form_keeps_the_bits(case: tuple) -> None:
 @pytest.mark.parametrize("case", CASES, ids=IDS)
 def test_f32_form(case: tuple) -> None:
     """Given numpy.float32 values, when the function runs, then the f32 form answers."""
-    name, _key, args, formula, ratio = case
+    name, _key, args, _formula, _ratio = case
     if "f32" not in forms.SPECS[name].outs:
         pytest.skip("no f32 form: the page says why")
     spec = forms.SPECS[name]
@@ -99,14 +99,14 @@ def test_ratio_form(case: tuple) -> None:
     if ratio == "exact":
         names = [n for n, _ in spec.inputs]
         check(got, eval(formula, {}, dict(zip(names, values, strict=True))))  # noqa: S307 - the list
-        check(isinstance(got, Fraction), True)
+        check(isinstance(got, Fraction), expected=True)
     same(got, getattr(forms, name)(*args), RATIO_RELATIVE)
 
 
 @pytest.mark.parametrize("case", CASES, ids=IDS)
 def test_integer_form(case: tuple) -> None:
     """Given ints, when the function runs, then the result is the plain result or the same error."""
-    name, _key, args, formula, ratio = case
+    name, _key, args, _formula, _ratio = case
     spec = forms.SPECS[name]
     ints = [round(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)]
     plain = [float(a) if kind == "d" else a for a, (_, kind) in zip(ints, spec.inputs, strict=True)]
@@ -122,7 +122,7 @@ def test_integer_form(case: tuple) -> None:
 @pytest.mark.parametrize("case", CASES, ids=IDS)
 def test_2_53_plus_1_is_an_error(case: tuple) -> None:
     """Given 2**53 + 1, when a function with a rounded ratio form gets it, then it is an error."""
-    name, _key, args, formula, ratio = case
+    name, _key, args, _formula, ratio = case
     spec = forms.SPECS[name]
     reals = [i for i, (_, kind) in enumerate(spec.inputs) if kind == "d"]
     mixed = list(args)
@@ -140,7 +140,7 @@ def test_2_53_plus_1_is_an_error(case: tuple) -> None:
 
 def test_denominator_zero() -> None:
     """Given a denominator of 0, when the C ratio form runs, then the status is an error."""
-    check(issubclass(ZeroDivisionError, ArithmeticError), True)
+    check(issubclass(ZeroDivisionError, ArithmeticError), expected=True)
     with pytest.raises(ZeroDivisionError):
         Fraction(1, 0)
     out = ctypes.c_double()
@@ -148,7 +148,7 @@ def test_denominator_zero() -> None:
         _forms.Ratio(1, 0),
         ctypes.byref(out),
     )
-    check(status != 0, True)
+    check(status != 0, expected=True)
 
 
 def test_value_above_the_range_of_f32() -> None:
@@ -178,12 +178,12 @@ def test_numpy_is_not_imported_by_the_forms() -> None:
         "sys.exit(1 if 'numpy' in sys.modules else 0)\n"
     )
     done = subprocess.run(
-        [sys.executable, "-I", "-c", code],
+        [sys.executable, "-I", "-c", code],  # noqa: S603
         check=False,
         cwd=ROOT / "python",
         capture_output=True,
     )
-    check(done.returncode in (0, 1), True)
+    check(done.returncode in (0, 1), expected=True)
     if done.returncode == 1:
         pytest.skip("the package imports numpy by itself: " + done.stderr.decode())
 
@@ -198,7 +198,7 @@ def read_list() -> list[dict[str, str]]:
 
 
 def test_coverage_of_the_list() -> None:
-    """Given a form in docs/number-forms.tsv, when this runs, then Python has it or the page says why not."""
+    """Given a form in the list, when this runs, then Python has it or the page says why not."""
     page = PAGE.read_text(encoding="utf-8")
     seen = 0
     for row in read_list():
@@ -221,4 +221,4 @@ def test_coverage_of_the_list() -> None:
                 if need not in have:
                     pytest.fail(f"{key}: the {form} form is missing")
                 seen += 1
-    check(seen > 0, True)
+    check(seen > 0, expected=True)
