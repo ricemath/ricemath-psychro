@@ -105,6 +105,8 @@ def build() -> tuple[dict[str, dict], dict[str, list[tuple[str, str]]], list[tup
                 outs[form] = [(p[1], p[0]) for p in protos[key] if p[2]]
                 used.update({t: all_structs[t] for _, t in outs[form] if t in all_structs})
             specs[name] = {"row": row, "inputs": inputs, "outs": outs}
+            if row["module"] not in ("si", "ip") and name.endswith("_ip"):
+                continue  # the example of the list has the SI values of the one row
             text = EXAMPLES.get(row["function"], row["example"])
             try:
                 args = ast.literal_eval(f"({text},)")
