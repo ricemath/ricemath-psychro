@@ -69,6 +69,7 @@ pub mod ip;
 pub mod ip32;
 mod math;
 mod number;
+mod numeric_slope;
 pub mod process;
 pub mod si;
 pub mod si32;
