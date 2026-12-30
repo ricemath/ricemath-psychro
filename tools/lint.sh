@@ -61,9 +61,8 @@ lint_go() {
 
 lint_ada() {
     need gnatcheck || return 1
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
-    done
+    # The test project needs the AUnit library; the gate checks it in its own Ada step.
+    RICEMATH_ADA_OBJ="$OUT/ada" gnatcheck -q -P ada/ricemath_psychro.gpr -rules -from="$PWD/ada/gnatcheck.rules" || return 1
 }
 
 lint_r() {
