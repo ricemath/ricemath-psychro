@@ -128,7 +128,11 @@ function formsOf(entry, plain) {
   if (entry.f32) {
     made[fn + "_f32"] = (/** @type {number[]} */ ...args) => {
       for (const a of args) if (typeof a !== "number") throw new TypeError(`${fn}_f32: input is not a number`);
-      return single(plain(...args.map(Math.fround)), fn);
+      const narrowed = args.map(Math.fround);
+      if (narrowed.some((x, i) => !Number.isFinite(x) && Number.isFinite(args[i]))) {
+        throw refuse(fn, "an input does not fit in f32");
+      }
+      return single(plain(...narrowed), fn);
     };
   }
   if (entry.ratio !== "") {
