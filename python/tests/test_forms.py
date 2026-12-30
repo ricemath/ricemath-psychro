@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 ricemath contributors
 """Number forms: f64, f32, ratio and integer forms of each function, and the coverage of the list."""
 
@@ -11,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from forms_cases import CASES, FORMS
-from pyrmathpsychro import _forms, _call, comfort, forms
+from pyrmathpsychro import _call, _forms, comfort, forms
 from pyrmathpsychro._errors import PsychroError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,7 +54,9 @@ def same(got: object, want: object, relative: float) -> None:
 
 
 @pytest.mark.parametrize(("name", "key", "args", "formula", "ratio"), CASES, ids=IDS)
-def test_plain_form_keeps_the_bits(name: str, key: str, args: tuple, formula: str, ratio: str) -> None:
+def test_plain_form_keeps_the_bits(
+    name: str, key: str, args: tuple, formula: str, ratio: str
+) -> None:
     """Given floats, when the function runs, then the result is the same as the present binding."""
     got = getattr(forms, name)(*args)
     want = reference(name, args, single=False)
@@ -69,7 +70,10 @@ def test_f32_form(name: str, key: str, args: tuple, formula: str, ratio: str) ->
     if "f32" not in forms.SPECS[name].outs:
         pytest.skip("no f32 form: the page says why")
     spec = forms.SPECS[name]
-    values = [np.float32(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)]
+    values = [
+        np.float32(a) if kind == "d" else a
+        for a, (_, kind) in zip(args, spec.inputs, strict=True)
+    ]
     got = getattr(forms, name)(*values)
     want = reference(name, args, single=True)
     if want is not None:
@@ -79,7 +83,10 @@ def test_f32_form(name: str, key: str, args: tuple, formula: str, ratio: str) ->
 
 def exact_args(args: tuple, spec: object) -> list:
     """Return the example as Fractions for the real arguments."""
-    return [Fraction(str(a)) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)]
+    return [
+        Fraction(str(a)) if kind == "d" else a
+        for a, (_, kind) in zip(args, spec.inputs, strict=True)
+    ]
 
 
 @pytest.mark.parametrize(("name", "key", "args", "formula", "ratio"), CASES, ids=IDS)
@@ -90,17 +97,25 @@ def test_ratio_form(name: str, key: str, args: tuple, formula: str, ratio: str) 
     got = getattr(forms, name)(*values)
     if ratio == "exact":
         names = [n for n, _ in spec.inputs]
-        assert got == eval(formula, {}, dict(zip(names, values, strict=True)))  # noqa: S307 - the list
+        assert got == eval(formula, {}, dict(zip(names, values, strict=True)))
         assert isinstance(got, Fraction)
     same(got, getattr(forms, name)(*args), RATIO_RELATIVE)
 
 
 @pytest.mark.parametrize(("name", "key", "args", "formula", "ratio"), CASES, ids=IDS)
-def test_integer_form(name: str, key: str, args: tuple, formula: str, ratio: str) -> None:
+def test_integer_form(
+    name: str, key: str, args: tuple, formula: str, ratio: str
+) -> None:
     """Given ints, when the function runs, then the result is the plain result or the same error."""
     spec = forms.SPECS[name]
-    ints = [round(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)]
-    plain = [float(a) if kind == "d" else a for a, (_, kind) in zip(ints, spec.inputs, strict=True)]
+    ints = [
+        round(a) if kind == "d" else a
+        for a, (_, kind) in zip(args, spec.inputs, strict=True)
+    ]
+    plain = [
+        float(a) if kind == "d" else a
+        for a, (_, kind) in zip(ints, spec.inputs, strict=True)
+    ]
     try:
         want = getattr(forms, name)(*plain)
     except PsychroError as error:
@@ -111,7 +126,9 @@ def test_integer_form(name: str, key: str, args: tuple, formula: str, ratio: str
 
 
 @pytest.mark.parametrize(("name", "key", "args", "formula", "ratio"), CASES, ids=IDS)
-def test_2_53_plus_1_is_an_error(name: str, key: str, args: tuple, formula: str, ratio: str) -> None:
+def test_2_53_plus_1_is_an_error(
+    name: str, key: str, args: tuple, formula: str, ratio: str
+) -> None:
     """Given 2**53 + 1, when a function with a rounded ratio form gets it, then it is an error."""
     spec = forms.SPECS[name]
     reals = [i for i, (_, kind) in enumerate(spec.inputs) if kind == "d"]
@@ -120,7 +137,10 @@ def test_2_53_plus_1_is_an_error(name: str, key: str, args: tuple, formula: str,
     with pytest.raises(ValueError, match="float|2\\*\\*53"):
         getattr(forms, name)(*mixed)
     if ratio == "rounded":
-        whole = [round(a) if kind == "d" else a for a, (_, kind) in zip(args, spec.inputs, strict=True)]
+        whole = [
+            round(a) if kind == "d" else a
+            for a, (_, kind) in zip(args, spec.inputs, strict=True)
+        ]
         whole[reals[0]] = BIG
         with pytest.raises(ValueError, match="2\\*\\*53"):
             getattr(forms, name)(*whole)
@@ -165,7 +185,12 @@ def test_numpy_is_not_imported_by_the_forms() -> None:
         "forms.sat_vap_pres_si(20.0); forms.sat_vap_pres_si(Fraction(41, 2))\n"
         "sys.exit(1 if 'numpy' in sys.modules else 0)\n"
     )
-    done = subprocess.run([sys.executable, "-I", "-c", code], check=False, cwd=ROOT / "python", capture_output=True)  # noqa: S603
+    done = subprocess.run(
+        [sys.executable, "-I", "-c", code],
+        check=False,
+        cwd=ROOT / "python",
+        capture_output=True,
+    )
     assert done.returncode in (0, 1)
     if done.returncode == 1:
         pytest.skip("the package imports numpy by itself: " + done.stderr.decode())
@@ -175,7 +200,10 @@ def read_list() -> list[dict[str, str]]:
     """Return the rows of docs/number-forms.tsv."""
     lines = TSV.read_text(encoding="utf-8").splitlines()
     head = lines[0].split("\t")
-    return [dict(zip(head, [*line.split("\t"), *[""] * len(head)], strict=False)) for line in lines[1:]]
+    return [
+        dict(zip(head, [*line.split("\t"), *[""] * len(head)], strict=False))
+        for line in lines[1:]
+    ]
 
 
 def test_coverage_of_the_list() -> None:
@@ -187,11 +215,18 @@ def test_coverage_of_the_list() -> None:
             continue
         key = f"{row['module']}/{row['function']}"
         have = FORMS.get(key, ())
-        cells = {"f64": row["f64"], "f32": row["f32"], "ratio": row["ratio"], "integer": row["integer"]}
+        cells = {
+            "f64": row["f64"],
+            "f32": row["f32"],
+            "ratio": row["ratio"],
+            "integer": row["integer"],
+        }
         for form, cell in cells.items():
             need = "ratio" if form == "integer" else form
             if cell == "-":
-                assert row["function"] in page, f"{key}: no {form} form and the page does not say why"
+                assert row["function"] in page, (
+                    f"{key}: no {form} form and the page does not say why"
+                )
             else:
                 assert need in have, f"{key}: the {form} form is missing"
                 seen += 1

@@ -45,7 +45,9 @@ def parse_params(text: str) -> list[tuple[str, str, bool]]:
     return result
 
 
-def read_headers() -> tuple[dict[str, list[tuple[str, str, bool]]], dict[str, list[tuple[str, str]]]]:
+def read_headers() -> tuple[
+    dict[str, list[tuple[str, str, bool]]], dict[str, list[tuple[str, str]]]
+]:
     """Return the prototypes by C name and the struct fields by struct name."""
     protos: dict[str, list[tuple[str, str, bool]]] = {}
     structs: dict[str, list[tuple[str, str]]] = {}
@@ -57,7 +59,9 @@ def read_headers() -> tuple[dict[str, list[tuple[str, str, bool]]], dict[str, li
                 words = line.replace(",", " ").split()
                 fields += [(w, words[0]) for w in words[1:]]
             structs[m.group(2)] = fields
-        for m in re.finditer(r"^int32_t (rm_psychro_\w+)\(([^)]*)\);", text, re.MULTILINE):
+        for m in re.finditer(
+            r"^int32_t (rm_psychro_\w+)\(([^)]*)\);", text, re.MULTILINE
+        ):
             protos[m.group(1)] = parse_params(m.group(2))
     return protos, structs
 
@@ -66,7 +70,10 @@ def read_rows() -> list[dict[str, str]]:
     """Return the rows of the list."""
     lines = TSV.read_text(encoding="utf-8").splitlines()
     head = lines[0].split("\t")
-    return [dict(zip(head, [*c, *[""] * len(head)], strict=False)) for c in map(lambda x: x.split("\t"), lines[1:])]
+    return [
+        dict(zip(head, [*c, *[""] * len(head)], strict=False))
+        for c in (x.split("\t") for x in lines[1:])
+    ]
 
 
 def names_of(row: dict[str, str], protos: dict[str, object]) -> list[str]:
@@ -90,9 +97,9 @@ def build() -> tuple[dict[str, dict], dict[str, list[tuple[str, str]]], list[tup
             continue
         for name in names_of(row, protos):
             plain = protos[f"rm_psychro_{name}"]
-            if any(p[2] for p in plain if p[1] != "out" and not p[1].startswith("out")) or not any(
-                p[0] == "double" and not p[2] for p in plain
-            ):
+            if any(
+                p[2] for p in plain if p[1] != "out" and not p[1].startswith("out")
+            ) or not any(p[0] == "double" and not p[2] for p in plain):
                 continue
             inputs = [(p[1], "d" if p[0] in REAL else "i") for p in plain if not p[2]]
             outs: dict[str, list[tuple[str, str]]] = {}
@@ -103,7 +110,9 @@ def build() -> tuple[dict[str, dict], dict[str, list[tuple[str, str]]], list[tup
                 if have[form] == "-" or key not in protos:
                     continue
                 outs[form] = [(p[1], p[0]) for p in protos[key] if p[2]]
-                used.update({t: all_structs[t] for _, t in outs[form] if t in all_structs})
+                used.update(
+                    {t: all_structs[t] for _, t in outs[form] if t in all_structs}
+                )
             specs[name] = {"row": row, "inputs": inputs, "outs": outs}
             if row["module"] not in ("si", "ip") and name.endswith("_ip"):
                 continue  # the example of the list has the SI values of the one row
@@ -112,7 +121,15 @@ def build() -> tuple[dict[str, dict], dict[str, list[tuple[str, str]]], list[tup
                 args = ast.literal_eval(f"({text},)")
             except (ValueError, SyntaxError):
                 continue
-            cases.append((name, f'{row["module"]}/{row["function"]}', args, row["formula"], row["ratio"]))
+            cases.append(
+                (
+                    name,
+                    f"{row['module']}/{row['function']}",
+                    args,
+                    row["formula"],
+                    row["ratio"],
+                )
+            )
     for fields in list(used.values()):
         used.update({t: all_structs[t] for _, t in fields if t in all_structs})
     return specs, used, cases
@@ -147,7 +164,7 @@ def write_forms(specs: dict, used: dict) -> str:
         "# ruff: noqa",
         '"""Number forms: `float` gives the plain form, `int` or `Fraction` the ratio form,',
         "`numpy.float32` the `f32` form. The form that a function does not have is on the page",
-        "`Number types` of python/README.md."
+        "`Number types` of python/README.md.",
         '"""',
         "",
         "from __future__ import annotations",
@@ -168,7 +185,9 @@ def write_forms(specs: dict, used: dict) -> str:
     out += ["})", "", "SPECS = {"]
     for name, spec in specs.items():
         outs = {f: tuple(v) for f, v in spec["outs"].items()}
-        out.append(f"    {name!r}: Spec({name!r}, {tuple(spec['inputs'])!r}, {outs!r}),")
+        out.append(
+            f"    {name!r}: Spec({name!r}, {tuple(spec['inputs'])!r}, {outs!r}),"
+        )
     out += ["}", "", "__all__ = ["]
     out += [f"    {name!r}," for name in specs] + ["]", ""]
     for name, spec in specs.items():
@@ -178,10 +197,19 @@ def write_forms(specs: dict, used: dict) -> str:
             if form not in spec["outs"]:
                 continue
             arg, result = annotate(spec, form)
-            typed = ", ".join(f"{p}: {arg if kinds[p] == 'd' else 'int'}" for p in params)
+            typed = ", ".join(
+                f"{p}: {arg if kinds[p] == 'd' else 'int'}" for p in params
+            )
             out += ["@overload", f"def {name}({typed}, /) -> {result}: ..."]
-        mixed = ", ".join(f"{p}: {'float | int | Fraction' if kinds[p] == 'd' else 'int'}" for p in params)
-        out += ["@overload", f"def {name}({mixed}, /) -> {annotate(spec, 'f64')[1]}: ...", ""]
+        mixed = ", ".join(
+            f"{p}: {'float | int | Fraction' if kinds[p] == 'd' else 'int'}"
+            for p in params
+        )
+        out += [
+            "@overload",
+            f"def {name}({mixed}, /) -> {annotate(spec, 'f64')[1]}: ...",
+            "",
+        ]
         out += [
             f"def {name}(*values):",
             f'    """Call {name} in the form that the types of the arguments choose."""',
@@ -201,10 +229,15 @@ def write_cases(cases: list[tuple], specs: dict) -> str:
         "CASES = [",
     ]
     out += [f"    {case!r}," for case in cases]
-    out += ["]", "", "# The forms of each function, by list key (module/function).", "FORMS = {"]
+    out += [
+        "]",
+        "",
+        "# The forms of each function, by list key (module/function).",
+        "FORMS = {",
+    ]
     keys: dict[str, set[str]] = {}
-    for name, spec in specs.items():
-        key = f'{spec["row"]["module"]}/{spec["row"]["function"]}'
+    for spec in specs.values():
+        key = f"{spec['row']['module']}/{spec['row']['function']}"
         keys.setdefault(key, set()).update(spec["outs"])
     out += [f"    {k!r}: {tuple(sorted(v))!r}," for k, v in keys.items()]
     return "\n".join([*out, "}", ""])
