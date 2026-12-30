@@ -312,6 +312,13 @@ is
             if Total = 0.0 then
                return To_Coil (Fail (Inconsistent_Inputs, "t_out"));
             end if;
+            if not Finite (Total)
+              or else not Finite (Sens)
+              or else not Finite (Total - Sens)
+              or else not Finite (Sens / Total)
+            then
+               return To_Coil (Fail (Non_Finite, "total"));
+            end if;
             return
               (Ok   => True,
                Data =>

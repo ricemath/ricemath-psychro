@@ -354,12 +354,23 @@ fn coil_with(
     if total == 0.0 {
         return Err(err(ErrorKind::InconsistentInputs, "t_out"));
     }
+    let latent = total - sensible;
+    let ratio_out = sensible / total;
+    for (x, name) in [
+        (mc, "m"),
+        (total, "total"),
+        (sensible, "sensible"),
+        (latent, "latent"),
+        (ratio_out, "sensible_heat_ratio"),
+    ] {
+        finite(x, name)?;
+    }
     Ok(CoilLoads {
         condensate_flow: mc,
         total,
         sensible,
-        latent: total - sensible,
-        sensible_heat_ratio: sensible / total,
+        latent,
+        sensible_heat_ratio: ratio_out,
     })
 }
 

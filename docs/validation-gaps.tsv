@@ -1,0 +1,26 @@
+# function<TAB>reason: public functions that the validation report does not hold
+air_state	not in validation-report.json: a composition of the si functions, which are in the report; tested in tests/whole_task.rs
+as_str	gives a text: the name of an error kind
+batch_kernel	gives a text: the name of the batch kernel
+bypass_factor_of	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+coil_bypass	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+coil_loads	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+dry_air_mass_flow	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+heat_index_c	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+heat_index_c_or_air	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+heat_index_f	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+heat_index_f_or_air	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+heat_index_in_fitted_range	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+humidex	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+humidex_band	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+humidex_from_rh	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+humidify_adiabatic	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+humidify_steam	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+mix_fraction_for_humidity	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+mix_fraction_for_temperature	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+mix_streams	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+sensible_heat	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/process.rs
+wind_chill_c	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+wind_chill_c_or_air	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+wind_chill_f	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs
+wind_chill_f_or_air	not in validation-report.json: the generator examples/validation_report.rs covers only the si and ip system functions; tested in tests/comfort.rs

@@ -72,6 +72,15 @@ fn check_rh(rh: f64) -> Result<(), Error> {
     }
 }
 
+/// A result that overflowed to infinity or NaN is an error, never a value.
+fn finite_result(x: f64, name: &'static str) -> Result<f64, Error> {
+    if x.is_finite() {
+        Ok(x)
+    } else {
+        Err(err(ErrorKind::NonFinite, name))
+    }
+}
+
 fn hi_args(t: f64, rh: f64, t_name: &'static str) -> Result<(), Error> {
     finite(&[(t_name, t), ("rel_hum", rh)])?;
     check_rh(rh)
@@ -184,7 +193,7 @@ fn hi_range_err(in_range: bool, t_name: &'static str, t_ok: bool) -> Result<(), 
 pub fn heat_index_f(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
     hi_args(t_f, rel_hum, "t_f")?;
     hi_range_err(in_range_f(t_f, rel_hum), "t_f", t_f >= HI_MIN_T_F)?;
-    Ok(heat_index_f_raw(t_f, rel_hum))
+    finite_result(heat_index_f_raw(t_f, rel_hum), "t_f")
 }
 
 /// Heat index in degrees Celsius from air temperature in degrees Celsius and relative humidity
@@ -227,7 +236,7 @@ pub fn heat_index_c(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
         "t_c",
         c_to_f(t_c) >= HI_MIN_T_F,
     )?;
-    Ok(heat_index_c_grad(t_c, rel_hum).0)
+    finite_result(heat_index_c_grad(t_c, rel_hum).0, "t_c")
 }
 
 /// Heat index in degrees Fahrenheit, or the air temperature outside the fitted range.
@@ -258,11 +267,14 @@ pub fn heat_index_c(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
 /// * Method: `docs/methods/comfort.md#heat_index_f_or_air`.
 pub fn heat_index_f_or_air(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
     hi_args(t_f, rel_hum, "t_f")?;
-    Ok(if in_range_f(t_f, rel_hum) {
-        heat_index_f_raw(t_f, rel_hum)
-    } else {
-        t_f
-    })
+    finite_result(
+        if in_range_f(t_f, rel_hum) {
+            heat_index_f_raw(t_f, rel_hum)
+        } else {
+            t_f
+        },
+        "t_f",
+    )
 }
 
 /// Heat index in degrees Celsius, or the air temperature outside the fitted range.
@@ -292,11 +304,14 @@ pub fn heat_index_f_or_air(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
 /// * Method: `docs/methods/comfort.md#heat_index_c_or_air`.
 pub fn heat_index_c_or_air(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
     hi_args(t_c, rel_hum, "t_c")?;
-    Ok(if in_range_f(c_to_f(t_c), rel_hum) {
-        heat_index_c_grad(t_c, rel_hum).0
-    } else {
-        t_c
-    })
+    finite_result(
+        if in_range_f(c_to_f(t_c), rel_hum) {
+            heat_index_c_grad(t_c, rel_hum).0
+        } else {
+            t_c
+        },
+        "t_c",
+    )
 }
 
 /// True when `t_f` (degF) and `rel_hum` (fraction) are in the fitted range of the heat index.

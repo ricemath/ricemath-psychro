@@ -103,7 +103,7 @@ func HeatIndexF(tF, relHum float64) (float64, error) {
 	if err := hiRangeErr(hiInRange(tF, relHum), "t_f", tF >= hiMinTF); err != nil {
 		return 0, err
 	}
-	return heatIndexFRaw(tF, relHum), nil
+	return finiteResult(heatIndexFRaw(tF, relHum), "t_f")
 }
 
 // HeatIndexC gives the heat index in degC with the Celsius coefficients. Inputs: air temperature
@@ -116,7 +116,7 @@ func HeatIndexC(tC, relHum float64) (float64, error) {
 	if err := hiRangeErr(hiInRange(tF, relHum), "t_c", tF >= hiMinTF); err != nil {
 		return 0, err
 	}
-	return heatIndexCRaw(tC, relHum), nil
+	return finiteResult(heatIndexCRaw(tC, relHum), "t_c")
 }
 
 // HeatIndexFOrAir gives the heat index in degF, or the air temperature when the inputs lie outside the fit.
@@ -126,7 +126,7 @@ func HeatIndexFOrAir(tF, relHum float64) (float64, error) {
 		return 0, err
 	}
 	if hiInRange(tF, relHum) {
-		return heatIndexFRaw(tF, relHum), nil
+		return finiteResult(heatIndexFRaw(tF, relHum), "t_f")
 	}
 	return tF, nil
 }
@@ -137,7 +137,7 @@ func HeatIndexCOrAir(tC, relHum float64) (float64, error) {
 		return 0, err
 	}
 	if hiInRange(cToF(tC), relHum) {
-		return heatIndexCRaw(tC, relHum), nil
+		return finiteResult(heatIndexCRaw(tC, relHum), "t_c")
 	}
 	return tC, nil
 }

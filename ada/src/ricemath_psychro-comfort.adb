@@ -32,6 +32,10 @@ is
    function Finite (X : Real) return Boolean
    is (X = X and then abs X <= Real'Last);
 
+   --  A result that overflowed to infinity or NaN is an error, never a value.
+   function Checked (Name : String; X : Real) return Value
+   is (if Finite (X) then Good (X) else Fail (Non_Finite, Name));
+
    --  Both inputs must be finite. Returns the failure, or Good (0.0).
    function Both_Finite
      (N1 : String; V1 : Real; N2 : String; V2 : Real) return Value
@@ -106,7 +110,7 @@ is
          then A
          elsif not B.Ok
          then B
-         else Good (Hi_F_Raw (T_F, Rel_Hum)));
+         else Checked ("t_f", Hi_F_Raw (T_F, Rel_Hum)));
    end Heat_Index_F;
 
    function Heat_Index_C (T_C, Rel_Hum : Real) return Value is
@@ -118,7 +122,8 @@ is
       declare
          B : constant Value := Range_Error ("t_c", C_To_F (T_C), Rel_Hum);
       begin
-         return (if not B.Ok then B else Good (Hi_C_Raw (T_C, Rel_Hum)));
+         return
+           (if not B.Ok then B else Checked ("t_c", Hi_C_Raw (T_C, Rel_Hum)));
       end;
    end Heat_Index_C;
 
@@ -129,7 +134,7 @@ is
         (if not A.Ok
          then A
          elsif In_Range (T_F, Rel_Hum)
-         then Good (Hi_F_Raw (T_F, Rel_Hum))
+         then Checked ("t_f", Hi_F_Raw (T_F, Rel_Hum))
          else Good (T_F));
    end Heat_Index_F_Or_Air;
 
@@ -141,7 +146,7 @@ is
       end if;
       return
         (if In_Range (C_To_F (T_C), Rel_Hum)
-         then Good (Hi_C_Raw (T_C, Rel_Hum))
+         then Checked ("t_c", Hi_C_Raw (T_C, Rel_Hum))
          else Good (T_C));
    end Heat_Index_C_Or_Air;
 
