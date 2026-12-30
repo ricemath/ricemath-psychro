@@ -4,9 +4,9 @@
 import ctypes
 import subprocess
 import sys
-from typing import Any
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -170,13 +170,14 @@ def test_value_above_the_range_of_f32() -> None:
 
 def test_refused_types() -> None:
     """Given a bool, a string or mixed numpy.float32, when a function runs, then TypeError."""
+    loose: Any = forms
     for bad in (True, "20", None, np.bool_(True)):
         with pytest.raises(TypeError):
-            forms.sat_vap_pres_si(bad)
+            loose.sat_vap_pres_si(bad)
     with pytest.raises(TypeError):
-        forms.wind_chill_c(np.float32(1.0), 2.0)
+        loose.wind_chill_c(np.float32(1.0), 2.0)
     with pytest.raises(TypeError):
-        forms.sat_vap_pres_si(20.0, 1.0)
+        loose.sat_vap_pres_si(20.0, 1.0)
 
 
 def test_numpy_is_not_imported_by_the_forms() -> None:
