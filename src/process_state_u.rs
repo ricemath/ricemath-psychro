@@ -32,17 +32,18 @@ fn build<const N: usize>(
     u: &[f64; N],
 ) -> Result<ProcessStateU, UncertainError> {
     let (sd, warning) = std_devs(f, names, x, u)?;
-    let value = fields(plain);
-    let one = |i: usize| Uncertain {
-        value: value[i],
-        std_dev: sd[i],
+    let [t, w, h, r] = fields(plain);
+    let [st, sw, sh, sr] = sd;
+    let one = |value, std_dev| Uncertain {
+        value,
+        std_dev,
         warning,
     };
     Ok(ProcessStateU {
-        t_dry_bulb: one(0),
-        hum_ratio: one(1),
-        enthalpy: one(2),
-        rel_hum: one(3),
+        t_dry_bulb: one(t, st),
+        hum_ratio: one(w, sw),
+        enthalpy: one(h, sh),
+        rel_hum: one(r, sr),
     })
 }
 
