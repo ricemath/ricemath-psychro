@@ -161,7 +161,7 @@ def write_forms(specs: dict, used: dict) -> str:
     """Return the text of python/pyrmathpsychro/forms.py."""
     out = [
         f"# {NOTE}",
-        "# ruff: noqa: ALL",
+        "# ruff: noqa: CPY001, D205, E501, ICN001, PYI041, Q000, RUF022, TC003, TID252, RUF100",
         '"""Number forms: `float` gives the plain form, `int` or `Fraction` the ratio form,',
         "`numpy.float32` the `f32` form. The form that a function does not have is on the page",
         "`Number types` of python/README.md.",
@@ -224,7 +224,7 @@ def write_cases(cases: list[tuple], specs: dict) -> str:
     """Return the text of python/tests/forms_cases.py."""
     out = [
         f"# {NOTE}",
-        "# ruff: noqa: ALL",
+        "# ruff: noqa: CPY001, E501, Q000, RUF100",
         '"""One example call for each function: name, list key, arguments, formula, ratio form."""',
         "",
         "CASES = [",
