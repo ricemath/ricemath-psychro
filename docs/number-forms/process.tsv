@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 mix_streams	yes	rounded	yes	rounded	yes		1.0, 5.0, 0.004, 1.0, 25.0, 0.010, 101_325.0	
-mix_fraction_for_temperature	yes	rounded	-	rounded	yes		30.0, 0.012, 10.0, 0.004, 20.0, 101_325.0	?
-mix_fraction_for_humidity	yes	rounded	-	rounded	yes		0.010, 0.004, 0.008	?
-sensible_heat	yes	rounded	-	rounded	yes		1.0, 10.0, 20.0, 0.005, 101_325.0	?
+mix_fraction_for_temperature	yes	rounded	-	rounded	yes		30.0, 0.012, 10.0, 0.004, 20.0, 101_325.0	uncertain: to do
+mix_fraction_for_humidity	yes	rounded	-	exact	yes	(w_target - w2) / (w1 - w2)	0.010, 0.004, 0.008	uncertain: to do
+sensible_heat	yes	rounded	-	rounded	yes		1.0, 10.0, 20.0, 0.005, 101_325.0	uncertain: to do
 coil_loads	yes	rounded	yes	rounded	yes		1.0, 30.0, 0.0140, 12.0, 0.0085, 12.0	
-humidify_steam	yes	rounded	-	rounded	yes		1.0, 20.0, 0.005, 0.002, 2.676e6, 101_325.0	?
-humidify_adiabatic	yes	rounded	-	rounded	yes		35.0, 0.010, 0.8, 101_325.0	?
-coil_bypass	yes	rounded	-	rounded	yes		28.0, 0.012, 8.0, 0.2, 101_325.0	?
-bypass_factor_of	yes	rounded	-	rounded	yes		80_000.0, 40_000.0, 30_000.0	?
-dry_air_mass_flow	yes	rounded	-	rounded	yes		1.0, 20.0, 0.005, 101_325.0	?
+humidify_steam	yes	rounded	-	rounded	yes		1.0, 20.0, 0.005, 0.002, 2.676e6, 101_325.0	uncertain: to do
+humidify_adiabatic	yes	rounded	-	rounded	yes		35.0, 0.010, 0.8, 101_325.0	uncertain: to do
+coil_bypass	yes	rounded	-	rounded	yes		28.0, 0.012, 8.0, 0.2, 101_325.0	uncertain: to do
+bypass_factor_of	yes	rounded	-	exact	yes	(h_out - h_adp) / (h_in - h_adp)	80_000.0, 40_000.0, 30_000.0	uncertain: to do
+dry_air_mass_flow	yes	rounded	-	rounded	yes		1.0, 20.0, 0.005, 101_325.0	uncertain: to do

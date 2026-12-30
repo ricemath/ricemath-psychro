@@ -1082,6 +1082,42 @@ mod tests {
     }
 
     #[test]
+    fn rel_hum_from_hum_ratio_forms() {
+        let single = rel_hum_from_hum_ratio_f32(number::rounded(25.0), number::rounded(0.01), number::rounded(101_325.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rel_hum_from_hum_ratio(f64::from(number::rounded(25.0)), f64::from(number::rounded(0.01)), f64::from(number::rounded(101_325.0))).unwrap()).to_bits());
+        assert_eq!(rel_hum_from_hum_ratio_ratio(25_i64, (1, 100), 101_325_i64), super::super::rel_hum_from_hum_ratio(25.0, 0.01, 101_325.0));
+        let big = rel_hum_from_hum_ratio_ratio(9_007_199_254_740_993_i64, (1, 100), 101_325_i64);
+        assert_eq!(big.err(), Some(number::refused("t_dry_bulb")));
+    }
+
+    #[test]
+    fn rel_hum_from_t_dew_point_forms() {
+        let single = rel_hum_from_t_dew_point_f32(number::rounded(25.0), number::rounded(15.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rel_hum_from_t_dew_point(f64::from(number::rounded(25.0)), f64::from(number::rounded(15.0))).unwrap()).to_bits());
+        assert_eq!(rel_hum_from_t_dew_point_ratio(25_i64, 15_i64), super::super::rel_hum_from_t_dew_point(25.0, 15.0));
+        let big = rel_hum_from_t_dew_point_ratio(9_007_199_254_740_993_i64, 15_i64);
+        assert_eq!(big.err(), Some(number::refused("t_dry_bulb")));
+    }
+
+    #[test]
+    fn rel_hum_from_t_wet_bulb_forms() {
+        let single = rel_hum_from_t_wet_bulb_f32(number::rounded(25.0), number::rounded(18.0), number::rounded(101_325.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rel_hum_from_t_wet_bulb(f64::from(number::rounded(25.0)), f64::from(number::rounded(18.0)), f64::from(number::rounded(101_325.0))).unwrap()).to_bits());
+        assert_eq!(rel_hum_from_t_wet_bulb_ratio(25_i64, 18_i64, 101_325_i64), super::super::rel_hum_from_t_wet_bulb(25.0, 18.0, 101_325.0));
+        let big = rel_hum_from_t_wet_bulb_ratio(9_007_199_254_740_993_i64, 18_i64, 101_325_i64);
+        assert_eq!(big.err(), Some(number::refused("t_dry_bulb")));
+    }
+
+    #[test]
+    fn rel_hum_from_vap_pres_forms() {
+        let single = rel_hum_from_vap_pres_f32(number::rounded(25.0), number::rounded(1_500.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rel_hum_from_vap_pres(f64::from(number::rounded(25.0)), f64::from(number::rounded(1_500.0))).unwrap()).to_bits());
+        assert_eq!(rel_hum_from_vap_pres_ratio(25_i64, 1_500_i64), super::super::rel_hum_from_vap_pres(25.0, 1_500.0));
+        let big = rel_hum_from_vap_pres_ratio(9_007_199_254_740_993_i64, 1_500_i64);
+        assert_eq!(big.err(), Some(number::refused("t_dry_bulb")));
+    }
+
+    #[test]
     fn sat_air_enthalpy_forms() {
         let single = sat_air_enthalpy_f32(number::rounded(25.0), number::rounded(101_325.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::sat_air_enthalpy(f64::from(number::rounded(25.0)), f64::from(number::rounded(101_325.0))).unwrap()).to_bits());
@@ -1163,6 +1199,15 @@ mod tests {
     }
 
     #[test]
+    fn t_dew_point_from_hum_ratio_forms() {
+        let single = t_dew_point_from_hum_ratio_f32(number::rounded(25.0), number::rounded(0.01), number::rounded(101_325.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::t_dew_point_from_hum_ratio(f64::from(number::rounded(25.0)), f64::from(number::rounded(0.01)), f64::from(number::rounded(101_325.0))).unwrap()).to_bits());
+        assert_eq!(t_dew_point_from_hum_ratio_ratio(25_i64, (1, 100), 101_325_i64), super::super::t_dew_point_from_hum_ratio(25.0, 0.01, 101_325.0));
+        let big = t_dew_point_from_hum_ratio_ratio(9_007_199_254_740_993_i64, (1, 100), 101_325_i64);
+        assert_eq!(big.err(), Some(number::refused("t_dry_bulb")));
+    }
+
+    #[test]
     fn t_dew_point_from_rel_hum_forms() {
         let single = t_dew_point_from_rel_hum_f32(number::rounded(25.0), number::rounded(0.5));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::t_dew_point_from_rel_hum(f64::from(number::rounded(25.0)), f64::from(number::rounded(0.5))).unwrap()).to_bits());
@@ -1181,12 +1226,48 @@ mod tests {
     }
 
     #[test]
+    fn t_dew_point_from_vap_pres_forms() {
+        let single = t_dew_point_from_vap_pres_f32(number::rounded(25.0), number::rounded(1_500.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::t_dew_point_from_vap_pres(f64::from(number::rounded(25.0)), f64::from(number::rounded(1_500.0))).unwrap()).to_bits());
+        assert_eq!(t_dew_point_from_vap_pres_ratio(25_i64, 1_500_i64), super::super::t_dew_point_from_vap_pres(25.0, 1_500.0));
+        let big = t_dew_point_from_vap_pres_ratio(9_007_199_254_740_993_i64, 1_500_i64);
+        assert_eq!(big.err(), Some(number::refused("t_dry_bulb")));
+    }
+
+    #[test]
+    fn t_dry_bulb_from_enthalpy_and_hum_ratio_forms() {
+        let single = t_dry_bulb_from_enthalpy_and_hum_ratio_f32(number::rounded(50_000.0), number::rounded(0.01));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::t_dry_bulb_from_enthalpy_and_hum_ratio(f64::from(number::rounded(50_000.0)), f64::from(number::rounded(0.01))).unwrap()).to_bits());
+        assert_eq!(t_dry_bulb_from_enthalpy_and_hum_ratio_ratio(50_000_i64, (1, 100)), super::super::t_dry_bulb_from_enthalpy_and_hum_ratio(50_000.0, 0.01));
+        let big = t_dry_bulb_from_enthalpy_and_hum_ratio_ratio(9_007_199_254_740_993_i64, (1, 100));
+        assert_eq!(big.err(), Some(number::refused("enthalpy")));
+    }
+
+    #[test]
+    fn t_dry_bulb_from_moist_air_volume_and_hum_ratio_forms() {
+        let single = t_dry_bulb_from_moist_air_volume_and_hum_ratio_f32(number::rounded(0.86), number::rounded(0.01), number::rounded(101_325.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::t_dry_bulb_from_moist_air_volume_and_hum_ratio(f64::from(number::rounded(0.86)), f64::from(number::rounded(0.01)), f64::from(number::rounded(101_325.0))).unwrap()).to_bits());
+        assert_eq!(t_dry_bulb_from_moist_air_volume_and_hum_ratio_ratio((43, 50), (1, 100), 101_325_i64), super::super::t_dry_bulb_from_moist_air_volume_and_hum_ratio(0.86, 0.01, 101_325.0));
+        let big = t_dry_bulb_from_moist_air_volume_and_hum_ratio_ratio(9_007_199_254_740_993_i64, (1, 100), 101_325_i64);
+        assert_eq!(big.err(), Some(number::refused("volume")));
+    }
+
+    #[test]
     fn t_kelvin_from_t_celsius_forms() {
         let single = t_kelvin_from_t_celsius_f32(number::rounded(25.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::t_kelvin_from_t_celsius(f64::from(number::rounded(25.0))).unwrap()).to_bits());
         assert_eq!(t_kelvin_from_t_celsius_ratio(25_i64), super::super::t_kelvin_from_t_celsius(25.0));
         let big = t_kelvin_from_t_celsius_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t_celsius")));
+    }
+
+    #[test]
+    fn t_wet_bulb_from_hum_ratio_forms() {
+        let single = t_wet_bulb_from_hum_ratio_f32(number::rounded(25.0), number::rounded(0.01), number::rounded(101_325.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::t_wet_bulb_from_hum_ratio(f64::from(number::rounded(25.0)), f64::from(number::rounded(0.01)), f64::from(number::rounded(101_325.0))).unwrap()).to_bits());
+        assert_eq!(t_wet_bulb_from_hum_ratio_ratio(25_i64, (1, 100), 101_325_i64), super::super::t_wet_bulb_from_hum_ratio(25.0, 0.01, 101_325.0));
+        let big = t_wet_bulb_from_hum_ratio_ratio(9_007_199_254_740_993_i64, (1, 100), 101_325_i64);
+        assert_eq!(big.err(), Some(number::refused("t_dry_bulb")));
     }
 
     #[test]
@@ -1205,6 +1286,15 @@ mod tests {
         assert_eq!(t_wet_bulb_from_t_dew_point_ratio(25_i64, 10_i64, 101_325_i64), super::super::t_wet_bulb_from_t_dew_point(25.0, 10.0, 101_325.0));
         let big = t_wet_bulb_from_t_dew_point_ratio(9_007_199_254_740_993_i64, 10_i64, 101_325_i64);
         assert_eq!(big.err(), Some(number::refused("t_dry_bulb")));
+    }
+
+    #[test]
+    fn vap_pres_from_hum_ratio_forms() {
+        let single = vap_pres_from_hum_ratio_f32(number::rounded(0.01), number::rounded(101_325.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::vap_pres_from_hum_ratio(f64::from(number::rounded(0.01)), f64::from(number::rounded(101_325.0))).unwrap()).to_bits());
+        assert_eq!(vap_pres_from_hum_ratio_ratio((1, 100), 101_325_i64), super::super::vap_pres_from_hum_ratio(0.01, 101_325.0));
+        let big = vap_pres_from_hum_ratio_ratio(9_007_199_254_740_993_i64, 101_325_i64);
+        assert_eq!(big.err(), Some(number::refused("hum_ratio")));
     }
 
     #[test]

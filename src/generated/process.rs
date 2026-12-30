@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `process`.
 
 use super::{CoilLoads, MixResult, ProcessState};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`mix_streams`](super::mix_streams) with `f32` numbers. It calculates in `f64` and rounds the result one time.
 /// The numbers in the result stay `f64`.
@@ -78,16 +78,27 @@ pub fn mix_fraction_for_humidity_f32(w1: f32, w2: f32, w_target: f32) -> Result<
     number::single(value)
 }
 
-/// [`mix_fraction_for_humidity`](super::mix_fraction_for_humidity) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`mix_fraction_for_humidity`](super::mix_fraction_for_humidity) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn mix_fraction_for_humidity_ratio(
     w1: impl ExactNumber,
     w2: impl ExactNumber,
     w_target: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::mix_fraction_for_humidity(number::real(w1, "w1")?, number::real(w2, "w2")?, number::real(w_target, "w_target")?)
+) -> Result<Fraction, Error> {
+    let w1 = number::ratio(w1, "w1")?;
+    let w2 = number::ratio(w2, "w2")?;
+    let w_target = number::ratio(w_target, "w_target")?;
+    // The plain form checks the range of the inputs.
+    super::mix_fraction_for_humidity(number::nearest(w1), number::nearest(w2), number::nearest(w_target))?;
+    let value = || {
+        let t0 = w_target.checked_sub(w2)?;
+        let t1 = w1.checked_sub(w2)?;
+        let t2 = t0.checked_div(t1)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 /// [`sensible_heat`](super::sensible_heat) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -250,16 +261,27 @@ pub fn bypass_factor_of_f32(h_in: f32, h_out: f32, h_adp: f32) -> Result<f32, Er
     number::single(value)
 }
 
-/// [`bypass_factor_of`](super::bypass_factor_of) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`bypass_factor_of`](super::bypass_factor_of) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn bypass_factor_of_ratio(
     h_in: impl ExactNumber,
     h_out: impl ExactNumber,
     h_adp: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::bypass_factor_of(number::real(h_in, "h_in")?, number::real(h_out, "h_out")?, number::real(h_adp, "h_adp")?)
+) -> Result<Fraction, Error> {
+    let h_in = number::ratio(h_in, "h_in")?;
+    let h_out = number::ratio(h_out, "h_out")?;
+    let h_adp = number::ratio(h_adp, "h_adp")?;
+    // The plain form checks the range of the inputs.
+    super::bypass_factor_of(number::nearest(h_in), number::nearest(h_out), number::nearest(h_adp))?;
+    let value = || {
+        let t0 = h_out.checked_sub(h_adp)?;
+        let t1 = h_in.checked_sub(h_adp)?;
+        let t2 = t0.checked_div(t1)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 /// [`dry_air_mass_flow`](super::dry_air_mass_flow) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -315,9 +337,7 @@ mod tests {
     fn mix_fraction_for_humidity_forms() {
         let single = mix_fraction_for_humidity_f32(number::rounded(0.01), number::rounded(0.004), number::rounded(0.008));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::mix_fraction_for_humidity(f64::from(number::rounded(0.01)), f64::from(number::rounded(0.004)), f64::from(number::rounded(0.008))).unwrap()).to_bits());
-        assert_eq!(mix_fraction_for_humidity_ratio((1, 100), (1, 250), (1, 125)), super::super::mix_fraction_for_humidity(0.01, 0.004, 0.008));
-        let big = mix_fraction_for_humidity_ratio(9_007_199_254_740_993_i64, (1, 250), (1, 125));
-        assert_eq!(big.err(), Some(number::refused("w1")));
+        number::agrees(mix_fraction_for_humidity_ratio((1, 100), (1, 250), (1, 125)), super::super::mix_fraction_for_humidity(0.01, 0.004, 0.008).unwrap());
     }
 
     #[test]
@@ -369,9 +389,7 @@ mod tests {
     fn bypass_factor_of_forms() {
         let single = bypass_factor_of_f32(number::rounded(80_000.0), number::rounded(40_000.0), number::rounded(30_000.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::bypass_factor_of(f64::from(number::rounded(80_000.0)), f64::from(number::rounded(40_000.0)), f64::from(number::rounded(30_000.0))).unwrap()).to_bits());
-        assert_eq!(bypass_factor_of_ratio(80_000_i64, 40_000_i64, 30_000_i64), super::super::bypass_factor_of(80_000.0, 40_000.0, 30_000.0));
-        let big = bypass_factor_of_ratio(9_007_199_254_740_993_i64, 40_000_i64, 30_000_i64);
-        assert_eq!(big.err(), Some(number::refused("h_in")));
+        number::agrees(bypass_factor_of_ratio(80_000_i64, 40_000_i64, 30_000_i64), super::super::bypass_factor_of(80_000.0, 40_000.0, 30_000.0).unwrap());
     }
 
     #[test]
