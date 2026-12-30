@@ -125,7 +125,7 @@ def base(name: str) -> str:
 
 def code(position: int) -> str:
     """Return the error code `out_of_range` that names the input at this position."""
-    return f"{1 + 256 * (position + 1)}"
+    return str(1 + 256 * (position + 1))
 
 
 def signature(p: Proto, kind: str, structs: dict[str, list[str]]) -> tuple[str, str]:
@@ -184,28 +184,12 @@ def formula_chain(text: str) -> str:
     return walk(tree)
 
 
-def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, list[str]]) -> str:
-    """Write one Rust function of the form `kind`."""
-    c_sig, r_sig = signature(p, kind, structs)
-    del c_sig
-    out = p.out
-    assert out is not None
-    reals = [q for q in p.inputs if q.ctype == "double"]
-    args = ", ".join(f"{q.name}_" if q.ctype == "double" else q.name for q in p.inputs)
-    tail = ", ".join([out.name, *(m.name for m in p.more)])
-    lines = [
-        f"/// `{p.name}` with {'`f32` numbers' if kind == 'f32' else 'exact numbers'}; see the section `Number types` of docs/c-api.md.",
-        "///",
-        "/// # Safety",
-        "/// The output must be null or aligned and writable for one value.",
-        "#[unsafe(no_mangle)]",
-    ]
-    lines.append(f'pub unsafe extern "C" fn {p.name}_{kind}({r_sig}) -> i32 {{')
-    exact = row["ratio"] == "exact" and kind != "f32"
-    if exact:
-        lines[-1] = lines[-1].replace("*mut f64", "*mut RmRatio")
+def conversions(p: Proto, kind: str) -> list[str]:
+    """Write the lines that turn each real input into a `f64`."""
     conv = []
-    for q in reals:
+    for q in p.inputs:
+        if q.ctype != "double":
+            continue
         k = p.inputs.index(q)
         if kind == "f32":
             conv.append(f"    let {q.name}_ = f64::from({q.name});")
@@ -217,66 +201,75 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
             conv.append(
                 f"    let Some({q.name}_) = {q.name}.to_f64() else {{ return {code(k)}; }};"
             )
-    lines += conv
-    if exact:
-        lines += [
-            f"    if {out.name}.is_null() {{ return 5; }}",
-            "    let mut plain = 0.0_f64;",
-            "    // SAFETY: `plain` is a local number; the plain function checks the range of the inputs.",
-            f"    let status = unsafe {{ {p.name}({args}, &raw mut plain) }};",
-            "    if status != 0 { return status; }",
-        ]
-        for q in reals:
-            k = p.inputs.index(q)
-            if kind == "ratio":
-                lines.append(
-                    f"    let Some(q_{q.name}) = Fraction::new(i128::from({q.name}.num), i128::from({q.name}.den)) else {{ return {code(k)}; }};"
-                )
-            else:
-                lines.append(f"    let q_{q.name} = Fraction::from_int(i128::from({q.name}));")
-        lines += [
-            f"    let value = || -> Option<Fraction> {{ {formula_chain(row['formula']).removesuffix('?')} }};",
-            "    let Some(value) = value() else { return 1; };",
-            "    let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };",
-            "    // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.",
-            f"    unsafe {{ {out.name}.write(RmRatio {{ num, den }}); }}",
-            "    0",
-            "}",
-            "",
-        ]
-        return "\n".join(lines)
-    if kind != "f32":
-        lines += [
-            "    // SAFETY: the plain function has the same pointer contract as this function.",
-            f"    unsafe {{ {p.name}({args}, {tail}) }}",
-            "}",
-            "",
-        ]
-        return "\n".join(lines)
-    # f32: the output is narrowed one time
-    if out.ctype == "int32_t":
-        lines += [
-            "    // SAFETY: the plain function has the same pointer contract as this function.",
-            f"    unsafe {{ {p.name}({args}, {tail}) }}",
-            "}",
-            "",
-        ]
-        return "\n".join(lines)
-    lines.append(f"    if {out.name}.is_null() {{ return 5; }}")
+    return conv
+
+
+def passthrough(p: Proto, args: str, tail: str) -> list[str]:
+    """Write the call of the plain function with the same pointers."""
+    return [
+        "    // SAFETY: the plain function has the same pointer contract as this function.",
+        f"    unsafe {{ {p.name}({args}, {tail}) }}",
+        "}",
+        "",
+    ]
+
+
+def exact_body(p: Proto, kind: str, row: dict[str, str], args: str) -> list[str]:
+    """Write the body of a form with an exact ratio result."""
+    out = p.out
+    assert out is not None
+    lines = [
+        f"    if {out.name}.is_null() {{ return 5; }}",
+        "    let mut plain = 0.0_f64;",
+        "    // SAFETY: `plain` is a local number; the plain function checks the range of the inputs.",
+        f"    let status = unsafe {{ {p.name}({args}, &raw mut plain) }};",
+        "    if status != 0 { return status; }",
+    ]
+    for q in p.inputs:
+        if q.ctype != "double":
+            continue
+        k = p.inputs.index(q)
+        if kind == "ratio":
+            lines.append(
+                f"    let Some(q_{q.name}) = Fraction::new(i128::from({q.name}.num), i128::from({q.name}.den)) else {{ return {code(k)}; }};"
+            )
+        else:
+            lines.append(f"    let q_{q.name} = Fraction::from_int(i128::from({q.name}));")
+    return [
+        *lines,
+        f"    let value = || -> Option<Fraction> {{ {formula_chain(row['formula']).removesuffix('?')} }};",
+        "    let Some(value) = value() else { return 1; };",
+        "    let (Ok(num), Ok(den)) = (i64::try_from(value.numer()), i64::try_from(value.denom())) else { return 1; };",
+        "    // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.",
+        f"    unsafe {{ {out.name}.write(RmRatio {{ num, den }}); }}",
+        "    0",
+        "}",
+        "",
+    ]
+
+
+def f32_body(p: Proto, structs: dict[str, list[str]], args: str) -> list[str]:
+    """Write the body of a `_f32` form: the output is narrowed one time."""
+    out = p.out
+    assert out is not None
+    lines = [f"    if {out.name}.is_null() {{ return 5; }}"]
+    write = [
+        "    // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.",
+        f"    unsafe {{ {out.name}.write(value); }}",
+        "    0",
+        "}",
+        "",
+    ]
     if out.ctype == "double":
-        lines += [
+        return [
+            *lines,
             "    let mut plain = 0.0_f64;",
             "    // SAFETY: `plain` is a local number.",
             f"    let status = unsafe {{ {p.name}({args}, &raw mut plain) }};",
             "    if status != 0 { return status; }",
             "    let Some(value) = narrow(plain) else { return 4; };",
-            "    // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.",
-            f"    unsafe {{ {out.name}.write(value); }}",
-            "    0",
-            "}",
-            "",
+            *write,
         ]
-        return "\n".join(lines)
     rust = camel(out.ctype)
     lines += [
         "    // SAFETY: the structure holds numbers only; zero bits are valid.",
@@ -294,14 +287,36 @@ def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, l
             )
         else:
             lines.append(f"        {fname}: plain.{fname},")
-    lines += [
-        "    };",
-        "    // SAFETY: checked non-null above; the caller guarantees alignment and writable storage.",
-        f"    unsafe {{ {out.name}.write(value); }}",
-        "    0",
-        "}",
-        "",
+    return [*lines, "    };", *write]
+
+
+def rust_function(p: Proto, kind: str, row: dict[str, str], structs: dict[str, list[str]]) -> str:
+    """Write one Rust function of the form `kind`."""
+    _, r_sig = signature(p, kind, structs)
+    out = p.out
+    assert out is not None
+    args = ", ".join(f"{q.name}_" if q.ctype == "double" else q.name for q in p.inputs)
+    tail = ", ".join([out.name, *(m.name for m in p.more)])
+    what = "`f32` numbers" if kind == "f32" else "exact numbers"
+    head = f'pub unsafe extern "C" fn {p.name}_{kind}({r_sig}) -> i32 {{'
+    exact = row["ratio"] == "exact" and kind != "f32"
+    if exact:
+        head = head.replace("*mut f64", "*mut RmRatio")
+    lines = [
+        f"/// `{p.name}` with {what}; see the section `Number types` of docs/c-api.md.",
+        "///",
+        "/// # Safety",
+        "/// The output must be null or aligned and writable for one value.",
+        "#[unsafe(no_mangle)]",
+        head,
+        *conversions(p, kind),
     ]
+    if exact:
+        lines += exact_body(p, kind, row, args)
+    elif kind != "f32" or out.ctype == "int32_t":
+        lines += passthrough(p, args, tail)
+    else:
+        lines += f32_body(p, structs, args)
     return "\n".join(lines)
 
 
@@ -432,108 +447,127 @@ def literal(x: str, kind: str) -> str:
     return f"{grouped(repr(value))}_f64"
 
 
+TEST_HEAD = [
+    f"// {NOTE}",
+    "//! Each form of each function, one call with the example of docs/number-forms.tsv,",
+    "//! compared with the plain function.",
+    "",
+    "use ricemath_psychro_capi::*;",
+    "",
+    "fn zero<T: Copy>() -> T {",
+    "    // SAFETY: each output holds numbers only; zero bits are valid.",
+    "    unsafe { core::mem::zeroed() }",
+    "}",
+    "",
+    "fn r(num: i64, den: i64) -> RmRatio {",
+    "    RmRatio { num, den }",
+    "}",
+    "",
+    '#[expect(clippy::cast_precision_loss, reason = "the test compares to a tolerance")]',
+    "fn value(x: RmRatio) -> f64 {",
+    "    x.num as f64 / x.den as f64",
+    "}",
+    "",
+    '#[expect(clippy::cast_possible_truncation, reason = "this is the one rounding of a `_f32` form")]',
+    "fn f(x: f64) -> f32 {",
+    "    x as f32",
+    "}",
+    "",
+]
+
+
+def test_inputs(p: Proto, kind: str, values: list[str]) -> tuple[list[str], list[str]]:
+    """Return the arguments of the plain call and of the form call."""
+    plain, form = [], []
+    for q, v in zip(p.inputs, values, strict=True):
+        if q.ctype != "double":
+            plain.append(v)
+            form.append(v)
+        elif kind == "f32":
+            plain.append(f"f64::from({literal(v, 'f32')})")
+            form.append(literal(v, "f32"))
+        elif kind == "ratio":
+            f = Fraction(v.replace("_", ""))
+            plain.append(literal(v, "f64"))
+            form.append(f"r({grouped(str(f.numerator))}, {grouped(str(f.denominator))})")
+        else:
+            n = round(float(v.replace("_", "")))
+            plain.append(f"{grouped(repr(float(n)))}_f64")
+            form.append(f"{grouped(str(n))}_i64")
+    return plain, form
+
+
+def test_output(o: Param, kind: str, exact: bool, structs: dict[str, list[str]]) -> str:
+    """Write the declaration of the two outputs of a test."""
+    if o.ctype in structs:
+        suffix = "F32" if kind == "f32" else ""
+        return f"    let (mut a, mut b): ({camel(o.ctype)}, {camel(o.ctype)}{suffix}) = (zero(), zero());"
+    if o.ctype == "double":
+        second = "f32" if kind == "f32" else "RmRatio" if exact else "f64"
+        start = "0.0" if kind == "f32" else "r(0, 1)" if exact else "0.0"
+        return f"    let (mut a, mut b): (f64, {second}) = (0.0, {start});"
+    return "    let (mut a, mut b) = (0_i32, 0_i32);"
+
+
+def test_asserts(o: Param, kind: str, exact: bool, structs: dict[str, list[str]]) -> list[str]:
+    """Write the comparisons of the two outputs."""
+    if o.ctype in structs:
+        result = []
+        for field in structs[o.ctype]:
+            ftype, fname = field.split()
+            if ftype != "double":
+                result.append(f"    assert_eq!(a.{fname}, b.{fname});")
+            elif kind == "f32":
+                result.append(f"    assert_eq!(f(a.{fname}).to_bits(), b.{fname}.to_bits());")
+            else:
+                result.append(f"    assert_eq!(a.{fname}.to_bits(), b.{fname}.to_bits());")
+        return result
+    if kind == "f32" and o.ctype == "double":
+        return ["    assert_eq!(f(a).to_bits(), b.to_bits());"]
+    if exact:
+        return ['    assert!((a - value(b)).abs() <= 1e-9 * a.abs().max(1e-300), "{a} {b:?}");']
+    if o.ctype == "double":
+        return ["    assert_eq!(a.to_bits(), b.to_bits());"]
+    return ["    assert_eq!(a, b);"]
+
+
+def test_case(p: Proto, kind: str, row: dict[str, str], structs: dict[str, list[str]]) -> list[str]:
+    """Write one test: the example against the plain function."""
+    values = [v.strip() for v in EXAMPLES.get(row["function"], row["example"]).split(",")]
+    if len(values) != len(p.inputs):
+        return []
+    plain, form = test_inputs(p, kind, values)
+    o = p.out
+    assert o is not None
+    exact = row["ratio"] == "exact" and kind != "f32"
+    more = range(len(p.more))
+    extra_a = "".join(f", &raw mut a{i}" for i in more)
+    extra_b = "".join(f", &raw mut b{i}" for i in more)
+    return [
+        "#[test]",
+        f"fn {p.name.removeprefix('rm_psychro_')}_{kind}() {{",
+        test_output(o, kind, exact, structs),
+        *[f"    let (mut a{i}, mut b{i}) = (0.0_f64, 0.0_f64);" for i in more],
+        "    // SAFETY: the output is local and writable.",
+        f"    let ca = unsafe {{ {p.name}({', '.join(plain)}, &raw mut a{extra_a}) }};",
+        "    // SAFETY: the output is local and writable.",
+        f"    let cb = unsafe {{ {p.name}_{kind}({', '.join(form)}, &raw mut b{extra_b}) }};",
+        "    assert_eq!(ca, cb);",
+        *[f"    assert_eq!(a{i}.to_bits(), b{i}.to_bits());" for i in more],
+        *test_asserts(o, kind, exact, structs),
+        "}",
+        "",
+    ]
+
+
 def test_file(
     items: list[tuple[Proto, str, dict[str, str]]],
     structs: dict[str, list[str]],
 ) -> str:
     """Write one test for each form of each function: the example against the plain function."""
-    out = [
-        f"// {NOTE}",
-        "//! Each form of each function, one call with the example of docs/number-forms.tsv,",
-        "//! compared with the plain function.",
-        "",
-        "use ricemath_psychro_capi::*;",
-        "",
-        "fn zero<T: Copy>() -> T {",
-        "    // SAFETY: each output holds numbers only; zero bits are valid.",
-        "    unsafe { core::mem::zeroed() }",
-        "}",
-        "",
-        "fn r(num: i64, den: i64) -> RmRatio {",
-        "    RmRatio { num, den }",
-        "}",
-        "",
-        '#[expect(clippy::cast_precision_loss, reason = "the test compares to a tolerance")]',
-        "fn value(x: RmRatio) -> f64 {",
-        "    x.num as f64 / x.den as f64",
-        "}",
-        "",
-        '#[expect(clippy::cast_possible_truncation, reason = "this is the one rounding of a `_f32` form")]',
-        "fn f(x: f64) -> f32 {",
-        "    x as f32",
-        "}",
-        "",
-    ]
+    out = list(TEST_HEAD)
     for p, kind, row in items:
-        example = EXAMPLES.get(row["function"], row["example"])
-        values = [v.strip() for v in example.split(",")]
-        if len(values) != len(p.inputs):
-            continue
-        plain, form = [], []
-        for q, v in zip(p.inputs, values, strict=True):
-            if q.ctype != "double":
-                plain.append(v)
-                form.append(v)
-            elif kind == "f32":
-                plain.append(f"f64::from({literal(v, 'f32')})")
-                form.append(literal(v, "f32"))
-            elif kind == "ratio":
-                f = Fraction(v.replace("_", ""))
-                plain.append(literal(v, "f64"))
-                form.append(f"r({grouped(str(f.numerator))}, {grouped(str(f.denominator))})")
-            else:
-                n = round(float(v.replace("_", "")))
-                plain.append(f"{grouped(repr(float(n)))}_f64")
-                form.append(f"{grouped(str(n))}_i64")
-        o = p.out
-        assert o is not None
-        exact = row["ratio"] == "exact" and kind != "f32"
-        test = ["#[test]", f"fn {p.name.removeprefix('rm_psychro_')}_{kind}() {{"]
-        if o.ctype in structs:
-            test.append(
-                f"    let (mut a, mut b): ({camel(o.ctype)}, {camel(o.ctype)}{'F32' if kind == 'f32' else ''}) = (zero(), zero());"
-            )
-        elif o.ctype == "double":
-            test.append(
-                f"    let (mut a, mut b): (f64, {'f32' if kind == 'f32' else 'RmRatio' if exact else 'f64'}) = (0.0, {'0.0' if kind == 'f32' else 'r(0, 1)' if exact else '0.0'});"
-            )
-        else:
-            test.append("    let (mut a, mut b) = (0_i32, 0_i32);")
-        extra_a = "".join(f", &raw mut a{i}" for i, _ in enumerate(p.more))
-        extra_b = "".join(f", &raw mut b{i}" for i, _ in enumerate(p.more))
-        for i, _ in enumerate(p.more):
-            test.append(f"    let (mut a{i}, mut b{i}) = (0.0_f64, 0.0_f64);")
-        test += [
-            "    // SAFETY: the output is local and writable.",
-            f"    let ca = unsafe {{ {p.name}({', '.join(plain)}, &raw mut a{extra_a}) }};",
-            "    // SAFETY: the output is local and writable.",
-            f"    let cb = unsafe {{ {p.name}_{kind}({', '.join(form)}, &raw mut b{extra_b}) }};",
-            "    assert_eq!(ca, cb);",
-        ]
-        test += [f"    assert_eq!(a{i}.to_bits(), b{i}.to_bits());" for i, _ in enumerate(p.more)]
-        if o.ctype in structs:
-            for field in structs[o.ctype]:
-                ftype, fname = field.split()
-                if kind == "f32" and ftype == "double":
-                    test.append(f"    assert_eq!(f(a.{fname}).to_bits(), b.{fname}.to_bits());")
-                elif ftype == "double":
-                    test.append(f"    assert_eq!(a.{fname}.to_bits(), b.{fname}.to_bits());")
-                else:
-                    test.append(f"    assert_eq!(a.{fname}, b.{fname});")
-        elif kind == "f32" and o.ctype == "double":
-            test.append("    assert_eq!(f(a).to_bits(), b.to_bits());")
-        elif exact:
-            test.append(
-                '    assert!((a - value(b)).abs() <= 1e-9 * a.abs().max(1e-300), "{a} {b:?}");'
-            )
-        else:
-            test.append(
-                "    assert_eq!(a.to_bits(), b.to_bits());"
-                if o.ctype == "double"
-                else "    assert_eq!(a, b);"
-            )
-        test += ["}", ""]
-        out += test
+        out += test_case(p, kind, row, structs)
     return "\n".join(out)
 
 
