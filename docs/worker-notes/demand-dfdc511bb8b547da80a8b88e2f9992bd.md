@@ -1,2 +1,3 @@
 start: check JS doc example failures (node resolve) and gate state; fix
 - 2026-12-30T14:56:52Z launcher: no commit for 60 s; 97 s elapsed. Files changed so far: docs/worker-notes/demand-dfdc511bb8b547da80a8b88e2f9992bd.md, tools/check_examples.py.
+fix: check_examples.py copies forms.js, forms-table.js; running gate
