@@ -89,8 +89,11 @@ def _plain(value: object) -> float:
     return result
 
 
-def _ratio(value: object) -> Ratio:
+def _ratio(value: object, rounded: bool) -> Ratio:  # noqa: FBT001
     num, den = value.numerator, value.denominator  # type: ignore[attr-defined]
+    if rounded and den == 1 and abs(num) > EXACT_LIMIT:
+        message = f"{value} is above 2**53: a rounded result would hide the error"
+        raise ValueError(message)
     if not (-INT64_LIMIT <= num < INT64_LIMIT and den < INT64_LIMIT):
         message = f"{value} does not fit in a ratio of two 64-bit integers"
         raise ValueError(message)
@@ -144,6 +147,7 @@ def run(spec: Spec, values: tuple[object, ...]) -> object:
     if form == "f64" and any(_check_type(v) != "float" for v in reals):
         reals = [_plain(v) for v in reals]  # raises for an int that a float cannot hold
     converted = iter(reals)
+    rounded = all(ctype != "rm_ratio" for _, ctype in spec.outs[form])
     arguments: list[object] = []
     for value, (_, kind) in zip(values, spec.inputs, strict=True):
         if kind == "i":
@@ -153,7 +157,7 @@ def run(spec: Spec, values: tuple[object, ...]) -> object:
         if form == "f32":
             arguments.append(ctypes.c_float(number))  # type: ignore[arg-type]
         elif form == "ratio":
-            arguments.append(_ratio(number))
+            arguments.append(_ratio(number, rounded))
         else:
             arguments.append(ctypes.c_double(number))  # type: ignore[arg-type]
     outputs = [(name.removeprefix("out_"), ctype) for name, ctype in spec.outs[form]]
