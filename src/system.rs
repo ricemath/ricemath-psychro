@@ -304,7 +304,16 @@ fn floor_hum_ratio(hum_ratio: f64) -> f64 {
 /// `t + delta` for the exact temperature conversions.
 pub(crate) fn shift(name: &'static str, value: f64, delta: f64) -> Value {
     check_finite(&[(name, value)])?;
-    finite_result(value + delta, name)
+    // `delta` is a decimal with two places (273.15 or 459.67), which a binary float holds only
+    // approximately. Near the zero of the scale the sum cancels, so the part of the decimal that
+    // the float lost (`low`) is added back: the result then follows the decimal offset (D2.3).
+    let hundredths = (delta * 100.0).round();
+    let low = delta.mul_add(-100.0, hundredths) / 100.0;
+    let sum = value + delta;
+    let virtual_delta = sum - value;
+    let rounding = (value - (sum - virtual_delta)) + (delta - virtual_delta);
+    let result = sum + (rounding + low);
+    finite_result(if result.is_finite() { result } else { sum }, name)
 }
 
 // ---- bisection ---------------------------------------------------------------------------------

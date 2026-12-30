@@ -692,7 +692,6 @@ fn matrix_disagreements(family: &str) -> Vec<(Vec<&'static str>, common::Called)
 
 /// Given the zero of each temperature conversion, when its neighbors run, then O bounds hold.
 #[test]
-#[ignore = "F6 open: the binary offset differs from the decimal offset near zero (D2.3)"]
 fn conversion_cancellation_meets_oracle_bounds() {
     let found = matrix_disagreements("m-cancel-");
     assert!(found.is_empty(), "F6: {} cells {found:?}", found.len());
