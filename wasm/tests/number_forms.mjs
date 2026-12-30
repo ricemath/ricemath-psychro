@@ -45,6 +45,15 @@ test("each form of the list is here, or the page names the function and says why
   }
 });
 
+test("a function of the list with an object input is named on the page", () => {
+  const whole = lines.map((l) => l.split("\t")).filter((c) => c[0] === "whole_task" && c[3] !== "-");
+  assert.ok(whole.length > 0);
+  for (const c of whole) {
+    assert.equal(typeof psy.f64.si[c[1] + "_f32"], "undefined", c[1]);
+    assert.ok(section.includes("`" + c[1] + "`"), c[1] + " is not named on the page");
+  }
+});
+
 test("each f32 form gives the plain result of the rounded inputs, rounded to f32", () => {
   let n = 0;
   for (const r of rows.filter((x) => x.f32 !== "-")) {

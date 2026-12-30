@@ -337,6 +337,7 @@ node --test wasm/tests/readme.mjs
 node --test wasm/tests/comfort_uncertain.mjs
 node --test wasm/tests/air_state.mjs
 node --test wasm/tests/bulk_statistics.mjs
+node --test wasm/tests/number_forms.mjs
 
 step "native C API generated sources are current"
 python3 -I tools/gen_capi.py --check
