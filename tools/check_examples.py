@@ -375,7 +375,8 @@ def run_native(blocks: list[Block]) -> None:
             compare(b, run([sys.executable, "main.py"], d, env))
         elif b.tag == "js":
             (d / "main.mjs").write_text(b.code, encoding="utf-8")
-            shutil.copy(ROOT / "wasm" / "js" / "psychro.js", d / "psychro.js")
+            for js_name in ("psychro.js", "forms.js", "forms-table.js"):
+                shutil.copy(ROOT / "wasm" / "js" / js_name, d / js_name)
             compare(b, run(["node", "main.mjs", str(wasm)], d))
         elif b.tag == "go":
             prog = gomod / f"b{n}"
