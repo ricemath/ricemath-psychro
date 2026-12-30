@@ -99,9 +99,7 @@ fn record_gap(
     message: String,
 ) {
     let label = cells[3];
-    let gap = if label.starts_with("m-cancel-") {
-        Some("G1 decimal-constant cancellation")
-    } else if label.starts_with("m-edge-vap_pres-") {
+    let gap = if label.starts_with("m-edge-vap_pres-") {
         Some("G2 binary neighbor of a decimal range edge")
     } else if label.starts_with("m-extreme-") && message.ends_with("is out of range") {
         Some("G3 library range where the oracle states none")
@@ -180,7 +178,6 @@ fn fresh_oracle_points() {
     // The recorded contract gaps of docs/sverif/report.md (F1 matrices). A change in any count
     // means a gap closed or a new disagreement appeared: update the report with the test.
     let expected = std::collections::BTreeMap::from([
-        ("G1 decimal-constant cancellation", 6),
         ("G2 binary neighbor of a decimal range edge", 6),
         ("G3 library range where the oracle states none", 38),
         ("G4 f32 overflow returned as infinity", 2),
