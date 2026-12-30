@@ -44,8 +44,10 @@ COPY RMPSYTAB.
 01  WS-S COMP-2.
 01  WS-D COMP-2.
 01  WS-DEN COMP-2.
-01  WS-IN-D COMP-2 OCCURS 8 TIMES.
-01  WS-OUT-D COMP-2 OCCURS 8 TIMES.
+01  WS-IN.
+    05  WS-IN-D COMP-2 OCCURS 8 TIMES.
+01  WS-OUT.
+    05  WS-OUT-D COMP-2 OCCURS 8 TIMES.
 01  WS-OUT-1 COMP-2 OCCURS 8 TIMES.
 01  WS-PASSED PIC S9(9) COMP-5 OCCURS 172 TIMES.
 01  WS-FAILED PIC S9(9) COMP-5 OCCURS 172 TIMES.
@@ -204,7 +206,7 @@ RUN-ENTRY.
     PERFORM CALL-ENTRY.
 
 CALL-ENTRY.
-    CALL "CALLENTRY" USING WS-K WS-IN-D WS-OUT-D WS-CODE.
+    CALL "CALLENTRY" USING WS-K WS-IN WS-OUT WS-CODE.
 
 *> The checks use the error rule of tools/wasm-replay/replay.js:
 *> e = |got - want| / (a |want| + s), or |got - want| when the divisor is 0; pass when e <= tol.
