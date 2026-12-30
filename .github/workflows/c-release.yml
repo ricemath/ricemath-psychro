@@ -154,6 +154,7 @@ jobs:
       - name: Check the processor level
         id: cpu
         run: |
+          mkdir -p target
           rustc -O tests/c-archives/cpu.rs -o target/cpu-level
           run=yes
           if ! target/cpu-level "$LEVEL"; then
