@@ -49,6 +49,9 @@ jobs:
         with:
           toolchain: stable
       - run: cargo fetch --locked
+      - name: Build the C library for its Rust integration tests
+        if: runner.os != 'Windows' && hashFiles('capi/tests/soname.rs') != ''
+        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: Test the other crates of the workspace
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE"
       - name: Test the crate package as the user gets it

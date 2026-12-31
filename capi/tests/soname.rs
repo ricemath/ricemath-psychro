@@ -14,7 +14,9 @@ const SHORT: &str = "libricemath_psychro_capi.so";
 fn target_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(d) => PathBuf::from(d),
-        None => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        None => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
     }
 }
 
@@ -32,7 +34,9 @@ fn shared_library_candidates() -> Vec<PathBuf> {
 }
 
 fn find_shared_library() -> Option<PathBuf> {
-    shared_library_candidates().into_iter().find(|path| path.is_file())
+    shared_library_candidates()
+        .into_iter()
+        .find(|path| path.is_file())
 }
 
 fn may_skip_missing_library() -> bool {
