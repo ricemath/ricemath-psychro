@@ -569,6 +569,7 @@ printf '%s\n' "$pyright_out" | grep -q 'Type completeness score: 100%' || {
 }
 
 step "Python: package tests under pytest (ctypes over the C library)"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" python3 -I tools/document_examples.py
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-psychro-wasm --example fixture_bits > target/python/fixture_bits.txt
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PSYCHRO_LIB="$PWD/target/release/libricemath_psychro_capi.so" RICEMATH_PSYCHRO_FIXTURE_BITS="$PWD/target/python/fixture_bits.txt" python3 -m pytest -q -p no:cacheprovider python/tests
