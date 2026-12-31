@@ -71,9 +71,9 @@ is
    is (if W > Min_Hum then W else Min_Hum);
    --  BEGIN GENERATED SI ENDPOINTS
    --  tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
-   Pws_Min : constant Real :=
+   Pws_Min     : constant Real :=
      0.0014051021238741649698585744067511023955503022748552;
-   Pws_Max : constant Real :=
+   Pws_Max     : constant Real :=
      1555073.7456362108554787428875807168383140688959177;
    --  END GENERATED SI ENDPOINTS
    function Pws_Unchecked (T : Real) return Real is

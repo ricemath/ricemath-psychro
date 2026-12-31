@@ -119,7 +119,9 @@ fn fresh_oracle_points() {
     let fixtures = sample_fixtures();
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
-    let mut gaps = std::collections::BTreeMap::new();
+    // F7 is repaired: retain its counter and require zero disagreements.
+    let mut gaps =
+        std::collections::BTreeMap::from([("G2 binary neighbor of a decimal range edge", 0)]);
     let mut unavailable = std::collections::BTreeMap::new();
     let mut compared = std::collections::BTreeMap::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
@@ -178,7 +180,7 @@ fn fresh_oracle_points() {
     // The recorded contract gaps of docs/sverif/report.md (F1 matrices). A change in any count
     // means a gap closed or a new disagreement appeared: update the report with the test.
     let expected = std::collections::BTreeMap::from([
-        ("G2 binary neighbor of a decimal range edge", 6),
+        ("G2 binary neighbor of a decimal range edge", 0),
         ("G3 library range where the oracle states none", 38),
         ("G4 f32 overflow returned as infinity", 2),
     ]);
