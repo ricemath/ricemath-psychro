@@ -149,10 +149,8 @@ def registry_absence_errors(rel: str, text: str) -> list[str]:
 
 def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
                 extra: frozenset[str] | set[str] = frozenset()) -> list[str]:
-    """Return the faults of one user page."""
-    errs = registry_absence_errors(rel, text)
     """Return the faults of one page."""
-    errs = []
+    errs = registry_absence_errors(rel, text)
     if OWN_LINES.get(rel, LANGUAGES_LINE) not in text:
         errs.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
