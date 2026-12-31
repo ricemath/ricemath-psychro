@@ -1442,8 +1442,8 @@ mod wording_tests {
         std::fs::create_dir_all(dir.join("nested"))?;
         let result = (|| -> std::io::Result<()> {
             // Given either a nested template or a page, test both prohibited promises.
-            for file in ["nested/template.rs", "nested/page.html"] {
-                let path = dir.join(file);
+            for file in [["nested", "template.rs"], ["nested", "page.html"]] {
+                let path = dir.join(file[0]).join(file[1]);
                 for phrase in [
                     concat!("The math", " is free."),
                     concat!("always", " free"),
