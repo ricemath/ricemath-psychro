@@ -604,7 +604,8 @@ fn worked_examples_outputs_match() -> Result<(), ricemath_psychro::Error> {
     use ricemath_psychro::si;
 
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let page = std::fs::read_to_string(root.join("docs/pages/examples.md")).expect("worked examples page");
+    let page =
+        std::fs::read_to_string(root.join("docs/pages/examples.md")).expect("worked examples page");
     let dew_point = si::t_dew_point_from_rel_hum(25.0, 0.5)?;
     let ratio = si::hum_ratio_from_rel_hum(25.0, 0.5, 101_325.0)?;
     let sea_level = si::sea_level_pressure(95_461.0, 500.0, 20.0)?;
@@ -613,7 +614,11 @@ fn worked_examples_outputs_match() -> Result<(), ricemath_psychro::Error> {
         format!("Humidity ratio: {ratio:.6} kg/kg dry air"),
         format!("Sea-level pressure: {sea_level:.0} Pa"),
     ];
-    let outputs = page.split("```text\n").skip(1).map(|block| block.split_once("```").expect("closed result").0.trim()).collect::<Vec<_>>();
+    let outputs = page
+        .split("```text\n")
+        .skip(1)
+        .map(|block| block.split_once("```").expect("closed result").0.trim())
+        .collect::<Vec<_>>();
     assert_eq!(outputs, expected);
     assert_eq!(page.matches("```rust\n").count(), 3);
     assert_eq!(page.matches("```python\n").count(), 3);

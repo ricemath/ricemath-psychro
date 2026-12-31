@@ -69,7 +69,7 @@ print(f"Sea-level pressure: {result['sea_level_pressure']:.0f} Pa")
 Printed result:
 
 ```text
-Sea-level pressure: 101325 Pa
+Sea-level pressure: 101156 Pa
 ```
 
 The adjusted value lets weather reports compare pressure across elevations.
