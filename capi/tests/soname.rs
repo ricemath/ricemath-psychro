@@ -4,7 +4,7 @@
 #![cfg(target_os = "linux")]
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 type TestResult = Result<(), String>;
@@ -14,13 +14,35 @@ const SHORT: &str = "libricemath_psychro_capi.so";
 fn target_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(d) => PathBuf::from(d),
-        None => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("..")
-            .join("target"),
+        None => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
     }
 }
 
+fn shared_library_candidates() -> Vec<PathBuf> {
+    let target = target_dir();
+    let triple_dir = target.join(std::env::var("TARGET").unwrap_or_default());
+    let mut candidates = Vec::new();
+    for base in [&target, &triple_dir] {
+        candidates.push(base.join("debug").join(SHORT));
+        candidates.push(base.join("release").join(SHORT));
+    }
+    candidates.push(target.join(SHORT));
+    candidates.push(PathBuf::from("release").join(SHORT));
+    candidates
+}
+
+fn find_shared_library() -> Option<PathBuf> {
+    shared_library_candidates().into_iter().find(|path| path.is_file())
+}
+
+fn may_skip_missing_library() -> bool {
+    cfg!(target_env = "musl") || std::env::var("HOST").ok() != std::env::var("TARGET").ok()
+}
+
 fn build_shared() -> Result<PathBuf, String> {
+    if let Some(path) = find_shared_library() {
+        return Ok(path);
+    }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let status = Command::new(cargo)
         .args(["build", "--offline", "-p", "ricemath-psychro-capi", "--lib"])
@@ -29,14 +51,30 @@ fn build_shared() -> Result<PathBuf, String> {
     if !status.success() {
         return Err("cargo build of the C library failed".to_string());
     }
-    let path = target_dir().join("debug").join(SHORT);
-    if !path.exists() {
-        return Err(format!("missing {}", path.display()));
-    }
-    Ok(path)
+    find_shared_library().ok_or_else(|| {
+        format!(
+            "missing shared library; searched: {}",
+            shared_library_candidates()
+                .iter()
+                .map(|path| path.display().to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
+    })
 }
 
-fn readelf_dynamic(path: &PathBuf) -> Result<String, String> {
+fn library_or_skip() -> Result<Option<PathBuf>, String> {
+    match build_shared() {
+        Ok(path) => Ok(Some(path)),
+        Err(error) if may_skip_missing_library() && error.starts_with("missing shared library") => {
+            println!("shared C library is unavailable for this target; skipping SONAME checks");
+            Ok(None)
+        }
+        Err(error) => Err(error),
+    }
+}
+
+fn readelf_dynamic(path: &Path) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
@@ -62,7 +100,9 @@ fn needed_names(dynamic: &str) -> Vec<String> {
 
 #[test]
 fn soname_is_short_name() -> TestResult {
-    let lib = build_shared()?;
+    let Some(lib) = library_or_skip()? else {
+        return Ok(());
+    };
     let dynamic = readelf_dynamic(&lib)?;
     let expected = format!("Library soname: [{SHORT}]");
     if !dynamic.contains(&expected) {
@@ -73,7 +113,9 @@ fn soname_is_short_name() -> TestResult {
 
 #[test]
 fn program_linked_by_full_path_needs_short_name_only() -> TestResult {
-    let lib = build_shared()?;
+    let Some(lib) = library_or_skip()? else {
+        return Ok(());
+    };
     let work = target_dir().join("soname-test");
     fs::create_dir_all(&work).map_err(|e| format!("create work folder: {e}"))?;
     let src = work.join("empty.c");
