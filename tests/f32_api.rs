@@ -157,7 +157,19 @@ fn widened(args: &Args) -> Args {
 }
 
 fn assert_same(unit: &str, name: &str, args: &Args) -> bool {
-    let args = widened(args);
+    let mut args = widened(args);
+    // The inverse limits belong to the caller type: map only its two rounded ends.
+    if name == "t_dew_point_from_vap_pres" {
+        for line in include_str!("sverif/generated/vap_pres_ends.tsv").lines() {
+            let c: Vec<_> = line.split('\t').collect();
+            if c.len() == 4 && c[0] == variant && c[1] == "f64" {
+                let end: f64 = c[3].parse().unwrap();
+                if args["vap_pres"] == f64::from(round32(end)) {
+                    args.insert("vap_pres".into(), end);
+                }
+            }
+        }
+    }
     let actual = call32(unit, name, &args);
     let expected = call(unit, name, &args).expect("existing f64 function");
     match (actual, expected) {

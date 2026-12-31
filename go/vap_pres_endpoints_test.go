@@ -9,7 +9,7 @@ import (
 
 // Given independent endpoint evidence, both widths agree bitwise and reject the next outside value.
 func TestRoundedVapPresEndpoints(t *testing.T) {
-	for _, line := range strings.Split(repoFile(t, "tests/sverif/generated/vap_pres_ends.tsv"), "\n") {
+	for _, line := range strings.Split(string(repoFile(t, "tests/sverif/generated/vap_pres_ends.tsv")), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
