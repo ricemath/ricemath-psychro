@@ -34,7 +34,7 @@ fn tokens(text: &str) -> BTreeSet<String> {
     text.lines()
         .filter(|l| {
             let s = l.trim_start();
-            !s.starts_with(["//", "--", "#", "*", "!", "%"])
+            !["//", "--", "#", "*", "!", "%"].iter().any(|prefix| s.starts_with(prefix))
         })
         .flat_map(|l| l.split(|c: char| !c.is_ascii_alphanumeric() && c != '_'))
         .filter(|s| !s.is_empty())
