@@ -13,7 +13,7 @@ CRITERIA:
 
 KEY_TAIL: SVERIF-FIX-R4-2-VAP-PRES-ENDS
 TITLE: Agree on the vapor pressure range ends
-STATUS: open, rechecked 2026-12-30 (ignored test still fails in 6 cells); cannot be closed in this repository now. The oracle uses the exact saturation pressure at each end; the library value there is tens of ulp away, and tests/hardening.rs::dew_point_from_vap_pres_accepts_exactly_the_saturation_pressures_of_the_ends needs the library to accept its own value. Both hold only when sat_vap_pres is correctly rounded at the ends. The test stays ignored; see F7 in report.md.
+STATUS: cannot be closed without an owner decision on the inverse domain. `python3 -I tools/sverif/vap_pres_ends.py` shows that correctly rounded f64 SI/IP minima lie below the exact oracle minima and the IP maximum lies above the exact oracle maximum. The oracle matrix rejects those inputs, while the hardening test requires the inverse to accept its own forward endpoint outputs. Enabling `vap_pres_range_ends_agree_with_the_oracle` reproduced six failures before any implementation change; its ignore remains pending the domain decision. No tolerance or oracle cell was changed.
 SIZE: m
 DEPENDS_ON: none
 TEXT: Finding F7: D3.4. Turns on tests/sverif.rs::vap_pres_range_ends_agree_with_the_oracle. The exact end is the saturation pressure of the temperature end; the library must include and exclude the same neighbors as the oracle.
