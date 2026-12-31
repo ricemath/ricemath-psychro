@@ -98,7 +98,7 @@ def tokens(text: str) -> list[Token]:
         spelling = text[cursor:end]
         if kind in {"number", "comment"}:
             result.append(Token(kind, spelling, line))
-        if kind != "opaque" and spelling.strip():
+        if kind not in {"opaque", "comment"} and spelling.strip():
             previous = spelling
         line += spelling.count("\n")
         cursor = end
@@ -171,7 +171,7 @@ def self_test() -> None:
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7; 0xFF; 0b1; 0o7; 1_000; 3u8; 0xff_u32; 0b10_i64; 0usize; 1_isize",
-        "pair.0 + pair.1.0 + pair.1.1; 1..2; 1.max(2)",
+        "pair.0 + pair.1.0 + pair.1.1 + pair. /* gap */ 1.1; 1..2; 1.max(2)",
         '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
