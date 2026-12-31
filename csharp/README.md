@@ -14,18 +14,16 @@ Air always holds some water. This library does the sums about air and the water 
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source. Run these steps in a copy of this repository:
+```text
+dotnet add package RiceMath.Psychro --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library: `cargo build --release -p ricemath-psychro-capi`
 2. Build the assembly: `dotnet build csharp/src/RiceMath.Psychro.csproj`
 3. In your own project, run `dotnet add reference csharp/src/RiceMath.Psychro.csproj` (use the path of the copy).
 4. Set the environment variable `RICEMATH_PSYCHRO_LIB` to the full path of the C library that step 1 made, in the folder `target/release/`.
-
-When the package is on NuGet, this command installs it:
-
-```text
-dotnet add package RiceMath.Psychro
-```
 
 The package targets .NET 10 and has no other package to install. It holds the C library `ricemath_psychro_capi` for each of these platforms, in `runtimes/<platform>/native/`: linux-x64, linux-arm64, osx-x64, osx-arm64, win-x64 and win-arm64. Every one of these six platforms is built on a real runner. On any other platform, set the variable named below to a C library that you built.
 

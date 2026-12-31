@@ -13,7 +13,13 @@ See [bulk data](../docs/guide/bulk-data.md) for the six function names and avail
 
 ## Install
 
-Nothing is published: not on AppSource and not on npm. The add-in runs under Office.js (a web page that Excel loads). A native add-in for Excel on Windows is not available yet. It is a different file: see the XLL page.
+```text
+npm install @ricemath/psychro-excel@0.1.2
+```
+
+If the registry does not have this version, build it from the source:
+
+The add-in runs under Office.js (a web page that Excel loads). A native add-in for Excel on Windows is not available yet. It is a different file: see the XLL page.
 
 Do these steps by hand on your computer.
 

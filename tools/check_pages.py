@@ -131,8 +131,26 @@ def check(root: Path) -> list[str]:
     return errs
 
 
+_REGISTRY_ABSENCE_RE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
+
+
+def registry_absence_errors(rel: str, text: str) -> list[str]:
+    """Fail when a user page says a package is not on/in a registry."""
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("|"):
+            continue
+        if _REGISTRY_ABSENCE_RE.search(line):
+            return [f"{rel}:{lineno}: must not say package is not on/in a registry"]
+    return []
+
+
 def page_errors(rel: str, text: str, known: set[str], ref: dict[str, str],
                 extra: frozenset[str] | set[str] = frozenset()) -> list[str]:
+    """Return the faults of one user page."""
+    errs = registry_absence_errors(rel, text)
     """Return the faults of one page."""
     errs = []
     if OWN_LINES.get(rel, LANGUAGES_LINE) not in text:
@@ -219,7 +237,22 @@ def self_test() -> None:
                 sys.exit(f"self-test failed: {label}: {errs}")
     strict_self_test(good, fn, plain)
     prep_self_test(good)
+    registry_absence_self_test(good)
     print("check_pages self-test: ok")
+
+
+def registry_absence_self_test(good: str) -> None:
+    """Check that a page saying 'not on NuGet yet' fails and names the page."""
+    bad = good.replace("## Release notes", "The package is not on NuGet yet.\n\n## Release notes")
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        for rel, body in (("src/si.rs", "pub fn rafter_length(a: f64) {}\n"),
+                          ("docs/pages/functions.md", good), ("go/README.md", bad)):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        errs = [e for e in check(root) if e.startswith("go/README.md")]
+        if not errs or not any("not on/in a registry" in e for e in errs):
+            sys.exit(f"self-test failed: registry_absence: {errs}")
 
 
 def prep_self_test(good: str) -> None:
