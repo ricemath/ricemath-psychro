@@ -9,7 +9,6 @@ import importlib
 import math
 import struct
 import sys
-from typing import Any
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,7 +16,7 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 model = importlib.import_module("psychro_model")
 
 
-def rounded(exact: Any, width: str) -> float:
+def rounded(exact: model.mpf, width: str) -> float:
     """Round once, verifying both adjacent candidates against the exact real value."""
     value = float(exact)
     if width == "f32":
@@ -103,8 +102,14 @@ def main() -> None:
         elif path.startswith("go/"):
             body = f"\tpwsMin: {float(low)!r}, pwsMax: {float(high)!r},"
         else:
-            body = f"   Pws_Min : constant Real :=\n     {low};\n   Pws_Max : constant Real :=\n     {high};"
-        region = f"{start}\n{prefix} tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.\n{body}\n{end}"
+            body = (
+                f"   Pws_Min : constant Real :=\n     {low};\n"
+                f"   Pws_Max : constant Real :=\n     {high};"
+            )
+        region = (
+            f"{start}\n{prefix} tools/sverif/vap_pres_ends.py; "
+            f"Model.pws, 50 digits.\n{body}\n{end}"
+        )
         a, b = source.index(start), source.index(end) + len(end)
         file.write_text(source[:a] + region + source[b:])
 
