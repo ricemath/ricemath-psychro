@@ -364,7 +364,7 @@ def rust_file(items: list[tuple[Proto, str, dict[str, str]]], structs: dict[str,
         "}",
         "",
         ("#[expect(clippy::cast_possible_truncation, "
-        'reason = "this is the one rounding of a `_f32` form")]'),
+        'reason = "binary64 results must round once to binary32, which requires a narrowing cast")]'),
         "const fn narrow(x: f64) -> Option<f32> {",
         "    let y = x as f32;",
         "    if y.is_finite() || !x.is_finite() { Some(y) } else { None }",
@@ -481,7 +481,7 @@ TEST_HEAD = [
     "}",
     "",
     ("#[expect(clippy::cast_possible_truncation, "
-    'reason = "this is the one rounding of a `_f32` form")]'),
+    'reason = "binary64 results must round once to binary32, which requires a narrowing cast")]'),
     "fn f(x: f64) -> f32 {",
     "    x as f32",
     "}",
