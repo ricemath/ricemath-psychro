@@ -86,8 +86,8 @@ def rust_wrapper(fn: Fn, symbol: str, module: str, typ: str) -> list[str]:
         f'pub unsafe extern "C" fn {symbol}({arg_text}) -> i32 {{',
     ]
     # Group the private helper's outputs while preserving the scalar C ABI.
+    out_names = ", ".join(f"out_{o['name']}" for o in outputs)
     if len(args) > 8:
-        out_names = ", ".join(f"out_{o['name']}" for o in outputs)
         out_types = ", ".join(f"*mut {typ}" for _ in outputs)
         helper_args = ", ".join([*(f"{p}: {typ}" for p in params), f"outputs: ({out_types})"])
         rust += [
