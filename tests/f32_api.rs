@@ -162,7 +162,7 @@ fn assert_same(unit: &str, name: &str, args: &Args) -> bool {
     if name == "t_dew_point_from_vap_pres" {
         for line in include_str!("sverif/generated/vap_pres_ends.tsv").lines() {
             let c: Vec<_> = line.split('\t').collect();
-            if c.len() == 4 && c[0] == variant && c[1] == "f64" {
+            if c.len() == 4 && c[0] == unit && c[1] == "f64" {
                 let end: f64 = c[3].parse().unwrap();
                 if args["vap_pres"] == f64::from(round32(end)) {
                     args.insert("vap_pres".into(), end);

@@ -3,6 +3,7 @@ with Ada.Command_Line;
 with Fixture_Checks;
 with Comfort_Process_Tests;
 with Ip_Replay;
+with Endpoint_Checks;
 with Si_Replay;
 with Si32_Replay;
 with AUnit.Assertions;
@@ -139,6 +140,7 @@ procedure Test_Main is
    procedure Register_Tests (T : in out Crate_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Endpoint_Checks.Run'Access, "Rounded saturation endpoints");
       Register_Routine (T, Fixture_Checks.Run'Access, "Fixture replay helpers");
       Register_Routine (T, Ip_Replay.Run'Access, "IP32 fixtures, rounding and input errors");
       Register_Routine (T, Si_Replay.Run'Access, "SI fixtures");
