@@ -168,6 +168,53 @@ fn mapped_name(language: &str, name: &str) -> String {
     }
 }
 
+const ADA_MISSING_SI: &[&str] = &[
+    "calc_from_rel_hum",
+    "calc_from_t_dew_point",
+    "calc_from_t_wet_bulb",
+    "degree_of_saturation",
+    "dry_air_density",
+    "dry_air_enthalpy",
+    "dry_air_volume",
+    "hum_ratio_from_enthalpy_and_t_dry_bulb",
+    "hum_ratio_from_specific_hum",
+    "hum_ratio_from_t_wet_bulb",
+    "moist_air_density",
+    "moist_air_enthalpy",
+    "moist_air_volume",
+    "rel_hum_from_t_dew_point",
+    "rel_hum_from_t_wet_bulb",
+    "sat_air_enthalpy",
+    "sat_hum_ratio",
+    "sea_level_pressure",
+    "specific_hum_from_hum_ratio",
+    "standard_atm_pressure",
+    "standard_atm_temperature",
+    "station_pressure",
+    "t_celsius_from_t_kelvin",
+    "t_kelvin_from_t_celsius",
+    "t_dew_point_from_hum_ratio",
+    "t_dew_point_from_rel_hum",
+    "t_dew_point_from_t_wet_bulb",
+    "t_dew_point_from_vap_pres",
+    "t_dry_bulb_from_enthalpy_and_hum_ratio",
+    "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
+    "t_wet_bulb_from_hum_ratio",
+    "t_wet_bulb_from_rel_hum",
+    "t_wet_bulb_from_t_dew_point",
+    "vapor_pressure_deficit",
+    "mix_streams",
+    "mix_fraction_for_temperature",
+    "mix_fraction_for_humidity",
+    "sensible_heat",
+    "coil_loads",
+    "humidify_steam",
+    "humidify_adiabatic",
+    "coil_bypass",
+    "bypass_factor_of",
+    "dry_air_mass_flow",
+];
+
 fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
     let (base, unit, single) = scalar_parts(name);
     if matches!(
@@ -204,63 +251,10 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
             "comfort worksheets use double numbers; only core psychrometric calls offer an explicit f32 mode",
         );
     }
-    if language == "ada" {
-        if base == "humidex_band" {
-            return None;
-        }
-        if unit == "si"
-            && matches!(
-                base,
-                "calc_from_rel_hum"
-                    | "calc_from_t_dew_point"
-                    | "calc_from_t_wet_bulb"
-                    | "degree_of_saturation"
-                    | "dry_air_density"
-                    | "dry_air_enthalpy"
-                    | "dry_air_volume"
-                    | "hum_ratio_from_enthalpy_and_t_dry_bulb"
-                    | "hum_ratio_from_specific_hum"
-                    | "hum_ratio_from_t_wet_bulb"
-                    | "moist_air_density"
-                    | "moist_air_enthalpy"
-                    | "moist_air_volume"
-                    | "rel_hum_from_t_dew_point"
-                    | "rel_hum_from_t_wet_bulb"
-                    | "sat_air_enthalpy"
-                    | "sat_hum_ratio"
-                    | "sea_level_pressure"
-                    | "specific_hum_from_hum_ratio"
-                    | "standard_atm_pressure"
-                    | "standard_atm_temperature"
-                    | "station_pressure"
-                    | "t_celsius_from_t_kelvin"
-                    | "t_kelvin_from_t_celsius"
-                    | "t_dew_point_from_hum_ratio"
-                    | "t_dew_point_from_rel_hum"
-                    | "t_dew_point_from_t_wet_bulb"
-                    | "t_dew_point_from_vap_pres"
-                    | "t_dry_bulb_from_enthalpy_and_hum_ratio"
-                    | "t_dry_bulb_from_moist_air_volume_and_hum_ratio"
-                    | "t_wet_bulb_from_hum_ratio"
-                    | "t_wet_bulb_from_rel_hum"
-                    | "t_wet_bulb_from_t_dew_point"
-                    | "vapor_pressure_deficit"
-                    | "mix_streams"
-                    | "mix_fraction_for_temperature"
-                    | "mix_fraction_for_humidity"
-                    | "sensible_heat"
-                    | "coil_loads"
-                    | "humidify_steam"
-                    | "humidify_adiabatic"
-                    | "coil_bypass"
-                    | "bypass_factor_of"
-                    | "dry_air_mass_flow"
-            )
-        {
-            return Some(
-                "Ada Si_Units only provides the nine pressure/humidity operations; it has no SI wet/dew-bulb solver, enthalpy or volume API (docs/ada.md)",
-            );
-        }
+    if language == "ada" && unit == "si" && ADA_MISSING_SI.contains(&base) {
+        return Some(
+            "Ada Si_Units only provides the nine pressure/humidity operations; it has no SI wet/dew-bulb solver, enthalpy or volume API (docs/ada.md)",
+        );
     }
     None
 }
