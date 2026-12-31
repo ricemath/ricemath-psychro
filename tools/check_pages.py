@@ -260,7 +260,8 @@ def strict_self_test(good: str, fn: str, plain: str) -> None:
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(body, encoding="utf-8")
         errs = [e for e in check(root) if e.startswith("fortran/README.md")]
-        if len(errs) != 1 or "bendangle" not in errs[0]:
+        if (len(errs) != 2 or not any("bendangle" in e for e in errs)
+                or not any("user-page marker" in e for e in errs)):
             sys.exit(f"self-test failed: page without marker: {errs}")
 
 

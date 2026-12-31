@@ -7,8 +7,19 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 const LANGUAGES: [&str; 13] = [
-    "python", "go", "ada", "r", "java", "csharp", "fortran", "cobol", "perl", "matlab",
-    "excel", "excel-xll", "wasm",
+    "python",
+    "go",
+    "ada",
+    "r",
+    "java",
+    "csharp",
+    "fortran",
+    "cobol",
+    "perl",
+    "matlab",
+    "excel",
+    "excel-xll",
+    "wasm",
 ];
 
 fn root() -> PathBuf {
@@ -34,7 +45,9 @@ fn tokens(text: &str) -> BTreeSet<String> {
     text.lines()
         .filter(|l| {
             let s = l.trim_start();
-            !["//", "--", "#", "*", "!", "%"].iter().any(|prefix| s.starts_with(prefix))
+            !["//", "--", "#", "*", "!", "%"]
+                .iter()
+                .any(|prefix| s.starts_with(prefix))
         })
         .flat_map(|l| l.split(|c: char| !c.is_ascii_alphanumeric() && c != '_'))
         .filter(|s| !s.is_empty())
@@ -57,8 +70,23 @@ fn sources(path: &Path) -> String {
             text.push_str(&sources(&path));
         } else if matches!(
             path.extension().and_then(|s| s.to_str()),
-            Some("py" | "go" | "ads" | "adb" | "R" | "c" | "h" | "java" | "cs"
-                | "f90" | "cpy" | "pm" | "m" | "ts" | "rs")
+            Some(
+                "js" | "py"
+                    | "go"
+                    | "ads"
+                    | "adb"
+                    | "R"
+                    | "c"
+                    | "h"
+                    | "java"
+                    | "cs"
+                    | "f90"
+                    | "cpy"
+                    | "pm"
+                    | "m"
+                    | "ts"
+                    | "rs"
+            )
         ) {
             text.push('\n');
             text.push_str(&fs::read_to_string(path).expect("source text"));
@@ -74,11 +102,11 @@ fn language_text(language: &str) -> String {
         "java" => "java/src/main",
         "csharp" => "csharp/src",
         "fortran" => "fortran/src",
-        "cobol" => "cobol/copy",
+        "cobol" => "cobol",
         "perl" => "perl/lib",
         "excel" => "excel/src",
         "excel-xll" => "excel-xll/src",
-        "wasm" => "wasm/src",
+        "wasm" => "wasm",
         other => other,
     };
     sources(&root().join(folder))
@@ -92,12 +120,19 @@ fn declarations(header: &str) -> Vec<String> {
             line.strip_prefix("int32_t rm_psychro_")
                 .or_else(|| line.strip_prefix("const char *rm_psychro_"))
         })
-        .map(|line| line.split_once('(').expect("function declaration").0.to_owned())
+        .map(|line| {
+            line.split_once('(')
+                .expect("function declaration")
+                .0
+                .to_owned()
+        })
         .collect()
 }
 
 fn scalar_parts(name: &str) -> (&str, &str, bool) {
-    let (name, single) = name.strip_suffix("_f32").map_or((name, false), |s| (s, true));
+    let (name, single) = name
+        .strip_suffix("_f32")
+        .map_or((name, false), |s| (s, true));
     for unit in ["si", "ip"] {
         if let Some(base) = name.strip_suffix(&format!("_{unit}")) {
             return (base, unit, single);
@@ -107,7 +142,8 @@ fn scalar_parts(name: &str) -> (&str, &str, bool) {
 }
 
 fn has(names: &BTreeSet<String>, name: &str) -> bool {
-    names.contains(&normal(name)) || names.contains(&normal(&format!("rm_psychro_{name}")))
+    names.contains(&normal(name))
+        || names.contains(&normal(&format!("rm_psychro_{name}")))
         || names.contains(&normal(&format!("psychro_{name}")))
 }
 
@@ -120,9 +156,12 @@ fn mapped_name(language: &str, name: &str) -> String {
             ("si", false) => format!("si_{base}"),
             _ => base.to_owned(),
         },
-        "go" if base == "humidex_band" => {
-            if single { "HumidexBand32" } else { "HumidexBandOf" }.to_owned()
+        "go" if base == "humidex_band" => if single {
+            "HumidexBand32"
+        } else {
+            "HumidexBandOf"
         }
+        .to_owned(),
         "go" if single && unit.is_empty() => format!("{base}32"),
         "go" | "ada" | "python" | "r" | "perl" | "wasm" => base.to_owned(),
         _ => name.to_owned(),
@@ -131,61 +170,111 @@ fn mapped_name(language: &str, name: &str) -> String {
 
 fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
     let (base, unit, single) = scalar_parts(name);
-    if matches!(name, "error_kind" | "error_kind_name" | "version" | "note_text") {
+    if matches!(
+        name,
+        "error_kind" | "error_kind_name" | "version" | "note_text"
+    ) {
         return Some("C diagnostics are translated to host errors and package version metadata");
     }
     if name.contains("_batch") || name.starts_with("stats_") {
-        return Some("C batch pointers and RmBatchStats are exposed through host array/statistics APIs, not scalar calls");
+        return Some(
+            "C batch pointers and RmBatchStats are exposed through host array/statistics APIs, not scalar calls",
+        );
     }
-    if header.ends_with("_forms.h") {
-        return Some("C rm_ratio and int64 entry points require the separate number-form conversion interface");
+    if header.ends_with("_forms.h") && !matches!(language, "python" | "wasm") {
+        return Some(
+            "this binding accepts floating-point/measured inputs and has no exact rm_ratio or checked int64 conversion gateway",
+        );
     }
-    if header.ends_with("_whole_task.h") {
-        return Some("C AirState storage is a separate object interface, not a scalar calculation");
+    if header.ends_with("_whole_task.h") && !matches!(language, "python" | "wasm") {
+        return Some(
+            "this binding exposes the seven-output calc_from bundles, not the 13-field AirState selector/result ABI",
+        );
     }
-    if header.ends_with("_uncertain.h") {
-        return Some("C measured structs and correlation buffers use the separate host uncertainty interface");
-    }
+
     if language == "excel-xll" && header.ends_with("_comfort.h") {
-        return Some("XLL registration shapes accept at most three inputs and scalar/seven-column outputs; comfort/process registrations are absent");
+        return Some(
+            "XLL registration shapes accept at most three inputs and scalar/seven-column outputs; comfort/process registrations are absent",
+        );
     }
     if language == "excel" && single && unit.is_empty() {
-        return Some("comfort worksheets use double numbers; only core psychrometric calls offer an explicit f32 mode");
+        return Some(
+            "comfort worksheets use double numbers; only core psychrometric calls offer an explicit f32 mode",
+        );
     }
     if language == "ada" {
         if base == "humidex_band" {
             return None;
         }
-        if unit == "si" && !matches!(base,
-            "sat_vap_pres" | "vap_pres_from_rel_hum" | "rel_hum_from_vap_pres"
-            | "vap_pres_from_t_dew_point" | "hum_ratio_from_vap_pres"
-            | "vap_pres_from_hum_ratio" | "hum_ratio_from_rel_hum"
-            | "rel_hum_from_hum_ratio" | "hum_ratio_from_t_dew_point")
+        if unit == "si"
+            && !matches!(
+                base,
+                "sat_vap_pres"
+                    | "vap_pres_from_rel_hum"
+                    | "rel_hum_from_vap_pres"
+                    | "vap_pres_from_t_dew_point"
+                    | "hum_ratio_from_vap_pres"
+                    | "vap_pres_from_hum_ratio"
+                    | "hum_ratio_from_rel_hum"
+                    | "rel_hum_from_hum_ratio"
+                    | "hum_ratio_from_t_dew_point"
+            )
         {
-            return Some("Ada Si_Units only provides the nine pressure/humidity operations; it has no SI wet/dew-bulb solver, enthalpy or volume API (docs/ada.md)");
+            return Some(
+                "Ada Si_Units only provides the nine pressure/humidity operations; it has no SI wet/dew-bulb solver, enthalpy or volume API (docs/ada.md)",
+            );
         }
     }
     None
 }
 
 fn missing(language: &str, header: &str, names: &BTreeSet<String>) -> Vec<String> {
-    declarations(header).into_iter().filter(|name| {
-        if exception(language, header, name).is_some() {
-            return false;
-        }
-        let mapped = if language == "ada" && name == "humidex_band" {
-            "Band".to_owned()
-        } else { mapped_name(language, name) };
-        !has(names, name) && !has(names, &mapped)
-    }).collect()
+    declarations(header)
+        .into_iter()
+        .filter(|name| {
+            if exception(language, header, name).is_some() {
+                return false;
+            }
+            let calculation = name
+                .strip_suffix("_propagate")
+                .or_else(|| name.strip_suffix("_u"))
+                .or_else(|| name.strip_suffix("_ratio"))
+                .or_else(|| name.strip_suffix("_i64"))
+                .unwrap_or(name);
+            let calculation = if header.ends_with("_comfort_uncertain.h") {
+                calculation
+                    .strip_suffix("_f32")
+                    .unwrap_or(calculation)
+                    .strip_suffix("_u")
+                    .unwrap_or(calculation)
+            } else {
+                calculation
+            };
+            let mapped = if language == "ada" && name == "humidex_band" {
+                "Band".to_owned()
+            } else {
+                mapped_name(language, name)
+            };
+            !has(names, name)
+                && !has(names, &mapped)
+                && !(language == "wasm" && calculation == "air_state_si" && has(names, "air_state"))
+        })
+        .collect()
 }
 
 #[test]
 fn given_all_languages_when_compared_with_c_headers_then_each_name_is_present_or_explained() {
-    if !repo_present() { return; }
-    let headers = ["ricemath_psychro.h", "ricemath_psychro_comfort.h",
-        "ricemath_psychro_uncertain.h", "ricemath_psychro_comfort_uncertain.h",
-        "ricemath_psychro_whole_task.h", "ricemath_psychro_forms.h"];
+    if !repo_present() {
+        return;
+    }
+    let headers = [
+        "ricemath_psychro.h",
+        "ricemath_psychro_comfort.h",
+        "ricemath_psychro_uncertain.h",
+        "ricemath_psychro_comfort_uncertain.h",
+        "ricemath_psychro_whole_task.h",
+        "ricemath_psychro_forms.h",
+    ];
     let mut failures = Vec::new();
     for language in LANGUAGES {
         let names = tokens(&language_text(language));
@@ -195,12 +284,18 @@ fn given_all_languages_when_compared_with_c_headers_then_each_name_is_present_or
             }
         }
     }
-    assert!(failures.is_empty(), "missing functions without a reason:\n{}", failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "missing functions without a reason:\n{}",
+        failures.join("\n")
+    );
 }
 
 #[test]
 fn given_removed_scalar_when_each_language_is_checked_then_the_c_name_is_reported() {
-    if !repo_present() { return; }
+    if !repo_present() {
+        return;
+    }
     for language in LANGUAGES {
         let mut names = tokens(&language_text(language));
         let name = "sat_vap_pres_si";
@@ -209,6 +304,9 @@ fn given_removed_scalar_when_each_language_is_checked_then_the_c_name_is_reporte
             names.remove(&normal(&format!("rm_psychro_{key}")));
             names.remove(&normal(&format!("psychro_{key}")));
         }
-        assert!(missing(language, "ricemath_psychro.h", &names).contains(&name.to_owned()), "{language}");
+        assert!(
+            missing(language, "ricemath_psychro.h", &names).contains(&name.to_owned()),
+            "{language}"
+        );
     }
 }
