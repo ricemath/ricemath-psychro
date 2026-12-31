@@ -60,6 +60,8 @@ static int comfort_parse(const char *line, char name[NAME_MAX_LEN], double v[3])
     if (length == 0 || length >= NAME_MAX_LEN) { return 0; }
     memcpy(name, line, length);
     name[length] = '\0';
+    /* The same table also contains uncertainty rows, outside this scalar replay. */
+    if (has_suffix(name, length, "_u")) { return 2; }
     const char *cursor = line + length;
     for (size_t i = 0; i < 3; ++i) {
         char *end = NULL;
@@ -84,7 +86,7 @@ static void comfort_fixtures(HMODULE xll) {
         if (line[0] == '#') { continue; }
         int const parsed = comfort_parse(line, name, v);
         check(parsed != 0, "comfort row parsed", "comfort");
-        if (parsed == 0) { continue; }
+        if (parsed == 0 || parsed == 2) { continue; }
         size_t index = 0;
         while (index < ARRAY_LEN(names) && strcmp(name, names[index]) != 0) { ++index; }
         check(index < ARRAY_LEN(names), "known comfort function", name);
