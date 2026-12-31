@@ -1,0 +1,214 @@
+//! Compare the language surfaces with declarations read from the C headers at run time.
+//! C storage, diagnostic and conversion entry points have different host-language interfaces;
+//! those differences are reported separately from missing scalar calculations.
+
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+const LANGUAGES: [&str; 13] = [
+    "python", "go", "ada", "r", "java", "csharp", "fortran", "cobol", "perl", "matlab",
+    "excel", "excel-xll", "wasm",
+];
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn repo_present() -> bool {
+    if !root().join("capi").is_dir() {
+        eprintln!("SKIP: language coverage needs the repository's capi/ folder");
+        return false;
+    }
+    true
+}
+
+fn normal(name: &str) -> String {
+    name.chars()
+        .filter(|c| *c != '_')
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+fn tokens(text: &str) -> BTreeSet<String> {
+    text.lines()
+        .filter(|l| {
+            let s = l.trim_start();
+            !s.starts_with(["//", "--", "#", "*", "!", "%"])
+        })
+        .flat_map(|l| l.split(|c: char| !c.is_ascii_alphanumeric() && c != '_'))
+        .filter(|s| !s.is_empty())
+        .map(normal)
+        .collect()
+}
+
+fn sources(path: &Path) -> String {
+    let mut text = String::new();
+    for item in fs::read_dir(path).expect("language source folder") {
+        let path = item.expect("source entry").path();
+        let name = path.file_name().unwrap().to_str().unwrap();
+        if name.starts_with('.')
+            || name.contains("test")
+            || matches!(name, "internal" | "examples" | "target" | "node_modules")
+        {
+            continue;
+        }
+        if path.is_dir() {
+            text.push_str(&sources(&path));
+        } else if matches!(
+            path.extension().and_then(|s| s.to_str()),
+            Some("py" | "go" | "ads" | "adb" | "R" | "c" | "h" | "java" | "cs"
+                | "f90" | "cpy" | "pm" | "m" | "ts" | "rs")
+        ) {
+            text.push('\n');
+            text.push_str(&fs::read_to_string(path).expect("source text"));
+        }
+    }
+    text
+}
+
+fn language_text(language: &str) -> String {
+    let folder = match language {
+        "python" => "python/pyrmathpsychro",
+        "ada" => "ada/src",
+        "java" => "java/src/main",
+        "csharp" => "csharp/src",
+        "fortran" => "fortran/src",
+        "cobol" => "cobol/copy",
+        "perl" => "perl/lib",
+        "excel" => "excel/src",
+        "excel-xll" => "excel-xll/src",
+        "wasm" => "wasm/src",
+        other => other,
+    };
+    sources(&root().join(folder))
+}
+
+fn declarations(header: &str) -> Vec<String> {
+    fs::read_to_string(root().join("capi/generated").join(header))
+        .expect("C header")
+        .lines()
+        .filter_map(|line| {
+            line.strip_prefix("int32_t rm_psychro_")
+                .or_else(|| line.strip_prefix("const char *rm_psychro_"))
+        })
+        .map(|line| line.split_once('(').expect("function declaration").0.to_owned())
+        .collect()
+}
+
+fn scalar_parts(name: &str) -> (&str, &str, bool) {
+    let (name, single) = name.strip_suffix("_f32").map_or((name, false), |s| (s, true));
+    for unit in ["si", "ip"] {
+        if let Some(base) = name.strip_suffix(&format!("_{unit}")) {
+            return (base, unit, single);
+        }
+    }
+    (name, "", single)
+}
+
+fn has(names: &BTreeSet<String>, name: &str) -> bool {
+    names.contains(&normal(name)) || names.contains(&normal(&format!("rm_psychro_{name}")))
+        || names.contains(&normal(&format!("psychro_{name}")))
+}
+
+fn mapped_name(language: &str, name: &str) -> String {
+    let (base, unit, single) = scalar_parts(name);
+    match language {
+        "excel" => match (unit, single) {
+            ("si", true) => format!("si32_{base}"),
+            ("ip", true) => format!("ip32_{base}"),
+            ("si", false) => format!("si_{base}"),
+            _ => base.to_owned(),
+        },
+        "go" if base == "humidex_band" => {
+            if single { "HumidexBand32" } else { "HumidexBandOf" }.to_owned()
+        }
+        "go" if single && unit.is_empty() => format!("{base}32"),
+        "go" | "ada" | "python" | "r" | "perl" | "wasm" => base.to_owned(),
+        _ => name.to_owned(),
+    }
+}
+
+fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
+    let (base, unit, single) = scalar_parts(name);
+    if matches!(name, "error_kind" | "error_kind_name" | "version" | "note_text") {
+        return Some("C diagnostics are translated to host errors and package version metadata");
+    }
+    if name.contains("_batch") || name.starts_with("stats_") {
+        return Some("C batch pointers and RmBatchStats are exposed through host array/statistics APIs, not scalar calls");
+    }
+    if header.ends_with("_forms.h") {
+        return Some("C rm_ratio and int64 entry points require the separate number-form conversion interface");
+    }
+    if header.ends_with("_whole_task.h") {
+        return Some("C AirState storage is a separate object interface, not a scalar calculation");
+    }
+    if header.ends_with("_uncertain.h") {
+        return Some("C measured structs and correlation buffers use the separate host uncertainty interface");
+    }
+    if language == "excel-xll" && header.ends_with("_comfort.h") {
+        return Some("XLL registration shapes accept at most three inputs and scalar/seven-column outputs; comfort/process registrations are absent");
+    }
+    if language == "excel" && single && unit.is_empty() {
+        return Some("comfort worksheets use double numbers; only core psychrometric calls offer an explicit f32 mode");
+    }
+    if language == "ada" {
+        if base == "humidex_band" {
+            return None;
+        }
+        if unit == "si" && !matches!(base,
+            "sat_vap_pres" | "vap_pres_from_rel_hum" | "rel_hum_from_vap_pres"
+            | "vap_pres_from_t_dew_point" | "hum_ratio_from_vap_pres"
+            | "vap_pres_from_hum_ratio" | "hum_ratio_from_rel_hum"
+            | "rel_hum_from_hum_ratio" | "hum_ratio_from_t_dew_point")
+        {
+            return Some("Ada Si_Units only provides the nine pressure/humidity operations; it has no SI wet/dew-bulb solver, enthalpy or volume API (docs/ada.md)");
+        }
+    }
+    None
+}
+
+fn missing(language: &str, header: &str, names: &BTreeSet<String>) -> Vec<String> {
+    declarations(header).into_iter().filter(|name| {
+        if exception(language, header, name).is_some() {
+            return false;
+        }
+        let mapped = if language == "ada" && name == "humidex_band" {
+            "Band".to_owned()
+        } else { mapped_name(language, name) };
+        !has(names, name) && !has(names, &mapped)
+    }).collect()
+}
+
+#[test]
+fn given_all_languages_when_compared_with_c_headers_then_each_name_is_present_or_explained() {
+    if !repo_present() { return; }
+    let headers = ["ricemath_psychro.h", "ricemath_psychro_comfort.h",
+        "ricemath_psychro_uncertain.h", "ricemath_psychro_comfort_uncertain.h",
+        "ricemath_psychro_whole_task.h", "ricemath_psychro_forms.h"];
+    let mut failures = Vec::new();
+    for language in LANGUAGES {
+        let names = tokens(&language_text(language));
+        for header in headers {
+            for name in missing(language, header, &names) {
+                failures.push(format!("{language}: {header}: rm_psychro_{name}"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "missing functions without a reason:\n{}", failures.join("\n"));
+}
+
+#[test]
+fn given_removed_scalar_when_each_language_is_checked_then_the_c_name_is_reported() {
+    if !repo_present() { return; }
+    for language in LANGUAGES {
+        let mut names = tokens(&language_text(language));
+        let name = "sat_vap_pres_si";
+        for key in [name.to_owned(), mapped_name(language, name)] {
+            names.remove(&normal(&key));
+            names.remove(&normal(&format!("rm_psychro_{key}")));
+            names.remove(&normal(&format!("psychro_{key}")));
+        }
+        assert!(missing(language, "ricemath_psychro.h", &names).contains(&name.to_owned()), "{language}");
+    }
+}
