@@ -1,5 +1,7 @@
 //! Given independent 50-digit endpoints, check exact bits and adjacent inverse limits.
-use ricemath_psychro::{ErrorKind, ip, ip32, si, si32};
+use ricemath_psychro::{Error, ErrorKind, ip, ip32, si, si32};
+type Pws<T> = fn(T) -> Result<T, Error>;
+type Dew<T> = fn(T, T) -> Result<T, Error>;
 
 #[test]
 fn rounded_endpoints_and_inverse_neighbors() {
@@ -8,13 +10,13 @@ fn rounded_endpoints_and_inverse_neighbors() {
         let c: Vec<_> = line.split('\t').collect();
         let t: f64 = c[2].parse().unwrap();
         let want: f64 = c[3].parse().unwrap();
-        let (low, high) = if c[0] == "si" {
+        let (low, high): (f64, f64) = if c[0] == "si" {
             (-100.0, 200.0)
         } else {
             (-148.0, 392.0)
         };
         if c[1] == "f64" {
-            let (pws, dew) = if c[0] == "si" {
+            let (pws, dew): (Pws<f64>, Dew<f64>) = if c[0] == "si" {
                 (si::sat_vap_pres, si::t_dew_point_from_vap_pres)
             } else {
                 (ip::sat_vap_pres, ip::t_dew_point_from_vap_pres)
@@ -49,7 +51,7 @@ fn rounded_endpoints_and_inverse_neighbors() {
             assert!(dew(f64::NAN, want).is_err());
             assert!(dew(high + 1.0, want).is_err());
         } else {
-            let (pws, dew) = if c[0] == "si" {
+            let (pws, dew): (Pws<f32>, Dew<f32>) = if c[0] == "si" {
                 (si32::sat_vap_pres, si32::t_dew_point_from_vap_pres)
             } else {
                 (ip32::sat_vap_pres, ip32::t_dew_point_from_vap_pres)

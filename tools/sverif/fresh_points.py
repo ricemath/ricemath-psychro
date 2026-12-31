@@ -524,12 +524,38 @@ def check_existing() -> None:
     print(f"{len(rows)} recorded O outputs reproduced; mpmath {mpmath.__version__}")
 
 
+def refresh_rounded_domain() -> None:
+    """Regenerate recorded evidence under the owner-approved typed domain policy."""
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    header, *rows = path.read_text().splitlines()
+    updated = []
+    for row in rows:
+        cells = row.split("\t")
+        args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
+        result = rounded_domain.evaluate(cells[1], cells[0],
+                                        {n: float(v) for n, v in args.items()}, cells[2])
+        if result[0] == "ok":
+            if cells[7] == "!error":
+                cells[7] = next(iter(result[1]))
+            cells[8] = pm.fmt(result[1][cells[7]], 17)
+        else:
+            cells[7:10] = ["!error", f"{result[1]}:{result[2]}", "-"]
+        updated.append("\t".join(cells))
+    header = header.replace("fresh_points.py v3", "fresh_points.py v4")
+    path.write_text(header + "\n" + "\n".join(updated) + "\n")
+    print(f"{len(updated)} recorded outputs regenerated with rounded inverse domains")
+
+
 def main() -> None:
     """Write the fresh oracle output table."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-src", type=Path)
     parser.add_argument("--check-existing", action="store_true")
+    parser.add_argument("--refresh-rounded-domain", action="store_true")
     options = parser.parse_args()
+    if options.refresh_rounded_domain:
+        refresh_rounded_domain()
+        return
     if options.check_existing:
         check_existing()
         return
