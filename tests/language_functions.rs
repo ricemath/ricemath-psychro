@@ -102,14 +102,35 @@ fn language_text(language: &str) -> String {
         "java" => "java/src/main",
         "csharp" => "csharp/src",
         "fortran" => "fortran/src",
-        "cobol" => "cobol",
+        "cobol" => "cobol/copy",
         "perl" => "perl/lib",
         "excel" => "excel/src",
         "excel-xll" => "excel-xll/src",
-        "wasm" => "wasm",
+        "wasm" => "wasm/src",
         other => other,
     };
-    sources(&root().join(folder))
+    if language == "python" {
+        // The dispatcher table, rather than generated help text, defines the scalar surface.
+        return [
+            "generated/table.py",
+            "comfort.py",
+            "comfort_u.py",
+            "whole_task.py",
+            "generated/forms.py",
+        ]
+        .iter()
+        .map(|file| fs::read_to_string(root().join(folder).join(file)).expect("Python dispatcher"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    }
+    let mut text = sources(&root().join(folder));
+    if language == "wasm" {
+        text.push_str(
+            &fs::read_to_string(root().join("wasm/js/forms-table.js"))
+                .expect("JavaScript number forms"),
+        );
+    }
+    text
 }
 
 fn declarations(header: &str) -> Vec<String> {
