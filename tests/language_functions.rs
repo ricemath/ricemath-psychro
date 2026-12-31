@@ -234,33 +234,31 @@ fn missing(language: &str, header: &str, names: &BTreeSet<String>) -> Vec<String
     declarations(header)
         .into_iter()
         .filter(|name| {
-            if exception(language, header, name).is_some() {
+            let mut calculation = name.as_str();
+            for suffix in ["_ratio", "_i64", "_propagate", "_u", "_f32", "_u"] {
+                if let Some(base) = calculation.strip_suffix(suffix) {
+                    calculation = base;
+                }
+            }
+            if exception(language, header, name).is_some()
+                || exception(language, header, calculation).is_some()
+            {
                 return false;
             }
-            let calculation = name
-                .strip_suffix("_propagate")
-                .or_else(|| name.strip_suffix("_u"))
-                .or_else(|| name.strip_suffix("_ratio"))
-                .or_else(|| name.strip_suffix("_i64"))
-                .unwrap_or(name);
-            let calculation = if header.ends_with("_comfort_uncertain.h") {
+            let lookup = if header.ends_with("_uncertain.h") || header.ends_with("_forms.h") {
                 calculation
-                    .strip_suffix("_f32")
-                    .unwrap_or(calculation)
-                    .strip_suffix("_u")
-                    .unwrap_or(calculation)
             } else {
-                calculation
+                name
             };
-            let mapped = if language == "ada" && name == "humidex_band" {
+            let mapped = if language == "ada" && lookup == "humidex_band" {
                 "Band".to_owned()
             } else {
-                mapped_name(language, calculation)
+                mapped_name(language, lookup)
             };
             !(has(names, name)
-                || has(names, calculation)
+                || has(names, lookup)
                 || has(names, &mapped)
-                || (language == "wasm" && calculation == "air_state_si" && has(names, "air_state")))
+                || (language == "wasm" && lookup == "air_state_si" && has(names, "air_state")))
         })
         .collect()
 }

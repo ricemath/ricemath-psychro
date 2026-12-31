@@ -105,13 +105,16 @@ def check(root: Path) -> list[str]:
              for n in sorted(names) if not ref.get(norm(n))]
     errs += [f"docs/pages/functions.md: no '### {n}' header with In plain words"
              for n in sorted(extra) if not ref.get(n)]
-    pages = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
+    pages = PAGES + [p for _, p in _LIVE + _PREP] + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
                            for p in root.glob(pat))
     for rel in dict.fromkeys(pages):
         path = root / rel
         required = rel in dict(_LIVE + _PREP).values()
         if not path.exists():
-            if required and (root / rel.split("/")[0]).is_dir():
+            folder = rel.split("/")[0]
+            if folder == "docs":
+                folder = Path(rel).stem.replace("c-api", "capi")
+            if required and (root / folder).is_dir():
                 errs.append(f"{rel}: language page is missing")
             continue
         text = path.read_text(encoding="utf-8")
@@ -186,6 +189,7 @@ def self_test() -> None:
             f"## Release notes\n\nNone.\n\n## Technical notes\n\nfixture\n\n{FOOTER}\n")
     cases = {
         "good": (good, 0, ""),
+        "missing marker": (good.replace(MARKER, ""), 1, "marker"),
         "missing section": (good.replace("### RafterLength", "### Other"), 1, "no section"),
         "changed words": (good.replace("how long", "how far"), 1, "differs"),
         "missing footer": (good.replace(FOOTER, MARKER), 1, "footer"),
