@@ -18,6 +18,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def native_consumers(cases: list, verify: Callable) -> None:
@@ -255,6 +256,7 @@ fx = importlib.import_module("functions")
 gf = importlib.import_module("gen_fixtures")
 mpmath = importlib.import_module("mpmath")
 pm = importlib.import_module("psychro_model")
+rounded_domain = importlib.import_module("rounded_domain")
 
 
 def key(args: dict, width: str) -> tuple:
@@ -352,7 +354,7 @@ def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> 
         args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
         if is_seen(seen, f["name"], unit, args):
             continue
-        result = pm.evaluate(unit, f["name"], args)
+        result = rounded_domain.evaluate(unit, f["name"], args, width)
         if result[0] != "ok":
             continue
         seen.add((f["name"], unit, width, key(args, width)))
@@ -477,7 +479,7 @@ def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
         done.add(label)
         if not all(math.isfinite(v) for v in args.values()):
             continue
-        result = pm.evaluate(unit, f["name"], args)
+        result = rounded_domain.evaluate(unit, f["name"], args, width)
         inputs = [f"{n}={v!r}" for n, v in args.items()]
         prefix = [f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs)))]
         if result[0] == "ok":
@@ -506,7 +508,7 @@ def check_existing() -> None:
         cells = row.split("\t")
         args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
         args = {name: float(value) for name, value in args.items()}
-        result = pm.evaluate(cells[1], cells[0], args)
+        result = rounded_domain.evaluate(cells[1], cells[0], args, cells[2])
         if cells[7] == "!error":
             if result[0] != "error" or f"{result[1]}:{result[2]}" != cells[8]:
                 message = f"oracle error changed: {row}; reevaluated {result!r}"
@@ -553,7 +555,7 @@ def main() -> None:
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     version = fx.UPSTREAM_COMMIT if upstream else "none"
     header = (
-        f"# generator: tools/sverif/fresh_points.py v3 {dt.datetime.now(dt.UTC).date()} "
+        f"# generator: tools/sverif/fresh_points.py v4 {dt.datetime.now(dt.UTC).date()} "
         f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}\n"
     )
     destination.write_text(header + "\n".join(rows) + "\n")

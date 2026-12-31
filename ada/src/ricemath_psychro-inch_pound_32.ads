@@ -96,8 +96,7 @@ package Ricemath_Psychro.Inch_Pound_32 with SPARK_Mode => Off is
    function T_Dew_Point_From_T_Wet_Bulb (Dry, Wet, P : Real) return Value
    is (Round
          (Wide.T_Dew_Point_From_T_Wet_Bulb (W (Dry), W (Wet), W (P)))); -- degF
-   function T_Dew_Point_From_Vap_Pres (Dry, Pw : Real) return Value
-   is (Round (Wide.T_Dew_Point_From_Vap_Pres (W (Dry), W (Pw)))); -- degF
+   function T_Dew_Point_From_Vap_Pres (Dry, Pw : Real) return Value; -- degF
    function T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio (H, Hum : Real) return Value
    is (Round
          (Wide.T_Dry_Bulb_From_Enthalpy_And_Hum_Ratio
