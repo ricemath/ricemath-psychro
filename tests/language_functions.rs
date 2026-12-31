@@ -209,17 +209,52 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
             return None;
         }
         if unit == "si"
-            && !matches!(
+            && matches!(
                 base,
-                "sat_vap_pres"
-                    | "vap_pres_from_rel_hum"
-                    | "rel_hum_from_vap_pres"
-                    | "vap_pres_from_t_dew_point"
-                    | "hum_ratio_from_vap_pres"
-                    | "vap_pres_from_hum_ratio"
-                    | "hum_ratio_from_rel_hum"
-                    | "rel_hum_from_hum_ratio"
-                    | "hum_ratio_from_t_dew_point"
+                "calc_from_rel_hum"
+                    | "calc_from_t_dew_point"
+                    | "calc_from_t_wet_bulb"
+                    | "degree_of_saturation"
+                    | "dry_air_density"
+                    | "dry_air_enthalpy"
+                    | "dry_air_volume"
+                    | "hum_ratio_from_enthalpy_and_t_dry_bulb"
+                    | "hum_ratio_from_specific_hum"
+                    | "hum_ratio_from_t_wet_bulb"
+                    | "moist_air_density"
+                    | "moist_air_enthalpy"
+                    | "moist_air_volume"
+                    | "rel_hum_from_t_dew_point"
+                    | "rel_hum_from_t_wet_bulb"
+                    | "sat_air_enthalpy"
+                    | "sat_hum_ratio"
+                    | "sea_level_pressure"
+                    | "specific_hum_from_hum_ratio"
+                    | "standard_atm_pressure"
+                    | "standard_atm_temperature"
+                    | "station_pressure"
+                    | "t_celsius_from_t_kelvin"
+                    | "t_kelvin_from_t_celsius"
+                    | "t_dew_point_from_hum_ratio"
+                    | "t_dew_point_from_rel_hum"
+                    | "t_dew_point_from_t_wet_bulb"
+                    | "t_dew_point_from_vap_pres"
+                    | "t_dry_bulb_from_enthalpy_and_hum_ratio"
+                    | "t_dry_bulb_from_moist_air_volume_and_hum_ratio"
+                    | "t_wet_bulb_from_hum_ratio"
+                    | "t_wet_bulb_from_rel_hum"
+                    | "t_wet_bulb_from_t_dew_point"
+                    | "vapor_pressure_deficit"
+                    | "mix_streams"
+                    | "mix_fraction_for_temperature"
+                    | "mix_fraction_for_humidity"
+                    | "sensible_heat"
+                    | "coil_loads"
+                    | "humidify_steam"
+                    | "humidify_adiabatic"
+                    | "coil_bypass"
+                    | "bypass_factor_of"
+                    | "dry_air_mass_flow"
             )
         {
             return Some(
@@ -309,5 +344,19 @@ fn given_removed_scalar_when_each_language_is_checked_then_the_c_name_is_reporte
             missing(language, "ricemath_psychro.h", &names).contains(&name.to_owned()),
             "{language}"
         );
+    }
+}
+
+#[test]
+fn given_new_scalar_when_not_in_a_binding_then_no_general_exception_hides_it() {
+    for language in LANGUAGES {
+        assert_eq!(
+            exception(language, "ricemath_psychro.h", "new_calculation_si"),
+            None
+        );
+        assert!(!has(
+            &BTreeSet::new(),
+            &mapped_name(language, "new_calculation_si")
+        ));
     }
 }
