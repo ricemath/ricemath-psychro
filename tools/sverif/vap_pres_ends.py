@@ -10,14 +10,14 @@ import math
 import struct
 import sys
 from pathlib import Path
-from typing import Any
+from typing import SupportsFloat
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 model = importlib.import_module("psychro_model")
 
 
-def rounded(exact: Any, width: str) -> float:
+def rounded(exact: SupportsFloat, width: str) -> float:
     """Round once, verifying both adjacent candidates against the exact real value."""
     value = float(exact)
     if width == "f32":
