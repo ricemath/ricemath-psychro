@@ -3,3 +3,4 @@ I will clear removable lint exceptions through their generators and preserve API
 I will update baseline parts and the changelog, then run focused formatting, lint, and relevant tests.
 The full gate is reserved for the factory by the session instructions.
 Grouped private ABI helper outputs, renamed XLL include fragments to headers, and replaced the test's lossy integer casts with ExactNumber conversion; focused checks are next.
+First clippy run rejected expect in the generated helper; I will use an invalid-result sentinel that makes the existing comparison fail, then rerun clippy and tests. The lint checker also needs inspection because it reports stale baseline rows despite the joined file being correct.

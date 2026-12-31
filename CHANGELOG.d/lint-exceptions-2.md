@@ -1,0 +1,1 @@
+- Removed 15 lint exceptions by grouping private C helper outputs, naming XLL include fragments as headers, and converting test ratios with ExactNumber; 4 exceptions remain for required binary32 rounding and the opt-in SIMD unsafe boundary. The lint checker now honors baseline part removal lines.

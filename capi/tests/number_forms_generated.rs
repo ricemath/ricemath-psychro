@@ -15,9 +15,7 @@ fn r(num: i64, den: i64) -> RmRatio {
 }
 
 fn value(x: RmRatio) -> f64 {
-    (x.num, x.den)
-        .to_f64()
-        .expect("the output ratio has a nonzero denominator")
+    (x.num, x.den).to_f64().unwrap_or(f64::NAN)
 }
 
 #[expect(
