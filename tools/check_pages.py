@@ -115,7 +115,9 @@ def check(root: Path) -> list[str]:
             folder = rel.split("/")[0]
             if folder == "docs":
                 folder = Path(rel).stem.replace("c-api", "capi")
-            if required and (root / folder).is_dir():
+            present = (root / folder).is_dir()
+            present |= rel == "README.md" and (root / "Cargo.toml").is_file()
+            if required and present:
                 errs.append(f"{rel}: language page is missing")
             continue
         text = path.read_text(encoding="utf-8")
