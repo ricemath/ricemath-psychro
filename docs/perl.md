@@ -15,19 +15,19 @@ See [bulk data](../docs/guide/bulk-data.md) for the six function names and avail
 
 ## Install
 
-The module is not on CPAN yet. Until then, build it from the source. You need a copy of this repository, Rust (`cargo`), Perl 5.20 or newer and FFI::Platypus 2.00 or newer.
+```text
+cpanm Math::RiceMath::Psychro@0.1.2
+```
+
+If the registry does not have this version, build it from the source:
+
+You need a copy of this repository, Rust (`cargo`), Perl 5.20 or newer and FFI::Platypus 2.00 or newer.
 
 1. Build the C library: `cargo build --release -p ricemath-psychro-capi`
 2. Set the environment variable `RICEMATH_PSYCHRO_LIB` to the full path of the library file that step 1 made in `target/release/`. The file is `libricemath_psychro_capi.so`, `libricemath_psychro_capi.dylib` or `ricemath_psychro_capi.dll`.
 3. Set `PERL5LIB` to the folder `perl/lib` of the copy, or run your script with `perl -Iperl/lib script.pl`.
 
-When the package is on CPAN, this command installs it:
-
-```text
-cpanm Math::RiceMath::Psychro
-```
-
-The module page will be on MetaCPAN: [https://metacpan.org/pod/Math::RiceMath::Psychro](https://metacpan.org/pod/Math::RiceMath::Psychro).
+The module page is on MetaCPAN: [https://metacpan.org/pod/Math::RiceMath::Psychro](https://metacpan.org/pod/Math::RiceMath::Psychro).
 
 ## Setup
 
@@ -3078,7 +3078,7 @@ The function dies with a `Math::RiceMath::Psychro::Error` object.
 
 ### 0.1.1
 
-The Perl module is available from this repository. It is not on CPAN.
+The Perl module is available from this repository.
 
 - All 45 functions, in SI and IP units, with 64-bit and 32-bit numbers.
 - One error class for each kind of error.

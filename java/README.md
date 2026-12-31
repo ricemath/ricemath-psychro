@@ -14,17 +14,6 @@ Air always holds some water. This library does the sums about air and the water 
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source. You need Java 22 or later, Rust, and a copy of this repository. The package uses the Foreign Function and Memory API of Java. It has no other dependency.
-
-1. Build the C library: `cargo build --release -p ricemath-psychro-capi`. It makes the file `libricemath_psychro_capi.so` on Linux, `libricemath_psychro_capi.dylib` on macOS or `ricemath_psychro_capi.dll` on Windows, in the folder `target/release/`.
-2. Compile the classes: `javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')`
-3. Make the jar: `jar --create --file ricemath-psychro.jar -C build/classes .`
-4. Put `ricemath-psychro.jar` on your class path. Start Java with `-Dricemath.psychro.lib=<full path of the C library>` and `--enable-native-access=ALL-UNNAMED`, so that Java does not warn about native access.
-
-The package looks for the C library in this order: the system property `ricemath.psychro.lib`, the environment variable `RICEMATH_PSYCHRO_LIB`, a copy packed in the jar, then the system library path.
-
-When the package is on Maven Central, this command installs it:
-
 Maven:
 
 ```xml
@@ -40,6 +29,17 @@ Gradle:
 ```text
 implementation("com.ricemath:ricemath-psychro:0.1.2")
 ```
+
+If the registry does not have this version, build it from the source:
+
+You need Java 22 or later, Rust, and a copy of this repository. The package uses the Foreign Function and Memory API of Java. It has no other dependency.
+
+1. Build the C library: `cargo build --release -p ricemath-psychro-capi`. It makes the file `libricemath_psychro_capi.so` on Linux, `libricemath_psychro_capi.dylib` on macOS or `ricemath_psychro_capi.dll` on Windows, in the folder `target/release/`.
+2. Compile the classes: `javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')`
+3. Make the jar: `jar --create --file ricemath-psychro.jar -C build/classes .`
+4. Put `ricemath-psychro.jar` on your class path. Start Java with `-Dricemath.psychro.lib=<full path of the C library>` and `--enable-native-access=ALL-UNNAMED`, so that Java does not warn about native access.
+
+The package looks for the C library in this order: the system property `ricemath.psychro.lib`, the environment variable `RICEMATH_PSYCHRO_LIB`, a copy packed in the jar, then the system library path.
 
 The jar holds the C library for each platform, so you install no C library. Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the loader stops with a message that names the platform and the property `ricemath.psychro.lib`.
 
