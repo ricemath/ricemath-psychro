@@ -40,7 +40,7 @@ fn find_shared_library() -> Option<PathBuf> {
 }
 
 fn may_skip_missing_library() -> bool {
-    cfg!(target_env = "musl") || std::env::var("HOST").ok() != std::env::var("TARGET").ok()
+    cfg!(target_env = "musl") || std::env::var_os("SONAME_TEST_EMULATED").is_some()
 }
 
 fn build_shared() -> Result<PathBuf, String> {
