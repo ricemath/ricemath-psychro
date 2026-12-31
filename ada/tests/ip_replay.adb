@@ -115,13 +115,30 @@ package body Ip_Replay is
    procedure Check_Row (Row, Config : Document; Fn : String) is
       V : constant Answer := Call_64 (Row, Fn, False);
       S32 : constant Answer := Call_32 (Row, Fn, True);
-      Ref : constant Answer := Call_64 (Row, Fn, True);
+      Ref : Answer := Call_64 (Row, Fn, True);
       Inputs : constant Document := Get (Row, "inputs");
       Exact : constant Boolean := (for all I in 1 .. Length (Inputs) =>
         Number (Get (Inputs, Key (Inputs, I))) =
           Long_Float (Float (Number (Get (Inputs, Key (Inputs, I))))));
       Id : constant String := Fn & " " & Text (Get (Row, "id"));
    begin
+      --  Only the two rounded caller endpoints map to their wide domain limits.
+      if Fn = "t_dew_point_from_vap_pres" then
+         declare
+            Ends : constant array (1 .. 2) of Long_Float := [-148.0, 392.0];
+            Pw : constant Long_Float := Number (Get (Inputs, "vap_pres"));
+         begin
+            for Temp of Ends loop
+               declare
+                  Bound : constant Long_Float := S.Wide.Sat_Vap_Pres (Temp).Data;
+               begin
+                  if Float (Pw) = Float (Bound) then
+                     Ref := Call_64 (Row, Fn, True, "vap_pres", Bound);
+                  end if;
+               end;
+            end loop;
+         end;
+      end if;
       if V.Ok then
          declare Expected : constant Document := Get (Row, "expected");
          begin for I in 1 .. Length (Expected) loop

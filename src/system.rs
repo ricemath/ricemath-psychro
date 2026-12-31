@@ -95,8 +95,8 @@ pub(crate) const SI: System = System {
     r_da: 287.042,
     // BEGIN GENERATED SI ENDPOINTS
     // tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
-    pws_min: 0.001405102123874165,
-    pws_max: 1555073.7456362108,
+    pws_min: 0.001_405_102_123_874_165,
+    pws_max: 1_555_073.745_636_210_8,
     // END GENERATED SI ENDPOINTS
     t_min: -100.0,
     t_max: 200.0,
@@ -154,8 +154,8 @@ pub(crate) const IP: System = System {
     r_da: 53.350,
     // BEGIN GENERATED IP ENDPOINTS
     // tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
-    pws_min: 2.0379258473778733e-07,
-    pws_max: 225.54421926473847,
+    pws_min: 2.037_925_847_377_873_3e-07,
+    pws_max: 225.544_219_264_738_47,
     // END GENERATED IP ENDPOINTS
     t_min: -148.0,
     t_max: 392.0,
@@ -394,10 +394,10 @@ impl System {
 
     /// Saturation pressure without a range check.
     fn pws_unchecked(&self, t: f64) -> f64 {
-        if t == self.t_min {
+        if t.to_bits() == self.t_min.to_bits() {
             return self.pws_min;
         }
-        if t == self.t_max {
+        if t.to_bits() == self.t_max.to_bits() {
             return self.pws_max;
         }
         // The decimal triple point is not a binary64 number: the float nearest to 0.01 (and to
@@ -480,9 +480,9 @@ impl System {
         if pw < low || pw > high {
             return Err(err(ErrorKind::OutOfRange, "vap_pres"));
         }
-        let wide = if pw == low {
+        let wide = if pw.to_bits() == low.to_bits() {
             self.pws_min
-        } else if pw == high {
+        } else if pw.to_bits() == high.to_bits() {
             self.pws_max
         } else {
             f64::from(pw)

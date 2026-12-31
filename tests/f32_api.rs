@@ -164,7 +164,7 @@ fn assert_same(unit: &str, name: &str, args: &Args) -> bool {
             let c: Vec<_> = line.split('\t').collect();
             if c.len() == 4 && c[0] == unit && c[1] == "f64" {
                 let end: f64 = c[3].parse().unwrap();
-                if args["vap_pres"] == f64::from(round32(end)) {
+                if args["vap_pres"].to_bits() == f64::from(round32(end)).to_bits() {
                     args.insert("vap_pres".into(), end);
                 }
             }

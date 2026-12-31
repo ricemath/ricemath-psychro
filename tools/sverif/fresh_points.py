@@ -33,13 +33,21 @@ def native_consumers(cases: list, verify: Callable) -> None:
         scalar = ctypes.c_float if case["width"] == "f32" else ctypes.c_double
         suffix = "_f32" if case["width"] == "f32" else ""
         fn = getattr(native, f"rm_psychro_{case['name']}_{case['unit']}{suffix}")
-        fn.argtypes = [scalar] * len(args) + [ctypes.POINTER(scalar)] * len(case["outputs"])
+        fn.argtypes = [scalar] * len(args) + [ctypes.POINTER(scalar)] * len(
+            case["outputs"]
+        )
         fn.restype = ctypes.c_int32
         values = [scalar() for _ in case["outputs"]]
         status = fn(*args, *(ctypes.byref(v) for v in values))
         error = None
         if status:
-            kinds = ("", "out_of_range", "inconsistent_inputs", "no_convergence", "non_finite")
+            kinds = (
+                "",
+                "out_of_range",
+                "inconsistent_inputs",
+                "no_convergence",
+                "non_finite",
+            )
             index = (status >> 8) - 1
             error = (kinds[status & 255], case["inputs"][index] if index >= 0 else "")
         outputs = dict(zip(case["outputs"], (v.value for v in values), strict=True))
@@ -65,7 +73,9 @@ def error_cases(base: dict) -> Iterator[dict]:
             bounds = definition.get("range")
             edge = bounds.get(side) if isinstance(bounds, dict) else None
             if edge is not None:
-                probes.append((edge + direction * max(abs(edge), 1) * 0.125, "out_of_range"))
+                probes.append(
+                    (edge + direction * max(abs(edge), 1) * 0.125, "out_of_range")
+                )
         if name == "pressure":
             probes.extend(((0, "out_of_range"), (-1.25, "out_of_range")))
         if name in ("t_wet_bulb", "t_dew_point") and "t_dry_bulb" in args:
@@ -80,7 +90,9 @@ def error_cases(base: dict) -> Iterator[dict]:
             ):
                 continue
             error_input = (
-                "pressure" if (kind, name) == ("inconsistent_inputs", "vap_pres") else name
+                "pressure"
+                if (kind, name) == ("inconsistent_inputs", "vap_pres")
+                else name
             )
             yield base | {
                 "args": [str(probe[n]) for n in base["inputs"]],
@@ -94,7 +106,11 @@ def run_consumer(data: str, *, go: bool = False) -> list:
     if go:
         result = subprocess.check_output(
             [
-                "/usr/bin/env", "go", "run", "-tags", "ricemath_capi",
+                "/usr/bin/env",
+                "go",
+                "run",
+                "-tags",
+                "ricemath_capi",
                 "../target/sverif-consumer/main.go",
             ],
             cwd=ROOT / "go",
@@ -166,7 +182,10 @@ process.stdout.write(JSON.stringify(results));
     for case, actuals in zip(cases, results, strict=True):
         for label, actual in zip(("Go", "Go/cgo"), actuals, strict=True):
             verify(
-                label, case, actual["outputs"], tuple(actual["error"]) if actual["error"] else None
+                label,
+                case,
+                actual["outputs"],
+                tuple(actual["error"]) if actual["error"] else None,
             )
     print(f"fresh binding comparisons: {counts}")
 
@@ -188,7 +207,10 @@ def go_consumer(cases: list) -> str:
         args = [f"a[{i}]" for i in range(len(case["inputs"]))]
         if width == "f32":
             args = [f"float32({v})" for v in args]
-        values = ["v." + camel(n) if name.startswith("calc_") else "v" for n in case["outputs"]]
+        values = [
+            "v." + camel(n) if name.startswith("calc_") else "v"
+            for n in case["outputs"]
+        ]
         key = f"{unit}:{width}:{name}"
         dispatch[key] = (
             f'case "{key}": v,e := {symbol}({",".join(args)}); '
@@ -290,7 +312,11 @@ def regime_candidates(f: dict, unit: str, base: dict) -> Iterator[tuple[str, dic
                     value = float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031
                     yield f"{threshold}-{sign}", {**base, n: value}
             # Fallback: all temperatures on one side, so ordering rules still hold.
-            temps = [n for n, _ in f["inputs"] if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point")]
+            temps = [
+                n
+                for n, _ in f["inputs"]
+                if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point")
+            ]
             if len(temps) > 1:
                 value = float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031
                 yield f"{threshold}-{sign}", {**base, **dict.fromkeys(temps, value)}
@@ -326,7 +352,11 @@ def upstream_value(upstream: object, other: dict | None, output: str) -> str:
     if other is None:
         return "unavailable:upstream-rejected"
     value = other[output]
-    return format(value, ".17g") if math.isfinite(value) else "unavailable:upstream-nonfinite"
+    return (
+        format(value, ".17g")
+        if math.isfinite(value)
+        else "unavailable:upstream-nonfinite"
+    )
 
 
 def is_seen(seen: set, name: str, unit: str, args: dict) -> bool:
@@ -339,12 +369,21 @@ def output_rows(
 ) -> list[str]:
     """Format one successful probe as table rows."""
     return [
-        "\t".join([*prefix, output, pm.fmt(value, 17), upstream_value(upstream, other, output)])
+        "\t".join(
+            [
+                *prefix,
+                output,
+                pm.fmt(value, 17),
+                upstream_value(upstream, other, output),
+            ]
+        )
         for output, value in result[1].items()
     ]
 
 
-def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> list[str]:
+def collect_one(
+    f: dict, unit: str, width: str, seen: set, upstream: object
+) -> list[str]:
     """Collect probes for one function, unit and width."""
     sg = importlib.import_module("specgen")
     rows, count, done = [], 0, set()
@@ -405,12 +444,18 @@ def cancellation_root(f: dict, unit: str) -> float | None:
     if len(f["inputs"]) != 1 or not name.startswith("t_") or "_from_t_" not in name:
         return None
     n = f["inputs"][0][0]
-    y0, y1 = (next(iter(pm.evaluate(unit, name, {n: x})[1].values())) for x in (0.0, 1.0))
+    y0, y1 = (
+        next(iter(pm.evaluate(unit, name, {n: x})[1].values())) for x in (0.0, 1.0)
+    )
     return float(-y0 / (y1 - y0))
 
 
 def generic_probes(
-    f: dict, inp: tuple, unit: str, width: str, base: dict,
+    f: dict,
+    inp: tuple,
+    unit: str,
+    width: str,
+    base: dict,
 ) -> Iterator[tuple[str, dict]]:
     """Yield the signed-zero, extreme and stated-edge cells of one input."""
     n, kind = inp
@@ -430,7 +475,11 @@ def generic_probes(
 
 
 def threshold_probes(
-    f: dict, n: str, unit: str, width: str, base: dict,
+    f: dict,
+    n: str,
+    unit: str,
+    width: str,
+    base: dict,
 ) -> Iterator[tuple[str, dict]]:
     """Yield the freezing, triple-point, saturation, floor and unity neighbors of one input."""
     k = pm.CONSTANTS[unit]
@@ -438,10 +487,15 @@ def threshold_probes(
     if n in temp_names:
         temps = [m for m, _ in f["inputs"] if m in temp_names]
         for threshold in ("t_freeze", "t_triple"):
-            for label, value in neighbors(f"m-{threshold}-{n}", float(k[threshold]), width):
+            for label, value in neighbors(
+                f"m-{threshold}-{n}", float(k[threshold]), width
+            ):
                 yield label, {**base, n: value}
                 yield label + "-chain", {**base, **dict.fromkeys(temps, value)}
-    edges = {"hum_ratio": ("m-floor", float(pm.MIN_HUM_RATIO)), "rel_hum": ("m-one", 1.0)}
+    edges = {
+        "hum_ratio": ("m-floor", float(pm.MIN_HUM_RATIO)),
+        "rel_hum": ("m-one", 1.0),
+    }
     if n == "vap_pres" and "pressure" in base:
         edges[n] = ("m-saturation", base["pressure"])
     if n in edges:
@@ -449,7 +503,9 @@ def threshold_probes(
             yield label, {**base, n: value}
 
 
-def matrix_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+def matrix_probes(
+    f: dict, unit: str, width: str, base: dict
+) -> Iterator[tuple[str, dict]]:
     """Signed-zero, extreme, adjacent-neighbor, threshold, cancellation and projection cells."""
     for n, kind in f["inputs"]:
         yield from generic_probes(f, (n, kind), unit, width, base)
@@ -503,7 +559,9 @@ def collect(upstream: object) -> list[str]:
 
 def check_existing() -> None:
     """Reevaluate recorded O digits without writing the generated table."""
-    rows = (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[1:]
+    rows = (
+        (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[1:]
+    )
     for row in rows:
         cells = row.split("\t")
         args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
@@ -532,8 +590,9 @@ def refresh_rounded_domain() -> None:
     for row in rows:
         cells = row.split("\t")
         args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
-        result = rounded_domain.evaluate(cells[1], cells[0],
-                                        {n: float(v) for n, v in args.items()}, cells[2])
+        result = rounded_domain.evaluate(
+            cells[1], cells[0], {n: float(v) for n, v in args.items()}, cells[2]
+        )
         if result[0] == "ok":
             if cells[7] == "!error":
                 cells[7] = next(iter(result[1]))

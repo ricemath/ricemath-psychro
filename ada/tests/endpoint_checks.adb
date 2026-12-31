@@ -11,6 +11,7 @@ package body Endpoint_Checks is
    package P64 is new Ricemath_Psychro.Inch_Pound (Long_Float);
    package P32 is new Ricemath_Psychro.Inch_Pound_32 (Float);
    use AUnit.Assertions;
+   use type Ricemath_Psychro.Error_Kind;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       File : Ada.Text_IO.File_Type;
