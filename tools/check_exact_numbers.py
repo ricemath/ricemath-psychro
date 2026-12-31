@@ -109,6 +109,8 @@ def decimal(token: str) -> bool:
     """Distinguish decimal float tokens from radix and suffixed integers."""
     if token.lower().startswith(("0x", "0o", "0b")):
         return False
+    if re.search(r"[ui](?:8|16|32|64|128|size)$", token):
+        return False
     return any(char in token for char in ".eE") or token.endswith(("f32", "f64"))
 
 
@@ -168,7 +170,7 @@ def self_test() -> None:
         "// cited-begin: Smith 1990\n0.1\n0.2\n// cited-end",
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
-        "7; 0xFF; 0b1; 0o7; 1_000; 3u8; 0xff_u32; 0b10_i64",
+        "7; 0xFF; 0b1; 0o7; 1_000; 3u8; 0xff_u32; 0b10_i64; 0usize; 1_isize",
         "pair.0 + pair.1.0 + pair.1.1; 1..2; 1.max(2)",
         '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
