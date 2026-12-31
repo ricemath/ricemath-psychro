@@ -74,7 +74,7 @@ Other languages use the same library:
 - Excel: [Excel add-in](docs/excel.md). It is in this repository only, and nothing is published.
 - [Excel XLL](docs/excel-xll.md)
 - MATLAB and Octave: read [docs/matlab.md](docs/matlab.md) to build the functions and the Octave package from this repository.
-- Perl: the package is not on CPAN yet. Read [docs/perl.md](docs/perl.md) for the steps to build it from the source.
+- Perl: `cpanm Math::RiceMath::Psychro@0.1.2`. If the registry does not have this version, build it from the source: read [docs/perl.md](docs/perl.md).
 
 ## Quick start
 
