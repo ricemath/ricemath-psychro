@@ -2,10 +2,9 @@
 """Run Python blocks in the worked examples page and check their printed output."""
 
 import os
-from pathlib import Path
 import subprocess
 import sys
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs/pages/examples.md"
