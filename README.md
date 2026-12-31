@@ -37,6 +37,8 @@ This Rust crate has these main features:
 
 ## Install
 
+Worked examples from daily psychrometric work: [Worked examples](docs/pages/examples.md).
+
 Run this command in your project:
 
 ```sh
