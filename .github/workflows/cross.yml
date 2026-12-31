@@ -84,9 +84,12 @@ jobs:
           tool: cross
       - name: Fetch crates once
         run: cargo fetch --locked
+      - name: Build C library for the SONAME integration test
+        if: matrix.tool == 'cross'
+        run: cross build --release --locked --target ${{ matrix.target }} -p ricemath-psychro-capi
       - name: Tests and fixture replay (the whole test run of the crate, spec tolerances)
         shell: bash
-        run: ${{ matrix.tool }} test --release --locked --target ${{ matrix.target }} 2>&1 | tee test.log
+        run: SONAME_TEST_EMULATED=1 SONAME_TEST_TARGET=${{ matrix.target }} ${{ matrix.tool }} test --release --locked --target ${{ matrix.target }} 2>&1 | tee test.log
       - name: Largest ulp error of each function against the oracle rows
         shell: bash
         run: |
