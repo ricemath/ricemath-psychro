@@ -105,8 +105,9 @@ def check(root: Path) -> list[str]:
              for n in sorted(names) if not ref.get(norm(n))]
     errs += [f"docs/pages/functions.md: no '### {n}' header with In plain words"
              for n in sorted(extra) if not ref.get(n)]
-    pages = PAGES + [p for _, p in _LIVE + _PREP] + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
-                           for p in root.glob(pat))
+    pages = PAGES + [p for _, p in _LIVE + _PREP]
+    pages += sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
+                    for p in root.glob(pat))
     for rel in dict.fromkeys(pages):
         path = root / rel
         required = rel in dict(_LIVE + _PREP).values()
