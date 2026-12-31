@@ -578,6 +578,188 @@ input gives the usual Excel error. No function of this group takes a callback, s
 - `PSYCHRO.MIX_STREAMS_U`
 - `PSYCHRO.COIL_LOADS_U`
 
+## Function descriptions
+
+### t_kelvin_from_t_celsius
+
+**In plain words:** Changes a temperature from degrees Celsius to kelvin. Use it when a formula needs absolute temperature.
+
+### t_celsius_from_t_kelvin
+
+**In plain words:** Changes a temperature from kelvin to degrees Celsius. Use it to show an absolute temperature in a common scale.
+
+### t_rankine_from_t_fahrenheit
+
+**In plain words:** Changes a temperature from degrees Fahrenheit to degrees Rankine. Use it for work in inch-pound (IP) units.
+
+### t_fahrenheit_from_t_rankine
+
+**In plain words:** Changes a temperature from degrees Rankine to degrees Fahrenheit. Use it to show an absolute IP temperature in a common scale.
+
+### sat_vap_pres
+
+**In plain words:** Tells you the most water vapour that air can hold at a given temperature, written as a pressure. Use it as the base of most humidity work.
+
+### vap_pres_from_rel_hum
+
+**In plain words:** Tells you how much water vapour the air holds, as a pressure, when you know the temperature and the relative humidity. Use it when a sensor gives relative humidity.
+
+### rel_hum_from_vap_pres
+
+**In plain words:** Tells you how full of water the air is, as a fraction, when you know the vapour pressure. Use it to show a humidity that people know.
+
+### vap_pres_from_t_dew_point
+
+**In plain words:** Tells you how much water vapour the air holds when you know its dew point. Use it when a dew-point sensor is your source.
+
+### vap_pres_from_hum_ratio
+
+**In plain words:** Tells you the vapour pressure of the air when you know the humidity ratio and the air pressure. Use it to move from a mass view to a pressure view of the water.
+
+### vapor_pressure_deficit
+
+**In plain words:** Tells you how much more water vapour the air could still take. Use it for plants, drying and other work where dryness of the air matters.
+
+### hum_ratio_from_vap_pres
+
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the vapour pressure. Use it to move from a pressure view to a mass view.
+
+### hum_ratio_from_rel_hum
+
+**In plain words:** Tells you how many kg of water the air holds for each kg of dry air, when you know the temperature, the relative humidity and the pressure. Use it when a sensor gives relative humidity.
+
+### rel_hum_from_hum_ratio
+
+**In plain words:** Tells you the relative humidity when you know how much water the air holds by mass. Use it to show a humidity that people know.
+
+### hum_ratio_from_t_dew_point
+
+**In plain words:** Tells you the humidity ratio of the air when you know its dew point and the pressure. Use it when a dew-point sensor is your source.
+
+### hum_ratio_from_t_wet_bulb
+
+**In plain words:** Tells you the humidity ratio when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+
+### specific_hum_from_hum_ratio
+
+**In plain words:** Changes a humidity ratio into a specific humidity. The first counts water per kg of dry air. The second counts water per kg of moist air.
+
+### hum_ratio_from_specific_hum
+
+**In plain words:** Changes a specific humidity into a humidity ratio. Use it when your data counts water per kg of moist air.
+
+### sat_hum_ratio
+
+**In plain words:** Tells you the most water that air can carry, in kg per kg of dry air, at a given temperature and pressure. Use it to know when air is full.
+
+### degree_of_saturation
+
+**In plain words:** Tells you how full of water the air is, compared with full air at the same temperature and pressure. The answer is 0 for dry air and 1 for full air.
+
+### t_dew_point_from_rel_hum
+
+**In plain words:** Tells you the temperature at which the air starts to drop water, when you know the temperature and the relative humidity. Use it to check if a wall or a pipe will get wet.
+
+### t_dew_point_from_vap_pres
+
+**In plain words:** Tells you the dew point when you know the vapour pressure. Use it when your data is a pressure of water vapour.
+
+### t_dew_point_from_hum_ratio
+
+**In plain words:** Tells you the dew point when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+
+### t_dew_point_from_t_wet_bulb
+
+**In plain words:** Tells you the dew point when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you have a wet-bulb thermometer.
+
+### t_wet_bulb_from_rel_hum
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the temperature, the relative humidity and the pressure. Use it for cooling and heat-stress work.
+
+### t_wet_bulb_from_hum_ratio
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know how much water the air holds by mass. Use it when your data is a humidity ratio.
+
+### t_wet_bulb_from_t_dew_point
+
+**In plain words:** Tells you what a wet-bulb thermometer would show, when you know the dew point. Use it when a dew-point sensor is your source.
+
+### rel_hum_from_t_dew_point
+
+**In plain words:** Tells you the relative humidity when you know the air temperature and the dew point. Use it to turn a dew-point reading into a humidity that people know.
+
+### rel_hum_from_t_wet_bulb
+
+**In plain words:** Tells you the relative humidity when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it with a wet-bulb thermometer.
+
+### dry_air_enthalpy
+
+**In plain words:** Tells you the heat content of 1 kg of dry air at a temperature. Use it to size heating or cooling.
+
+### dry_air_volume
+
+**In plain words:** Tells you how much space 1 kg of dry air takes, at a temperature and a pressure. Use it to size fans and ducts.
+
+### dry_air_density
+
+**In plain words:** Tells you the mass of 1 m3 of dry air, at a temperature and a pressure. Use it to turn an air flow in volume into a flow in mass.
+
+### moist_air_enthalpy
+
+**In plain words:** Tells you the heat content of moist air, for each kg of dry air in it. Use it to size heating, cooling and drying.
+
+### t_dry_bulb_from_enthalpy_and_hum_ratio
+
+**In plain words:** Tells you the air temperature when you know the heat content and the humidity ratio. Use it to undo a moist-air enthalpy calculation.
+
+### hum_ratio_from_enthalpy_and_t_dry_bulb
+
+**In plain words:** Tells you the humidity ratio when you know the heat content and the air temperature. Use it to undo a moist-air enthalpy calculation.
+
+### moist_air_volume
+
+**In plain words:** Tells you how much space moist air takes, for each kg of dry air in it. Use it to size fans and ducts.
+
+### t_dry_bulb_from_moist_air_volume_and_hum_ratio
+
+**In plain words:** Tells you the air temperature when you know the volume of the air and the humidity ratio. Use it to undo a moist-air volume calculation.
+
+### moist_air_density
+
+**In plain words:** Tells you the mass of 1 m3 of moist air, water included. Use it to turn an air flow in volume into a flow in mass.
+
+### sat_air_enthalpy
+
+**In plain words:** Tells you the heat content of air that is full of water, at a given temperature and pressure. Use it for cooling-coil and drying work.
+
+### standard_atm_pressure
+
+**In plain words:** Tells you the air pressure of a standard atmosphere at a height above sea level. Use it when you have no barometer reading.
+
+### standard_atm_temperature
+
+**In plain words:** Tells you the air temperature of a standard atmosphere at a height above sea level. Use it as a default when you have no measured temperature.
+
+### station_pressure
+
+**In plain words:** Tells you the pressure that a barometer shows at your height, when you know the sea-level pressure of a weather report. It is the reverse of `sea_level_pressure`.
+
+### sea_level_pressure
+
+**In plain words:** Tells you what the pressure would be at sea level, when you know the pressure at your height. Use it to compare readings from places at different heights.
+
+### calc_from_rel_hum
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the relative humidity and the pressure. Use it when you need many properties at once.
+
+### calc_from_t_dew_point
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the temperature, the dew point and the pressure. Use it when you need many properties at once.
+
+### calc_from_t_wet_bulb
+
+**In plain words:** Gives you the whole moist-air state in one call, when you know the dry-bulb and wet-bulb temperatures and the pressure. Use it when you need many properties at once.
+
 ## Technical notes
 
 ### Lint and tests
@@ -611,3 +793,5 @@ No release yet.
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-psychro/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
