@@ -2,8 +2,8 @@
 """Run Python blocks in the worked examples page and check their printed output."""
 
 import os
-import subprocess
-import sys
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -11,6 +11,7 @@ PAGE = ROOT / "docs/pages/examples.md"
 
 
 def blocks(text: str, fence: str) -> list[tuple[str, str]]:
+    """Return code and expected output for each fenced example."""
     found = []
     for section in text.split(fence)[1:]:
         code, _, tail = section.partition("```")
@@ -20,25 +21,24 @@ def blocks(text: str, fence: str) -> list[tuple[str, str]]:
 
 
 def main() -> int:
+    """Run each Python example and compare its printed output."""
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "python")
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    os.environ.update(env)
+    import sys
+
+    sys.path.insert(0, str(ROOT / "python"))
     examples = blocks(PAGE.read_text(encoding="utf-8"), "```python\n")
     if len(examples) < 3:
-        raise SystemExit("worked examples page needs at least three Python blocks")
+        print("worked examples page needs at least three Python blocks", file=sys.stderr)
+        return 1
     for index, (code, expected) in enumerate(examples, start=1):
-        result = subprocess.run(
-            [sys.executable, "-c", code],
-            cwd=ROOT,
-            env=env,
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        if result.stdout.strip() != expected:
-            raise SystemExit(
-                f"Python example {index} output mismatch: {result.stdout.strip()!r} != {expected!r}"
-            )
+        output = StringIO()
+        with redirect_stdout(output):
+            exec(compile(code, str(PAGE), "exec"), {"__name__": "__main__"})
+        actual = output.getvalue().strip()
+        if actual != expected:
+            print(f"Python example {index} output mismatch: {actual!r} != {expected!r}", file=sys.stderr)
+            return 1
     print(f"worked examples: {len(examples)} Python blocks passed")
     return 0
 
