@@ -55,12 +55,12 @@ static void comfort_fixture_row(HMODULE xll, const char *name, double a, double 
     }
 }
 
-static int comfort_parse(char *line, char name[NAME_MAX_LEN], double v[3]) {
+static int comfort_parse(const char *line, char name[NAME_MAX_LEN], double v[3]) {
     size_t const length = strcspn(line, " \t");
     if (length == 0 || length >= NAME_MAX_LEN) { return 0; }
     memcpy(name, line, length);
     name[length] = '\0';
-    char *cursor = line + length;
+    const char *cursor = line + length;
     for (size_t i = 0; i < 3; ++i) {
         char *end = NULL;
         v[i] = strtod(cursor, &end);
