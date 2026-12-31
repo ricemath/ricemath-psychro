@@ -36,10 +36,15 @@ func checkSingle(t *testing.T, name string, s *System32, in []float64) {
 	}
 	got := singleFunction(name, s).Call(args)
 	// The inverse domain is rounded in the caller type, before widening endpoints.
-	if name == "t_dew_point_from_vap_pres" && len(in) == 2 {
-		for _, end := range []float64{s.s.pwsMin, s.s.pwsMax} {
-			if in[1] == float64(float32(end)) {
-				in[1] = end
+	if name == "t_dew_point_from_vap_pres" {
+		for index, value := range in {
+			if index != 1 {
+				continue
+			}
+			for _, end := range []float64{s.s.pwsMin, s.s.pwsMax} {
+				if value == float64(float32(end)) {
+					in[index] = end
+				}
 			}
 		}
 	}
