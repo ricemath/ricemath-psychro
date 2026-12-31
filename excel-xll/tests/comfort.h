@@ -28,7 +28,10 @@ static void comfort_value(HMODULE xll, const char *name, const double *v, int na
 }
 
 static int32_t comfort_band(double h) {
-    return h < 20 ? 0 : h < 30 ? 1 : h < 40 ? 2 : h <= 45 ? 3 : 4;
+    if (h < 20) { return 0; }
+    if (h < 30) { return 1; }
+    if (h < 40) { return 2; }
+    return h <= 45 ? 3 : 4;
 }
 
 static void comfort_fixture_row(HMODULE xll, const char *name, double a, double b,
@@ -52,6 +55,21 @@ static void comfort_fixture_row(HMODULE xll, const char *name, double a, double 
     }
 }
 
+static int comfort_parse(char *line, char name[NAME_MAX_LEN], double v[3]) {
+    size_t const length = strcspn(line, " \t");
+    if (length == 0 || length >= NAME_MAX_LEN) { return 0; }
+    memcpy(name, line, length);
+    name[length] = '\0';
+    char *cursor = line + length;
+    for (size_t i = 0; i < 3; ++i) {
+        char *end = NULL;
+        v[i] = strtod(cursor, &end);
+        if (cursor == end) { return 0; }
+        cursor = end;
+    }
+    return strspn(cursor, " \t\r\n") == strlen(cursor);
+}
+
 static void comfort_fixtures(HMODULE xll) {
     static const char *const names[] = {
         "heat_index_f", "heat_index_c", "wind_chill_f", "wind_chill_c", "humidex"};
@@ -62,17 +80,17 @@ static void comfort_fixtures(HMODULE xll) {
     char line[1024];
     while (fgets(line, sizeof line, file) != NULL) {
         char name[NAME_MAX_LEN];
-        double a = 0, b = 0, expected = 0;
+        double v[3] = {0};
         if (line[0] == '#') { continue; }
-        int const parsed = sscanf(line, "%63s %lf %lf %lf", name, &a, &b, &expected);
-        check(parsed == 4, "comfort row parsed", "comfort");
-        if (parsed != 4) { continue; }
+        int const parsed = comfort_parse(line, name, v);
+        check(parsed != 0, "comfort row parsed", "comfort");
+        if (parsed == 0) { continue; }
         size_t index = 0;
         while (index < ARRAY_LEN(names) && strcmp(name, names[index]) != 0) { ++index; }
         check(index < ARRAY_LEN(names), "known comfort function", name);
         if (index == ARRAY_LEN(names)) { continue; }
         ++counts[index];
-        comfort_fixture_row(xll, name, a, b, expected);
+        comfort_fixture_row(xll, name, v[0], v[1], v[2]);
     }
     check(ferror(file) == 0, "comfort fixture read", "comfort");
     (void)fclose(file);
