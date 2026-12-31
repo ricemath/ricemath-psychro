@@ -353,8 +353,19 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
     return params, lines, args
 
 
-def f32_form(f: Function) -> str:
+def f32_form(f: Function, module: str = "") -> str:
     """Return the text of `name_f32`."""
+    if module in ("si", "ip") and f.name == "t_dew_point_from_vap_pres":
+        return (
+            "/// Dew point with inclusive saturation limits rounded in the caller type.\n"
+            "/// Calculates in `f64` and rounds the result one time.\n"
+            "///\n/// # Errors\n"
+            "/// As the plain form, with the inverse limits rounded to `f32`.\n"
+            "pub fn t_dew_point_from_vap_pres_f32(t_dry_bulb: f32, vap_pres: f32) "
+            "-> Result<f32, Error> {\n"
+            f"    crate::{module}32::t_dew_point_from_vap_pres(t_dry_bulb, vap_pres)\n"
+            "}\n"
+        )
     params, lines, args = body_of(f, "f32")
     lists = any(line for line in lines)
     result, end = single_result(f, fallible=lists)
@@ -545,7 +556,7 @@ def render(
     forms, tests = [], []
     for f, row in zip(functions, rows, strict=True):
         if row["f32"] == "rounded":
-            forms.append(f32_form(f))
+            forms.append(f32_form(f, module))
         if row["ratio"] != "-":
             forms.append(ratio_form(f, row["formula"]))
         if (row["f32"] == "rounded" or row["ratio"] != "-") and row["example"] != "?":

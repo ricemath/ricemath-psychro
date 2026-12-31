@@ -103,8 +103,8 @@ def main() -> None:
             body = f"\tpwsMin: {float(low)!r}, pwsMax: {float(high)!r},"
         else:
             body = (
-                f"   Pws_Min : constant Real :=\n     {low};\n"
-                f"   Pws_Max : constant Real :=\n     {high};"
+                f"   Pws_Min{'     ' if unit == 'si' else ' '}: constant Real :=\n     {low};\n"
+                f"   Pws_Max{'     ' if unit == 'si' else ' '}: constant Real :=\n     {high};"
             )
         region = (
             f"{start}\n{prefix} tools/sverif/vap_pres_ends.py; "

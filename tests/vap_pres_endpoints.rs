@@ -61,3 +61,23 @@ endpoint_test!(
     si32,
     ip32
 );
+
+#[test]
+fn numbered_f32_form_uses_the_same_inclusive_domain() {
+    for line in include_str!("sverif/generated/vap_pres_ends.tsv")
+        .lines()
+        .skip(1)
+    {
+        let c: Vec<_> = line.split('\t').collect();
+        if c[1] != "f32" {
+            continue;
+        }
+        let pw: f32 = c[3].parse().unwrap();
+        let (dew, high): (Dew<f32>, f32) = if c[0] == "si" {
+            (si::t_dew_point_from_vap_pres_f32, 200.0)
+        } else {
+            (ip::t_dew_point_from_vap_pres_f32, 392.0)
+        };
+        assert!(dew(high, pw).is_ok(), "{line}");
+    }
+}

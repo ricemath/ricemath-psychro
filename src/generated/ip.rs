@@ -674,13 +674,13 @@ pub fn t_dew_point_from_t_wet_bulb_ratio(
     super::t_dew_point_from_t_wet_bulb(number::real(t_dry_bulb, "t_dry_bulb")?, number::real(t_wet_bulb, "t_wet_bulb")?, number::real(pressure, "pressure")?)
 }
 
-/// [`t_dew_point_from_vap_pres`](super::t_dew_point_from_vap_pres) with `f32` numbers. It calculates in `f64` and rounds the result one time.
+/// Dew point with inclusive saturation limits rounded in the caller type.
+/// Calculates in `f64` and rounds the result one time.
 ///
 /// # Errors
-/// As the plain form, and `NoResult` when the result is outside the range of `f32`.
+/// As the plain form, with the inverse limits rounded to `f32`.
 pub fn t_dew_point_from_vap_pres_f32(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error> {
-    let value = super::t_dew_point_from_vap_pres(f64::from(t_dry_bulb), f64::from(vap_pres))?;
-    number::single(value)
+    crate::ip32::t_dew_point_from_vap_pres(t_dry_bulb, vap_pres)
 }
 
 /// [`t_dew_point_from_vap_pres`](super::t_dew_point_from_vap_pres) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
