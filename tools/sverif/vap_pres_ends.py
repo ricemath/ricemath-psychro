@@ -32,7 +32,8 @@ for unit in ("si", "ip"):
                 system.t_dew_point_from_vap_pres(system.k["t_max"], value)
                 outcome = "accepted"
             except model.OracleError as error:
-                assert (error.kind, error.name) == ("out_of_range", "vap_pres")
+                if (error.kind, error.name) != ("out_of_range", "vap_pres"):
+                    raise
                 outcome = "rejected"
             outside = ((side == "min" and relation == "below")
                        or (side == "max" and relation == "above"))
