@@ -1,9 +1,17 @@
 /* One line for each UDF:
  * X(name, id, shape, argument names, function help, help of argument 1, 2, 3); name is the C
  * function without rm_psychro_, id the Excel name after PSYCHRO. Shapes: B1R1, B2R1, B3R1 one
- * value from 1, 2 or 3 inputs; B3R7 a row of 7 from 3 inputs. TYPE_ is the registration text. */
+ * value from 1, 2 or 3 inputs; B3R7 a row of 7 from 3 inputs. I1R1 and I2R1
+ * convert an integer result to one Excel number from 1 or 2 double inputs.
+ * TYPE_ is the registration text. */
 #ifndef RICEMATH_PSYCHRO_UDF_LIST_H
 #define RICEMATH_PSYCHRO_UDF_LIST_H
+#define COUNT_I1R1 1
+#define COUNT_I2R1 1
+#define NARGS_I1R1 1
+#define NARGS_I2R1 2
+#define TYPE_I1R1 "QB$"
+#define TYPE_I2R1 "QBB$"
 #define COUNT_B1R1 1
 #define COUNT_B2R1 1
 #define COUNT_B3R1 1
@@ -53,7 +61,7 @@ static inline int32_t widen(int32_t status, const float *fl, double *out, int co
                             &fl[3], &fl[4], &fl[5], &fl[6]),                                      \
           fl, out, COUNT_F3R7)
 
-#define XLL_UDF_LIST(X)                                                                                                      \
+#define XLL_CORE_UDF_LIST(X)                                                                                                      \
     X(calc_from_rel_hum_ip, "CALC_FROM_REL_HUM", B3R7, "t_dry_bulb,rel_hum,pressure", "All IP moist-air properties from relative humidity. Row: hum_ratio lb/lb, t_wet_bulb degF, t_dew_point degF, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.", "Dry-bulb temperature in degF, -148 to 392.", "Relative humidity fraction, 0 to 1.", "Total pressure in psi, above 0.") \
     X(calc_from_t_dew_point_ip, "CALC_FROM_T_DEW_POINT", B3R7, "t_dry_bulb,t_dew_point,pressure", "All IP moist-air properties from dew-point temperature. Row: hum_ratio lb/lb, t_wet_bulb degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.", "Dry-bulb temperature in degF, -148 to 392.", "Dew-point temperature in degF, -148 to 392, at most the dry bulb.", "Total pressure in psi, above 0.") \
     X(calc_from_t_wet_bulb_ip, "CALC_FROM_T_WET_BULB", B3R7, "t_dry_bulb,t_wet_bulb,pressure", "All IP moist-air properties from wet-bulb temperature. Row: hum_ratio lb/lb, t_dew_point degF, rel_hum, vap_pres psi, enthalpy Btu/lb, volume ft3/lb, degree_of_saturation.", "Dry-bulb temperature in degF, -148 to 392.", "Wet-bulb temperature in degF, -148 to 392, at most the dry bulb.", "Total pressure in psi, above 0.") \
@@ -226,5 +234,21 @@ static inline int32_t widen(int32_t status, const float *fl, double *out, int co
     X(vap_pres_from_rel_hum_si_f32, "SI32_VAP_PRES_FROM_REL_HUM", F2R1, "t_dry_bulb,rel_hum", "Vapour pressure from relative humidity. Returns Pa.", "Dry-bulb temperature in degC, -100 to 200.", "Relative humidity fraction, 0 to 1.", NULL) \
     X(vap_pres_from_t_dew_point_si_f32, "SI32_VAP_PRES_FROM_T_DEW_POINT", F1R1, "t_dew_point", "Vapour pressure from dew-point temperature. Returns Pa.", "Dew-point temperature in degC, -100 to 200.", NULL, NULL) \
     X(vapor_pressure_deficit_si_f32, "SI32_VAPOR_PRESSURE_DEFICIT", F3R1, "t_dry_bulb,hum_ratio,pressure", "Saturation vapour pressure minus vapour pressure. Returns Pa.", "Dry-bulb temperature in degC, -100 to 200.", "Humidity ratio in kg/kg, 0 or more.", "Total pressure in Pa, above 0.")
+
+#define XLL_COMFORT_UDF_LIST(X) \
+    X(heat_index_f, "HEAT_INDEX_F", B2R1, "t_f,rel_hum", "Heat index in degF inside the fitted range.", "Air temperature in degF.", "Relative humidity fraction, 0 to 1.", NULL) \
+    X(heat_index_f_or_air, "HEAT_INDEX_F_OR_AIR", B2R1, "t_f,rel_hum", "Heat index in degF or air temperature outside the fitted range.", "Air temperature in degF.", "Relative humidity fraction, 0 to 1.", NULL) \
+    X(heat_index_c, "HEAT_INDEX_C", B2R1, "t_c,rel_hum", "Heat index in degC inside the fitted range.", "Air temperature in degC.", "Relative humidity fraction, 0 to 1.", NULL) \
+    X(heat_index_c_or_air, "HEAT_INDEX_C_OR_AIR", B2R1, "t_c,rel_hum", "Heat index in degC or air temperature outside the fitted range.", "Air temperature in degC.", "Relative humidity fraction, 0 to 1.", NULL) \
+    X(wind_chill_f, "WIND_CHILL_F", B2R1, "t_f,v_mph", "Wind chill in degF inside the wind-chill range.", "Air temperature in degF.", "Wind speed in miles per hour.", NULL) \
+    X(wind_chill_f_or_air, "WIND_CHILL_F_OR_AIR", B2R1, "t_f,v_mph", "Wind chill in degF or air temperature outside the range.", "Air temperature in degF.", "Wind speed in miles per hour.", NULL) \
+    X(wind_chill_c, "WIND_CHILL_C", B2R1, "t_c,v_kmh", "Wind chill in degC inside the wind-chill range.", "Air temperature in degC.", "Wind speed in kilometres per hour.", NULL) \
+    X(wind_chill_c_or_air, "WIND_CHILL_C_OR_AIR", B2R1, "t_c,v_kmh", "Wind chill in degC or air temperature outside the range.", "Air temperature in degC.", "Wind speed in kilometres per hour.", NULL) \
+    X(humidex, "HUMIDEX", B2R1, "t_c,dew_point_c", "Humidex number from air and dew-point temperatures.", "Air temperature in degC.", "Dew-point temperature in degC, at most the air temperature.", NULL) \
+    X(humidex_from_rh, "HUMIDEX_FROM_RH", B2R1, "t_c,rel_hum", "Humidex number from air temperature and relative humidity.", "Air temperature in degC.", "Relative humidity fraction, 0 to 1.", NULL) \
+    X(heat_index_in_fitted_range, "HEAT_INDEX_IN_FITTED_RANGE", I2R1, "t_f,rel_hum", "Returns 1 inside the heat-index fitted range, else 0; NaN gives 0.", "Air temperature in degF.", "Relative humidity fraction, 0 to 1.", NULL) \
+    X(humidex_band, "HUMIDEX_BAND", I1R1, "humidex", "Humidex band: 0 under 20, 1 below 30, 2 below 40, 3 through 45, 4 above 45. NaN gives 0.", "Humidex number.", NULL, NULL)
+
+#define XLL_UDF_LIST(X) XLL_CORE_UDF_LIST(X) XLL_COMFORT_UDF_LIST(X)
 
 #endif

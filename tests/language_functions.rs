@@ -262,10 +262,9 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
 
     if language == "excel-xll"
         && (header.ends_with("_comfort.h") || header.ends_with("_comfort_uncertain.h"))
+        && (matches!(unit, "si" | "ip") || single)
     {
-        return Some(
-            "XLL registration shapes accept at most three inputs and scalar/seven-column outputs; comfort/process registrations are absent",
-        );
+        return Some("XLL process registrations and comfort f32 forms are absent");
     }
     if language == "excel" && single && unit.is_empty() {
         return Some(
@@ -374,4 +373,45 @@ fn given_new_scalar_when_not_in_a_binding_then_no_general_exception_hides_it() {
             &mapped_name(language, "new_calculation_si")
         ));
     }
+}
+
+#[test]
+fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
+    let names = [
+        "heat_index_f",
+        "heat_index_c",
+        "heat_index_f_or_air",
+        "heat_index_c_or_air",
+        "wind_chill_f",
+        "wind_chill_c",
+        "wind_chill_f_or_air",
+        "wind_chill_c_or_air",
+        "humidex",
+        "humidex_from_rh",
+        "heat_index_in_fitted_range",
+        "humidex_band",
+    ];
+    for name in names {
+        assert_eq!(
+            exception("excel-xll", "ricemath_psychro_comfort.h", name),
+            None
+        );
+        assert!(
+            exception(
+                "excel-xll",
+                "ricemath_psychro_comfort.h",
+                &format!("{name}_f32")
+            )
+            .is_some()
+        );
+    }
+    if repo_present() {
+        let absent = missing("excel-xll", "ricemath_psychro_comfort.h", &BTreeSet::new());
+        assert_eq!(
+            absent.into_iter().collect::<BTreeSet<_>>(),
+            names.map(str::to_owned).into()
+        );
+    }
+    assert!(exception("excel-xll", "ricemath_psychro_comfort.h", "mix_streams_si").is_some());
+    assert!(exception("excel-xll", "ricemath_psychro_comfort.h", "mix_streams_ip").is_some());
 }
