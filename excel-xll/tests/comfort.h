@@ -39,7 +39,7 @@ static void comfort_fixture_row(HMODULE xll, const char *name, double a, double 
     double const v[2] = {a, b};
     comfort_value(xll, name, v, 2, expected);
     if (strncmp(name, "humidex", 7) != 0) {
-        char fallback[NAME_MAX_LEN];
+        char fallback[NAME_MAX_LEN + sizeof "_or_air"];
         (void)snprintf(fallback, sizeof fallback, "%s_or_air", name);
         comfort_value(xll, fallback, v, 2, expected);
     } else {
