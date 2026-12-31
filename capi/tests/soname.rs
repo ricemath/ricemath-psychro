@@ -22,7 +22,7 @@ fn target_dir() -> PathBuf {
 
 fn shared_library_candidates() -> Vec<PathBuf> {
     let target = target_dir();
-    let triple_dir = target.join(std::env::var("TARGET").unwrap_or_default());
+    let triple_dir = target.join(std::env::var_os("SONAME_TEST_TARGET").unwrap_or_default());
     let mut candidates = Vec::new();
     for base in [&target, &triple_dir] {
         candidates.push(base.join("debug").join(SHORT));
