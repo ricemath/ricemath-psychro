@@ -109,10 +109,15 @@ def check(root: Path) -> list[str]:
                            for p in root.glob(pat))
     for rel in dict.fromkeys(pages):
         path = root / rel
+        required = rel in dict(_LIVE + _PREP).values()
         if not path.exists():
+            if required and (root / rel.split("/")[0]).is_dir():
+                errs.append(f"{rel}: language page is missing")
             continue
         text = path.read_text(encoding="utf-8")
         if MARKER not in text.split("\n"):
+            if required:
+                errs.append(f"{rel}: the user-page marker is missing")
             if rel in STRICT:
                 errs += coverage_errors(rel, text, known, ref, extra)
             continue
