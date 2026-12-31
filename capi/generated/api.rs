@@ -8,8 +8,8 @@ const CORE_VERSION: &core::ffi::CStr = c"0.1.2";
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+unsafe fn call(t_dry_bulb: f64, rel_hum: f64, pressure: f64, outputs: (*mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64)) -> i32 {
+let (out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -35,7 +35,7 @@ unsafe fn call(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, rel_hum, pressure, (out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, relative humidity and pressure."]
@@ -44,8 +44,8 @@ unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_si_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+unsafe fn call(t_dry_bulb: f32, rel_hum: f32, pressure: f32, outputs: (*mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32)) -> i32 {
+let (out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -71,7 +71,7 @@ unsafe fn call(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, rel_hum, pressure, (out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, relative humidity and pressure."]
@@ -80,8 +80,8 @@ unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_t_dew_point: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+unsafe fn call(t_dry_bulb: f64, rel_hum: f64, pressure: f64, outputs: (*mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64)) -> i32 {
+let (out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -107,7 +107,7 @@ unsafe fn call(t_dry_bulb: f64, rel_hum: f64, pressure: f64, out_hum_ratio: *mut
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, rel_hum, pressure, (out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, relative humidity and pressure."]
@@ -116,8 +116,8 @@ unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_rel_hum_ip_f32(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_t_dew_point: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+unsafe fn call(t_dry_bulb: f32, rel_hum: f32, pressure: f32, outputs: (*mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32)) -> i32 {
+let (out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_t_dew_point.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -143,7 +143,7 @@ unsafe fn call(t_dry_bulb: f32, rel_hum: f32, pressure: f32, out_hum_ratio: *mut
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, rel_hum, pressure, (out_hum_ratio, out_t_wet_bulb, out_t_dew_point, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, dew-point temperature and pressure."]
@@ -152,8 +152,8 @@ unsafe { call(t_dry_bulb, rel_hum, pressure, out_hum_ratio, out_t_wet_bulb, out_
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+unsafe fn call(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, outputs: (*mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64)) -> i32 {
+let (out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -179,7 +179,7 @@ unsafe fn call(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: 
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, t_dew_point, pressure, (out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, dew-point temperature and pressure."]
@@ -188,8 +188,8 @@ unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, 
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_si_f32(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+unsafe fn call(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, outputs: (*mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32)) -> i32 {
+let (out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -215,7 +215,7 @@ unsafe fn call(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: 
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, t_dew_point, pressure, (out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, dew-point temperature and pressure."]
@@ -224,8 +224,8 @@ unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, 
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_wet_bulb: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+unsafe fn call(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, outputs: (*mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64)) -> i32 {
+let (out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -251,7 +251,7 @@ unsafe fn call(t_dry_bulb: f64, t_dew_point: f64, pressure: f64, out_hum_ratio: 
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, t_dew_point, pressure, (out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, dew-point temperature and pressure."]
@@ -260,8 +260,8 @@ unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, 
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_dew_point_ip_f32(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_wet_bulb: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+unsafe fn call(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, outputs: (*mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32)) -> i32 {
+let (out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_wet_bulb.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -287,7 +287,7 @@ unsafe fn call(t_dry_bulb: f32, t_dew_point: f32, pressure: f32, out_hum_ratio: 
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, t_dew_point, pressure, (out_hum_ratio, out_t_wet_bulb, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, wet-bulb temperature and pressure."]
@@ -296,8 +296,8 @@ unsafe { call(t_dry_bulb, t_dew_point, pressure, out_hum_ratio, out_t_wet_bulb, 
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+unsafe fn call(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, outputs: (*mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64)) -> i32 {
+let (out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -323,7 +323,7 @@ unsafe fn call(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, t_wet_bulb, pressure, (out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, wet-bulb temperature and pressure."]
@@ -332,8 +332,8 @@ unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, 
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_si_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+unsafe fn call(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, outputs: (*mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32)) -> i32 {
+let (out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -359,7 +359,7 @@ unsafe fn call(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, t_wet_bulb, pressure, (out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, wet-bulb temperature and pressure."]
@@ -368,8 +368,8 @@ unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, 
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *mut f64, out_t_dew_point: *mut f64, out_rel_hum: *mut f64, out_vap_pres: *mut f64, out_moist_air_enthalpy: *mut f64, out_moist_air_volume: *mut f64, out_degree_of_saturation: *mut f64) -> i32 {
+unsafe fn call(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, outputs: (*mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64, *mut f64)) -> i32 {
+let (out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -395,7 +395,7 @@ unsafe fn call(t_dry_bulb: f64, t_wet_bulb: f64, pressure: f64, out_hum_ratio: *
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, t_wet_bulb, pressure, (out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "All main properties from dry-bulb temperature, wet-bulb temperature and pressure."]
@@ -404,8 +404,8 @@ unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, 
 /// Each non-null output must be aligned and writable for one value.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_psychro_calc_from_t_wet_bulb_ip_f32(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
-#[expect(clippy::too_many_arguments, reason = "C ABI: one scalar per spec input; a struct would change the public API")]
-unsafe fn call(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *mut f32, out_t_dew_point: *mut f32, out_rel_hum: *mut f32, out_vap_pres: *mut f32, out_moist_air_enthalpy: *mut f32, out_moist_air_volume: *mut f32, out_degree_of_saturation: *mut f32) -> i32 {
+unsafe fn call(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, outputs: (*mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32, *mut f32)) -> i32 {
+let (out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) = outputs;
     if out_hum_ratio.is_null() || out_t_dew_point.is_null() || out_rel_hum.is_null() || out_vap_pres.is_null() || out_moist_air_enthalpy.is_null() || out_moist_air_volume.is_null() || out_degree_of_saturation.is_null() {
         return 5;
     }
@@ -431,7 +431,7 @@ unsafe fn call(t_dry_bulb: f32, t_wet_bulb: f32, pressure: f32, out_hum_ratio: *
     }
 }
 // SAFETY: the helper has the same pointer contract as this entry point.
-unsafe { call(t_dry_bulb, t_wet_bulb, pressure, out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation) }
+unsafe { call(t_dry_bulb, t_wet_bulb, pressure, (out_hum_ratio, out_t_dew_point, out_rel_hum, out_vap_pres, out_moist_air_enthalpy, out_moist_air_volume, out_degree_of_saturation)) }
 }
 
 #[doc = "Degree of saturation: humidity ratio over the humidity ratio of saturated air at the same temperature and pressure."]

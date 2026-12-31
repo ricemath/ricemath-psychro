@@ -464,6 +464,7 @@ TEST_HEAD = [
     "//! Each form of each function, one call with the example of docs/number-forms.tsv,",
     "//! compared with the plain function.",
     "",
+    "use ricemath_psychro::ExactNumber;",
     "use ricemath_psychro_capi::*;",
     "",
     "fn zero<T: Copy>() -> T {",
@@ -475,9 +476,8 @@ TEST_HEAD = [
     "    RmRatio { num, den }",
     "}",
     "",
-    '#[expect(clippy::cast_precision_loss, reason = "the test compares to a tolerance")]',
     "fn value(x: RmRatio) -> f64 {",
-    "    x.num as f64 / x.den as f64",
+    '    (x.num, x.den).to_f64().expect("the output ratio has a nonzero denominator")',
     "}",
     "",
     ("#[expect(clippy::cast_possible_truncation, "
