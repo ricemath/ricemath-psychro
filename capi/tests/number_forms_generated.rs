@@ -20,7 +20,7 @@ fn value(x: RmRatio) -> f64 {
 
 #[expect(
     clippy::cast_possible_truncation,
-    reason = "binary64 results must round once to binary32, which requires a narrowing cast"
+    reason = "rounding binary64 to binary32 requires a narrowing cast"
 )]
 fn f(x: f64) -> f32 {
     x as f32
