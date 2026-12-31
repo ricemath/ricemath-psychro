@@ -2020,8 +2020,7 @@ pub fn t_dew_point_from_t_wet_bulb(
 ///   commit 3066345dc8cf91bf59134147cf917f982c1fce13, function `GetTDewPointFromVapPres` and
 ///   its docstring; read directly.
 pub fn t_dew_point_from_vap_pres(t_dry_bulb: f32, vap_pres: f32) -> Result<f32, Error> {
-    ip::t_dew_point_from_vap_pres(f64::from(t_dry_bulb), f64::from(vap_pres))
-        .map(crate::single_precision::round_to_f32)
+    crate::system::IP.t_dew_point_from_vap_pres32(t_dry_bulb, vap_pres)
 }
 
 /// Single-precision version of [`ip::t_dry_bulb_from_enthalpy_and_hum_ratio`].

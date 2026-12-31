@@ -60,6 +60,8 @@ pub(crate) struct System {
     pub(crate) zero_offset: f64,
     /// Gas constant of dry air.
     pub(crate) r_da: f64,
+    pws_min: f64,
+    pws_max: f64,
     pub(crate) t_min: f64,
     pub(crate) t_max: f64,
     pub(crate) t_triple: f64,
@@ -91,6 +93,11 @@ pub(crate) struct System {
 pub(crate) const SI: System = System {
     zero_offset: 273.15,
     r_da: 287.042,
+    // BEGIN GENERATED SI ENDPOINTS
+    // tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
+    pws_min: 0.001405102123874165,
+    pws_max: 1555073.7456362108,
+    // END GENERATED SI ENDPOINTS
     t_min: -100.0,
     t_max: 200.0,
     t_triple: 0.01,
@@ -145,6 +152,11 @@ pub(crate) const SI: System = System {
 pub(crate) const IP: System = System {
     zero_offset: 459.67,
     r_da: 53.350,
+    // BEGIN GENERATED IP ENDPOINTS
+    // tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
+    pws_min: 2.0379258473778733e-07,
+    pws_max: 225.54421926473847,
+    // END GENERATED IP ENDPOINTS
     t_min: -148.0,
     t_max: 392.0,
     t_triple: 32.018,
@@ -382,6 +394,12 @@ impl System {
 
     /// Saturation pressure without a range check.
     fn pws_unchecked(&self, t: f64) -> f64 {
+        if t == self.t_min {
+            return self.pws_min;
+        }
+        if t == self.t_max {
+            return self.pws_max;
+        }
         // The decimal triple point is not a binary64 number: the float nearest to 0.01 (and to
         // 32.018) lies just above it. A float at that value is therefore on the liquid side, and
         // only the floats below it use the ice equation.
@@ -453,6 +471,24 @@ impl System {
             Ok(self.pws_unchecked(t) >= vap_pres)
         })?;
         Ok(t_dew.min(t_dry_bulb))
+    }
+
+    pub(crate) fn t_dew_point_from_vap_pres32(&self, t: f32, pw: f32) -> Result<f32, Error> {
+        check_finite(&[("t_dry_bulb", f64::from(t)), ("vap_pres", f64::from(pw))])?;
+        let low = crate::single_precision::round_to_f32(self.pws_min);
+        let high = crate::single_precision::round_to_f32(self.pws_max);
+        if pw < low || pw > high {
+            return Err(err(ErrorKind::OutOfRange, "vap_pres"));
+        }
+        let wide = if pw == low {
+            self.pws_min
+        } else if pw == high {
+            self.pws_max
+        } else {
+            f64::from(pw)
+        };
+        self.dew_point_from_pw(f64::from(t), wide, "vap_pres")
+            .map(crate::single_precision::round_to_f32)
     }
 
     pub(crate) fn t_dew_point_from_vap_pres(&self, t_dry_bulb: f64, vap_pres: f64) -> Value {

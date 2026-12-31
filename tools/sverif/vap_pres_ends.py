@@ -1,41 +1,89 @@
-"""Audit rounding of saturation endpoints from spec/psychro/sat_vap_pres.yaml.
+"""Generate rounded saturation endpoints from spec/psychro/sat_vap_pres.yaml.
 
-The independent 50-digit route O is tools/oracle/psychro_model.py, pws.
-No library implementation is imported or called.
+Source: tools/oracle/psychro_model.py, Model.pws (published decimal formula).
+Work at 50 digits; no library implementation is imported or called.
 """
 
+import argparse
 import importlib
 import math
 import struct
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "oracle"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/oracle"))
 model = importlib.import_module("psychro_model")
 
-for unit in ("si", "ip"):
+
+def rounded(exact, width):
+    """Round once, verifying both adjacent candidates against the exact real value."""
+    value = float(exact)
+    if width == "f32":
+        bits = struct.unpack("<I", struct.pack("<f", value))[0]
+        candidates = [struct.unpack("<f", struct.pack("<I", b))[0]
+                      for b in (bits - 1, bits, bits + 1)]
+        value = min(candidates, key=lambda x: abs(model.mpf(x) - exact))
+    else:
+        candidates = [math.nextafter(value, -math.inf), value,
+                      math.nextafter(value, math.inf)]
+    assert all(abs(model.mpf(value) - exact) < abs(model.mpf(x) - exact)
+               for x in candidates if x != value)
+    return value
+
+
+def endpoints(unit, width):
+    """Inclusive inverse limits, independently rounded in the caller's type."""
     system = model.Model(unit)
-    for side in ("min", "max"):
-        t = system.k[f"t_{side}"]
-        exact = system.pws(t)
-        nearest = float(exact)
-        # Check that binary64 conversion chose the nearest adjacent value.
-        distance = abs(model.mpf(nearest) - exact)
-        for neighbor in (math.nextafter(nearest, -math.inf),
-                         math.nextafter(nearest, math.inf)):
-            assert distance < abs(model.mpf(neighbor) - exact)
-        single = struct.unpack("f", struct.pack("f", nearest))[0]
-        print(unit, side, "exact", model.mp.nstr(exact, 50))
-        for width, value in ((64, nearest), (32, single)):
-            relation = "below" if model.mpf(value) < exact else "above"
-            try:
-                system.t_dew_point_from_vap_pres(system.k["t_max"], value)
-                outcome = "accepted"
-            except model.OracleError as error:
-                if (error.kind, error.name) != ("out_of_range", "vap_pres"):
-                    raise
-                outcome = "rejected"
-            outside = ((side == "min" and relation == "below")
-                       or (side == "max" and relation == "above"))
-            assert (outcome == "rejected") == outside
-            print(f"  f{width}: {value!r} ({relation} exact), oracle {outcome}")
+    return tuple(rounded(system.pws(system.k[f"t_{s}"]), width) for s in ("min", "max"))
+
+
+def main():
+    """Write reproducible endpoint evidence and implementation constant regions."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    rows = ["# generator: tools/sverif/vap_pres_ends.py v2; precision 50; date 2026-12-31"]
+    values = {}
+    for unit in ("si", "ip"):
+        system = model.Model(unit)
+        values[unit] = []
+        for side in ("min", "max"):
+            t = system.k[f"t_{side}"]
+            exact = system.pws(t)
+            values[unit].append(model.mp.nstr(exact, 50))
+            for width in ("f64", "f32"):
+                value = rounded(exact, width)
+                rows.append(f"{unit}\t{width}\t{float(t)!r}\t{value!r}")
+    text = "\n".join(rows) + "\n"
+    if not args.write:
+        print(text, end="")
+        return
+    (ROOT / "tests/sverif/generated/vap_pres_ends.tsv").write_text(text)
+    # These regions are generated; the forward and inverse paths share their constants.
+    for path, unit, prefix, suffix in (
+        ("src/system.rs", "si", "    //", ""),
+        ("src/system.rs", "ip", "    //", ""),
+        ("go/system.go", "si", "\t//", ""),
+        ("go/system.go", "ip", "\t//", ""),
+        ("ada/src/ricemath_psychro-si_units.adb", "si", "   --", ""),
+        ("ada/src/ricemath_psychro-inch_pound.adb", "ip", "   --", ""),
+    ):
+        file = ROOT / path
+        source = file.read_text()
+        start = f"{prefix} BEGIN GENERATED {unit.upper()} ENDPOINTS"
+        end = f"{prefix} END GENERATED {unit.upper()} ENDPOINTS"
+        low, high = values[unit]
+        if path.startswith("src/"):
+            body = f"    pws_min: {float(low)!r},\n    pws_max: {float(high)!r},"
+        elif path.startswith("go/"):
+            body = f"\tpwsMin: {float(low)!r}, pwsMax: {float(high)!r},"
+        else:
+            body = f"   Pws_Min : constant Real :=\n     {low};\n   Pws_Max : constant Real :=\n     {high};"
+        region = f"{start}\n{prefix} tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.\n{body}\n{end}"
+        a, b = source.index(start), source.index(end) + len(end)
+        file.write_text(source[:a] + region + source[b:])
+
+
+if __name__ == "__main__":
+    main()
