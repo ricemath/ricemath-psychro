@@ -1,0 +1,1 @@
+- Make the f32 dew-point endpoint replay use structural column matching and checked input access. The shared replay helper now passes the indexing lint for Rust and C fixture examples while retaining the endpoint comparisons and tolerances.

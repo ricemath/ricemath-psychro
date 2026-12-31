@@ -288,9 +288,13 @@ fn check_against_f64(
     if spec.name == "t_dew_point_from_vap_pres" {
         for line in include_str!("../sverif/generated/vap_pres_ends.tsv").lines() {
             let c: Vec<_> = line.split('\t').collect();
-            if c.len() == 4 && c[0] == variant && c[1] == "f64" {
-                let end: f64 = c[3].parse().map_err(|_| "endpoint number")?;
-                if reference_args["vap_pres"].to_bits() == f64::from(round32(end)).to_bits() {
+            let [unit, "f64", _, pressure] = c.as_slice() else {
+                continue;
+            };
+            if *unit == variant {
+                let end: f64 = pressure.parse().map_err(|_| "endpoint number")?;
+                let vap_pres = reference_args.get("vap_pres").ok_or("missing vap_pres")?;
+                if vap_pres.to_bits() == f64::from(round32(end)).to_bits() {
                     reference_args.insert("vap_pres".into(), end);
                 }
             }
