@@ -192,7 +192,9 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
         );
     }
 
-    if language == "excel-xll" && header.ends_with("_comfort.h") {
+    if language == "excel-xll"
+        && (header.ends_with("_comfort.h") || header.ends_with("_comfort_uncertain.h"))
+    {
         return Some(
             "XLL registration shapes accept at most three inputs and scalar/seven-column outputs; comfort/process registrations are absent",
         );
@@ -255,7 +257,9 @@ fn missing(language: &str, header: &str, names: &BTreeSet<String>) -> Vec<String
             } else {
                 mapped_name(language, calculation)
             };
-            !(has(names, name) || has(names, &mapped)
+            !(has(names, name)
+                || has(names, calculation)
+                || has(names, &mapped)
                 || (language == "wasm" && calculation == "air_state_si" && has(names, "air_state")))
         })
         .collect()
