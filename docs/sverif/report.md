@@ -1,3 +1,13 @@
+Recheck 4 (2026-12-30, base d9faf1df). Independent run, not the word `repaired`. Grade B.
+- `cargo test --offline --test sverif`: 17 passed, 0 failed, 1 ignored (F7).
+- `cargo test --offline --test sverif -- --ignored`: `vap_pres_range_ends_agree_with_the_oracle` fails in 6 cells of `t_dew_point_from_vap_pres` (3 SI and 3 IP, f64). F7 stays open.
+- F6 closed with evidence: `conversion_cancellation_meets_oracle_bounds` passes without ignore; `cargo test --offline --test offset_decimal_remainder`: 1 passed. D2.3 is now yes.
+- `cargo test --offline --test hardening`: 9 passed, including `dew_point_from_vap_pres_accepts_exactly_the_saturation_pressures_of_the_ends`. The library accepts its own end value; it still differs from the exact oracle value by tens of ulp, so F7 is a limit of this repository now (a correctly rounded `sat_vap_pres` at the ends is a separate task).
+- `python3 -I -c 'import mpmath'` succeeds; `python3 -I tools/sverif/fresh_points.py --check-existing`: 10212 recorded O outputs reproduced; mpmath 1.3.0.
+- F1 (B) stays open: D1.47, D1.48, D2.2, D3.3, D3.11, D3.14, D3.20, D3.21, D4.2, D6.1, D6.2, D6.3, D6.5, D6.7, D7.1, D7.3, D7.4 and D7.5 stay SKIPPED. Limit: D1.48, D2.2 and D7.1 need the pinned PsychroLib checkout, which we may not fetch offline; they keep their grade. The rest needs oracle runs and audits larger than one session (followups R4-3, R4-5). No code was changed.
+- Grade: lowest grade of the open findings (F1 B, F7 B) is B.
+- Whole gate not run in this session; the factory runs it.
+
 Recheck 3 (2026-12-08, base 7982deda), grade B. `cargo test --offline --test sverif`: 23 passed, 0 failed, 2 ignored. This section and the statement table supersede the text of earlier rechecks and fix rows below.
 
 Open findings:
@@ -188,7 +198,7 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D1.50 | yes | rg -n 'todo! |
 | D2.1 | yes | fresh_oracle_points: 3,032 independent O output comparisons per binding surface in the gate, spec route O bounds; sampled domain only. |
 | D2.2 | SKIPPED | F1: pinned upstream checkout absent; X column is -, never counted as a comparison. tests/sverif.rs::fresh_x_cells_are_numbers_or_explicit_reasons now fails if an X cell is neither a finite number nor a named unavailable reason, and fails if X is a number while the header names no pin. Regeneration needs tools/sverif/fresh_points.py --upstream-src with the pinned checkout. |
-| D2.3 | no | F6: tests/sverif.rs::conversion_cancellation_meets_oracle_bounds (ignored) fails in 6 f64 cells at the zero of t_kelvin_from_t_celsius and t_rankine_from_t_fahrenheit. |
+| D2.3 | yes | F6 closed: `cargo test --offline --test sverif conversion_cancellation_meets_oracle_bounds` passes without ignore (recheck 4); `cargo test --offline --test offset_decimal_remainder` passes (1 test). |
 | D2.4 | yes | fresh_oracle_points: SI/IP sat_vap_pres over ice/water and near range ends. |
 | D2.5 | yes | fresh_oracle_points: humidity/specification conversions, O formula values. |
 | D2.6 | yes | Recheck 2: tests/sverif.rs::regime_probes_sit_on_both_sides_of_each_threshold has no ignore and passes in `cargo test --offline --test sverif` (17 passed, 0 ignored): no one-sided freeze/triple group remains. |
@@ -271,5 +281,4 @@ Every original statement is listed once below. SKIPPED means the stated exhausti
 | D7.8 | yes | TMPDIR and XDG_CACHE_HOME set to run-local target directories; nice -n 10 bash tools/gate.sh exits 0 and its final line is GATE GREEN. |
 | D7.9 | yes | Direct git show at 05dd8601dd1d01d3964a752f22d162b80a742eb2: 134 unique IDs, 146 lines. git diff from 4862a4b463ae2de9385b3d529b191ce8eb6213f9 changes only docs/sverif/dod.md and its required worker note; no implementation/spec/fixture/generator changes. |
 
-
-SVERIF: B 2026-12-08 7982deda
+SVERIF: B 2026-12-30 d9faf1df
