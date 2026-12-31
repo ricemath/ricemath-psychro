@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Run Python blocks in the worked examples page and check their printed output."""
 
-from contextlib import redirect_stdout
-from io import StringIO
-from pathlib import Path
 import runpy
 import sys
 import tempfile
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs/pages/examples.md"
