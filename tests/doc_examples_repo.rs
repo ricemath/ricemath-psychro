@@ -5,7 +5,7 @@
 fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README and guides, when local links are resolved, then all targets exist.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut pages = vec![root.join("README.md")];
+    let mut pages = vec![root.join("README.md"), root.join("docs/pages/examples.md")];
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
         let path = entry?.path();
         if path.extension().is_some_and(|extension| extension == "md") {
