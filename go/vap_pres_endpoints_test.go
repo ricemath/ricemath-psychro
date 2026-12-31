@@ -1,0 +1,59 @@
+package psychro
+
+import (
+	"math"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+// Given independent endpoint evidence, both widths agree bitwise and reject the next outside value.
+func TestRoundedVapPresEndpoints(t *testing.T) {
+	for _, line := range strings.Split(repoFile(t, "tests/sverif/generated/vap_pres_ends.tsv"), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		c := strings.Split(line, "\t")
+		temp, err := strconv.ParseFloat(c[2], 64)
+		requireSystemSuccess(t, err)
+		want, err := strconv.ParseFloat(c[3], 64)
+		requireSystemSuccess(t, err)
+		s, narrow := SI, SI32
+		if c[0] == "ip" {
+			s, narrow = IP, IP32
+		}
+		if c[1] == "f64" {
+			got, err := s.SatVapPres(temp)
+			requireSystemSuccess(t, err)
+			if math.Float64bits(got) != math.Float64bits(want) {
+				t.Fatalf("%s: %g", line, got)
+			}
+			_, err = s.TDewPointFromVapPres(s.tMax, want)
+			requireSystemSuccess(t, err)
+			direction := math.Inf(1)
+			if temp == s.tMin {
+				direction = math.Inf(-1)
+			}
+			_, err = s.TDewPointFromVapPres(s.tMax, math.Nextafter(want, direction))
+			assertSystemError(t, err, ErrOutOfRange, "vap_pres")
+			_, err = s.TDewPointFromVapPres(s.tMax, math.Nextafter(want, -direction))
+			requireSystemSuccess(t, err)
+		} else {
+			got, err := narrow.SatVapPres(float32(temp))
+			requireSystemSuccess(t, err)
+			if math.Float32bits(got) != math.Float32bits(float32(want)) {
+				t.Fatalf("%s: %g", line, got)
+			}
+			_, err = narrow.TDewPointFromVapPres(float32(s.tMax), float32(want))
+			requireSystemSuccess(t, err)
+			direction := float32(math.Inf(1))
+			if temp == s.tMin {
+				direction = float32(math.Inf(-1))
+			}
+			_, err = narrow.TDewPointFromVapPres(float32(s.tMax), math.Nextafter32(float32(want), direction))
+			assertSystemError(t, err, ErrOutOfRange, "vap_pres")
+			_, err = narrow.TDewPointFromVapPres(float32(s.tMax), math.Nextafter32(float32(want), -direction))
+			requireSystemSuccess(t, err)
+		}
+	}
+}

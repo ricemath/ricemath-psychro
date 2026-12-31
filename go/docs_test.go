@@ -35,6 +35,14 @@ func checkSingle(t *testing.T, name string, s *System32, in []float64) {
 		in[i] = float64(float32(v))
 	}
 	got := singleFunction(name, s).Call(args)
+	// The inverse domain is rounded in the caller type, before widening endpoints.
+	if name == "t_dew_point_from_vap_pres" {
+		for _, end := range []float64{s.s.pwsMin, s.s.pwsMax} {
+			if in[1] == float64(float32(end)) {
+				in[1] = end
+			}
+		}
+	}
 	want, err := calls[name].call(s.s, in)
 	if !reflect.DeepEqual(got[1].Interface(), err) {
 		t.Fatalf("%s: error %v, want %v", name, got[1].Interface(), err)

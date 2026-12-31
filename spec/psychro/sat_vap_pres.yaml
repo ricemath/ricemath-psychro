@@ -93,6 +93,8 @@ citations:
   read_on: '2026-11-28'
   note: read as paper/paper.md of the PsychroLib repository at the commit above
 behaviour:
+  endpoint_rounding: At either temperature endpoint, return the correctly rounded published-formula
+    pressure in the caller type (f64 or f32), computed independently at 50 digits.
   out_of_range: Return the error out_of_range, naming the first input outside the stated range (PsychroLib
     raises ValueError for the same cases).
   lower_bound: none

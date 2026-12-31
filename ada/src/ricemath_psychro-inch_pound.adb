@@ -154,13 +154,13 @@ is
       return Ice_Inv / T + Ice_Const + Poly + Ice_Log * M.Ln (T);
    end Ln_Pws;
 
-   -- BEGIN GENERATED IP ENDPOINTS
-   -- tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
+   --  BEGIN GENERATED IP ENDPOINTS
+   --  tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
    Pws_Min : constant Real :=
      0.00000020379258473778732655746751914664753648868086610977;
    Pws_Max : constant Real :=
      225.54421926473846441064064182652440025952988872296;
-   -- END GENERATED IP ENDPOINTS
+   --  END GENERATED IP ENDPOINTS
    function Pws (T : Real; Name : String) return Value is
    begin
       if T < T_Min or else T > T_Max then

@@ -21,12 +21,14 @@ is
        else (False, V.Failure));
    --  Validate the rounded caller interval before widening its two endpoints.
    function T_Dew_Point_From_Vap_Pres (Dry, Pw : Real) return Value is
-      Low : constant W := Wide.Sat_Vap_Pres (-148.0).Data;
-      High : constant W := Wide.Sat_Vap_Pres (392.0).Data;
+      Low      : constant W := Wide.Sat_Vap_Pres (-148.0).Data;
+      High     : constant W := Wide.Sat_Vap_Pres (392.0).Data;
       Pressure : W := W (Pw);
    begin
-      if Dry /= Dry or else abs Dry > Real'Last
-        or else Pw /= Pw or else abs Pw > Real'Last
+      if Dry /= Dry
+        or else abs Dry > Real'Last
+        or else Pw /= Pw
+        or else abs Pw > Real'Last
       then
          return Round (Wide.T_Dew_Point_From_Vap_Pres (W (Dry), Pressure));
       elsif Pw < Real (Low) or else Pw > Real (High) then

@@ -66,8 +66,8 @@ def main():
         ("src/system.rs", "ip", "    //", ""),
         ("go/system.go", "si", "\t//", ""),
         ("go/system.go", "ip", "\t//", ""),
-        ("ada/src/ricemath_psychro-si_units.adb", "si", "   --", ""),
-        ("ada/src/ricemath_psychro-inch_pound.adb", "ip", "   --", ""),
+        ("ada/src/ricemath_psychro-si_units.adb", "si", "   -- ", ""),
+        ("ada/src/ricemath_psychro-inch_pound.adb", "ip", "   -- ", ""),
     ):
         file = ROOT / path
         source = file.read_text()
