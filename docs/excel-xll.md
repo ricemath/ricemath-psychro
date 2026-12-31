@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin](https://github.com/ricemath/ricemath-psychro/blob/main/kotlin/README.md) | [PHP](https://github.com/ricemath/ricemath-psychro/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-psychro/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-psychro/blob/main/vb/README.md)
 
-The XLL is a Windows desktop add-in for 64-bit Excel. It gives 172 worksheet functions named `PSYCHRO.<ID>`. Each function calls the C library of this repository. You give temperatures, pressures and humidity values, and the cell shows the air property. The functions are the same as those of the Office.js add-in (`docs/excel.md`), but the XLL runs inside Excel and needs no web server.
+The XLL is a Windows desktop add-in for 64-bit Excel. It gives 184 worksheet functions named `PSYCHRO.<ID>`. Each function calls the C library of this repository. You give temperatures, pressures and humidity values, and the cell shows the air property. The functions are the same as those of the Office.js add-in (`docs/excel.md`), but the XLL runs inside Excel and needs no web server.
 
 The XLL is not signed and it is not published. You build it from this repository.
 
@@ -43,7 +43,7 @@ PSYCHRO.SAT_VAP_PRES(-1e+30) = #NUM!
 
 ## Functions
 
-There are 172 functions. The name has a prefix that gives the unit system and the number type:
+There are 184 functions. The name has a prefix that gives the unit system and the number type:
 
 | Prefix | Units | Number type | C function ends with |
 |---|---|---|---|
@@ -2129,6 +2129,25 @@ t_kelvin = 293.15
 
 **Method:** It adds 273.15 to the input.
 
+
+### Comfort functions
+
+These scalar functions use explicit temperature units in their names or arguments. Each returns one Excel number; fitted-range and band results are numbers as well. The `_or_air` forms return air temperature outside the applicable range. Input errors use the mapping in Errors.
+
+| Excel name | Arguments | C function | Result |
+|---|---|---|---|
+| `PSYCHRO.HEAT_INDEX_F` | t_f, rel_hum | `rm_psychro_heat_index_f` | Heat index in degF inside the fitted range. |
+| `PSYCHRO.HEAT_INDEX_F_OR_AIR` | t_f, rel_hum | `rm_psychro_heat_index_f_or_air` | Heat index in degF or air temperature outside the fitted range. |
+| `PSYCHRO.HEAT_INDEX_C` | t_c, rel_hum | `rm_psychro_heat_index_c` | Heat index in degC inside the fitted range. |
+| `PSYCHRO.HEAT_INDEX_C_OR_AIR` | t_c, rel_hum | `rm_psychro_heat_index_c_or_air` | Heat index in degC or air temperature outside the fitted range. |
+| `PSYCHRO.WIND_CHILL_F` | t_f, v_mph | `rm_psychro_wind_chill_f` | Wind chill in degF inside the wind-chill range. |
+| `PSYCHRO.WIND_CHILL_F_OR_AIR` | t_f, v_mph | `rm_psychro_wind_chill_f_or_air` | Wind chill in degF or air temperature outside the range. |
+| `PSYCHRO.WIND_CHILL_C` | t_c, v_kmh | `rm_psychro_wind_chill_c` | Wind chill in degC inside the wind-chill range. |
+| `PSYCHRO.WIND_CHILL_C_OR_AIR` | t_c, v_kmh | `rm_psychro_wind_chill_c_or_air` | Wind chill in degC or air temperature outside the range. |
+| `PSYCHRO.HUMIDEX` | t_c, dew_point_c | `rm_psychro_humidex` | Humidex number from air and dew-point temperatures. |
+| `PSYCHRO.HUMIDEX_FROM_RH` | t_c, rel_hum | `rm_psychro_humidex_from_rh` | Humidex number from air temperature and relative humidity. |
+| `PSYCHRO.HEAT_INDEX_IN_FITTED_RANGE` | t_f, rel_hum | `rm_psychro_heat_index_in_fitted_range` | Returns 1 inside the heat-index fitted range, else 0; NaN gives 0. |
+| `PSYCHRO.HUMIDEX_BAND` | humidex | `rm_psychro_humidex_band` | Humidex band: 0 under 20, 1 below 30, 2 below 40, 3 through 45, 4 above 45. NaN gives 0. |
 
 ## Uncertainty
 
