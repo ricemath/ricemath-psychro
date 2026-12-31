@@ -105,14 +105,25 @@ def check(root: Path) -> list[str]:
              for n in sorted(names) if not ref.get(norm(n))]
     errs += [f"docs/pages/functions.md: no '### {n}' header with In plain words"
              for n in sorted(extra) if not ref.get(n)]
-    pages = PAGES + sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
-                           for p in root.glob(pat))
+    pages = PAGES + [p for _, p in _LIVE + _PREP]
+    pages += sorted(str(p.relative_to(root)) for pat in ("docs/*.md", "docs/pages/*.md")
+                    for p in root.glob(pat))
     for rel in dict.fromkeys(pages):
         path = root / rel
+        required = rel in dict(_LIVE + _PREP).values()
         if not path.exists():
+            folder = rel.split("/")[0]
+            if folder == "docs":
+                folder = Path(rel).stem.replace("c-api", "capi")
+            present = (root / folder).is_dir()
+            present |= rel == "README.md" and (root / "Cargo.toml").is_file()
+            if required and present:
+                errs.append(f"{rel}: language page is missing")
             continue
         text = path.read_text(encoding="utf-8")
         if MARKER not in text.split("\n"):
+            if required:
+                errs.append(f"{rel}: the user-page marker is missing")
             if rel in STRICT:
                 errs += coverage_errors(rel, text, known, ref, extra)
             continue
@@ -181,6 +192,7 @@ def self_test() -> None:
             f"## Release notes\n\nNone.\n\n## Technical notes\n\nfixture\n\n{FOOTER}\n")
     cases = {
         "good": (good, 0, ""),
+        "missing marker": (good.replace(MARKER, ""), 1, "marker"),
         "missing section": (good.replace("### RafterLength", "### Other"), 1, "no section"),
         "changed words": (good.replace("how long", "how far"), 1, "differs"),
         "missing footer": (good.replace(FOOTER, MARKER), 1, "footer"),
@@ -255,7 +267,8 @@ def strict_self_test(good: str, fn: str, plain: str) -> None:
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(body, encoding="utf-8")
         errs = [e for e in check(root) if e.startswith("fortran/README.md")]
-        if len(errs) != 1 or "bendangle" not in errs[0]:
+        if (len(errs) != 2 or not any("bendangle" in e for e in errs)
+                or not any("user-page marker" in e for e in errs)):
             sys.exit(f"self-test failed: page without marker: {errs}")
 
 
