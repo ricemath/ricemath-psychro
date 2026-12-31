@@ -163,7 +163,7 @@ fn mapped_name(language: &str, name: &str) -> String {
         }
         .to_owned(),
         "go" if single && unit.is_empty() => format!("{base}32"),
-        "go" | "ada" | "python" | "r" | "perl" | "wasm" => base.to_owned(),
+        "go" | "ada" | "python" | "r" | "perl" | "wasm" | "cobol" => base.to_owned(),
         _ => name.to_owned(),
     }
 }
@@ -253,11 +253,10 @@ fn missing(language: &str, header: &str, names: &BTreeSet<String>) -> Vec<String
             let mapped = if language == "ada" && name == "humidex_band" {
                 "Band".to_owned()
             } else {
-                mapped_name(language, name)
+                mapped_name(language, calculation)
             };
-            !has(names, name)
-                && !has(names, &mapped)
-                && !(language == "wasm" && calculation == "air_state_si" && has(names, "air_state"))
+            !(has(names, name) || has(names, &mapped)
+                || (language == "wasm" && calculation == "air_state_si" && has(names, "air_state")))
         })
         .collect()
 }
