@@ -71,7 +71,11 @@ fn library_or_skip() -> Result<Option<PathBuf>, String> {
     match build_shared() {
         Ok(path) => Ok(Some(path)),
         Err(error) if may_skip_missing_library() && error.starts_with("missing shared library") => {
-            println!("shared C library is unavailable for this target; skipping SONAME checks");
+            use std::io::Write as _;
+            let _ = writeln!(
+                std::io::stdout().lock(),
+                "shared C library is unavailable for this target; skipping SONAME checks"
+            );
             Ok(None)
         }
         Err(error) => Err(error),
