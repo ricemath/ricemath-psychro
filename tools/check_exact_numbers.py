@@ -78,7 +78,7 @@ def next_token(text: str, start: int) -> tuple[str, int]:
     return "punctuation", start + 1
 
 
-def start_of_tuple_end(text: str, start: int) -> int:
+def tuple_end(text: str, start: int) -> int:
     """Consume only the integer index following a field-access dot."""
     match = re.match(r"[0-9_]+", text[start:])
     return start + len(match[0]) if match else start + 1
@@ -94,7 +94,7 @@ def tokens(text: str) -> list[Token]:
             break
         kind, end = next_token(text, cursor)
         if kind == "number" and previous == ".":
-            end = start_of_tuple_end(text, cursor)
+            end = tuple_end(text, cursor)
         spelling = text[cursor:end]
         if kind in {"number", "comment"}:
             result.append(Token(kind, spelling, line))
@@ -175,6 +175,7 @@ def self_test() -> None:
         '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
+        "  #[cfg(test)]  \n0.3",
         "fn f<'a>(x: &'a f64) {}",
         "'x'; '0'; '\\u{30}'; b'1'; 1.0",
         'r###"0.1 /*"###; br#"0.2"#; b"0.3"; c"0.4"',
@@ -195,6 +196,9 @@ def self_test() -> None:
         "0.1; // note: cited: x",
         "1..0.1",
         "// exact-ok-begin:",
+        "1.0; // cited:   ",
+        "// exact-ok-begin:   ",
+        "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.2",
         '"// cited-begin: fake"; 0.1',
         "/* // cited: fake */ 0.1",
         "/*\n#[cfg(test)]\n*/\n0.1",
@@ -206,6 +210,12 @@ def self_test() -> None:
         require(bool(check_text(source, "sample.rs")), f"fail case accepted: {source}")
     expected = "sample.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
     require(check_text("\n0.3333333333333333", "sample.rs") == [expected], "diagnostic")
+    function = "fn f() -> f64 {\n    0.3333333333333333\n}\n"
+    require(check_text(function, "sample.rs") == [expected], "function diagnostic")
+    require(
+        not check_text(function.replace("0.3333333333333333", "1.0 / 3.0"), "sample.rs"),
+        "function fraction rejected",
+    )
     print("check_exact_numbers self-test: ok")
 
 
