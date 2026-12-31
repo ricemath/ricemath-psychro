@@ -264,9 +264,7 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
         && (header.ends_with("_comfort.h") || header.ends_with("_comfort_uncertain.h"))
         && (matches!(unit, "si" | "ip") || single)
     {
-        return Some(
-            "XLL process registrations and comfort f32 forms are absent",
-        );
+        return Some("XLL process registrations and comfort f32 forms are absent");
     }
     if language == "excel" && single && unit.is_empty() {
         return Some(

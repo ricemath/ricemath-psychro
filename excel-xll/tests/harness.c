@@ -308,9 +308,9 @@ int main(int argc, char **argv) {
     check(open.automatic != NULL && open.automatic() == 1,"returns 1", "xlAutoOpen");
     size_t rows = 0;
     XLL_CORE_UDF_LIST(RUN_TEST)
-    size_t const comfort_rows = check_comfort(xll);
-    check(seen_count == rows * 2 + comfort_rows, "one registration for each row", "xlAutoOpen");
-    rows += comfort_rows;
+    size_t const comfort_count = check_comfort(xll);
+    check(seen_count == rows * 2 + comfort_count, "one registration for each row", "xlAutoOpen");
+    rows += comfort_count;
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
     check_uncertain_reference(xll);
     check_uncertain_cells(xll);
