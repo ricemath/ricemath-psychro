@@ -190,8 +190,8 @@ fn nonfixture_edges_are_asserted_for_every_function_and_precision() {
                 assert!(first.is_ok(), "{name}/{variant}: valid input");
                 let singleton: Vec<_> = [&args].into_iter().map(call).collect();
                 assert_eq!(
-                    singleton,
-                    [first.clone()],
+                    singleton.as_slice(),
+                    core::slice::from_ref(&first),
                     "{name}/{variant}: S12 singleton"
                 );
                 let mixed: Vec<_> = [&args, &invalid, &args].into_iter().map(call).collect();
