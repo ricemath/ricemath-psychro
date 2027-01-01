@@ -319,6 +319,9 @@ fn missing(language: &str, header: &str, names: &BTreeSet<String>) -> Vec<String
     declarations(header)
         .into_iter()
         .filter(|name| {
+            if language == "excel-xll" && header.ends_with("_comfort_uncertain.h") {
+                return !has(names, name);
+            }
             let mut calculation = name.as_str();
             for suffix in ["_ratio", "_i64", "_propagate", "_u", "_f32", "_u"] {
                 if let Some(base) = calculation.strip_suffix(suffix) {
