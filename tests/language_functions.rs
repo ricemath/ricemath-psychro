@@ -474,7 +474,7 @@ fn given_xll_measured_comfort_names_when_removed_then_each_missing_export_is_rep
     let expected = declarations(header);
     assert_eq!(expected.len(), 14);
     let names = tokens(&language_text("excel-xll"));
-    assert!(missing("excel-xll", header, &names).is_empty());
+    assert_eq!(missing("excel-xll", header, &names), Vec::<String>::new());
     for name in expected {
         assert_eq!(exception("excel-xll", header, &name), None);
         let mut removed = names.clone();

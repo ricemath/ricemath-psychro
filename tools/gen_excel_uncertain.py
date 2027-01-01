@@ -168,6 +168,10 @@ section = inventory.split("#define XLL_COMFORT_UNCERTAIN_UDF_LIST(X)", 1)[1].spl
     "\n#define ", 1
 )[0]
 entries = re.findall(r'X\((\w+), "([^"]+)", U(\d+)R(\d+), "([^"]+)", (.*)\)', section)
+declared = set(re.findall(r"int32_t rm_psychro_(\w+)\(", header))
+registered = [entry[0] for entry in entries]
+if set(registered) != declared or len(registered) != len(declared):
+    sys.exit("measured XLL inventory must contain every comfort ABI declaration exactly once")
 measured_registrations = []
 for name, identifier, nargs, count, args, help_text in entries:
     declaration = re.search(rf"int32_t rm_psychro_{name}\(([^;]+)\);", header)
