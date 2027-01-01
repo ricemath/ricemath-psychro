@@ -140,5 +140,59 @@ for name, identifier, shape, args in rows:
         '"Rows: value, std_dev, note. Empty standard deviation means exact."},'
     )
 c += ["static const char *const uncertain_udfs[][REGISTER_MAX] = {", *registrations, "};", ""]
-emit("excel-xll/src/uncertain_generated.h", "\n".join(c))
 print(f"Generated {len(rows)} XLL uncertainty functions")
+
+# Comfort uses the measured ABI rather than the core propagation ABI. The inventory
+# supplies worksheet names/help; declarations supply measured types and output fields.
+header = (ROOT / "capi/generated/ricemath_psychro_comfort_uncertain.h").read_text()
+inventory = (ROOT / "excel-xll/src/udf_list.h").read_text()
+section = inventory.split("#define XLL_COMFORT_UNCERTAIN_UDF_LIST(X)", 1)[1].split("\n#define ", 1)[0]
+entries = re.findall(r'X\((\w+), "([^"]+)", U(\d+)R(\d+), "([^"]+)", (.*)\)', section)
+measured_registrations = []
+for name, identifier, nargs, count, args, help_text in entries:
+    declaration = re.search(rf"int32_t rm_psychro_{name}\(([^;]+)\);", header)
+    if declaration is None:
+        sys.exit(f"missing measured ABI: {name}")
+    parameters = declaration[1].split(", ")
+    measured = [p.split() for p in parameters if p.startswith("rm_measured ") or p.startswith("rm_measured_f32 ")]
+    exact = [p.split()[1] for p in parameters if p.startswith("double ")]
+    output_type = parameters[-1].split()[0]
+    f32 = output_type.endswith("_f32")
+    cast = "(float)" if f32 else ""
+    signature = ", ".join(
+        [f"double {p}" for _, p in measured] + [f"double {p}" for p in exact]
+        + [f"const XLOPER12 *{p}_std_dev" for _, p in measured]
+    )
+    c += [f"XLL_EXPORT XLOPER12 *WINAPI xll_{name}({signature});",
+          f"XLL_EXPORT XLOPER12 *WINAPI xll_{name}({signature}) {{"]
+    for typ, param in measured:
+        c += [f"    double {param}_spread = 0;",
+              f"    int const {param}_error = std_cell({param}_std_dev, &{param}_spread);",
+              f"    if ({param}_error != 0) {{ return error_result({param}_error); }}",
+              f"    {typ} const {param}_measured = {{{cast}{param}, {cast}{param}_spread}};"]
+    c += [f"    {output_type} out = {{0}};",
+          f"    int32_t const status = rm_psychro_{name}("
+          + ", ".join([f"{p}_measured" for _, p in measured] + exact + ["&out"]) + ");"]
+    fields = {
+        "rm_psychro_mix_result_u": ["dry_air_flow", "t_dry_bulb", "hum_ratio", "enthalpy", "rel_hum"],
+        "rm_psychro_coil_loads_u": ["condensate_flow", "total", "sensible", "latent", "sensible_heat_ratio"],
+    }.get(output_type, [""])
+    accesses = ["out." + field + "." if field else "out." for field in fields]
+    for array, member in [("v", "value"), ("u", "std_dev"), ("notes", "note")]:
+        values = [access + member for access in accesses]
+        if output_type == "rm_psychro_mix_result_u":
+            values += ["(double)out.fog" if member == "value" else "0"]
+        typ = "int32_t" if array == "notes" else "double"
+        c += [f"    const {typ} {array}[{count}] = {{" + ", ".join(values) + "};"]
+    c += [f'    return uncertain_answer(status, v, u, notes, {count}, "{args}");', "}", ""]
+    typecode = "Q" + "B" * (len(measured) + len(exact)) + "Q" * len(measured) + "$"
+    if int(nargs) != len(measured) * 2 + len(exact):
+        sys.exit(f"invalid measured shape: {name}")
+    measured_registrations += [
+        f'    {{NULL, "{name}", "{typecode}", "{identifier}", "{args}", '
+        f'NULL, "ricemath psychro", NULL, NULL, {help_text}}},'
+    ]
+c += ["static const char *const comfort_uncertain_udfs[][REGISTER_MAX] = {",
+      *measured_registrations, "};", ""]
+emit("excel-xll/src/uncertain_generated.h", "\n".join(c))
+print(f"Generated {len(entries)} XLL measured comfort/process functions")

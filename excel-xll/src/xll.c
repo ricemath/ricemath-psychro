@@ -12,7 +12,7 @@
 #define ARRAY_LEN(a) (sizeof(a) / sizeof((a)[0]))
 #define TEXT_MAX 255 /* the most characters of a counted string here */
 #define ARGS_MAX 7
-#define REGISTER_MAX (10 + ARGS_MAX)
+#define REGISTER_MAX 23
 #define UNCERTAIN_REGISTER_COUNT 16
 #define REGISTER_COUNT (10 + ARGS_MAX)
 
@@ -341,6 +341,10 @@ XLL_EXPORT int WINAPI xlAutoOpen(void) {
     }
     for (size_t i = 0; i < ARRAY_LEN(uncertain_udfs); ++i) {
         registered &= register_udf(&module, uncertain_udfs[i], UNCERTAIN_REGISTER_COUNT);
+    }
+    for (size_t i = 0; i < ARRAY_LEN(comfort_uncertain_udfs); ++i) {
+        int const count = 10 + (int)strlen(comfort_uncertain_udfs[i][2]) - 2;
+        registered &= register_udf(&module, comfort_uncertain_udfs[i], count);
     }
     XLOPER12 *pointers[1] = {&module};
     (void)excel12v(xlFree, 1, pointers, NULL);
