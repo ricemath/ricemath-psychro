@@ -211,9 +211,9 @@ fn replay_tolerances_and_normalization_match_each_spec() {
                             "{name}/{variant}/{quantity}: metric"
                         );
                         let rounded = common::replay32::round32(want).abs();
-                        let bits = (rounded as f32).to_bits();
+                        let bits = rounded.to_bits();
                         let next = f64::from(f32::from_bits(bits + 1));
-                        let spacing = next - rounded;
+                        let spacing = next - f64::from(rounded);
                         let expected = bound.max(ulps * spacing * factor);
                         let actual =
                             common::replay32::tol32(&spec, variant, quantity, want, bound, ulps);
