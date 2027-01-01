@@ -458,6 +458,29 @@ fn concurrent_si_ip_calls_equal_isolated_calls() {
 }
 
 fn call(c: &[&str], args: &Args) -> common::Called {
+    let mut args = args.clone();
+    let mut first = c.to_vec();
+    if let Some(index) = c[3].strip_prefix("m-project-floor-") {
+        let w = [0.0, 1e-7 / 2.0, 1e-7 * 2.0][index.parse::<usize>().expect("projection index")];
+        first[0] = "specific_hum_from_hum_ratio";
+        let out = direct_call(&first, &Args::from([("hum_ratio".to_owned(), w)]))?;
+        args.insert("specific_hum".to_owned(), out["specific_hum"]);
+    } else if c[3] == "m-project-cap" {
+        first[0] = "t_dew_point_from_vap_pres";
+        let pw: f64 = c[8].parse().expect("independent saturation pressure");
+        let out = direct_call(
+            &first,
+            &Args::from([
+                ("t_dry_bulb".to_owned(), args["t_dew_point"]),
+                ("vap_pres".to_owned(), pw * 1.25),
+            ]),
+        )?;
+        args.insert("t_dew_point".to_owned(), out["t_dew_point"]);
+    }
+    direct_call(c, &args)
+}
+
+fn direct_call(c: &[&str], args: &Args) -> common::Called {
     if c[2] == "f32" {
         common::replay32::call32(c[1], c[0], args)
     } else {
@@ -808,45 +831,175 @@ fn signed_zero_negative_and_specific_hum_ends_are_present() {
     assert!(missing.is_empty(), "{}", missing.join("\n"));
 }
 
-
 /// Given format limits for every input, when evaluated, then the spec oracle agrees.
 #[test]
 fn core_format_limits_agree_with_oracle() {
     let found = matrix_disagreements("m-format-");
-    assert!(found.is_empty(), "F8 format: {} cells {found:?}", found.len());
+    assert!(
+        found.is_empty(),
+        "F8 format: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
 }
 
 /// Given total-pressure saturation neighbors, when evaluated, then conflicts agree.
 #[test]
 fn core_saturation_pressure_neighbors_agree_with_oracle() {
     let found = matrix_disagreements("m-pressure-");
-    assert!(found.is_empty(), "F9 saturation: {} cells {found:?}", found.len());
+    assert!(
+        found.is_empty(),
+        "F9 saturation: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
 }
 
 /// Given triple-point inverse-gap pressures, when evaluated, then the generalized inverse agrees.
 #[test]
 fn core_triple_point_gap_agrees_with_oracle() {
     let found = matrix_disagreements("m-gap-");
-    assert!(found.is_empty(), "F10 gap: {} cells {found:?}", found.len());
+    assert!(
+        found.is_empty(),
+        "F10 gap: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
 }
 
 /// Given each guarded denominator's neighbors, when evaluated, then errors and values agree.
 #[test]
 fn core_guarded_denominators_agree_with_oracle() {
     let found = matrix_disagreements("m-guard-");
-    assert!(found.is_empty(), "F11 guards: {} cells {found:?}", found.len());
+    assert!(
+        found.is_empty(),
+        "F11 guards: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
 }
 
 /// Given the standard-atmosphere power root, when neighbors run, then values and errors agree.
 #[test]
 fn core_power_base_zero_agrees_with_oracle() {
     let found = matrix_disagreements("m-power-");
-    assert!(found.is_empty(), "F12 power: {} cells {found:?}", found.len());
+    assert!(
+        found.is_empty(),
+        "F12 power: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
 }
 
 /// Given information-losing inverses, when round trips run, then oracle projections agree.
 #[test]
 fn core_round_trip_projections_agree_with_oracle() {
     let found = matrix_disagreements("m-project-");
-    assert!(found.is_empty(), "F13 projections: {} cells {found:?}", found.len());
+    assert!(
+        found.is_empty(),
+        "F13 projections: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
+}
+
+/// Given every float input, when format probes and existing fixtures are combined,
+/// then both signs of the smallest subnormal, smallest normal and largest finite exist.
+#[test]
+fn core_format_limits_cover_every_input() {
+    let mut seen = std::collections::BTreeMap::<(String, String, String, String), Vec<f64>>::new();
+    for c in table()
+        .into_iter()
+        .filter(|c| c[3].starts_with("m-format-"))
+    {
+        for (n, v) in inputs(&c) {
+            seen.entry((c[0].to_owned(), c[1].to_owned(), c[2].to_owned(), n))
+                .or_default()
+                .push(v);
+        }
+    }
+    for (name, row) in sample_fixtures() {
+        for (n, v) in common::args_of(&row["inputs"]) {
+            for (width, value) in [("f64", v), ("f32", f64::from(common::replay32::round32(v)))] {
+                seen.entry((
+                    name.clone(),
+                    row["variant"].as_str().expect("unit").to_owned(),
+                    width.to_owned(),
+                    n.clone(),
+                ))
+                .or_default()
+                .push(value);
+            }
+        }
+    }
+    for name in common::spec_names() {
+        let spec = load_spec(&name);
+        for unit in ["si", "ip"] {
+            let Some(variant) = spec.raw["variants"].get(unit) else {
+                continue;
+            };
+            for input in variant["inputs"].as_array().expect("inputs") {
+                let input = input["name"].as_str().expect("input");
+                for width in ["f64", "f32"] {
+                    let limits = if width == "f64" {
+                        [f64::from_bits(1), f64::MIN_POSITIVE, f64::MAX]
+                    } else {
+                        [
+                            f64::from(f32::from_bits(1)),
+                            f64::from(f32::MIN_POSITIVE),
+                            f64::from(f32::MAX),
+                        ]
+                    };
+                    let key = (
+                        name.clone(),
+                        unit.to_owned(),
+                        width.to_owned(),
+                        input.to_owned(),
+                    );
+                    let values = &seen[&key];
+                    for value in limits {
+                        for signed in [value, -value] {
+                            assert!(
+                                values.iter().any(|v| v.to_bits() == signed.to_bits()),
+                                "{key:?}: missing {signed:e}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Given each dedicated boundary family, when the table is read, then both widths
+/// and all three adjacent-neighbor positions are present in both unit systems.
+#[test]
+fn core_boundary_families_cover_both_widths() {
+    let rows = table();
+    for unit in ["si", "ip"] {
+        for width in ["f64", "f32"] {
+            for prefix in ["m-pressure-", "m-gap-", "m-guard-", "m-power-"] {
+                for side in ["below", "at", "above"] {
+                    assert!(
+                        rows.iter().any(|c| c[1] == unit
+                            && c[2] == width
+                            && c[3].starts_with(prefix)
+                            && c[3].ends_with(side)),
+                        "{unit} {width} {prefix} {side}"
+                    );
+                }
+            }
+            for label in [
+                "m-project-floor-0",
+                "m-project-floor-1",
+                "m-project-floor-2",
+                "m-project-cap",
+            ] {
+                assert!(
+                    rows.iter()
+                        .any(|c| c[1] == unit && c[2] == width && c[3] == label)
+                );
+            }
+        }
+    }
 }

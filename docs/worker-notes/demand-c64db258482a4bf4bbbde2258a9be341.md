@@ -6,3 +6,4 @@ Read six missing requirements and existing matrix collector; CodeGraph index is 
 Added format limits, saturation-pressure, inverse-gap, denominator, power-root and projection probes; now generating independent results.
 Generator initially encountered non-psychrometric fixture rows; restricted fixture inventory to the 45 oracle functions. Added six focused disagreement tests before classification.
 Focused core tests started through mw-test while oracle generation runs; checking lint and generator runtime next.
+First real core run: gap and projection families pass; format, saturation, guards and power roots expose disagreements. Bundle fields are packed on one TSV line and expanded for every Rust comparison to respect the added-line limit.
