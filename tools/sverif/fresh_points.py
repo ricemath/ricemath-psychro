@@ -664,6 +664,39 @@ def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
     return rows
 
 
+def pack_format_rows(rows: list[str]) -> list[str]:
+    """Store opposite signs in aligned TSV vectors; identical fields are broadcast."""
+    packed, pending = [], {}
+    for row in rows:
+        cells = row.split("\t")
+        if not cells[3].startswith("m-format-"):
+            packed.append(row)
+            continue
+        key = (*cells[:3], cells[3].removesuffix("-1").removesuffix("-"))
+        if key not in pending:
+            pending[key] = len(packed)
+            packed.append(row)
+        else:
+            index = pending.pop(key)
+            previous = packed[index].split("\t")
+            packed[index] = "\t".join(
+                a if a == b else f"{a}|{b}" for a, b in zip(previous, cells, strict=True)
+            )
+    return packed
+
+
+def unpack_rows(rows: list[str]) -> Iterator[list[str]]:
+    """Expand aligned signed-input vectors without dropping any oracle comparison."""
+    for row in rows:
+        vectors = [field.split("|") for field in row.split("\t")]
+        count = max(map(len, vectors))
+        if any(len(v) not in (1, count) for v in vectors):
+            message = f"unaligned oracle vector: {row}"
+            raise ValueError(message)
+        for index in range(count):
+            yield [v[0] if len(v) == 1 else v[index] for v in vectors]
+
+
 def collect(upstream: object) -> list[str]:
     """Collect six successful probes per function, units and width."""
     seen, rows = fixture_inputs(), []
@@ -673,14 +706,14 @@ def collect(upstream: object) -> list[str]:
             for width in ("f64", "f32"):
                 rows += collect_one(f, unit, width, seen, upstream)
                 rows += collect_matrix(f, unit, width, fixtures)
-    return rows
+    return pack_format_rows(rows)
 
 
 def check_existing() -> None:
     """Reevaluate recorded O digits without writing the generated table."""
     rows = (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[1:]
-    for row in rows:
-        cells = row.split("\t")
+    for cells in unpack_rows(rows):
+        row = "\t".join(cells)
         args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
         args = {name: float(value) for name, value in args.items()}
         evaluate = core_evaluate if cells[3].startswith(CORE_PREFIXES) else pm.evaluate
@@ -733,7 +766,8 @@ def main() -> None:
     version = fx.UPSTREAM_COMMIT if upstream else "none"
     header = (
         f"# generator: tools/sverif/fresh_points.py v4 {dt.datetime.now(dt.UTC).date()} "
-        f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}\n"
+        f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}; "
+        "aligned | vectors, comma-separated bundle outputs\n"
     )
     destination.write_text(header + "\n".join(rows) + "\n")
     print(f"{len(rows)} outputs")
