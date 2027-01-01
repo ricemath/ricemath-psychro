@@ -7,3 +7,6 @@ Reproduced audits: documentation passes 6/6; conditional-site audit fails on eig
 Update only F7-related audit evidence; retain every comparison and the strict source scanner.
 Added F7-specific source-audit explanations and removed the stale ignored-test entry; comparisons are unchanged.
 Focused Rust endpoint, fixture, f32, determinism and audit tests are running; also verify generated report, site and Go replay.
+Focused Rust run exits 0: endpoint, hardening, fixtures, f32, determinism and both audits pass; conditional-site audit now passes 6/6.
+Go tests pass; independent oracle reproduction, Ada, C regressions and report/site freshness are being checked.
+Both C inverse regressions pass (5 tests). Report check initially failed because target/gate was absent; create its output directory and rerun.
