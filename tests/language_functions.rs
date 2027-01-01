@@ -296,10 +296,7 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
         );
     }
 
-    if language == "excel-xll"
-        && header.ends_with("_comfort.h")
-        && single
-    {
+    if language == "excel-xll" && header.ends_with("_comfort.h") && single {
         return Some("XLL comfort f32 forms are absent");
     }
     if language == "excel" && single && unit.is_empty() {
@@ -452,14 +449,12 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
             exception("excel-xll", "ricemath_psychro_comfort.h", name),
             None
         );
-        assert!(
-            exception(
-                "excel-xll",
-                "ricemath_psychro_comfort.h",
-                &format!("{name}_f32")
-            )
-            .is_some()
-        );
+        assert!(exception(
+            "excel-xll",
+            "ricemath_psychro_comfort.h",
+            &format!("{name}_f32")
+        )
+        .is_some());
     }
     if repo_present() {
         let absent = missing("excel-xll", "ricemath_psychro_comfort.h", &BTreeSet::new());
