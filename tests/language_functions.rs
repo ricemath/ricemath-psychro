@@ -297,10 +297,10 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
     }
 
     if language == "excel-xll"
-        && (header.ends_with("_comfort.h") || header.ends_with("_comfort_uncertain.h"))
-        && (header.ends_with("_comfort_uncertain.h") || single)
+        && header.ends_with("_comfort.h")
+        && single
     {
-        return Some("XLL comfort f32 forms and measured comfort/process forms are absent");
+        return Some("XLL comfort f32 forms are absent");
     }
     if language == "excel" && single && unit.is_empty() {
         return Some(
