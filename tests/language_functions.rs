@@ -392,10 +392,21 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
         "humidex_band",
     ];
     let mut names = names.map(str::to_owned).to_vec();
-    for base in ["mix_streams", "mix_fraction_for_temperature", "mix_fraction_for_humidity",
-                 "sensible_heat", "coil_loads", "humidify_steam", "humidify_adiabatic",
-                 "coil_bypass", "bypass_factor_of", "dry_air_mass_flow"] {
-        for unit in ["si", "ip"] { names.push(format!("{base}_{unit}")); }
+    for base in [
+        "mix_streams",
+        "mix_fraction_for_temperature",
+        "mix_fraction_for_humidity",
+        "sensible_heat",
+        "coil_loads",
+        "humidify_steam",
+        "humidify_adiabatic",
+        "coil_bypass",
+        "bypass_factor_of",
+        "dry_air_mass_flow",
+    ] {
+        for unit in ["si", "ip"] {
+            names.push(format!("{base}_{unit}"));
+        }
     }
     for name in &names {
         assert_eq!(
