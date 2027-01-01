@@ -60,6 +60,8 @@ pub(crate) struct System {
     pub(crate) zero_offset: f64,
     /// Gas constant of dry air.
     pub(crate) r_da: f64,
+    pws_min: f64,
+    pws_max: f64,
     pub(crate) t_min: f64,
     pub(crate) t_max: f64,
     pub(crate) t_triple: f64,
@@ -91,6 +93,11 @@ pub(crate) struct System {
 pub(crate) const SI: System = System {
     zero_offset: 273.15,
     r_da: 287.042,
+    // BEGIN GENERATED SI ENDPOINTS
+    // tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
+    pws_min: 0.001_405_102_123_874_165,
+    pws_max: 1_555_073.745_636_210_8,
+    // END GENERATED SI ENDPOINTS
     t_min: -100.0,
     t_max: 200.0,
     t_triple: 0.01,
@@ -145,6 +152,11 @@ pub(crate) const SI: System = System {
 pub(crate) const IP: System = System {
     zero_offset: 459.67,
     r_da: 53.350,
+    // BEGIN GENERATED IP ENDPOINTS
+    // tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
+    pws_min: 2.037_925_847_377_873_3e-07,
+    pws_max: 225.544_219_264_738_47,
+    // END GENERATED IP ENDPOINTS
     t_min: -148.0,
     t_max: 392.0,
     t_triple: 32.018,
@@ -382,6 +394,12 @@ impl System {
 
     /// Saturation pressure without a range check.
     fn pws_unchecked(&self, t: f64) -> f64 {
+        if t.to_bits() == self.t_min.to_bits() {
+            return self.pws_min;
+        }
+        if t.to_bits() == self.t_max.to_bits() {
+            return self.pws_max;
+        }
         // The decimal triple point is not a binary64 number: the float nearest to 0.01 (and to
         // 32.018) lies just above it. A float at that value is therefore on the liquid side, and
         // only the floats below it use the ice equation.
@@ -455,6 +473,24 @@ impl System {
         Ok(t_dew.min(t_dry_bulb))
     }
 
+    pub(crate) fn t_dew_point_from_vap_pres32(&self, t: f32, pw: f32) -> Result<f32, Error> {
+        check_finite(&[("t_dry_bulb", f64::from(t)), ("vap_pres", f64::from(pw))])?;
+        let low = crate::single_precision::round_to_f32(self.pws_min);
+        let high = crate::single_precision::round_to_f32(self.pws_max);
+        if pw < low || pw > high {
+            return Err(err(ErrorKind::OutOfRange, "vap_pres"));
+        }
+        let wide = if pw.to_bits() == low.to_bits() {
+            self.pws_min
+        } else if pw.to_bits() == high.to_bits() {
+            self.pws_max
+        } else {
+            f64::from(pw)
+        };
+        self.dew_point_from_pw(f64::from(t), wide, "vap_pres")
+            .map(crate::single_precision::round_to_f32)
+    }
+
     pub(crate) fn t_dew_point_from_vap_pres(&self, t_dry_bulb: f64, vap_pres: f64) -> Value {
         check_finite(&[("t_dry_bulb", t_dry_bulb), ("vap_pres", vap_pres)])?;
         self.dew_point_from_pw(t_dry_bulb, vap_pres, "vap_pres")
@@ -490,12 +526,16 @@ impl System {
     /// Vapour pressure from a humidity ratio and a pressure that were checked.
     fn pw_from_hum_ratio(hum_ratio: f64, pressure: f64) -> f64 {
         let w = floor_hum_ratio(hum_ratio);
+        // Equal denominator terms give an exact half. Preserve that identity
+        // before the product can round a saturation endpoint outside its inverse range.
+        if w.to_bits() == MOLAR_MASS_RATIO.to_bits() {
+            return pressure / 2.0;
+        }
         let direct = pressure * w / (MOLAR_MASS_RATIO + w);
         if direct.is_finite() {
             direct
         } else {
-            // The product overflowed; `w / (m + w)` is at most 1, so this order cannot. The
-            // direct form is kept when it fits, so that the usual results do not change a bit.
+            // The product overflowed; w / (m + w) is at most one.
             pressure * (w / (MOLAR_MASS_RATIO + w))
         }
     }
@@ -568,7 +608,19 @@ impl System {
         ])?;
         check_not_negative("hum_ratio", hum_ratio)?;
         check_pressure(pressure)?;
-        let pw = Self::pw_from_hum_ratio(hum_ratio, pressure);
+        let mut pw = Self::pw_from_hum_ratio(hum_ratio, pressure);
+        // Preserve an exact forward endpoint match: rounding the humidity ratio
+        // can otherwise reconstruct a pressure just outside the inverse domain.
+        // A floored ratio is not an endpoint identity: many pressures share it.
+        for endpoint in [self.pws_min, self.pws_max] {
+            if (pw < self.pws_min || pw > self.pws_max)
+                && Self::hum_ratio_from_pw(endpoint, pressure).is_ok_and(|w| {
+                    w > MIN_HUM_RATIO && w.to_bits() == floor_hum_ratio(hum_ratio).to_bits()
+                })
+            {
+                pw = endpoint;
+            }
+        }
         self.dew_point_from_pw(t_dry_bulb, pw, "hum_ratio")
     }
 

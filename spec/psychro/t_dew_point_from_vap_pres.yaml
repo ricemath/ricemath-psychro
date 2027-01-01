@@ -25,10 +25,12 @@ variants:
         max: 1555074.0
       range_source: PsychroLib GetTDewPointFromVapPres checks using GetSatVapPres at the temperature-range
         endpoints
-      note: The two ends shown are rounded to 7 digits. The exact ends are the saturation pressures at
-        the two ends of the temperature range, sat_vap_pres(-100 degC) and sat_vap_pres(200 degC), and
-        both are accepted, as PsychroLib compares with its own saturation pressure at those temperatures.
-        Decision H3 of docs/psy-7-decisions.md.
+      note: The displayed bounds are rounded to 7 digits. For each caller type (f64 or f32), the
+        inclusive inverse limits are the correctly rounded saturation pressures (sat_vap_pres) of
+        the two temperature endpoints, computed from the published decimal formula at 50 digits and
+        rounded once. An outward-rounded endpoint remains accepted; the next value outside either
+        limit is refused. This also applies to inverse calls in composite functions. Owner endpoint
+        decision, 2026-12-31.
     outputs:
     - name: t_dew_point
       unit: degC
@@ -76,10 +78,12 @@ variants:
         max: 225.5442
       range_source: PsychroLib GetTDewPointFromVapPres checks using GetSatVapPres at the temperature-range
         endpoints
-      note: The two ends shown are rounded to 7 digits. The exact ends are the saturation pressures at
-        the two ends of the temperature range, sat_vap_pres(-148 degF) and sat_vap_pres(392 degF), and
-        both are accepted, as PsychroLib compares with its own saturation pressure at those temperatures.
-        Decision H3 of docs/psy-7-decisions.md.
+      note: The displayed bounds are rounded to 7 digits. For each caller type (f64 or f32), the
+        inclusive inverse limits are the correctly rounded saturation pressures (sat_vap_pres) of
+        the two temperature endpoints, computed from the published decimal formula at 50 digits and
+        rounded once. An outward-rounded endpoint remains accepted; the next value outside either
+        limit is refused. This also applies to inverse calls in composite functions. Owner endpoint
+        decision, 2026-12-31.
     outputs:
     - name: t_dew_point
       unit: degF

@@ -160,7 +160,22 @@ func (s *System32) VapPresFromTDewPoint(a float32) (float32, error) {
 
 // TDewPointFromVapPres is the single-precision version of System.TDewPointFromVapPres.
 func (s *System32) TDewPointFromVapPres(a, b float32) (float32, error) {
-	return f2(s.s.TDewPointFromVapPres, a, b)
+	if err := checkFinite(namedInput{"t_dry_bulb", float64(a)}, namedInput{"vap_pres", float64(b)}); err != nil {
+		return 0, err
+	}
+	low, high := float32(s.s.pwsMin), float32(s.s.pwsMax)
+	if b < low || b > high {
+		return 0, &Error{Kind: OutOfRange, Input: "vap_pres"}
+	}
+	wide := float64(b)
+	if b == low {
+		wide = s.s.pwsMin
+	}
+	if b == high {
+		wide = s.s.pwsMax
+	}
+	value, err := s.s.TDewPointFromVapPres(float64(a), wide)
+	return float32(value), err
 }
 
 // RelHumFromTDewPoint is the single-precision version of System.RelHumFromTDewPoint.

@@ -283,7 +283,24 @@ fn check_against_f64(
     f64_tol: f64,
     ulps: f64,
 ) -> Result<(), String> {
-    let reference = call(variant, &spec.name, args).ok_or("no f64 function")?;
+    let mut reference_args = args.clone();
+    // Inverse endpoint inclusion is defined in the caller type before widening.
+    if spec.name == "t_dew_point_from_vap_pres" {
+        for line in include_str!("../sverif/generated/vap_pres_ends.tsv").lines() {
+            let c: Vec<_> = line.split('\t').collect();
+            let [unit, "f64", _, pressure] = c.as_slice() else {
+                continue;
+            };
+            if *unit == variant {
+                let end: f64 = pressure.parse().map_err(|_| "endpoint number")?;
+                let vap_pres = reference_args.get("vap_pres").ok_or("missing vap_pres")?;
+                if vap_pres.to_bits() == f64::from(round32(end)).to_bits() {
+                    reference_args.insert("vap_pres".into(), end);
+                }
+            }
+        }
+    }
+    let reference = call(variant, &spec.name, &reference_args).ok_or("no f64 function")?;
     match (&reference, got) {
         (Err(want), Err(have)) if want == have => Ok(()),
         (Ok(want), Ok(have)) => check_values32(spec, variant, want, have, f64_tol, ulps),

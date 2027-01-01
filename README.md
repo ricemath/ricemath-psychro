@@ -2556,7 +2556,7 @@ Ask a question or report a fault on [the issues page](https://github.com/ricemat
 
 ## Technical notes
 
-The [validation report](https://github.com/ricemath/ricemath-psychro/blob/main/validation-report.json) is dated 2026-11-29. It records these results for the `f64` fixtures:
+The [validation report](https://github.com/ricemath/ricemath-psychro/blob/main/validation-report.json) is dated 2027-01-01. It records these results for the `f64` fixtures:
 
 - 10,404 fixture rows, all passing, zero failures, 103 fixture files and 45 scalar functions.
 - Route O: 4,492 rows from an independent 50-digit oracle of the same formulas.

@@ -1,0 +1,3 @@
+- Make the f32 dew-point endpoint replay use structural column matching and checked input access. The shared replay helper now passes the indexing lint for Rust and C fixture examples while retaining the endpoint comparisons and tolerances.
+- Refresh the deterministic fixture-output checksum for the corrected saturation endpoint results and inclusive inverse domains, after the f64/f32 fixture and independent endpoint comparisons pass; the checksum still covers all 10404 rows in both widths.
+- Keep the generated inverse-domain note's explicit `sat_vap_pres` reference so the existing specification regression check continues to pass under the rounded-endpoint policy.

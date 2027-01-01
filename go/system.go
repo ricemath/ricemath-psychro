@@ -22,6 +22,7 @@ type (
 
 // System holds the constants of a unit system. Use SI or IP for calculations.
 type System struct {
+	pwsMin, pwsMax                                               float64
 	zeroOffset, rDa, tMin, tMax, tTriple, tFreeze                float64
 	ice, water                                                   lnPws
 	wetBulbAbove, wetBulbBelow                                   wetBulbSet
@@ -32,6 +33,10 @@ type System struct {
 
 // SI uses degrees Celsius, Pa, kg, m and J.
 var SI = &System{
+	// BEGIN GENERATED SI ENDPOINTS
+	// tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
+	pwsMin: 0.001405102123874165, pwsMax: 1555073.7456362108,
+	// END GENERATED SI ENDPOINTS
 	zeroOffset: 273.15, rDa: 287.042, tMin: -100.0, tMax: 200.0, tTriple: 0.01, tFreeze: 0.0,
 	ice:          lnPws{-5.674_535_9e+03, 6.392_524_7, -9.677_843e-03, 6.221_570_1e-07, 2.074_782_5e-09, -9.484_024e-13, 4.163_501_9},
 	water:        lnPws{-5.800_220_6e+03, 1.391_499_3, -4.864_023_9e-02, 4.176_476_8e-05, -1.445_209_3e-08, 0.0, 6.545_967_3},
@@ -43,6 +48,10 @@ var SI = &System{
 
 // IP uses degrees Fahrenheit, psi, lb, ft and Btu.
 var IP = &System{
+	// BEGIN GENERATED IP ENDPOINTS
+	// tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
+	pwsMin: 2.0379258473778733e-07, pwsMax: 225.54421926473847,
+	// END GENERATED IP ENDPOINTS
 	zeroOffset: 459.67, rDa: 53.350, tMin: -148.0, tMax: 392.0, tTriple: 32.018, tFreeze: 32.0,
 	ice:          lnPws{-1.021_416_5e+04, -4.893_242_8, -5.376_579_4e-03, 1.920_237_7e-07, 3.557_583_2e-10, -9.034_468_8e-14, 4.163_501_9},
 	water:        lnPws{-1.044_039_7e+04, -1.129_465_0e+01, -2.702_235_5e-02, 1.289_036_0e-05, -2.478_068_1e-09, 0.0, 6.545_967_3},
@@ -142,6 +151,12 @@ func (c lnPws) lnPws(t float64) float64 {
 }
 
 func (s *System) pwsUnchecked(t float64) float64 {
+	if t == s.tMin {
+		return s.pwsMin
+	}
+	if t == s.tMax {
+		return s.pwsMax
+	}
 	c := s.water
 	if t < s.tTriple {
 		c = s.ice

@@ -16,6 +16,10 @@ func humRatioFromPw(vapPres, pressure float64) (float64, error) {
 // pwFromHumRatio takes a humidity ratio and a pressure that were checked.
 func pwFromHumRatio(humRatio, pressure float64) float64 {
 	w := floorHumRatio(humRatio)
+	// Equal denominator terms give an exact half, including at saturation endpoints.
+	if w == molarMassRatio {
+		return pressure / 2
+	}
 	direct := pressure * w / (molarMassRatio + w)
 	if !math.IsInf(direct, 0) && !math.IsNaN(direct) {
 		return direct

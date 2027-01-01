@@ -878,7 +878,7 @@ t_dew_point_from_vap_pres	si	f64	m-extreme-vap_pres--1e+300	t_dry_bulb=25.053630
 t_dew_point_from_vap_pres	si	f64	m-extreme-vap_pres-1e-300	t_dry_bulb=25.053630999999996	vap_pres=1e-300	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	si	f64	m-extreme-vap_pres--1e-300	t_dry_bulb=25.053630999999996	vap_pres=-1e-300	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	si	f64	m-edge-vap_pres-0-below	t_dry_bulb=25.053630999999996	vap_pres=0.0014051021238741647	-	!error	out_of_range:vap_pres	-
-t_dew_point_from_vap_pres	si	f64	m-edge-vap_pres-0-at	t_dry_bulb=25.053630999999996	vap_pres=0.001405102123874165	-	!error	out_of_range:vap_pres	-
+t_dew_point_from_vap_pres	si	f64	m-edge-vap_pres-0-at	t_dry_bulb=25.053630999999996	vap_pres=0.001405102123874165	-	t_dew_point	-100.00000000000000	unavailable:no-upstream
 t_dew_point_from_vap_pres	si	f64	m-edge-vap_pres-0-above	t_dry_bulb=25.053630999999996	vap_pres=0.0014051021238741651	-	t_dew_point	-99.999999999999999	unavailable:no-upstream
 t_dew_point_from_vap_pres	si	f64	m-edge-vap_pres-1-below	t_dry_bulb=25.053630999999996	vap_pres=1555073.7456362105	-	t_dew_point	25.053630999999996	unavailable:no-upstream
 t_dew_point_from_vap_pres	si	f64	m-edge-vap_pres-1-at	t_dry_bulb=25.053630999999996	vap_pres=1555073.7456362108	-	t_dew_point	25.053630999999996	unavailable:no-upstream
@@ -952,10 +952,10 @@ t_dew_point_from_vap_pres	si	f32	m-extreme-vap_pres--1e+30	t_dry_bulb=25.0536308
 t_dew_point_from_vap_pres	si	f32	m-extreme-vap_pres-1e-30	t_dry_bulb=25.053630828857422	vap_pres=1.0000000031710769e-30	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	si	f32	m-extreme-vap_pres--1e-30	t_dry_bulb=25.053630828857422	vap_pres=-1.0000000031710769e-30	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	si	f32	m-edge-vap_pres-0-below	t_dry_bulb=25.053630828857422	vap_pres=0.0014051019679754972	-	!error	out_of_range:vap_pres	-
-t_dew_point_from_vap_pres	si	f32	m-edge-vap_pres-0-at	t_dry_bulb=25.053630828857422	vap_pres=0.001405102084390819	-	!error	out_of_range:vap_pres	-
+t_dew_point_from_vap_pres	si	f32	m-edge-vap_pres-0-at	t_dry_bulb=25.053630828857422	vap_pres=0.001405102084390819	-	t_dew_point	-100.00000000000000	unavailable:no-upstream
 t_dew_point_from_vap_pres	si	f32	m-edge-vap_pres-0-above	t_dry_bulb=25.053630828857422	vap_pres=0.001405102200806141	-	t_dew_point	-99.999999731637038	unavailable:no-upstream
 t_dew_point_from_vap_pres	si	f32	m-edge-vap_pres-1-below	t_dry_bulb=25.053630828857422	vap_pres=1555073.625	-	t_dew_point	25.053630828857422	unavailable:no-upstream
-t_dew_point_from_vap_pres	si	f32	m-edge-vap_pres-1-at	t_dry_bulb=25.053630828857422	vap_pres=1555073.75	-	!error	out_of_range:vap_pres	-
+t_dew_point_from_vap_pres	si	f32	m-edge-vap_pres-1-at	t_dry_bulb=25.053630828857422	vap_pres=1555073.75	-	t_dew_point	25.053630828857422	unavailable:no-upstream
 t_dew_point_from_vap_pres	si	f32	m-edge-vap_pres-1-above	t_dry_bulb=25.053630828857422	vap_pres=1555073.875	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	si	f32	m-format-t_dry_bulb-subnormal--1|m-format-t_dry_bulb-subnormal-1	t_dry_bulb=-1.401298464324817e-45|t_dry_bulb=1.401298464324817e-45	vap_pres=1503.2042236328125	-	t_dew_point	-1.4012984643248171e-45|1.4012984643248171e-45	unavailable:no-upstream
 t_dew_point_from_vap_pres	si	f32	m-format-t_dry_bulb-normal--1|m-format-t_dry_bulb-normal-1	t_dry_bulb=-1.1754943508222875e-38|t_dry_bulb=1.1754943508222875e-38	vap_pres=1503.2042236328125	-	t_dew_point	-1.1754943508222875e-38|1.1754943508222875e-38	unavailable:no-upstream
@@ -1026,10 +1026,10 @@ t_dew_point_from_vap_pres	ip	f64	m-extreme-vap_pres--1e+300	t_dry_bulb=77.164702
 t_dew_point_from_vap_pres	ip	f64	m-extreme-vap_pres-1e-300	t_dry_bulb=77.16470299999999	vap_pres=1e-300	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	ip	f64	m-extreme-vap_pres--1e-300	t_dry_bulb=77.16470299999999	vap_pres=-1e-300	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	ip	f64	m-edge-vap_pres-0-below	t_dry_bulb=77.16470299999999	vap_pres=2.037925847377873e-07	-	!error	out_of_range:vap_pres	-
-t_dew_point_from_vap_pres	ip	f64	m-edge-vap_pres-0-at	t_dry_bulb=77.16470299999999	vap_pres=2.0379258473778733e-07	-	!error	out_of_range:vap_pres	-
+t_dew_point_from_vap_pres	ip	f64	m-edge-vap_pres-0-at	t_dry_bulb=77.16470299999999	vap_pres=2.0379258473778733e-07	-	t_dew_point	-148.00000000000000	unavailable:no-upstream
 t_dew_point_from_vap_pres	ip	f64	m-edge-vap_pres-0-above	t_dry_bulb=77.16470299999999	vap_pres=2.0379258473778735e-07	-	t_dew_point	-148.00000000000000	unavailable:no-upstream
 t_dew_point_from_vap_pres	ip	f64	m-edge-vap_pres-1-below	t_dry_bulb=77.16470299999999	vap_pres=225.54421926473844	-	t_dew_point	77.164702999999989	unavailable:no-upstream
-t_dew_point_from_vap_pres	ip	f64	m-edge-vap_pres-1-at	t_dry_bulb=77.16470299999999	vap_pres=225.54421926473847	-	!error	out_of_range:vap_pres	-
+t_dew_point_from_vap_pres	ip	f64	m-edge-vap_pres-1-at	t_dry_bulb=77.16470299999999	vap_pres=225.54421926473847	-	t_dew_point	77.164702999999989	unavailable:no-upstream
 t_dew_point_from_vap_pres	ip	f64	m-edge-vap_pres-1-above	t_dry_bulb=77.16470299999999	vap_pres=225.5442192647385	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	ip	f64	m-format-t_dry_bulb-subnormal--1|m-format-t_dry_bulb-subnormal-1	t_dry_bulb=-5e-324|t_dry_bulb=5e-324	vap_pres=0.2006582	-	t_dew_point	-4.9406564584124654e-324|4.9406564584124654e-324	unavailable:no-upstream
 t_dew_point_from_vap_pres	ip	f64	m-format-t_dry_bulb-normal--1|m-format-t_dry_bulb-normal-1	t_dry_bulb=-2.2250738585072014e-308|t_dry_bulb=2.2250738585072014e-308	vap_pres=0.2006582	-	t_dew_point	-2.2250738585072014e-308|2.2250738585072014e-308	unavailable:no-upstream
@@ -1100,10 +1100,10 @@ t_dew_point_from_vap_pres	ip	f32	m-extreme-vap_pres--1e+30	t_dry_bulb=77.1647033
 t_dew_point_from_vap_pres	ip	f32	m-extreme-vap_pres-1e-30	t_dry_bulb=77.16470336914062	vap_pres=1.0000000031710769e-30	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	ip	f32	m-extreme-vap_pres--1e-30	t_dry_bulb=77.16470336914062	vap_pres=-1.0000000031710769e-30	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	ip	f32	m-edge-vap_pres-0-below	t_dry_bulb=77.16470336914062	vap_pres=2.0379256682190316e-07	-	!error	out_of_range:vap_pres	-
-t_dew_point_from_vap_pres	ip	f32	m-edge-vap_pres-0-at	t_dry_bulb=77.16470336914062	vap_pres=2.0379258103275788e-07	-	!error	out_of_range:vap_pres	-
+t_dew_point_from_vap_pres	ip	f32	m-edge-vap_pres-0-at	t_dry_bulb=77.16470336914062	vap_pres=2.0379258103275788e-07	-	t_dew_point	-148.00000000000000	unavailable:no-upstream
 t_dew_point_from_vap_pres	ip	f32	m-edge-vap_pres-0-above	t_dry_bulb=77.16470336914062	vap_pres=2.037925952436126e-07	-	t_dew_point	-147.99999954518177	unavailable:no-upstream
 t_dew_point_from_vap_pres	ip	f32	m-edge-vap_pres-1-below	t_dry_bulb=77.16470336914062	vap_pres=225.54420471191406	-	t_dew_point	77.164703369140625	unavailable:no-upstream
-t_dew_point_from_vap_pres	ip	f32	m-edge-vap_pres-1-at	t_dry_bulb=77.16470336914062	vap_pres=225.54421997070312	-	!error	out_of_range:vap_pres	-
+t_dew_point_from_vap_pres	ip	f32	m-edge-vap_pres-1-at	t_dry_bulb=77.16470336914062	vap_pres=225.54421997070312	-	t_dew_point	77.164703369140625	unavailable:no-upstream
 t_dew_point_from_vap_pres	ip	f32	m-edge-vap_pres-1-above	t_dry_bulb=77.16470336914062	vap_pres=225.5442352294922	-	!error	out_of_range:vap_pres	-
 t_dew_point_from_vap_pres	ip	f32	m-format-t_dry_bulb-subnormal--1|m-format-t_dry_bulb-subnormal-1	t_dry_bulb=-1.401298464324817e-45|t_dry_bulb=1.401298464324817e-45	vap_pres=0.20065820217132568	-	t_dew_point	-1.4012984643248171e-45|1.4012984643248171e-45	unavailable:no-upstream
 t_dew_point_from_vap_pres	ip	f32	m-format-t_dry_bulb-normal--1|m-format-t_dry_bulb-normal-1	t_dry_bulb=-1.1754943508222875e-38|t_dry_bulb=1.1754943508222875e-38	vap_pres=0.20065820217132568	-	t_dew_point	-1.1754943508222875e-38|1.1754943508222875e-38	unavailable:no-upstream

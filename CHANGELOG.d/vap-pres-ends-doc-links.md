@@ -1,0 +1,1 @@
+- Restore the base-function documentation links for the generated SI and IP f32 dew-point inverse forms through tools/gen_number_forms.py. The Rust documentation audit changes from eight missing-documentation gaps to passing; endpoint rounding and numerical tolerances are unchanged.

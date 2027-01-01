@@ -215,7 +215,7 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <section class="box" id="validation" aria-labelledby="validation-h">
 <h2 id="validation-h">How we know it is right</h2>
 <p>Formula checked against independent data: no</p>
-<p>Measured by a test run on commit <code>f1c7154be1c2</code> on 2026-12-30, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
+<p>Measured by a test run on commit <code>c20c043f7b70</code> (with uncommitted changes) on 2027-01-01, with <code>cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json</code>. The whole run: 10404 fixture rows, 10404 passed, 0 failed.</p>
 <h3>Checks replayed</h3>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Check</th><th scope="col">Rows replayed</th><th scope="col">Rows passed</th><th scope="col">Tolerance in the spec</th></tr></thead>
@@ -231,13 +231,13 @@ The ASHRAE Handbook was NOT read while writing these specs (see PROVENANCE.md).<
 <p class="muted">Rows with an expected error are counted too: the error kind and the input name must match.</p>
 <p>Tolerance units by route: <strong>O</strong>: dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md. <strong>X</strong>: dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md. <strong>I</strong>: recovered input: K for dew/wet-bulb temperatures if either function has a solver; otherwise dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md; reciprocal pairs use abs(product - 1). <strong>C</strong>: dimensionless: abs(got - reference) / (abs(reference) + quantity floor); floors in docs/spec-format.md. <strong>U</strong>: K for temperatures (IP differences times 5/9); otherwise abs(converted_SI - IP) / abs(converted_SI), absolute if zero. </p>
 <h3>Numerical accuracy</h3>
-<p><strong>Largest relative error against the oracle: 7.55e-15</strong> (output <code>rel_hum</code>, SI).</p>
+<p><strong>Largest relative error against the oracle: 5.59e-15</strong> (output <code>rel_hum</code>, IP).</p>
 <p>This says how closely the code computes the formula it implements: the answer is compared with a 50-digit calculation of the same formulas, on 112 oracle rows. It does not say that the formula matches real air.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">System</th><th scope="col">Output</th><th scope="col">Unit</th><th scope="col">Rows</th><th scope="col">Largest absolute error</th><th scope="col">Largest relative error</th><th scope="col">Bound in the spec (abs + rel)</th><th scope="col">Inside the bound</th></tr></thead>
 <tbody>
-<tr><td>SI</td><td><code>rel_hum</code></td><td>1</td><td class="n">56</td><td class="n">8.61e-9</td><td class="n">7.55e-15</td><td>1.00e-12 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
-<tr><td>IP</td><td><code>rel_hum</code></td><td>1</td><td class="n">56</td><td class="n">6.98e-10</td><td class="n">7.15e-15</td><td>1.00e-12 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
+<tr><td>SI</td><td><code>rel_hum</code></td><td>1</td><td class="n">56</td><td class="n">7.28e-12</td><td class="n">4.57e-15</td><td>1.00e-12 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
+<tr><td>IP</td><td><code>rel_hum</code></td><td>1</td><td class="n">56</td><td class="n">1.55e-11</td><td class="n">5.59e-15</td><td>1.00e-12 + 1.00e-11 x |value|</td><td class="ok">yes</td></tr>
 </tbody></table></div>
 <h3>Model accuracy</h3>
 <p><strong>Not measured.</strong> No table value or CoolProp row exists for this function, so there is no number for how closely the model matches the references.</p>

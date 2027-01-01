@@ -62,7 +62,17 @@ func (s *System) TDewPointFromHumRatio(tDryBulb, humRatio, pressure float64) (fl
 	if err := checkPressure(pressure); err != nil {
 		return 0, err
 	}
-	return s.dewPointFromPw(tDryBulb, pwFromHumRatio(humRatio, pressure), "hum_ratio")
+	pw := pwFromHumRatio(humRatio, pressure)
+	// Preserve exact forward endpoint ratios before pressure reconstruction rounds outside.
+	for _, endpoint := range []float64{s.pwsMin, s.pwsMax} {
+		if pw < s.pwsMin || pw > s.pwsMax {
+			w, err := humRatioFromPw(endpoint, pressure)
+			if err == nil && w > minHumRatio && w == floorHumRatio(humRatio) {
+				pw = endpoint
+			}
+		}
+	}
+	return s.dewPointFromPw(tDryBulb, pw, "hum_ratio")
 }
 
 // HumRatioFromTWetBulb converts dry/wet bulb in degC/degF and Pa/psi to kg/kg or lb/lb, floored at 1e-7. Errors: NonFinite, OutOfRange, InconsistentInputs if wet bulb exceeds dry bulb or saturation pressure reaches total pressure.

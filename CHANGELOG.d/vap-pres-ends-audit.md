@@ -1,0 +1,1 @@
+- Reconcile the F7 endpoint source-audit records with the enabled oracle test, caller-type replay mapping and f64/f32 neighbor checks. The strict conditional-site audit changes from eight unlisted and two stale records to passing; no comparison or tolerance changes. The retained generated-documentation repair remains covered by the six documentation-audit tests.

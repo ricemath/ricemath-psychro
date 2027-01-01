@@ -69,6 +69,13 @@ is
    is (if Finite (X) then Good (X) else Fail (Out_Of_Range, Name));
    function Floor_Hum (W : Real) return Real
    is (if W > Min_Hum then W else Min_Hum);
+   --  BEGIN GENERATED SI ENDPOINTS
+   --  tools/sverif/vap_pres_ends.py; Model.pws, 50 digits.
+   Pws_Min     : constant Real :=
+     0.0014051021238741649698585744067511023955503022748552;
+   Pws_Max     : constant Real :=
+     1555073.7456362108554787428875807168383140688959177;
+   --  END GENERATED SI ENDPOINTS
    function Pws_Unchecked (T : Real) return Real is
       K    : constant Real := T + Zero_Offset;
       C    : constant Coefficients := (if T < T_Triple then Ice else Water);
@@ -77,6 +84,11 @@ is
         * (Real (C (3))
            + K * (Real (C (4)) + K * (Real (C (5)) + K * Real (C (6)))));
    begin
+      if T = T_Min then
+         return Pws_Min;
+      elsif T = T_Max then
+         return Pws_Max;
+      end if;
       return
         M.Exp
           (Real (C (1)) / K + Real (C (2)) + Poly + Real (C (7)) * M.Ln (K));
@@ -103,6 +115,10 @@ is
       W      : constant Real := Floor_Hum (Hum_Ratio);
       Direct : constant Real := Pressure * W / (Molar_Ratio + W);
    begin
+      --  Equal denominator terms give an exact half at saturation endpoints.
+      if W = Molar_Ratio then
+         return Pressure / 2.0;
+      end if;
       return
         (if Finite (Direct)
          then Direct

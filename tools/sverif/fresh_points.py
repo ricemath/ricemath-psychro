@@ -18,6 +18,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def native_consumers(cases: list, verify: Callable) -> None:
@@ -32,13 +33,21 @@ def native_consumers(cases: list, verify: Callable) -> None:
         scalar = ctypes.c_float if case["width"] == "f32" else ctypes.c_double
         suffix = "_f32" if case["width"] == "f32" else ""
         fn = getattr(native, f"rm_psychro_{case['name']}_{case['unit']}{suffix}")
-        fn.argtypes = [scalar] * len(args) + [ctypes.POINTER(scalar)] * len(case["outputs"])
+        fn.argtypes = [scalar] * len(args) + [ctypes.POINTER(scalar)] * len(
+            case["outputs"]
+        )
         fn.restype = ctypes.c_int32
         values = [scalar() for _ in case["outputs"]]
         status = fn(*args, *(ctypes.byref(v) for v in values))
         error = None
         if status:
-            kinds = ("", "out_of_range", "inconsistent_inputs", "no_convergence", "non_finite")
+            kinds = (
+                "",
+                "out_of_range",
+                "inconsistent_inputs",
+                "no_convergence",
+                "non_finite",
+            )
             index = (status >> 8) - 1
             error = (kinds[status & 255], case["inputs"][index] if index >= 0 else "")
         outputs = dict(zip(case["outputs"], (v.value for v in values), strict=True))
@@ -64,7 +73,9 @@ def error_cases(base: dict) -> Iterator[dict]:
             bounds = definition.get("range")
             edge = bounds.get(side) if isinstance(bounds, dict) else None
             if edge is not None:
-                probes.append((edge + direction * max(abs(edge), 1) * 0.125, "out_of_range"))
+                probes.append(
+                    (edge + direction * max(abs(edge), 1) * 0.125, "out_of_range")
+                )
         if name == "pressure":
             probes.extend(((0, "out_of_range"), (-1.25, "out_of_range")))
         if name in ("t_wet_bulb", "t_dew_point") and "t_dry_bulb" in args:
@@ -79,7 +90,9 @@ def error_cases(base: dict) -> Iterator[dict]:
             ):
                 continue
             error_input = (
-                "pressure" if (kind, name) == ("inconsistent_inputs", "vap_pres") else name
+                "pressure"
+                if (kind, name) == ("inconsistent_inputs", "vap_pres")
+                else name
             )
             yield base | {
                 "args": [str(probe[n]) for n in base["inputs"]],
@@ -169,7 +182,10 @@ process.stdout.write(JSON.stringify(results));
     for case, actuals in zip(cases, results, strict=True):
         for label, actual in zip(("Go", "Go/cgo"), actuals, strict=True):
             verify(
-                label, case, actual["outputs"], tuple(actual["error"]) if actual["error"] else None
+                label,
+                case,
+                actual["outputs"],
+                tuple(actual["error"]) if actual["error"] else None,
             )
     print(f"fresh binding comparisons: {counts}")
 
@@ -191,7 +207,10 @@ def go_consumer(cases: list) -> str:
         args = [f"a[{i}]" for i in range(len(case["inputs"]))]
         if width == "f32":
             args = [f"float32({v})" for v in args]
-        values = ["v." + camel(n) if name.startswith("calc_") else "v" for n in case["outputs"]]
+        values = [
+            "v." + camel(n) if name.startswith("calc_") else "v"
+            for n in case["outputs"]
+        ]
         key = f"{unit}:{width}:{name}"
         dispatch[key] = (
             f'case "{key}": v,e := {symbol}({",".join(args)}); '
@@ -259,6 +278,7 @@ fx = importlib.import_module("functions")
 gf = importlib.import_module("gen_fixtures")
 mpmath = importlib.import_module("mpmath")
 pm = importlib.import_module("psychro_model")
+rounded_domain = importlib.import_module("rounded_domain")
 
 
 def key(args: dict, width: str) -> tuple:
@@ -294,7 +314,11 @@ def regime_candidates(f: dict, unit: str, base: dict) -> Iterator[tuple[str, dic
                     value = float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031
                     yield f"{threshold}-{sign}", base | {n: value}
             # Fallback: all temperatures on one side, so ordering rules still hold.
-            temps = [n for n, _ in f["inputs"] if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point")]
+            temps = [
+                n
+                for n, _ in f["inputs"]
+                if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point")
+            ]
             if len(temps) > 1:
                 value = float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031
                 yield f"{threshold}-{sign}", base | dict.fromkeys(temps, value)
@@ -330,7 +354,11 @@ def upstream_value(upstream: object, other: dict | None, output: str) -> str:
     if other is None:
         return "unavailable:upstream-rejected"
     value = other[output]
-    return format(value, ".17g") if math.isfinite(value) else "unavailable:upstream-nonfinite"
+    return (
+        format(value, ".17g")
+        if math.isfinite(value)
+        else "unavailable:upstream-nonfinite"
+    )
 
 
 def is_seen(seen: set, name: str, unit: str, args: dict) -> bool:
@@ -355,12 +383,21 @@ def output_rows(
             )
         ]
     return [
-        "\t".join([*prefix, output, pm.fmt(value, 17), upstream_value(upstream, other, output)])
+        "\t".join(
+            [
+                *prefix,
+                output,
+                pm.fmt(value, 17),
+                upstream_value(upstream, other, output),
+            ]
+        )
         for output, value in result[1].items()
     ]
 
 
-def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> list[str]:
+def collect_one(
+    f: dict, unit: str, width: str, seen: set, upstream: object
+) -> list[str]:
     """Collect probes for one function, unit and width."""
     sg = importlib.import_module("specgen")
     rows, count, done = [], 0, set()
@@ -370,7 +407,7 @@ def collect_one(f: dict, unit: str, width: str, seen: set, upstream: object) -> 
         args = {n: sg.to_f32(v) if width == "f32" else v for n, v in candidate.items()}
         if is_seen(seen, f["name"], unit, args):
             continue
-        result = pm.evaluate(unit, f["name"], args)
+        result = rounded_domain.evaluate(unit, f["name"], args, width)
         if result[0] != "ok":
             continue
         seen.add((f["name"], unit, width, key(args, width)))
@@ -421,7 +458,9 @@ def cancellation_root(f: dict, unit: str) -> float | None:
     if len(f["inputs"]) != 1 or not name.startswith("t_") or "_from_t_" not in name:
         return None
     n = f["inputs"][0][0]
-    y0, y1 = (next(iter(pm.evaluate(unit, name, {n: x})[1].values())) for x in (0.0, 1.0))
+    y0, y1 = (
+        next(iter(pm.evaluate(unit, name, {n: x})[1].values())) for x in (0.0, 1.0)
+    )
     return float(-y0 / (y1 - y0))
 
 
@@ -473,7 +512,9 @@ def threshold_probes(
             yield label, base | {n: value}
 
 
-def matrix_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+def matrix_probes(
+    f: dict, unit: str, width: str, base: dict
+) -> Iterator[tuple[str, dict]]:
     """Signed-zero, extreme, adjacent-neighbor, threshold, cancellation and projection cells."""
     for n, kind in f["inputs"]:
         yield from generic_probes(f, (n, kind), unit, width, base)
@@ -656,8 +697,10 @@ def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
         done.add(label)
         if not all(math.isfinite(v) for v in args.values()):
             continue
-        evaluate = core_evaluate if label.startswith(CORE_PREFIXES) else pm.evaluate
-        result = evaluate(unit, f["name"], args)
+        if label.startswith(CORE_PREFIXES):
+            result = core_evaluate(unit, f["name"], args)
+        else:
+            result = rounded_domain.evaluate(unit, f["name"], args, width)
         inputs = [f"{n}={v!r}" for n, v in args.items()]
         prefix = [f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs)))]
         if result[0] == "ok":
@@ -719,8 +762,10 @@ def check_existing() -> None:
         row = "\t".join(cells)
         args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
         args = {name: float(value) for name, value in args.items()}
-        evaluate = core_evaluate if cells[3].startswith(CORE_PREFIXES) else pm.evaluate
-        result = evaluate(cells[1], cells[0], args)
+        if cells[3].startswith(CORE_PREFIXES):
+            result = core_evaluate(cells[1], cells[0], args)
+        else:
+            result = rounded_domain.evaluate(cells[1], cells[0], args, cells[2])
         if cells[7] == "!error":
             if result[0] != "error" or f"{result[1]}:{result[2]}" != cells[8]:
                 message = f"oracle error changed: {row}; reevaluated {result!r}"
@@ -737,12 +782,39 @@ def check_existing() -> None:
     print(f"{len(rows)} recorded O outputs reproduced; mpmath {mpmath.__version__}")
 
 
+def refresh_rounded_domain() -> None:
+    """Regenerate recorded evidence under the owner-approved typed domain policy."""
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    header, *rows = path.read_text().splitlines()
+    updated = []
+    for row in rows:
+        cells = row.split("\t")
+        args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
+        result = rounded_domain.evaluate(
+            cells[1], cells[0], {n: float(v) for n, v in args.items()}, cells[2]
+        )
+        if result[0] == "ok":
+            if cells[7] == "!error":
+                cells[7] = next(iter(result[1]))
+            cells[8] = pm.fmt(result[1][cells[7]], 17)
+        else:
+            cells[7:10] = ["!error", f"{result[1]}:{result[2]}", "-"]
+        updated.append("\t".join(cells))
+    header = header.replace("fresh_points.py v3", "fresh_points.py v4")
+    path.write_text(header + "\n" + "\n".join(updated) + "\n")
+    print(f"{len(updated)} recorded outputs regenerated with rounded inverse domains")
+
+
 def main() -> None:
     """Write the fresh oracle output table."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-src", type=Path)
     parser.add_argument("--check-existing", action="store_true")
+    parser.add_argument("--refresh-rounded-domain", action="store_true")
     options = parser.parse_args()
+    if options.refresh_rounded_domain:
+        refresh_rounded_domain()
+        return
     if options.check_existing:
         check_existing()
         return

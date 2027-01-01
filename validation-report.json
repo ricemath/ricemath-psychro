@@ -1,8 +1,8 @@
 {
   "command": "cargo run --offline --release --example validation_report -- validation-report.json wasm/replay-config.json",
-  "commit": "f1c7154be1c24c96c76f730885860790aa071b85",
-  "date": "2026-12-30",
-  "dirty": false,
+  "commit": "c20c043f7b704939fbf1c298981e420d987cd95b",
+  "date": "2027-01-01",
+  "dirty": true,
   "functions": {
     "calc_from_rel_hum": {
       "exceptions": [],
@@ -1870,8 +1870,8 @@
             "rel_hum": {
               "bound_abs": 1e-12,
               "bound_rel": 1e-11,
-              "max_abs": 6.984919309616089e-10,
-              "max_rel": 7.150411324590451e-15,
+              "max_abs": 1.546140993013978e-11,
+              "max_rel": 5.590531780974595e-15,
               "rows": 56,
               "within_bound": true
             }
@@ -1907,8 +1907,8 @@
             "rel_hum": {
               "bound_abs": 1e-12,
               "bound_rel": 1e-11,
-              "max_abs": 8.614733815193176e-9,
-              "max_rel": 7.54939975448411e-15,
+              "max_abs": 7.275957614183426e-12,
+              "max_rel": 4.5740891255685615e-15,
               "rows": 56,
               "within_bound": true
             }
@@ -1996,7 +1996,7 @@
               "bound_abs": 1e-12,
               "bound_rel": 1e-12,
               "max_abs": 5.10702591327572e-15,
-              "max_rel": 9.313629072014677e-15,
+              "max_rel": 7.107393661499617e-15,
               "rows": 47,
               "within_bound": true
             }
@@ -2130,7 +2130,7 @@
             "rel_hum": {
               "bound_abs": 1e-12,
               "bound_rel": 1e-12,
-              "max_abs": 5.820766091346741e-10,
+              "max_abs": 2.637534635141492e-11,
               "max_rel": 8.17545952574004e-15,
               "rows": 57,
               "within_bound": true
@@ -2167,8 +2167,8 @@
             "rel_hum": {
               "bound_abs": 1e-12,
               "bound_rel": 1e-12,
-              "max_abs": 8.381903171539307e-9,
-              "max_rel": 7.851619965624986e-15,
+              "max_abs": 1.1823431123048067e-11,
+              "max_rel": 4.527171411016435e-15,
               "rows": 57,
               "within_bound": true
             }
@@ -2408,7 +2408,7 @@
             "sat_vap_pres": {
               "bound_abs": 1e-10,
               "bound_rel": 1e-12,
-              "max_abs": 1.6200374375330284e-12,
+              "max_abs": 7.815970093361102e-14,
               "max_rel": 7.933730996684758e-15,
               "rows": 14,
               "within_bound": true
@@ -2461,8 +2461,8 @@
             "sat_vap_pres": {
               "bound_abs": 1e-6,
               "bound_rel": 1e-12,
-              "max_abs": 4.190951585769653e-9,
-              "max_rel": 7.716180582633587e-15,
+              "max_abs": 1.7462298274040222e-10,
+              "max_rel": 4.6466742466838925e-15,
               "rows": 14,
               "within_bound": true
             }
@@ -3124,7 +3124,7 @@
             "t_dew_point": {
               "bound_abs": 1e-9,
               "bound_rel": 1e-11,
-              "max_abs": 1.3500311979441904e-13,
+              "max_abs": 2.2737367544323206e-13,
               "max_rel": 5.106670837073479e-10,
               "rows": 57,
               "within_bound": true
@@ -4002,7 +4002,7 @@
             "vap_pres": {
               "bound_abs": 1e-10,
               "bound_rel": 1e-12,
-              "max_abs": 8.100187187665142e-13,
+              "max_abs": 7.815970093361102e-14,
               "max_rel": 8.057695543507955e-15,
               "rows": 51,
               "within_bound": true
@@ -4043,8 +4043,8 @@
             "vap_pres": {
               "bound_abs": 1e-6,
               "bound_rel": 1e-12,
-              "max_abs": 2.0954757928848267e-9,
-              "max_rel": 7.716180582633587e-15,
+              "max_abs": 1.7462298274040222e-10,
+              "max_rel": 4.6466742466838925e-15,
               "rows": 51,
               "within_bound": true
             }
@@ -4094,8 +4094,8 @@
             "vap_pres": {
               "bound_abs": 1e-10,
               "bound_rel": 1e-12,
-              "max_abs": 1.6200374375330284e-12,
-              "max_rel": 7.182792992053886e-15,
+              "max_abs": 4.218847493575595e-15,
+              "max_rel": 5.475193423614963e-15,
               "rows": 13,
               "within_bound": true
             }
@@ -4131,8 +4131,8 @@
             "vap_pres": {
               "bound_abs": 1e-6,
               "bound_rel": 1e-12,
-              "max_abs": 4.190951585769653e-9,
-              "max_rel": 7.716180582633587e-15,
+              "max_abs": 3.637978807091713e-11,
+              "max_rel": 5.68646632907618e-15,
               "rows": 13,
               "within_bound": true
             }
@@ -4178,7 +4178,7 @@
             "vapor_pressure_deficit": {
               "bound_abs": 1e-10,
               "bound_rel": 1e-12,
-              "max_abs": 1.6200374375330284e-12,
+              "max_abs": 7.815970093361102e-14,
               "max_rel": 9.115177049834918e-13,
               "rows": 56,
               "within_bound": true
@@ -4215,7 +4215,7 @@
             "vapor_pressure_deficit": {
               "bound_abs": 1e-6,
               "bound_rel": 1e-12,
-              "max_abs": 4.190951585769653e-9,
+              "max_abs": 1.7462298274040222e-10,
               "max_rel": 3.9110303248440465e-13,
               "rows": 56,
               "within_bound": true

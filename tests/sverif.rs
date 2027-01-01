@@ -127,7 +127,9 @@ fn fresh_oracle_points() {
     let fixtures = sample_fixtures();
     let mut coverage = std::collections::BTreeSet::new();
     let mut failures = Vec::new();
-    let mut gaps = std::collections::BTreeMap::new();
+    // F7 is repaired: retain its counter and require zero disagreements.
+    let mut gaps =
+        std::collections::BTreeMap::from([("G2 binary neighbor of a decimal range edge", 0)]);
     let mut unavailable = std::collections::BTreeMap::new();
     let mut compared = std::collections::BTreeMap::new();
     let specs: std::collections::BTreeMap<_, _> = common::spec_names()
@@ -211,7 +213,7 @@ fn recorded_boundary_gaps() -> std::collections::BTreeMap<&'static str, usize> {
         ("F9 total-pressure saturation threshold", 65),
         ("F11 rounded guarded denominators", 23),
         ("F12 rounded atmosphere power base", 5),
-        ("G2 binary neighbor of a decimal range edge", 6),
+        ("G2 binary neighbor of a decimal range edge", 0),
         ("G3 library range where the oracle states none", 38),
         ("G4 f32 overflow returned as infinity", 2),
     ])
@@ -760,7 +762,6 @@ fn conversion_cancellation_meets_oracle_bounds() {
 
 /// Given the vapor pressure range ends, when their neighbors run, then the inclusion agrees.
 #[test]
-#[ignore = "F7 open: one-ulp disagreement at the vapor pressure range ends (D3.4)"]
 fn vap_pres_range_ends_agree_with_the_oracle() {
     let found = matrix_disagreements("m-edge-vap_pres-");
     assert!(found.is_empty(), "F7: {} cells {found:?}", found.len());
