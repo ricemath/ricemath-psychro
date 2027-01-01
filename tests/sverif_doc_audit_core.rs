@@ -96,6 +96,14 @@ fn rust_gaps(it: &Item) -> Vec<String> {
     if it.doc.trim().is_empty() {
         return vec![format!("{who}: no document")];
     }
+    // A form (`_f32`, `_ratio`) links to its plain function and inherits its document; the
+    // plain function is audited as its own item.
+    if it.doc.contains("](super::") || it.doc.contains("](crate::") {
+        if it.returns_result && section(&it.doc, "Errors").is_none() {
+            g.push(format!("{who}: no errors"));
+        }
+        return g;
+    }
     if it.inputs > 0 {
         match section(&it.doc, "Arguments") {
             None => g.push(format!("{who}: no unit (no Arguments section)")),
@@ -178,10 +186,9 @@ fn c_items(text: &str) -> Vec<(String, String)> {
         }
         let head = l.split('(').next().unwrap_or("");
         let name = head.rsplit(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap_or("").to_string();
-        let mut j = i;
         let mut c = Vec::new();
         if i > 0 && lines[i - 1].trim_end().ends_with("*/") {
-            j = i - 1;
+            let mut j = i - 1;
             while j > 0 && !lines[j].trim_start().starts_with("/*") {
                 c.push(lines[j]);
                 j -= 1;
