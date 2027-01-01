@@ -59,7 +59,7 @@ fn merge_gate_without_review_base_stays_whole() {
         return;
     };
     assert_eq!(out.status.code(), Some(3));
-    assert_eq!(out.stdout, [] as [u8; 0]);
-    assert_eq!(out.stderr, [] as [u8; 0]);
+    assert_eq!(out.stdout, []);
+    assert_eq!(out.stderr, []);
     assert!(!root.join("target/unused-scoped-gate.sh").exists());
 }
