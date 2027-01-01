@@ -55,6 +55,30 @@ CRITERIA:
 
 KEY_TAIL: SVERIF-FIX-R4-5-DOC-AUDIT
 TITLE: Complete the documentation and test audits
+STATUS: partly repaired for D6.1, D6.2, D6.3, D6.5 and D6.7 (Rust and C headers): `cargo test --offline --test sverif_doc_audit_core` records, for each public function of Rust (f64 and f32) and of the six C headers, units, errors, sources and an example, and fails for a gap that is not named below. The gaps are open findings, not repaired; D7.3, D7.4 and D7.5 are not part of this audit and stay open. Package audit failure repaired: the audit prints a skip message when the repository-only findings register is absent; read errors still fail. Evidence: `tests/sverif_doc_audit_core.rs::absent_findings_are_distinct_from_an_empty_register` and the focused audit tests in the unpacked crate with python3, node and git unavailable. Document gaps remain open as listed below.
+FINDING-RUST-GAP: no unit in the document of `src/comfort.rs::heat_index_f_or_air`, `src/comfort.rs::heat_index_c_or_air`, `src/ip32.rs::standard_atm_temperature`, `src/ip32.rs::t_fahrenheit_from_t_rankine`, `src/process.rs::mix_streams_u`, `src/process.rs::coil_loads_u`, `src/whole_task.rs::air_state_u`.
+FINDING-C-GAP: the functions of each C header below have no comment of their own or lack the kind of gap named; a C header has no example in its comments and the return codes are in the first header only.
+C-GAP ricemath_psychro.h no document
+C-GAP ricemath_psychro.h no example
+C-GAP ricemath_psychro.h no source
+C-GAP ricemath_psychro_comfort.h no document
+C-GAP ricemath_psychro_comfort.h no errors
+C-GAP ricemath_psychro_comfort.h no source
+C-GAP ricemath_psychro_comfort_uncertain.h no document
+C-GAP ricemath_psychro_comfort_uncertain.h no errors
+C-GAP ricemath_psychro_comfort_uncertain.h no example
+C-GAP ricemath_psychro_comfort_uncertain.h no source
+C-GAP ricemath_psychro_forms.h no document
+C-GAP ricemath_psychro_forms.h no errors
+C-GAP ricemath_psychro_forms.h no example
+C-GAP ricemath_psychro_forms.h no source
+C-GAP ricemath_psychro_uncertain.h no document
+C-GAP ricemath_psychro_uncertain.h no errors
+C-GAP ricemath_psychro_uncertain.h no example
+C-GAP ricemath_psychro_uncertain.h no source
+C-GAP ricemath_psychro_uncertain.h no unit
+C-GAP ricemath_psychro_whole_task.h no errors
+C-GAP ricemath_psychro_whole_task.h no source
 STATUS: partly repaired for C#, Fortran, COBOL, Perl, MATLAB, Excel and XLL (D6.1, D6.2, D6.3, D6.5, D6.7): `cargo test --offline --test sverif_doc_audit_languages_2` reads every public item and fails when a gap has no AUDIT-GAP line below. The gaps are not repaired: a repair writes new document text, which this task may not do. Each AUDIT-GAP line names the items with a gap in one dimension (unit, error, source, example, accuracy); `all except` names the items that have it. Spec edge cases (D7.3 to D7.5) stay open. Also: F1 test audit D7.3/D7.4/D7.5 now has executable evidence in tests/sverif_test_audit.rs; remaining gaps are listed below. No grade is assigned here. D6 documentation work stays separate.
 SIZE: m
 DEPENDS_ON: none
@@ -331,6 +355,9 @@ repository-only evidence is unavailable with an explicit message; spec/fixture c
 - `BOUND tests/sverif.rs::reject_fixture_overlap (2) [f64::from(v.to_string().parse::<f32>().expect( )), ; .collect::<Vec<_>>()]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
 - `BOUND tests/sverif.rs::signed_zero_negative_and_specific_hum_ends_are_present (2) [let mut seen = std::collections::BTreeMap::<String, Vec<f64>>::new(); ; let mut ok = has(0.0) && has(-0.0) && values.iter().any(|v| *v < 0.0);]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
 - `BOUND tests/sverif.rs::tolerance (3) [fn tolerance(spec: &common::Spec, c: &[&str], route: &str, want: f64) -> f64 { ; spec.tol[route], ; spec.tol[route]]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
+- `BOUND tests/sverif_doc_audit_core.rs::c_items (1) [let lines: Vec<&str> = text.lines().collect();]`: Structural collection of C header lines for declaration and comment discovery; the type declaration sets no numerical tolerance.
+- `BOUND tests/sverif_doc_audit_core.rs::every_c_header_item_has_its_documents_or_a_finding (1) [let lines: Vec<String> = open]`: Structural collection of diagnostic lines for unrecorded C documentation gaps; the type declaration does not relax a bound or suppress a gap.
+- `BOUND tests/sverif_doc_audit_core.rs::rust_items (1) [let lines: Vec<&str> = text.lines().collect();]`: Structural collection of Rust source lines for public-function and comment discovery; the type declaration sets no numerical tolerance.
 - `BOUND tests/sverif_doc_audit_languages_1.rs::all_items (1) [let mut v: Vec<(String, String)> = sources(lang)]`: Structural type declaration for collected item names and comments; sorting and deduplication do not set a numerical tolerance.
 - `BOUND tests/sverif_doc_audit_languages_1.rs::every_gap_is_a_finding_that_names_the_item (2) [let mut gaps: BTreeSet<String> = BTreeSet::new(); ; let list: Vec<&String> = gaps]`: Structural collections of missing-unit item names, grouped by language; these type declarations impose no numerical acceptance bound.
 - `BOUND tests/sverif_doc_audit_languages_1.rs::has_word (1) [let toks: BTreeSet<&str> = low]`: Structural set of documentation tokens used for exact word membership; this type declaration is not a numerical tolerance.
@@ -495,6 +522,13 @@ repository-only evidence is unavailable with an explicit message; spec/fixture c
 - `SKIP tests/sverif.rs::fresh_binding_consumers (4) [return; ; continue; ; return; ; return;]`: Binding consumers require RICEMATH_SVERIF_BINDINGS after builds and python3; external execution is required in the gate, unavailable in a bare package.
 - `SKIP tests/sverif.rs::fresh_oracle_points (2) [continue; ; continue;]`: Finding D7.4: the shown control-flow/configuration sites need individual justification or substitute coverage; this named function is not counted as fully audited.
 - `SKIP tests/sverif.rs::vap_pres_range_ends_agree_with_the_oracle (1) [#[ignore = ]]`: F7 open: oracle endpoint neighbors disagree with the library. Remains ignored pending the separate endpoint-contract decision; no substitute pass is asserted.
+- `SKIP tests/sverif_doc_audit_core.rs::c_items (1) [continue;]`: Lines with leading spaces, comments or preprocessor directives, and lines without a named C function declaration are excluded from header discovery. Finding D7.4: parser exclusions still need substitute coverage beyond the missing-unit regression.
+- `SKIP tests/sverif_doc_audit_core.rs::every_c_header_item_has_its_documents_or_a_finding (2) [return; ; continue;]`: An absent findings register returns from the repository audit, and absent C headers are reported and skipped in an unpacked package. These availability skips do not prove documentation completeness; Finding D7.4: individual header read failures still need explicit failure handling or substitute coverage.
+- `SKIP tests/sverif_doc_audit_core.rs::every_public_rust_item_has_its_documents_or_a_finding (2) [return; ; return;]`: Failed Rust item discovery or an absent repository findings register reports the audit as unavailable in an unpacked package. The nonempty-inventory assertion guards successful discovery; Finding D7.4: source read failures still need explicit failure handling or substitute coverage.
+- `SKIP tests/sverif_doc_audit_core.rs::module (1) [#![cfg(test)]]`: The integration audit is compiled only for tests; this module configuration leaves every documentation audit test enabled during cargo test.
+- `SKIP tests/sverif_doc_audit_core.rs::present_findings_are_read_without_changes (1) [return;]`: An unpacked package omits the repository findings register, so this preservation check reports absence and returns. The companion absent_findings_are_distinct_from_an_empty_register test asserts the absent-register behavior; this skip does not certify documentation completeness.
+- `SKIP tests/sverif_doc_audit_core.rs::rust_gaps (2) [return vec![format!( )]; ; return g;]`: An empty comment immediately records a missing-document gap; linked number forms inherit their plain function's documentation but retain an Errors check. Finding D7.4: inheritance and empty-comment branches still need direct substitute coverage; the missing-unit regression covers the ordinary path.
+- `SKIP tests/sverif_doc_audit_core.rs::rust_items (2) [continue; ; continue;]`: Lines that are not public functions and functions indented more than four columns are excluded from discovery. Finding D7.4: parser exclusions still need substitute coverage; a nonempty aggregate inventory does not prove every public item was discovered.
 - `SKIP tests/sverif_doc_audit_languages_1.rs::every_gap_is_a_finding_that_names_the_item (1) [return;]`: The finding audit is unavailable when followups.md is absent from an unpacked package; this early return is not evidence that documentation gaps were checked.
 - `SKIP tests/sverif_doc_audit_languages_1.rs::every_language_has_public_items_to_audit (1) [continue;]`: Binding folders omitted from an unpacked package cannot be inventoried; the skip reports that absence and does not count as documentation validation for that language.
 - `SKIP tests/sverif_doc_audit_languages_1.rs::files (1) [continue;]`: Unreadable directories are omitted during source discovery. Finding D7.4: individual discovery failures still need explicit failure handling or substitute coverage; a passing inventory does not certify those omitted paths.

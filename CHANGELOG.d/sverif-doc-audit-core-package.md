@@ -1,0 +1,1 @@
+- Fix the document audit in the unpacked crate: an absent repository findings register now prints a skip message instead of reporting recorded gaps as new failures. Repository audits retain the existing gap checks, and findings read errors still fail. No library result changes.

@@ -1,0 +1,1 @@
+- Tests only: `tests/sverif_doc_audit_core.rs` audits the document of each public Rust function (f64 and f32) and of the C headers for units, errors, sources and an example. Each gap is named in `docs/sverif/followups.md`. No result of the library changes.
