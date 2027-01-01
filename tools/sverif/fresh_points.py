@@ -93,7 +93,11 @@ def run_consumer(data: str, *, go: bool = False) -> list:
     if go:
         result = subprocess.check_output(
             [
-                "/usr/bin/env", "go", "run", "-tags", "ricemath_capi",
+                "/usr/bin/env",
+                "go",
+                "run",
+                "-tags",
+                "ricemath_capi",
                 "../target/sverif-consumer/main.go",
             ],
             cwd=ROOT / "go",
@@ -410,7 +414,11 @@ def cancellation_root(f: dict, unit: str) -> float | None:
 
 
 def generic_probes(
-    f: dict, inp: tuple, unit: str, width: str, base: dict,
+    f: dict,
+    inp: tuple,
+    unit: str,
+    width: str,
+    base: dict,
 ) -> Iterator[tuple[str, dict]]:
     """Yield the signed-zero, extreme and stated-edge cells of one input."""
     n, kind = inp
@@ -430,7 +438,11 @@ def generic_probes(
 
 
 def threshold_probes(
-    f: dict, n: str, unit: str, width: str, base: dict,
+    f: dict,
+    n: str,
+    unit: str,
+    width: str,
+    base: dict,
 ) -> Iterator[tuple[str, dict]]:
     """Yield the freezing, triple-point, saturation, floor and unity neighbors of one input."""
     k = pm.CONSTANTS[unit]
@@ -461,35 +473,54 @@ def matrix_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[
             yield label, {f["inputs"][0][0]: value}
 
 
-
-def core_boundary_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+def format_limit_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
     """Derive D3.3/11/14/20/21 cells from format limits and the cited oracle formulas."""
-    k, mp = pm.CONSTANTS[unit], mpmath.mp
     smallest, normal, largest = (
         (math.ulp(0.0), sys.float_info.min, sys.float_info.max)
-        if width == "f64" else
-        (2.0 ** -149, 2.0 ** -126, float.fromhex("0x1.fffffep+127"))
+        if width == "f64"
+        else (2.0**-149, 2.0**-126, float.fromhex("0x1.fffffep+127"))
     )
     for n, _ in f["inputs"]:
         for tag, value in (("subnormal", smallest), ("normal", normal), ("finite", largest)):
             for sign in (-1, 1):
                 yield f"m-format-{n}-{tag}-{sign}", {**base, n: sign * value}
-    name = f["name"]
-    model = pm.Model(unit)
+
+
+def saturation_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+    """Bracket total pressure independently at saturation."""
+    name, model = f["name"], pm.Model(unit)
     # Each saturation-dependent pressure conflict, including the RH-zero path.
     temperature = next((n for n in ("t_wet_bulb", "t_dew_point", "t_dry_bulb") if n in base), None)
-    if "pressure" in base and temperature is not None and name not in (
-        "dry_air_density", "dry_air_volume", "moist_air_density", "moist_air_volume",
-        "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
+    if (
+        "pressure" in base
+        and temperature is not None
+        and name
+        not in (
+            "dry_air_density",
+            "dry_air_volume",
+            "moist_air_density",
+            "moist_air_volume",
+            "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
+        )
     ):
-        for rh in ((0.0, 1.0) if "rel_hum" in base else (None,)):
+        for rh in (0.0, 1.0) if "rel_hum" in base else (None,):
             args = base if rh is None else {**base, "rel_hum": rh}
             edge = model.pws(args[temperature])
             if rh is not None and name == "hum_ratio_from_rel_hum":
                 edge *= rh
             for label, value in neighbors(f"m-pressure-saturation-rh{rh}", float(edge), width):
                 yield label, {**args, "pressure": value}
-    if name in ("t_dew_point_from_vap_pres", "t_dew_point_from_rel_hum", "t_dew_point_from_hum_ratio"):
+
+
+def inverse_gap_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+    """Bracket both gap boundaries and an interior pressure for inverse callers."""
+    k, mp = pm.CONSTANTS[unit], mpmath.mp
+    name, model = f["name"], pm.Model(unit)
+    if name in (
+        "t_dew_point_from_vap_pres",
+        "t_dew_point_from_rel_hum",
+        "t_dew_point_from_hum_ratio",
+    ):
         ice = model.pws_branch(k["t_triple"], "ice")
         water = model.pws_branch(k["t_triple"], "water")
         for tag, pressure in (("ice", ice), ("middle", (ice + water) / 2), ("water", water)):
@@ -500,8 +531,16 @@ def core_boundary_probes(f: dict, unit: str, width: str, base: dict) -> Iterator
                 elif name.endswith("rel_hum"):
                     args["rel_hum"] = float(mp.mpf(value) / model.pws(args["t_dry_bulb"]))
                 else:
-                    args["hum_ratio"] = float(pm.EPS_RATIO * value / (mp.mpf(args["pressure"]) - value))
+                    args["hum_ratio"] = float(
+                        pm.EPS_RATIO * value / (mp.mpf(args["pressure"]) - value)
+                    )
                 yield label, args
+
+
+def denominator_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+    """Bracket absolute, enthalpy and mean-column denominator roots."""
+    k, mp = pm.CONSTANTS[unit], mpmath.mp
+    name = f["name"]
     if name in ("dry_air_density", "dry_air_volume", "moist_air_density", "moist_air_volume"):
         for label, value in neighbors("m-guard-absolute", float(-k["zero_offset"]), width):
             yield label, {**base, "t_dry_bulb": value}
@@ -516,6 +555,14 @@ def core_boundary_probes(f: dict, unit: str, width: str, base: dict) -> Iterator
         root = -2 * (mp.mpf(base["t_dry_bulb"]) + k["zero_offset"]) / mp.mpf(k["lapse_half"])
         for label, value in neighbors("m-guard-column", float(root), width):
             yield label, {**base, "altitude": value}
+
+
+def power_projection_probes(
+    f: dict, unit: str, width: str, base: dict
+) -> Iterator[tuple[str, dict]]:
+    """Derive the atmosphere power root and lossy round-trip projections."""
+    k, mp = pm.CONSTANTS[unit], mpmath.mp
+    name, model = f["name"], pm.Model(unit)
     if name == "standard_atm_pressure":
         root = 1 / mp.mpf(k["std_p_k"])
         for label, value in neighbors("m-power-zero", float(root), width):
@@ -533,16 +580,39 @@ def core_boundary_probes(f: dict, unit: str, width: str, base: dict) -> Iterator
         yield "m-project-cap", {"t_dew_point": float(td)}
 
 
+def core_boundary_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+    """Combine the six independently derived boundary families."""
+    for generator in (
+        format_limit_probes,
+        saturation_probes,
+        inverse_gap_probes,
+        denominator_probes,
+        power_projection_probes,
+    ):
+        yield from generator(f, unit, width, base)
+
+
+CORE_PREFIXES = ("m-format-", "m-pressure-", "m-gap-", "m-guard-", "m-power-", "m-project-")
+
+
 def core_evaluate(unit: str, name: str, args: dict) -> tuple:
     """Apply the specs' additional guards absent from the historical formula oracle."""
     mp, k = mpmath.mp, pm.CONSTANTS[unit]
-    guarded = ("dry_air_density", "dry_air_volume", "moist_air_density", "moist_air_volume",
-               "sea_level_pressure", "station_pressure")
+    guarded = (
+        "dry_air_density",
+        "dry_air_volume",
+        "moist_air_density",
+        "moist_air_volume",
+        "sea_level_pressure",
+        "station_pressure",
+    )
     t = mp.mpf(args.get("t_dry_bulb", 0))
     if name in guarded:
         absolute = t + k["zero_offset"]
         column = absolute + mp.mpf(k["lapse_half"]) * args.get("altitude", 0) / 2
-        invalid = column <= 0 if name in ("sea_level_pressure", "station_pressure") else absolute <= 0
+        invalid = (
+            column <= 0 if name in ("sea_level_pressure", "station_pressure") else absolute <= 0
+        )
         if invalid:
             return "error", "out_of_range", "t_dry_bulb"
     if name == "hum_ratio_from_enthalpy_and_t_dry_bulb":
@@ -550,6 +620,7 @@ def core_evaluate(unit: str, name: str, args: dict) -> tuple:
         if mp.mpf(a) + mp.mpf(b) * t <= 0:
             return "error", "out_of_range", "t_dry_bulb"
     return pm.evaluate(unit, name, args)
+
 
 def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
     """Record the oracle result or the oracle error of every matrix cell."""
@@ -570,7 +641,8 @@ def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
         done.add(label)
         if not all(math.isfinite(v) for v in args.values()):
             continue
-        result = (core_evaluate if label.startswith(("m-format-", "m-pressure-", "m-gap-", "m-guard-", "m-power-", "m-project-")) else pm.evaluate)(unit, f["name"], args)
+        evaluate = core_evaluate if label.startswith(CORE_PREFIXES) else pm.evaluate
+        result = evaluate(unit, f["name"], args)
         inputs = [f"{n}={v!r}" for n, v in args.items()]
         prefix = [f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs)))]
         if result[0] == "ok":
@@ -599,7 +671,7 @@ def check_existing() -> None:
         cells = row.split("\t")
         args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
         args = {name: float(value) for name, value in args.items()}
-        evaluate = core_evaluate if cells[3].startswith(("m-format-", "m-pressure-", "m-gap-", "m-guard-", "m-power-", "m-project-")) else pm.evaluate
+        evaluate = core_evaluate if cells[3].startswith(CORE_PREFIXES) else pm.evaluate
         result = evaluate(cells[1], cells[0], args)
         if cells[7] == "!error":
             if result[0] != "error" or f"{result[1]}:{result[2]}" != cells[8]:
