@@ -99,7 +99,15 @@ fn record_gap(
     message: String,
 ) {
     let label = cells[3];
-    let gap = if label.starts_with("m-edge-vap_pres-") {
+    let gap = if label.starts_with("m-format-") {
+        Some("F8 format limits: overflow policy and finite-result disagreements")
+    } else if label.starts_with("m-pressure-") {
+        Some("F9 total-pressure saturation threshold")
+    } else if label.starts_with("m-guard-") {
+        Some("F11 rounded guarded denominators")
+    } else if label.starts_with("m-power-") {
+        Some("F12 rounded atmosphere power base")
+    } else if label.starts_with("m-edge-vap_pres-") {
         Some("G2 binary neighbor of a decimal range edge")
     } else if label.starts_with("m-extreme-") && message.ends_with("is out of range") {
         Some("G3 library range where the oracle states none")
@@ -126,11 +134,11 @@ fn fresh_oracle_points() {
         .into_iter()
         .map(|name| (name.clone(), load_spec(&name)))
         .collect();
-    for line in FRESH.lines().skip(1) {
-        let cells: Vec<_> = line.split('\t').collect();
+    for cells in table() {
+        let line = cells.join("\t");
         let (name, unit, width) = (cells[0], cells[1], cells[2]);
         let args = inputs(&cells);
-        reject_fixture_overlap(&fixtures, name, unit, width, &args, line);
+        reject_fixture_overlap(&fixtures, name, unit, width, &args, &line);
         let spec = &specs[name];
         let result = call(&cells, &args);
         coverage.insert((name, unit, width));
@@ -176,12 +184,8 @@ fn fresh_oracle_points() {
     }
     check_inventory(&coverage);
     // The recorded contract gaps of docs/sverif/report.md (F1 matrices). A change in any count
-    // means a gap closed or a new disagreement appeared: update the report with the test.
-    let expected = std::collections::BTreeMap::from([
-        ("G2 binary neighbor of a decimal range edge", 6),
-        ("G3 library range where the oracle states none", 38),
-        ("G4 f32 overflow returned as infinity", 2),
-    ]);
+    // means a gap closed or a new disagreement appeared: update its followup with the test.
+    let expected = recorded_boundary_gaps();
     assert_eq!(gaps, expected, "recorded F1 contract gaps changed");
     eprintln!("fresh references: compared {compared:?}; unavailable {unavailable:?}");
     if FRESH
@@ -196,6 +200,21 @@ fn fresh_oracle_points() {
         );
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+fn recorded_boundary_gaps() -> std::collections::BTreeMap<&'static str, usize> {
+    std::collections::BTreeMap::from([
+        (
+            "F8 format limits: overflow policy and finite-result disagreements",
+            86,
+        ),
+        ("F9 total-pressure saturation threshold", 65),
+        ("F11 rounded guarded denominators", 23),
+        ("F12 rounded atmosphere power base", 5),
+        ("G2 binary neighbor of a decimal range edge", 6),
+        ("G3 library range where the oracle states none", 38),
+        ("G4 f32 overflow returned as infinity", 2),
+    ])
 }
 
 #[test]
@@ -216,10 +235,32 @@ fn nonfinite_arguments_name_the_public_input() {
 }
 
 fn table() -> Vec<Vec<&'static str>> {
-    include_str!("sverif/generated/fresh_points.tsv")
+    FRESH
         .lines()
         .skip(1)
-        .map(|l| l.split('\t').collect())
+        .flat_map(|line| {
+            let vectors: Vec<Vec<_>> = line
+                .split('\t')
+                .map(|field| field.split('|').collect())
+                .collect();
+            let count = vectors.iter().map(Vec::len).max().expect("columns");
+            assert!(vectors.iter().all(|v| v.len() == 1 || v.len() == count));
+            (0..count).flat_map(move |index| {
+                let cells: Vec<_> = vectors
+                    .iter()
+                    .map(|v| v[if v.len() == 1 { 0 } else { index }])
+                    .collect();
+                let names: Vec<_> = cells[7].split(',').collect();
+                let values: Vec<_> = cells[8].split(',').collect();
+                assert_eq!(names.len(), values.len(), "bundle outputs");
+                names.into_iter().zip(values).map(move |(name, value)| {
+                    let mut c = cells.clone();
+                    c[7] = name;
+                    c[8] = value;
+                    c
+                })
+            })
+        })
         .collect()
 }
 
@@ -447,6 +488,29 @@ fn concurrent_si_ip_calls_equal_isolated_calls() {
 }
 
 fn call(c: &[&str], args: &Args) -> common::Called {
+    let mut args = args.clone();
+    let mut first = c.to_vec();
+    if let Some(index) = c[3].strip_prefix("m-project-floor-") {
+        let w = [0.0, 1e-7 / 2.0, 1e-7 * 2.0][index.parse::<usize>().expect("projection index")];
+        first[0] = "specific_hum_from_hum_ratio";
+        let out = direct_call(&first, &Args::from([("hum_ratio".to_owned(), w)]))?;
+        args.insert("specific_hum".to_owned(), out["specific_hum"]);
+    } else if c[3] == "m-project-cap" {
+        first[0] = "t_dew_point_from_vap_pres";
+        let pw: f64 = c[8].parse().expect("independent saturation pressure");
+        let out = direct_call(
+            &first,
+            &Args::from([
+                ("t_dry_bulb".to_owned(), args["t_dew_point"]),
+                ("vap_pres".to_owned(), pw * 1.25),
+            ]),
+        )?;
+        args.insert("t_dew_point".to_owned(), out["t_dew_point"]);
+    }
+    direct_call(c, &args)
+}
+
+fn direct_call(c: &[&str], args: &Args) -> common::Called {
     if c[2] == "f32" {
         common::replay32::call32(c[1], c[0], args)
     } else {
@@ -795,4 +859,272 @@ fn signed_zero_negative_and_specific_hum_ends_are_present() {
         }
     }
     assert!(missing.is_empty(), "{}", missing.join("\n"));
+}
+
+/// Given format limits for every input, when evaluated, then the spec oracle agrees.
+#[test]
+#[ignore = "F8 format limits: overflow policy and finite-result disagreements; docs/sverif/followups.md"]
+fn core_format_limits_agree_with_oracle() {
+    let found = matrix_disagreements("m-format-");
+    assert!(
+        found.is_empty(),
+        "F8 format: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
+}
+
+/// Given total-pressure saturation neighbors, when evaluated, then conflicts agree.
+#[test]
+#[ignore = "F9 saturation thresholds: binary evaluation and exact oracle differ; docs/sverif/followups.md"]
+fn core_saturation_pressure_neighbors_agree_with_oracle() {
+    let found = matrix_disagreements("m-pressure-");
+    assert!(
+        found.is_empty(),
+        "F9 saturation: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
+}
+
+/// Given triple-point inverse-gap pressures, when evaluated, then the generalized inverse agrees.
+#[test]
+fn core_triple_point_gap_agrees_with_oracle() {
+    let found = matrix_disagreements("m-gap-");
+    assert!(
+        found.is_empty(),
+        "F10 gap: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
+}
+
+/// Given each guarded denominator's neighbors, when evaluated, then errors and values agree.
+#[test]
+#[ignore = "F11 guards: rounded denominators differ from exact decimal formulas; docs/sverif/followups.md"]
+fn core_guarded_denominators_agree_with_oracle() {
+    let found = matrix_disagreements("m-guard-");
+    assert!(
+        found.is_empty(),
+        "F11 guards: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
+}
+
+/// Given the standard-atmosphere power root, when neighbors run, then values and errors agree.
+#[test]
+#[ignore = "F12 power base: rounded root changes value or range inclusion; docs/sverif/followups.md"]
+fn core_power_base_zero_agrees_with_oracle() {
+    let found = matrix_disagreements("m-power-");
+    assert!(
+        found.is_empty(),
+        "F12 power: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
+}
+
+/// Given information-losing inverses, when round trips run, then oracle projections agree.
+#[test]
+fn core_round_trip_projections_agree_with_oracle() {
+    let found = matrix_disagreements("m-project-");
+    assert!(
+        found.is_empty(),
+        "F13 projections: {} cells; first {:?}",
+        found.len(),
+        &found[..found.len().min(3)]
+    );
+}
+
+/// Given every float input, when format probes and existing fixtures are combined,
+/// then both signs of the smallest subnormal, smallest normal and largest finite exist.
+#[test]
+fn core_format_limits_cover_every_input() {
+    let mut seen = std::collections::BTreeMap::<(String, String, String, String), Vec<f64>>::new();
+    for c in table()
+        .into_iter()
+        .filter(|c| c[3].starts_with("m-format-"))
+    {
+        for (n, v) in inputs(&c) {
+            seen.entry((c[0].to_owned(), c[1].to_owned(), c[2].to_owned(), n))
+                .or_default()
+                .push(v);
+        }
+    }
+    for (name, row) in sample_fixtures() {
+        for (n, v) in common::args_of(&row["inputs"]) {
+            for (width, value) in [("f64", v), ("f32", f64::from(common::replay32::round32(v)))] {
+                seen.entry((
+                    name.clone(),
+                    row["variant"].as_str().expect("unit").to_owned(),
+                    width.to_owned(),
+                    n.clone(),
+                ))
+                .or_default()
+                .push(value);
+            }
+        }
+    }
+    for name in common::spec_names() {
+        let spec = load_spec(&name);
+        for unit in ["si", "ip"] {
+            let Some(variant) = spec.raw["variants"].get(unit) else {
+                continue;
+            };
+            for input in variant["inputs"].as_array().expect("inputs") {
+                let input = input["name"].as_str().expect("input");
+                for width in ["f64", "f32"] {
+                    let limits = if width == "f64" {
+                        [f64::from_bits(1), f64::MIN_POSITIVE, f64::MAX]
+                    } else {
+                        [
+                            f64::from(f32::from_bits(1)),
+                            f64::from(f32::MIN_POSITIVE),
+                            f64::from(f32::MAX),
+                        ]
+                    };
+                    let key = (
+                        name.clone(),
+                        unit.to_owned(),
+                        width.to_owned(),
+                        input.to_owned(),
+                    );
+                    let values = &seen[&key];
+                    for value in limits {
+                        for signed in [value, -value] {
+                            assert!(
+                                values.iter().any(|v| v.to_bits() == signed.to_bits()),
+                                "{key:?}: missing {signed:e}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Given each dedicated boundary family, when the table is read, then both widths
+/// and all three adjacent-neighbor positions are present in both unit systems.
+#[test]
+fn core_boundary_families_cover_both_widths() {
+    let rows = table();
+    for unit in ["si", "ip"] {
+        for width in ["f64", "f32"] {
+            for prefix in ["m-pressure-", "m-gap-", "m-guard-", "m-power-"] {
+                for side in ["below", "at", "above"] {
+                    assert!(
+                        rows.iter().any(|c| c[1] == unit
+                            && c[2] == width
+                            && c[3].starts_with(prefix)
+                            && c[3].ends_with(side)),
+                        "{unit} {width} {prefix} {side}"
+                    );
+                }
+            }
+            require_core_neighbor_cells(&rows, unit, width);
+            for label in [
+                "m-project-floor-0",
+                "m-project-floor-1",
+                "m-project-floor-2",
+                "m-project-cap",
+            ] {
+                assert!(
+                    rows.iter()
+                        .any(|c| c[1] == unit && c[2] == width && c[3] == label)
+                );
+            }
+        }
+    }
+}
+
+/// Given a public saturation result, when used as total pressure at saturation,
+/// then the exact equality is rejected by every direct saturation-dependent contract.
+#[test]
+fn core_public_saturation_equality_rejects_conflicts() {
+    let mut seen = std::collections::BTreeSet::new();
+    for c in fresh_rows().filter(|c| {
+        c[2] == "f64"
+            && matches!(
+                c[0],
+                "sat_hum_ratio"
+                    | "sat_air_enthalpy"
+                    | "degree_of_saturation"
+                    | "hum_ratio_from_rel_hum"
+                    | "hum_ratio_from_t_dew_point"
+            )
+    }) {
+        if !seen.insert((c[0], c[1])) {
+            continue;
+        }
+        let mut args = inputs(&c);
+        let temp = args
+            .get("t_dew_point")
+            .copied()
+            .unwrap_or(args.get("t_dry_bulb").copied().unwrap_or(0.0));
+        let mut sat = c.clone();
+        sat[0] = "sat_vap_pres";
+        let pressure = direct_call(&sat, &Args::from([("t_dry_bulb".to_owned(), temp)]))
+            .expect("saturation pressure")["sat_vap_pres"];
+        args.insert("pressure".to_owned(), pressure);
+        if args.contains_key("rel_hum") {
+            args.insert("rel_hum".to_owned(), 1.0);
+        }
+        let error = direct_call(&c, &args).expect_err("equality rejected");
+        assert_eq!(
+            (error.kind().as_str(), error.input()),
+            ("inconsistent_inputs", "pressure")
+        );
+    }
+    assert_eq!(seen.len(), 10);
+}
+
+fn require_core_neighbor_cells(rows: &[Vec<&str>], unit: &str, width: &str) {
+    for (name, prefix) in [
+        ("dry_air_density", "m-guard-absolute"),
+        ("dry_air_volume", "m-guard-absolute"),
+        ("moist_air_density", "m-guard-absolute"),
+        ("moist_air_volume", "m-guard-absolute"),
+        ("hum_ratio_from_enthalpy_and_t_dry_bulb", "m-guard-enthalpy"),
+        ("sea_level_pressure", "m-guard-absolute"),
+        ("sea_level_pressure", "m-guard-column"),
+        ("station_pressure", "m-guard-absolute"),
+        ("station_pressure", "m-guard-column"),
+        ("standard_atm_pressure", "m-power-zero"),
+        ("sat_hum_ratio", "m-pressure-saturation-rhNone"),
+        ("sat_air_enthalpy", "m-pressure-saturation-rhNone"),
+        ("degree_of_saturation", "m-pressure-saturation-rhNone"),
+        ("hum_ratio_from_rel_hum", "m-pressure-saturation-rh0.0"),
+        ("hum_ratio_from_rel_hum", "m-pressure-saturation-rh1.0"),
+    ] {
+        for side in ["below", "at", "above"] {
+            let label = format!("{prefix}-{side}");
+            assert!(
+                rows.iter()
+                    .any(|c| c[0] == name && c[1] == unit && c[2] == width && c[3] == label),
+                "{name} {unit} {width} {label}"
+            );
+        }
+    }
+    for name in [
+        "t_dew_point_from_vap_pres",
+        "t_dew_point_from_rel_hum",
+        "t_dew_point_from_hum_ratio",
+    ] {
+        for edge in ["ice", "middle", "water"] {
+            for side in ["below", "at", "above"] {
+                for suffix in ["", "-cap"] {
+                    let label = format!("m-gap-{edge}-{side}{suffix}");
+                    assert!(
+                        rows.iter().any(|c| c[0] == name
+                            && c[1] == unit
+                            && c[2] == width
+                            && c[3] == label),
+                        "{name} {unit} {width} {label}"
+                    );
+                }
+            }
+        }
+    }
 }

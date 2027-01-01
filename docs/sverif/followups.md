@@ -26,10 +26,17 @@ CRITERIA:
 
 KEY_TAIL: SVERIF-FIX-R4-3-CORE-BOUNDARIES
 TITLE: Add the missing boundary and projection probes
-STATUS: cannot be closed in this repository in this run: the new oracle cells need a run of tools/sverif/fresh_points.py with mpmath and a large review of the new cells; no test is ignored for this item.
+STATUS: repaired (oracle-cell coverage). `python3 -I tools/sverif/fresh_points.py --check-existing` reproduces the generated cells; `tests/sverif.rs::fresh_oracle_points` compares every expanded cell and pins disagreement counts. Implementation repairs remain outside this tests-only task.
 SIZE: m
 DEPENDS_ON: none
 TEXT: Finding F1: D3.3, D3.11, D3.14, D3.20, D3.21 and D4.2. No ignored tests to turn on. Add oracle cells for subnormals, smallest normals and largest finite values, total pressure at saturation, the triple-point inverse gap, guarded denominators, the zero of the power base, and round-trip projections. A disagreement becomes a new finding with an ignored test.
+Evidence: `core_format_limits_cover_every_input` checks both signs of the smallest subnormal, smallest normal and largest finite for every input, variant and width, including existing fixture coverage. `core_boundary_families_cover_both_widths` checks boundary neighbors and projections. `core_public_saturation_equality_rejects_conflicts` checks equality using the public saturation result. `core_triple_point_gap_agrees_with_oracle` and `core_round_trip_projections_agree_with_oracle` run without ignore; the projection calls execute both public operations. Gap probes include capped dry bulbs and the two gap ends; f32 can have no representable pressure strictly inside a narrow gap, so its rounded boundary neighbors are compared rather than claiming an exact interior witness.
+New findings (the ignored tests were run and failed before being marked ignored; the active fresh-oracle test still compares every cell and pins their counts):
+- F8, D3.3 (86 comparisons): format-limit cells expose both overflow-policy differences and finite-result disagreements. The oracle retains high-precision values outside binary64/binary32; these must not all be described as implementation defects. Ignored test: `tests/sverif.rs::core_format_limits_agree_with_oracle`.
+- F9, D3.11 (65 comparisons): the independently calculated saturation threshold and its binary evaluation differ, changing range decisions and amplifying error in near-zero pressure differences. Ignored test: `tests/sverif.rs::core_saturation_pressure_neighbors_agree_with_oracle`.
+- F11, D3.20 (23 comparisons): rounded absolute-temperature, enthalpy and mean-column denominators differ from exact decimal-formula guards near zero. Ignored test: `tests/sverif.rs::core_guarded_denominators_agree_with_oracle`.
+- F12, D3.21 (5 comparisons): the rounded atmosphere power base differs near its exact root; one SI neighbor with a negative exact base returns zero. Ignored test: `tests/sverif.rs::core_power_base_zero_agrees_with_oracle`.
+The generator applies the explicit additional guards of the dry/moist density and volume, enthalpy inversion and pressure-column specs independently; the historical formula oracle omits these guards. Opposite signs are aligned TSV vectors (`|`), and bundle fields use comma-separated names/values; both readers expand every scalar comparison. No tolerance or existing check was removed or widened. No implementation, grade or report change is made.
 Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
@@ -342,7 +349,7 @@ repository-only evidence is unavailable with an explicit message; spec/fixture c
 - `BOUND tests/sverif.rs::extreme_rejections_follow_a_declared_guard_or_overflow (1) [low.iter().any(|n| args.get(*n).is_some_and(|v| *v < -1e29)),]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
 - `BOUND tests/sverif.rs::fresh_binding_consumers (3) [let bound = tolerance(&spec, &c, route, want); ; let d = want.abs() + common::scale_of(c[7]); ; case[ ] = (bound * factor).into();]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
 - `BOUND tests/sverif.rs::fresh_density_volume_conserves_mass_per_dry_air_mass (2) [let bound = property_bound(&c, , want) ; assert!((got - want).abs() / want <= bound, , c.join( ));]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
-- `BOUND tests/sverif.rs::fresh_oracle_points (4) [let specs: std::collections::BTreeMap<_, _> = common::spec_names() ; let cells: Vec<_> = line.split('\t').collect(); ; let bound = tolerance(spec, &cells, route, want); ; if error > bound || !error.is_finite() {]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
+- `BOUND tests/sverif.rs::fresh_oracle_points (3) [let specs: std::collections::BTreeMap<_, _> = common::spec_names() ; let bound = tolerance(spec, &cells, route, want); ; if error > bound || !error.is_finite() {]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
 - `BOUND tests/sverif.rs::fresh_rows (1) [.map(|line| line.split('\t').collect::<Vec<_>>())]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
 - `BOUND tests/sverif.rs::fresh_specific_humidity_conserves_water_mass (2) [let bound = property_bound(&c, c[0], want); ; assert!((q * (1.0 + w) - w).abs() / (1.0 + w) <= bound);]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
 - `BOUND tests/sverif.rs::fresh_vapor_pressure_deficit_balances_saturation_pressure (5) [let bound = property_bound(&c, c[0], deficit) ; * (deficit.abs() + common::scale_of( )) ; * (vapor.abs() + common::scale_of( )) ; * (want.abs() + common::scale_of( )); ; assert!((got - want).abs() <= bound, , c.join( ));]`: Finding D7.3: these source expressions need individual semantic comparison with the applicable route/spec; shared replay-policy success does not certify this function.
@@ -574,3 +581,23 @@ AUDIT-GAP-R: 133 items without a unit: bypass_factor_of_ip, bypass_factor_of_si,
 
 AUDIT-GAP-WASM: 4 items without a unit: air_state, close, merge, statistics
 
+
+- `BOUND tests/sverif.rs::call (1) [let w = [0.0, 1e-7 / 2.0, 1e-7 * 2.0][index.parse::<usize>().expect( )];]`: Projection inputs at zero and on either side of the humidity-ratio floor; these are round-trip inputs, not acceptance tolerances. F13 compares the resulting projections with oracle cells.
+
+- `BOUND tests/sverif.rs::core_format_limits_cover_every_input (1) [let mut seen = std::collections::BTreeMap::<(String, String, String, String), Vec<f64>>::new();]`: Structural collection of input values keyed by function, unit, width and input name; coverage uses exact signed bit comparisons for format limits, with no numerical tolerance.
+
+- `BOUND tests/sverif.rs::require_core_neighbor_cells (1) [fn require_core_neighbor_cells(rows: &[Vec<&str>], unit: &str, width: &str) {]`: Structural slice type for expanded oracle rows; exact label membership checks require each named boundary and neighbor in both widths and units, with no numerical tolerance.
+
+- `BOUND tests/sverif.rs::table (4) [let vectors: Vec<Vec<_>> = line ; let cells: Vec<_> = vectors ; let names: Vec<_> = cells[7].split( ).collect(); ; let values: Vec<_> = cells[8].split( ).collect();]`: Structural collections expand vectorized oracle columns and bundle outputs. Length assertions require compatible columns and paired names and values; no acceptance bound is introduced.
+
+- `SKIP tests/sverif.rs::core_format_limits_agree_with_oracle (1) [#[ignore = ]]`: F8 remains open: format-limit overflow policy and finite-result disagreements are recorded above. fresh_oracle_points counts these cells under F8; the ignored assertion supplies no substitute pass.
+
+- `SKIP tests/sverif.rs::core_format_limits_cover_every_input (1) [continue;]`: Skip only a unit variant absent from the function spec. Every declared variant still requires both widths and both signs of each format limit by exact input bits.
+
+- `SKIP tests/sverif.rs::core_guarded_denominators_agree_with_oracle (1) [#[ignore = ]]`: F11 remains open: rounded guarded denominators differ from exact decimal formulas as recorded above. fresh_oracle_points counts these cells under F11; the ignored assertion supplies no substitute pass.
+
+- `SKIP tests/sverif.rs::core_power_base_zero_agrees_with_oracle (1) [#[ignore = ]]`: F12 remains open: rounding near the atmosphere power root changes values or range inclusion as recorded above. fresh_oracle_points counts these cells under F12; the ignored assertion supplies no substitute pass.
+
+- `SKIP tests/sverif.rs::core_public_saturation_equality_rejects_conflicts (1) [continue;]`: Deduplicate repeated function/unit pairs after checking their public saturation equality once; the final assertion requires all ten pairs across five contracts and both units.
+
+- `SKIP tests/sverif.rs::core_saturation_pressure_neighbors_agree_with_oracle (1) [#[ignore = ]]`: F9 remains open: binary saturation thresholds differ from the exact oracle as recorded above. fresh_oracle_points counts these cells under F9; the ignored assertion supplies no substitute pass.
