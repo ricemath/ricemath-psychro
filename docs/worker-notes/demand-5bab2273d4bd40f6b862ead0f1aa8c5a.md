@@ -5,3 +5,5 @@ The factory runs the whole gate; this session runs only relevant checks.
 The retained documentation-link fix is already present. Initial mw-test selected no Rust tests; rerun with --full to disable Python selection.
 Reproduced audits: documentation passes 6/6; conditional-site audit fails on eight new endpoint records and two stale records.
 Update only F7-related audit evidence; retain every comparison and the strict source scanner.
+Added F7-specific source-audit explanations and removed the stale ignored-test entry; comparisons are unchanged.
+Focused Rust endpoint, fixture, f32, determinism and audit tests are running; also verify generated report, site and Go replay.
