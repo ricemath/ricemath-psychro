@@ -1,0 +1,1 @@
+- Add twelve XLL comfort functions, including numeric fitted-range and humidex-band results, with C-fixture replay and worksheet help.
