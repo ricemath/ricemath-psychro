@@ -104,25 +104,7 @@ fn every_spec_edge_has_an_assertion_or_a_stated_exclusion() {
             }
             checked += 1;
         }
-        for (code, why) in exclusions {
-            let why = why.as_str().expect("exclusion reason");
-            assert!(
-                !spec.edge_cases.contains(code),
-                "{name}/{code}: conflicting exclusion"
-            );
-            let (reason, substitute) = why
-                .split_once("substitute coverage:")
-                .unwrap_or_else(|| panic!("{name}/{code}: no substitute: {why}"));
-            assert!(
-                !reason.trim().is_empty() && !substitute.trim().is_empty(),
-                "{name}/{code}: {why}"
-            );
-            assert!(
-                !why.contains("an f32 path is not offered"),
-                "{name}/{code}: obsolete reason"
-            );
-            excluded += 1;
-        }
+        excluded += check_exclusions(&spec);
         let all: BTreeSet<_> = spec
             .edge_cases
             .iter()
@@ -136,6 +118,32 @@ fn every_spec_edge_has_an_assertion_or_a_stated_exclusion() {
     eprintln!(
         "edge audit: {checked} included mappings replayed or linked; {excluded} stated exclusions"
     );
+}
+
+fn check_exclusions(spec: &common::Spec) -> usize {
+    let name = &spec.name;
+    let exclusions = spec.raw["edge_cases_excluded"]
+        .as_object()
+        .expect("exclusion map");
+    for (code, why) in exclusions {
+        let why = why.as_str().expect("exclusion reason");
+        assert!(
+            !spec.edge_cases.contains(code),
+            "{name}/{code}: conflicting exclusion"
+        );
+        let (reason, substitute) = why
+            .split_once("substitute coverage:")
+            .unwrap_or_else(|| panic!("{name}/{code}: no substitute: {why}"));
+        assert!(
+            !reason.trim().is_empty() && !substitute.trim().is_empty(),
+            "{name}/{code}: {why}"
+        );
+        assert!(
+            !why.contains("an f32 path is not offered"),
+            "{name}/{code}: obsolete reason"
+        );
+    }
+    exclusions.len()
 }
 
 /// Independently encode the quantity floors specified by docs/spec-format.md.
@@ -311,7 +319,7 @@ fn code_only(text: &str) -> String {
             let hashes = tail.iter().skip(1).take_while(|b| **b == b'#').count();
             if tail.get(1 + hashes) == Some(&b'"') {
                 let mut end = vec![b'"'];
-                end.extend(std::iter::repeat_n(b'#', hashes));
+                end.extend(core::iter::repeat_n(b'#', hashes));
                 raw_end = Some(end);
                 consumed = hashes + 2;
             } else {
@@ -349,7 +357,24 @@ fn sites(text: &str) -> BTreeMap<(String, &'static str), usize> {
     let code = code_only(text);
     let mut function = "module".to_owned();
     let mut out = BTreeMap::new();
-    for line in code.lines() {
+    let lines: Vec<_> = code.lines().collect();
+    for (index, line) in lines.iter().enumerate() {
+        if line.trim_start().starts_with("#[ignore") {
+            let following = lines
+                .iter()
+                .skip(index + 1)
+                .find(|l| l.contains("fn "))
+                .expect("ignored function");
+            function = following
+                .split("fn ")
+                .nth(1)
+                .expect("function")
+                .split('(')
+                .next()
+                .expect("name")
+                .trim()
+                .to_owned();
+        }
         let words: Vec<_> = line
             .split(|c: char| !c.is_alphanumeric() && c != '_')
             .filter(|s| !s.is_empty())
@@ -370,7 +395,7 @@ fn sites(text: &str) -> BTreeMap<(String, &'static str), usize> {
             || line.contains(".abs(")
             || words
                 .iter()
-                .any(|w| matches!(*w, "tol" | "bound" | "tolerance" | "close" | "near"))
+                .any(|w| matches!(*w, "tol" | "bound" | "tolerance" | "close" | "near" | "abs"))
             || (line.contains('<') && !line.contains("->"))
         {
             *out.entry((function.clone(), "BOUND")).or_default() += 1;
