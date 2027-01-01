@@ -1,0 +1,304 @@
+//! Audit of the documents of each public item of C#, Fortran, COBOL, Perl, MATLAB, Excel and XLL.
+#![cfg(test)]
+use std::collections::{BTreeMap, BTreeSet};
+
+/// One public item and the text of its page.
+struct Item {
+    name: String,
+    page: String,
+}
+
+/// The dimensions of the audit: unit (D6.1), error (D6.2), source (D6.3), example (D6.5), accuracy (D6.7).
+const DIMENSIONS: [&str; 5] = ["unit", "error", "source", "example", "accuracy"];
+
+fn read(path: &str) -> Option<String> {
+    std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).ok()
+}
+
+fn has_any(page: &str, words: &[&str]) -> bool {
+    let low = page.to_lowercase();
+    words.iter().any(|w| low.contains(w))
+}
+
+fn has_unit(page: &str) -> bool {
+    has_any(
+        page,
+        &[
+            "degc", "degf", " pa", "psi", "kg", "lb/", "btu", "j/kg", "fraction", "percent", "%", "kpa", "ratio",
+            "unitless", "dimensionless", "in k", "/s", "/h", "km", "mph",
+        ],
+    )
+}
+
+fn has_error(page: &str) -> bool {
+    has_any(page, &["error", "exception", "status", "throw", "nan", "out_of_range", "reject"])
+}
+
+fn has_source(page: &str) -> bool {
+    has_any(
+        page,
+        &["source", "ashrae", "psychrolib", "handbook", "cited", "citation", "see also", "steadman", "rothfusz", "siple", "masterton", "formula from"],
+    )
+}
+
+fn has_example(page: &str) -> bool {
+    has_any(page, &["example", "call \"", ">>>", "printf"])
+}
+
+fn has_claim(page: &str) -> bool {
+    has_any(page, &["accura", "within ", "ulp", "tolerance", "relative error", "±"])
+}
+
+/// The dimensions for which a page has a gap. A page with an accuracy claim needs a source for it.
+fn gaps(page: &str) -> Vec<&'static str> {
+    let mut out = Vec::new();
+    if !has_unit(page) {
+        out.push("unit");
+    }
+    if !has_error(page) {
+        out.push("error");
+    }
+    if !has_source(page) {
+        out.push("source");
+    }
+    if !has_example(page) {
+        out.push("example");
+    }
+    if has_claim(page) && !has_source(page) {
+        out.push("accuracy");
+    }
+    out
+}
+
+/// Split text into sections that start at a line with the marker; the name is taken by `name_of`.
+fn sections(text: &str, marker: &str, stop: &[&str], name_of: fn(&str) -> String) -> Vec<Item> {
+    let mut items: Vec<Item> = Vec::new();
+    let mut open = false;
+    for line in text.lines() {
+        if line.starts_with(marker) {
+            items.push(Item { name: name_of(line), page: String::new() });
+            open = true;
+        } else if stop.iter().any(|s| line.starts_with(s)) {
+            open = false;
+        } else if open {
+            if let Some(last) = items.last_mut() {
+                last.page.push_str(line);
+                last.page.push('\n');
+            }
+        }
+    }
+    items
+}
+
+fn word_after(line: &str) -> String {
+    line.split_whitespace().nth(1).unwrap_or("").trim_matches('`').to_string()
+}
+
+fn csharp_items() -> Vec<Item> {
+    let mut items = Vec::new();
+    for file in ["csharp/src/Psychro.g.cs", "csharp/src/Comfort.g.cs"] {
+        let Some(text) = read(file) else { continue };
+        let mut doc = String::new();
+        for line in text.lines() {
+            let t = line.trim();
+            if t.starts_with("///") {
+                doc.push_str(t);
+                doc.push('\n');
+            } else if let Some(rest) = t.strip_prefix("public static ") {
+                let before = rest.split('(').next().unwrap_or("");
+                let name = before.split_whitespace().last().unwrap_or("").to_string();
+                let sig = rest.split(')').next().unwrap_or("");
+                let prec = if sig.contains("float") { "f32" } else { "f64" };
+                items.push(Item { name: format!("{name}.{prec}"), page: std::mem::take(&mut doc) });
+            } else {
+                doc.clear();
+            }
+        }
+    }
+    items
+}
+
+fn perl_items() -> Vec<Item> {
+    let mut items = Vec::new();
+    for file in ["perl/lib/Math/RiceMath/Psychro.pm", "perl/lib/Math/RiceMath/Psychro/Comfort.pm"] {
+        if let Some(text) = read(file) {
+            items.extend(sections(&text, "=head2 ", &["=head1", "=cut"], word_after));
+        }
+    }
+    items
+}
+
+fn cobol_items() -> Vec<Item> {
+    read("cobol/README.md")
+        .map(|t| sections(&t, "### ", &["## "], word_after))
+        .unwrap_or_default()
+}
+
+fn fortran_items() -> Vec<Item> {
+    let pages = read("fortran/README.md")
+        .map(|t| sections(&t, "### ", &["## "], word_after))
+        .unwrap_or_default();
+    let mut names = BTreeSet::new();
+    for file in [
+        "fortran/src/ricemath_psychro.f90",
+        "fortran/src/ricemath_psychro_bulk.f90",
+        "fortran/src/ricemath_psychro_comfort.f90",
+        "fortran/src/ricemath_psychro_comfort_uncertain.f90",
+    ] {
+        if let Some(text) = read(file) {
+            for line in text.lines() {
+                if let Some(n) = line.trim().strip_prefix("public :: ") {
+                    names.insert(n.trim().to_string());
+                }
+            }
+        }
+    }
+    names
+        .into_iter()
+        .map(|name| {
+            let page = pages.iter().find(|p| p.name == name).map(|p| p.page.clone()).unwrap_or_default();
+            Item { name, page }
+        })
+        .collect()
+}
+
+fn matlab_items() -> Vec<Item> {
+    let mut items = Vec::new();
+    let Ok(dir) = std::fs::read_dir(format!("{}/matlab/generated/+ricemath", env!("CARGO_MANIFEST_DIR"))) else {
+        return items;
+    };
+    for sub in dir.flatten() {
+        let Ok(files) = std::fs::read_dir(sub.path()) else { continue };
+        for f in files.flatten() {
+            let path = f.path();
+            if path.extension().and_then(|e| e.to_str()) != Some("m") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap_or_default();
+            let page: String = text
+                .lines()
+                .skip(1)
+                .take_while(|l| l.trim_start().starts_with('%'))
+                .map(|l| format!("{l}\n"))
+                .collect();
+            let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+            items.push(Item { name, page });
+        }
+    }
+    items.sort_by(|a, b| a.name.cmp(&b.name));
+    items
+}
+
+fn excel_items() -> Vec<Item> {
+    let mut items = Vec::new();
+    for file in ["excel/src/functions.ts", "excel/src/comfort.ts", "excel/src/comfort_uncertain.ts"] {
+        let Some(text) = read(file) else { continue };
+        let mut doc = String::new();
+        for line in text.lines() {
+            let t = line.trim();
+            if t.starts_with("/**") || t.starts_with('*') || t.starts_with("*/") {
+                doc.push_str(t);
+                doc.push('\n');
+            } else if let Some(rest) = t.strip_prefix("export function ") {
+                let name = rest.split('(').next().unwrap_or("").to_string();
+                items.push(Item { name, page: std::mem::take(&mut doc) });
+            } else {
+                doc.clear();
+            }
+        }
+    }
+    items
+}
+
+fn xll_items() -> Vec<Item> {
+    let Some(text) = read("excel-xll/src/udf_list.h") else { return Vec::new() };
+    text.lines()
+        .filter_map(|l| {
+            let rest = l.trim().strip_prefix("X(")?;
+            Some(Item { name: rest.split(',').next()?.trim().to_string(), page: l.to_string() })
+        })
+        .collect()
+}
+
+/// Gaps of every language: language, dimension, and the names of the items.
+fn audit() -> (BTreeMap<(&'static str, &'static str), Vec<String>>, BTreeMap<&'static str, usize>) {
+    let langs: [(&str, Vec<Item>); 7] = [
+        ("csharp", csharp_items()),
+        ("fortran", fortran_items()),
+        ("cobol", cobol_items()),
+        ("perl", perl_items()),
+        ("matlab", matlab_items()),
+        ("excel", excel_items()),
+        ("xll", xll_items()),
+    ];
+    let mut found = BTreeMap::new();
+    let mut counts = BTreeMap::new();
+    for (lang, items) in langs {
+        counts.insert(lang, items.len());
+        for it in &items {
+            for g in gaps(&it.page) {
+                let dim = DIMENSIONS.iter().find(|d| **d == g).unwrap();
+                found.entry((lang, *dim)).or_insert_with(Vec::new).push(it.name.clone());
+            }
+        }
+    }
+    (found, counts)
+}
+
+#[test]
+fn an_item_with_no_unit_in_its_page_is_named() {
+    let pages = [
+        ("with_unit", "Density of dry air, in kg/m3. Error: status. Source: ASHRAE. Example: call"),
+        ("no_unit", "Density of dry air. Error: status. Source: ASHRAE. Example: call"),
+    ];
+    let named: Vec<&str> = pages.iter().filter(|(_, p)| gaps(p).contains(&"unit")).map(|(n, _)| *n).collect();
+    assert_eq!(named, vec!["no_unit"]);
+    let empty = gaps("");
+    for d in ["unit", "error", "source", "example"] {
+        assert!(empty.contains(&d), "empty page has no {d}");
+    }
+}
+
+#[test]
+fn every_public_item_has_units_errors_sources_and_an_example_or_a_finding() {
+    let (found, counts) = audit();
+    let Some(followups) = read("docs/sverif/followups.md") else {
+        eprintln!("docs/sverif/followups.md is absent in the unpacked package; audit skipped");
+        return;
+    };
+    if read("csharp/src/Psychro.g.cs").is_none() {
+        eprintln!("the binding folders are absent in the unpacked package; audit skipped");
+        return;
+    }
+    for (lang, n) in &counts {
+        assert!(*n > 0, "no public item found for {lang}: the audit reads nothing");
+    }
+    let mut missing = Vec::new();
+    for ((lang, dim), names) in &found {
+        let total = counts[lang];
+        let line = followups
+            .lines()
+            .find(|l| l.starts_with(&format!("AUDIT-GAP {lang} {dim}:")))
+            .unwrap_or("");
+        if line.is_empty() {
+            missing.push(format!("{lang} {dim}: no AUDIT-GAP line for {} items", names.len()));
+        } else if names.len() == total {
+            if !line.contains(" all ") {
+                missing.push(format!("{lang} {dim}: all {total} items lack it, the line must say `all`"));
+            }
+        } else {
+            for n in names {
+                if !line.contains(n.as_str()) {
+                    missing.push(format!("{lang} {dim}: item {n} is not named"));
+                }
+            }
+        }
+    }
+    if std::env::var("SVERIF_AUDIT_PRINT").is_ok() {
+        for ((lang, dim), names) in &found {
+            let all = if names.len() == counts[lang] { " all " } else { " " };
+            eprintln!("AUDIT-GAP {lang} {dim}:{all}({} of {}) {}", names.len(), counts[lang], if all == " all " { String::new() } else { names.join(" ") });
+        }
+    }
+    assert!(missing.is_empty(), "gaps with no finding:\n{}", missing.join("\n"));
+}
