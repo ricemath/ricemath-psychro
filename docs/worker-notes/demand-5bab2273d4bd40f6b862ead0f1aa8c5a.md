@@ -17,3 +17,5 @@ All completed focused checks pass; report/site and Go/Ada evidence is recorded i
 Final documentation and conditional-site audits pass 12/12 after the evidence update. User-text and lint checks pass; no new lint exception.
 Independent 50-digit oracle reproduction is the only running check; the task code and retained-review correction are complete.
 Independent endpoint generator output matches committed endpoint evidence byte for byte.
+Independent oracle reproduction passes: 11956 recorded O outputs reproduced with mpmath 1.3.0; endpoint generator output matches its committed table.
+Finished: repaired retained F7 audit evidence, preserved all checks and tolerances, and recorded passing Rust/C/Go/Ada/report/site validation. Full GATE GREEN remains a factory check as required.
