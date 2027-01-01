@@ -288,9 +288,41 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/gate_scope.rs"], {RUST}),
+            (["tests/fixtures/example.csv"], {RUST}),
+            (["tests/gate_scope.rs", "perl/a.pm"], {RUST, "perl"}),
+            (["src/si.rs"], None),
+            (["capi/src/lib.rs"], None),
+            (["unknown.file"], None),
+            (["perl/a.pm", "unknown.file"], None),
+            (["README.md", "AGENTS.md", "docs/guide.md"], set()),
+            (["docs/perl.md"], {"perl"}),
+            (["docs/python-release.md"], {"python"}),
+            (["tools/gen_perl.py"], {"perl"}),
+            (["tools/language_gaps/perl.txt"], {"perl"}),
+            (["tools/lint/perl.toml"], {"perl"}),
+            (["tools/lint/baseline.d/perl-forms.txt"], {"perl"}),
+            (["tools/lint/ruff.toml"], None),
+            (["tools/gate.d/96-plain-words.sh"], None),
+            (["tools/gate.d/99-missing.sh"], None),
+            (["tools/gate.sh"], None),
+            (["tools/exact_scope.txt"], None),
+            (["tools/gen_capi.py"], None),
+            (["excel/src/functions.ts"], {"excel", "wasm", "xll"}),
+            (["kotlin/src/test.kt"], {"kotlin", "java"}),
+            (["vb/test.vb"], {"vb", "csharp"}),
         )
         if kept(files) != want
     ]
+    for body, want in (
+        ('step "Go: test"\ntrue\n', "go"),
+        ('step "Go: build"\ntrue\nstep "Go: test"\ntrue\n', "go"),
+        ('step "unnamed check"\ntrue\n', None),
+        ('step "Go: test"\ntrue\nstep "Python: test"\ntrue\n', None),
+        ('# no step title\ntrue\n', None),
+    ):
+        if part_owner(body) != want:
+            errors.append(f"gate part {body!r}: wrong owner")
     for lang in LANGUAGES:
         short, left_out = scoped_gate(text, kept([LANGUAGES[lang][1][0] + "file"]) or set())
         if not valid(short):
@@ -299,6 +331,32 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    # Given a small gate, when it is scoped, then only selected language steps,
+    # their setup dependencies, and repository checks survive, including the final step.
+    sample = (
+        '#!/bin/bash\nstep "repository check"\ntrue\n'
+        'step "cargo test (library)"\ntrue\n'
+        'step "Go: tests"\ntrue\n'
+        'step "Python lint v1"\ntrue\n'
+        'step "Perl: tests"\ntrue\n'
+        'step "repository pages"\ntrue\n'
+        'step "Swift: final step"\ntrue\n'
+    )
+    for langs in ({"perl"}, {RUST}, set()):
+        short, skipped = shorten(sample, langs)
+        want = {"Go: tests", "Swift: final step"}
+        if "perl" not in langs:
+            want.add("Perl: tests")
+        if RUST not in langs:
+            want.add("cargo test (library)")
+        if set(skipped) != want or not valid(short):
+            errors.append(f"synthetic gate {langs}: wrong steps: {skipped}")
+    for langs in ({RUST}, set()):
+        short, skipped = scoped_gate(text, langs)
+        if not valid(short) or any(step_language(t) for t, _ in sections(short)):
+            errors.append(f"{langs}: unrelated language step retained")
+        if RUST in langs and "cargo test (library and spec checker)" in skipped:
+            errors.append("tests-only change omitted Rust tests")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
@@ -307,10 +365,10 @@ def main() -> int:
     """Write the shorter gate."""
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
-    langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
-    if langs is None or len(sys.argv) != 2:
-        return WHOLE
     try:
+        langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
+        if langs is None or len(sys.argv) != 2:
+            return WHOLE
         short, left_out = scoped_gate(GATE.read_text(), langs)
     except (OSError, ValueError):
         return WHOLE
