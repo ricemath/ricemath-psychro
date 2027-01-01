@@ -1023,54 +1023,7 @@ fn core_boundary_families_cover_both_widths() {
                     );
                 }
             }
-            for (name, prefix) in [
-                ("dry_air_density", "m-guard-absolute"),
-                ("dry_air_volume", "m-guard-absolute"),
-                ("moist_air_density", "m-guard-absolute"),
-                ("moist_air_volume", "m-guard-absolute"),
-                ("hum_ratio_from_enthalpy_and_t_dry_bulb", "m-guard-enthalpy"),
-                ("sea_level_pressure", "m-guard-absolute"),
-                ("sea_level_pressure", "m-guard-column"),
-                ("station_pressure", "m-guard-absolute"),
-                ("station_pressure", "m-guard-column"),
-                ("standard_atm_pressure", "m-power-zero"),
-                ("sat_hum_ratio", "m-pressure-saturation-rhNone"),
-                ("sat_air_enthalpy", "m-pressure-saturation-rhNone"),
-                ("degree_of_saturation", "m-pressure-saturation-rhNone"),
-                ("hum_ratio_from_rel_hum", "m-pressure-saturation-rh0.0"),
-                ("hum_ratio_from_rel_hum", "m-pressure-saturation-rh1.0"),
-            ] {
-                for side in ["below", "at", "above"] {
-                    let label = format!("{prefix}-{side}");
-                    assert!(
-                        rows.iter().any(|c| c[0] == name
-                            && c[1] == unit
-                            && c[2] == width
-                            && c[3] == label),
-                        "{name} {unit} {width} {label}"
-                    );
-                }
-            }
-            for name in [
-                "t_dew_point_from_vap_pres",
-                "t_dew_point_from_rel_hum",
-                "t_dew_point_from_hum_ratio",
-            ] {
-                for edge in ["ice", "middle", "water"] {
-                    for side in ["below", "at", "above"] {
-                        for suffix in ["", "-cap"] {
-                            let label = format!("m-gap-{edge}-{side}{suffix}");
-                            assert!(
-                                rows.iter().any(|c| c[0] == name
-                                    && c[1] == unit
-                                    && c[2] == width
-                                    && c[3] == label),
-                                "{name} {unit} {width} {label}"
-                            );
-                        }
-                    }
-                }
-            }
+            require_core_neighbor_cells(&rows, unit, width);
             for label in [
                 "m-project-floor-0",
                 "m-project-floor-1",
@@ -1125,4 +1078,53 @@ fn core_public_saturation_equality_rejects_conflicts() {
         );
     }
     assert_eq!(seen.len(), 10);
+}
+
+fn require_core_neighbor_cells(rows: &[Vec<&str>], unit: &str, width: &str) {
+    for (name, prefix) in [
+        ("dry_air_density", "m-guard-absolute"),
+        ("dry_air_volume", "m-guard-absolute"),
+        ("moist_air_density", "m-guard-absolute"),
+        ("moist_air_volume", "m-guard-absolute"),
+        ("hum_ratio_from_enthalpy_and_t_dry_bulb", "m-guard-enthalpy"),
+        ("sea_level_pressure", "m-guard-absolute"),
+        ("sea_level_pressure", "m-guard-column"),
+        ("station_pressure", "m-guard-absolute"),
+        ("station_pressure", "m-guard-column"),
+        ("standard_atm_pressure", "m-power-zero"),
+        ("sat_hum_ratio", "m-pressure-saturation-rhNone"),
+        ("sat_air_enthalpy", "m-pressure-saturation-rhNone"),
+        ("degree_of_saturation", "m-pressure-saturation-rhNone"),
+        ("hum_ratio_from_rel_hum", "m-pressure-saturation-rh0.0"),
+        ("hum_ratio_from_rel_hum", "m-pressure-saturation-rh1.0"),
+    ] {
+        for side in ["below", "at", "above"] {
+            let label = format!("{prefix}-{side}");
+            assert!(
+                rows.iter()
+                    .any(|c| c[0] == name && c[1] == unit && c[2] == width && c[3] == label),
+                "{name} {unit} {width} {label}"
+            );
+        }
+    }
+    for name in [
+        "t_dew_point_from_vap_pres",
+        "t_dew_point_from_rel_hum",
+        "t_dew_point_from_hum_ratio",
+    ] {
+        for edge in ["ice", "middle", "water"] {
+            for side in ["below", "at", "above"] {
+                for suffix in ["", "-cap"] {
+                    let label = format!("m-gap-{edge}-{side}{suffix}");
+                    assert!(
+                        rows.iter().any(|c| c[0] == name
+                            && c[1] == unit
+                            && c[2] == width
+                            && c[3] == label),
+                        "{name} {unit} {width} {label}"
+                    );
+                }
+            }
+        }
+    }
 }
