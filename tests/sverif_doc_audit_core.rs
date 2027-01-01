@@ -249,7 +249,12 @@ fn c_items(text: &str) -> Vec<(String, String)> {
 
 /// Names of the findings: a gap is closed when its item is named in the finding.
 fn finding_text_at(base: &Path) -> Option<String> {
-    Some(fs::read_to_string(base.join("docs/sverif/followups.md")).unwrap_or_default())
+    let path = base.join("docs/sverif/followups.md");
+    match fs::read_to_string(&path) {
+        Ok(text) => Some(text),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(error) => panic!("cannot read {}: {error}", path.display()),
+    }
 }
 
 fn example_text() -> String {
