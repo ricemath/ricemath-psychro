@@ -283,6 +283,17 @@ fn absent_findings_are_distinct_from_an_empty_register() {
 }
 
 #[test]
+fn present_findings_are_read_without_changes() {
+    let path = root().join("docs/sverif/followups.md");
+    if !path.exists() {
+        eprintln!("docs/sverif/followups.md is absent in the unpacked package: audit skipped");
+        return;
+    }
+    let expected = fs::read_to_string(path).expect("read the repository findings register");
+    assert_eq!(finding_text_at(&root()), Some(expected));
+}
+
+#[test]
 fn item_without_unit_is_named_by_the_audit() {
     let it = Item {
         file: "src/x.rs".into(),
