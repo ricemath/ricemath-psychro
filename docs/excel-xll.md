@@ -2179,8 +2179,7 @@ Inputs follow the C argument order. SI uses degC, kg/s, J/kg and Pa; IP uses deg
 ## Uncertainty
 
 Each core psychrometric function has a companion with `_U` at the end.
-The twelve comfort functions above return scalar results and have no `_U` companion.
-The same name cannot work because a cell holds one number.
+Six comfort indices also have measured `_U` and `_U_F32` companions, and SI mixing and coil loads have `_U` companions. These 14 functions are listed below.
 
 | Plain formula | With independent standard deviations |
 |---|---|
@@ -2206,6 +2205,33 @@ in the same way as their plain companions.
 
 The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
 See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+
+
+### Comfort and process functions with uncertainty
+
+Supply nominal inputs first, then `fit_uncertainty` for a comfort index (in the result unit),
+or exact pressure for mixing, then each measured input standard deviation. Blank spreads mean exact.
+`_U_F32` rounds measured inputs and outputs to 32-bit floats; fit uncertainty stays a double.
+Each output occupies a row of value, std_dev, warning. Mixing rows are dry_air_flow, t_dry_bulb,
+hum_ratio, enthalpy, rel_hum, fog; fog has zero deviation and an empty warning. Coil rows are
+condensate_flow, total, sensible, latent, sensible_heat_ratio. Units match the plain functions.
+
+| Excel name | Arguments | C function | Output rows |
+|---|---|---|---|
+| `PSYCHRO.HEAT_INDEX_F_U` | `t_f,rel_hum,fit_uncertainty,t_f_std_dev,rel_hum_std_dev` | `rm_psychro_heat_index_f_u` | 1 |
+| `PSYCHRO.HEAT_INDEX_C_U` | `t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev` | `rm_psychro_heat_index_c_u` | 1 |
+| `PSYCHRO.WIND_CHILL_F_U` | `t_f,v_mph,fit_uncertainty,t_f_std_dev,v_mph_std_dev` | `rm_psychro_wind_chill_f_u` | 1 |
+| `PSYCHRO.WIND_CHILL_C_U` | `t_c,v_kmh,fit_uncertainty,t_c_std_dev,v_kmh_std_dev` | `rm_psychro_wind_chill_c_u` | 1 |
+| `PSYCHRO.HUMIDEX_U` | `t_c,dew_point_c,fit_uncertainty,t_c_std_dev,dew_point_c_std_dev` | `rm_psychro_humidex_u` | 1 |
+| `PSYCHRO.HUMIDEX_FROM_RH_U` | `t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev` | `rm_psychro_humidex_from_rh_u` | 1 |
+| `PSYCHRO.HEAT_INDEX_F_U_F32` | `t_f,rel_hum,fit_uncertainty,t_f_std_dev,rel_hum_std_dev` | `rm_psychro_heat_index_f_u_f32` | 1 |
+| `PSYCHRO.HEAT_INDEX_C_U_F32` | `t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev` | `rm_psychro_heat_index_c_u_f32` | 1 |
+| `PSYCHRO.WIND_CHILL_F_U_F32` | `t_f,v_mph,fit_uncertainty,t_f_std_dev,v_mph_std_dev` | `rm_psychro_wind_chill_f_u_f32` | 1 |
+| `PSYCHRO.WIND_CHILL_C_U_F32` | `t_c,v_kmh,fit_uncertainty,t_c_std_dev,v_kmh_std_dev` | `rm_psychro_wind_chill_c_u_f32` | 1 |
+| `PSYCHRO.HUMIDEX_U_F32` | `t_c,dew_point_c,fit_uncertainty,t_c_std_dev,dew_point_c_std_dev` | `rm_psychro_humidex_u_f32` | 1 |
+| `PSYCHRO.HUMIDEX_FROM_RH_U_F32` | `t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev` | `rm_psychro_humidex_from_rh_u_f32` | 1 |
+| `PSYCHRO.SI_MIX_STREAMS_U` | `m1,t1,w1,m2,t2,w2,pressure,m1_std_dev,t1_std_dev,w1_std_dev,m2_std_dev,t2_std_dev,w2_std_dev` | `rm_psychro_mix_streams_si_u` | 6 |
+| `PSYCHRO.SI_COIL_LOADS_U` | `m,t_in,w_in,t_out,w_out,t_condensate,m_std_dev,t_in_std_dev,w_in_std_dev,t_out_std_dev,w_out_std_dev,t_condensate_std_dev` | `rm_psychro_coil_loads_si_u` | 5 |
 
 ## Errors
 
