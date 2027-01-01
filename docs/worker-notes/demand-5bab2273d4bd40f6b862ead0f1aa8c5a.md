@@ -10,3 +10,6 @@ Focused Rust endpoint, fixture, f32, determinism and audit tests are running; al
 Focused Rust run exits 0: endpoint, hardening, fixtures, f32, determinism and both audits pass; conditional-site audit now passes 6/6.
 Go tests pass; independent oracle reproduction, Ada, C regressions and report/site freshness are being checked.
 Both C inverse regressions pass (5 tests). Report check initially failed because target/gate was absent; create its output directory and rerun.
+Named oracle endpoint and hardening tests each pass without ignore; C inverse regressions pass all five tests.
+Report matches a fresh 10404/10404-row run; docsgen verifies 50 current pages. Ada passes all 13 tests.
+The combined filtered-test command rejected two name filters; rerunning each named criterion separately passed. Independent oracle reproduction remains running.
