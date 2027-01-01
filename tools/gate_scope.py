@@ -158,12 +158,16 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     lines = body.splitlines(keepends=True)
     # Setup can include an if-block (for example an Ada PATH or Go cache probe).
     for at in range(2, len(lines)):
-        if lines[at - 1].strip() or not re.match(
-            r"(?:export )?[A-Za-z_]\w*=", lines[at]
-        ):
+        if (
+            lines[at - 1].strip() and not lines[at - 1].lstrip().startswith("#")
+        ) or not re.match(r"(?:export )?[A-Za-z_]\w*=", lines[at]):
             continue
         step, setup = "".join(lines[:at]), "".join(lines[at:])
-        if (PATH.search(setup) or "()" in setup) and valid(step) and valid(setup):
+        if (
+            (PATH.search(setup) or "()" in setup or assignments_only(setup))
+            and valid(step)
+            and valid(setup)
+        ):
             return [(title, step), ("", setup)]
     at = len(lines)
     while at > 1 and SETUP.match(lines[at - 1]):
@@ -172,6 +176,18 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     if title and setup.strip() and valid(step) and valid(setup):
         return [(title, step), ("", setup)]
     return [(title, body)]
+
+
+def assignments_only(text: str) -> bool:
+    """Recognize setup assignments, including values quoted across several lines."""
+    block = ""
+    for line in text.splitlines(keepends=True):
+        if not block and not SETUP.match(line):
+            return False
+        block += line
+        if valid(block):
+            block = ""
+    return not block
 
 
 def names(body: str) -> set[str]:
@@ -190,7 +206,9 @@ def uses(later: str, name: str) -> bool:
         later,
         re.MULTILINE,
     )
-    again = re.search(rf"^\s*(?:export\s+)?{name}(?:=|\s*\(\)).*$", later, re.MULTILINE)
+    again = re.search(
+        rf"(?:^|[;)])\s*(?:export\s+)?{name}(?:=|\s*\(\))", later, re.MULTILINE
+    )
     return bool(use and not (again and again.end() < use.start()))
 
 
