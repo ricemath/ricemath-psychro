@@ -6,13 +6,51 @@
 
 #define PROCESS_BODY_B3R1(name) return rm_psychro_##name(v[0], v[1], v[2], &out[0]);
 #define PROCESS_BODY_B4R1(name) return rm_psychro_##name(v[0], v[1], v[2], v[3], &out[0]);
-#define PROCESS_BODY_B4R4(name) rm_psychro_process_state value = {0}; int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], &value); out[0] = value.t_dry_bulb; out[1] = value.hum_ratio; out[2] = value.enthalpy; out[3] = value.rel_hum; return status;
+#define PROCESS_BODY_B4R4(name) \
+    rm_psychro_process_state value = {0}; \
+    int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], &value); \
+    out[0] = value.t_dry_bulb; \
+    out[1] = value.hum_ratio; \
+    out[2] = value.enthalpy; \
+    out[3] = value.rel_hum; \
+    return status;
 #define PROCESS_BODY_B5R1(name) return rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], &out[0]);
-#define PROCESS_BODY_B5R4(name) rm_psychro_process_state value = {0}; int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], &value); out[0] = value.t_dry_bulb; out[1] = value.hum_ratio; out[2] = value.enthalpy; out[3] = value.rel_hum; return status;
+#define PROCESS_BODY_B5R4(name) \
+    rm_psychro_process_state value = {0}; \
+    int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], &value); \
+    out[0] = value.t_dry_bulb; \
+    out[1] = value.hum_ratio; \
+    out[2] = value.enthalpy; \
+    out[3] = value.rel_hum; \
+    return status;
 #define PROCESS_BODY_B6R1(name) return rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], v[5], &out[0]);
-#define PROCESS_BODY_B6R4(name) rm_psychro_process_state value = {0}; int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], v[5], &value); out[0] = value.t_dry_bulb; out[1] = value.hum_ratio; out[2] = value.enthalpy; out[3] = value.rel_hum; return status;
-#define PROCESS_BODY_B6R5(name) rm_psychro_coil_loads value = {0}; int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], v[5], &value); out[0] = value.condensate_flow; out[1] = value.total; out[2] = value.sensible; out[3] = value.latent; out[4] = value.sensible_heat_ratio; return status;
-#define PROCESS_BODY_B7R6(name) rm_psychro_mix_result value = {0}; int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], v[5], v[6], &value); out[0] = value.dry_air_flow; out[1] = value.t_dry_bulb; out[2] = value.hum_ratio; out[3] = value.enthalpy; out[4] = value.rel_hum; out[5] = (double)value.fog; return status;
+#define PROCESS_BODY_B6R4(name) \
+    rm_psychro_process_state value = {0}; \
+    int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], v[5], &value); \
+    out[0] = value.t_dry_bulb; \
+    out[1] = value.hum_ratio; \
+    out[2] = value.enthalpy; \
+    out[3] = value.rel_hum; \
+    return status;
+#define PROCESS_BODY_B6R5(name) \
+    rm_psychro_coil_loads value = {0}; \
+    int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], v[5], &value); \
+    out[0] = value.condensate_flow; \
+    out[1] = value.total; \
+    out[2] = value.sensible; \
+    out[3] = value.latent; \
+    out[4] = value.sensible_heat_ratio; \
+    return status;
+#define PROCESS_BODY_B7R6(name) \
+    rm_psychro_mix_result value = {0}; \
+    int32_t const status = rm_psychro_##name(v[0], v[1], v[2], v[3], v[4], v[5], v[6], &value); \
+    out[0] = value.dry_air_flow; \
+    out[1] = value.t_dry_bulb; \
+    out[2] = value.hum_ratio; \
+    out[3] = value.enthalpy; \
+    out[4] = value.rel_hum; \
+    out[5] = (double)value.fog; \
+    return status;
 #define PROCESS_ADAPTER(name, id, shape, args, help, ...) \
     static int32_t process_c_##name(const double *v, double *out) { PROCESS_BODY_##shape(name) }
 XLL_PROCESS_UDF_LIST(PROCESS_ADAPTER)

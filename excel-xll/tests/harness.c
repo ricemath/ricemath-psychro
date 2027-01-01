@@ -87,10 +87,10 @@ union udf_fn {
     XLOPER12 *(*one)(double);
     XLOPER12 *(*two)(double, double);
     XLOPER12 *(*three)(double, double, double);
-    XLOPER12 *(*seven)(double, double, double, double, double, double, double);
-    XLOPER12 *(*six)(double, double, double, double, double, double);
-    XLOPER12 *(*five)(double, double, double, double, double);
     XLOPER12 *(*four)(double, double, double, double);
+    XLOPER12 *(*five)(double, double, double, double, double);
+    XLOPER12 *(*six)(double, double, double, double, double, double);
+    XLOPER12 *(*seven)(double, double, double, double, double, double, double);
 };
 
 static const XLOPER12 *call_udf(union udf_fn fn, int nargs, const double *v) {
@@ -325,9 +325,9 @@ int main(int argc, char **argv) {
     check(open.automatic != NULL && open.automatic() == 1,"returns 1", "xlAutoOpen");
     size_t rows = 0;
     XLL_CORE_UDF_LIST(RUN_TEST)
-    size_t const comfort_count = check_comfort(xll) + check_process(xll);
-    check(seen_count == rows * 2 + comfort_count, "one registration for each row", "xlAutoOpen");
-    rows += comfort_count;
+    size_t const extra_count = check_comfort(xll) + check_process(xll);
+    check(seen_count == rows * 2 + extra_count, "one registration for each row", "xlAutoOpen");
+    rows += extra_count;
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
     check_uncertain_reference(xll);
     check_uncertain_cells(xll);
