@@ -7,3 +7,4 @@ Rust regression fails before the fix: IP dew inversion rejects saturated humidit
 The Go regression also failed before the fix. mw-test misroutes Rust selections to Python paths, so focused Cargo and Go tests are running directly.
 Multiplying the bounded fraction last fixed C inversion but exceeded the unchanged unit-equivalence bound in fixture U/0045. Narrowed the fix to the exact algebraic half-pressure identity when humidity equals the molar-mass ratio; all other arithmetic is preserved.
 Focused oracle, hardening and fixture suites pass (18, 9 and 5 tests); Go tests pass. Clippy requires bit equality for the exact constant identity; changed the comparison without adding an exception. Ada tests and independent oracle replay are running.
+Final C API rerun passes all three retained regression tests. Rust clippy, Rust/Go/Ada formatting, exact-number checks and Go fixture replay pass; completing Ada rerun and remaining Rust regression checks.
