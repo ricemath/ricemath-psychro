@@ -4,3 +4,4 @@ Correct endpoint consistency without changing tolerances, then run relevant gate
 The full gate is reserved for factory validation under the session instructions.
 The retained C API test exercises wet-bulb inversion after saturation-to-humidity conversion; investigating rounding in that composite chain.
 Rust regression fails before the fix: IP dew inversion rejects saturated humidity at 392 degF. Reordered pressure conversion in Rust, Go and Ada to multiply by the bounded fraction last; inverse limits remain unchanged.
+The Go regression also failed before the fix. mw-test misroutes Rust selections to Python paths, so focused Cargo and Go tests are running directly.
