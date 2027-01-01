@@ -611,6 +611,7 @@ impl System {
         let mut pw = Self::pw_from_hum_ratio(hum_ratio, pressure);
         // Preserve an exact forward endpoint match: rounding the humidity ratio
         // can otherwise reconstruct a pressure just outside the inverse domain.
+        // A floored ratio is not an endpoint identity: many pressures share it.
         for endpoint in [self.pws_min, self.pws_max] {
             if (pw < self.pws_min || pw > self.pws_max)
                 && Self::hum_ratio_from_pw(endpoint, pressure).is_ok_and(|w| {
