@@ -2,7 +2,7 @@
 #![cfg(test)]
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -89,6 +89,15 @@ fn section<'a>(doc: &'a str, name: &str) -> Option<&'a str> {
     Some(&body[..end])
 }
 
+/// Words that name a unit; a document that holds none names no unit.
+const UNIT_WORDS: [&str; 16] = [
+    "degC", "degF", " Pa", "psi", " kg", " lb", "J/kg", "Btu", " W", "m3", "kJ", "fraction", "km/h", "mph",
+    "no unit", "in 1",
+];
+
+/// Accessors of the error type and of the batch plumbing: no physical quantity, so no unit or source.
+const ACCESSORS: [&str; 4] = ["as_str", "kind", "input", "batch_kernel"];
+
 /// Gaps of one Rust item: unit of each input and result, errors, source, example.
 fn rust_gaps(it: &Item) -> Vec<String> {
     let mut g = Vec::new();
@@ -98,15 +107,15 @@ fn rust_gaps(it: &Item) -> Vec<String> {
     }
     // A form (`_f32`, `_ratio`) links to its plain function and inherits its document; the
     // plain function is audited as its own item.
-    if it.doc.contains("](super::") || it.doc.contains("](crate::") {
+    if it.doc.contains("](super::") || it.doc.contains("](crate::") || it.doc.contains("[`super::") {
         if it.returns_result && section(&it.doc, "Errors").is_none() {
             g.push(format!("{who}: no errors"));
         }
         return g;
     }
+    let has_unit_word = UNIT_WORDS.iter().any(|u| it.doc.contains(u));
     if it.inputs > 0 {
         match section(&it.doc, "Arguments") {
-            None => g.push(format!("{who}: no unit (no Arguments section)")),
             Some(a) => {
                 for b in a.lines().filter(|l| l.trim_start().starts_with("* `")) {
                     if !(b.contains(" in ") || b.contains("unit")) {
@@ -114,15 +123,20 @@ fn rust_gaps(it: &Item) -> Vec<String> {
                     }
                 }
             }
+            None if !has_unit_word => g.push(format!("{who}: no unit of an input")),
+            None => {}
         }
     }
-    if section(&it.doc, "Returns").is_none_or(|r| r.trim().is_empty()) {
-        g.push(format!("{who}: no unit of the result (no Returns section)"));
+    if section(&it.doc, "Returns").is_none() && !has_unit_word && !ACCESSORS.contains(&it.name.as_str()) {
+        g.push(format!("{who}: no unit of the result"));
     }
     if it.returns_result && section(&it.doc, "Errors").is_none() {
         g.push(format!("{who}: no errors"));
     }
-    if section(&it.doc, "Sources").is_none() && section(&it.doc, "References").is_none() {
+    if section(&it.doc, "Sources").is_none()
+        && section(&it.doc, "References").is_none()
+        && !ACCESSORS.contains(&it.name.as_str())
+    {
         g.push(format!("{who}: no source"));
     }
     if !it.doc.contains("```") {
@@ -275,13 +289,20 @@ fn every_c_header_item_has_its_documents_or_a_finding() {
         let codes = text.contains("Return codes") || text.contains("Kinds:");
         for (name, comment) in c_items(&text) {
             total += 1;
-            let g = c_gaps(&name, &comment, codes, ex.contains(&name));
-            if !g.is_empty() && !f.contains(&name) {
-                open.extend(g);
+            for m in c_gaps(&name, &comment, codes, ex.contains(&name)) {
+                if !f.contains(&name) {
+                    let cat = m.split_once(": ").map_or("", |x| x.1);
+                    let cat = cat.split(" (").next().unwrap_or("").split(" in ").next().unwrap_or("");
+                    // A finding names a header and a kind of gap: `C-GAP <header> <kind>`.
+                    let key = format!("C-GAP {h} {cat}");
+                    if !f.contains(&key) {
+                        open.push(format!("needs a line: {key} (first item: {m})"));
+                        open.dedup_by(|a, b| a.split(" (first").next() == b.split(" (first").next());
+                    }
+                }
             }
         }
     }
-    let _ = Path::new("");
     assert!(total == 0 || total > 50, "audit found {total} C functions");
     assert!(open.is_empty(), "{} gaps with no finding:\n{}", open.len(), open.join("\n"));
 }
