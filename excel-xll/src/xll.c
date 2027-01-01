@@ -11,8 +11,9 @@
 #define XLL_EXPORT __declspec(dllexport)
 #define ARRAY_LEN(a) (sizeof(a) / sizeof((a)[0]))
 #define TEXT_MAX 255 /* the most characters of a counted string here */
-#define ARGS_MAX 3
-#define REGISTER_MAX 16
+#define ARGS_MAX 7
+#define REGISTER_MAX (10 + ARGS_MAX)
+#define UNCERTAIN_REGISTER_COUNT 16
 #define REGISTER_COUNT (10 + ARGS_MAX)
 
 XLL_EXPORT int WINAPI xlAutoOpen(void);
@@ -176,16 +177,115 @@ static XLOPER12 *helper_i2(rm_i2 fn, double a, double b) {
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c) {                     \
         return helper_f7(rm_psychro_##name, a, b, c);                                          \
     }
-#define DEFINE_UDF(name, id, shape, args, help, h1, h2, h3) DEFINE_##shape(name)
+typedef int32_t (*rm_b4r1)(double, double, double, double, double *);
+static XLOPER12 *helper_b4r1(rm_b4r1 fn, double a, double b, double c, double d) {
+    double out = 0.0;
+    return answer(fn(a, b, c, d, &out), &out, COUNT_B4R1);
+}
+
+typedef int32_t (*rm_b5r1)(double, double, double, double, double, double *);
+static XLOPER12 *helper_b5r1(rm_b5r1 fn, double a, double b, double c, double d, double e) {
+    double out = 0.0;
+    return answer(fn(a, b, c, d, e, &out), &out, COUNT_B5R1);
+}
+
+typedef int32_t (*rm_b6r1)(double, double, double, double, double, double, double *);
+static XLOPER12 *helper_b6r1(rm_b6r1 fn, double a, double b, double c, double d, double e, double f) {
+    double out = 0.0;
+    return answer(fn(a, b, c, d, e, f, &out), &out, COUNT_B6R1);
+}
+
+typedef int32_t (*rm_b7r6)(double, double, double, double, double, double, double, rm_psychro_mix_result *);
+static XLOPER12 *helper_b7r6(rm_b7r6 fn, double a, double b, double c, double d, double e, double f, double g) {
+    rm_psychro_mix_result value = {0};
+    int32_t const status = fn(a, b, c, d, e, f, g, &value);
+    double const out[6] = {value.dry_air_flow, value.t_dry_bulb, value.hum_ratio, value.enthalpy, value.rel_hum, (double)value.fog};
+    return answer(status, out, COUNT_B7R6);
+}
+
+typedef int32_t (*rm_b6r5)(double, double, double, double, double, double, rm_psychro_coil_loads *);
+static XLOPER12 *helper_b6r5(rm_b6r5 fn, double a, double b, double c, double d, double e, double f) {
+    rm_psychro_coil_loads value = {0};
+    int32_t const status = fn(a, b, c, d, e, f, &value);
+    double const out[5] = {value.condensate_flow, value.total, value.sensible, value.latent, value.sensible_heat_ratio};
+    return answer(status, out, COUNT_B6R5);
+}
+
+typedef int32_t (*rm_b6r4)(double, double, double, double, double, double, rm_psychro_process_state *);
+static XLOPER12 *helper_b6r4(rm_b6r4 fn, double a, double b, double c, double d, double e, double f) {
+    rm_psychro_process_state value = {0};
+    int32_t const status = fn(a, b, c, d, e, f, &value);
+    double const out[4] = {value.t_dry_bulb, value.hum_ratio, value.enthalpy, value.rel_hum};
+    return answer(status, out, COUNT_B6R4);
+}
+
+typedef int32_t (*rm_b4r4)(double, double, double, double, rm_psychro_process_state *);
+static XLOPER12 *helper_b4r4(rm_b4r4 fn, double a, double b, double c, double d) {
+    rm_psychro_process_state value = {0};
+    int32_t const status = fn(a, b, c, d, &value);
+    double const out[4] = {value.t_dry_bulb, value.hum_ratio, value.enthalpy, value.rel_hum};
+    return answer(status, out, COUNT_B4R4);
+}
+
+typedef int32_t (*rm_b5r4)(double, double, double, double, double, rm_psychro_process_state *);
+static XLOPER12 *helper_b5r4(rm_b5r4 fn, double a, double b, double c, double d, double e) {
+    rm_psychro_process_state value = {0};
+    int32_t const status = fn(a, b, c, d, e, &value);
+    double const out[4] = {value.t_dry_bulb, value.hum_ratio, value.enthalpy, value.rel_hum};
+    return answer(status, out, COUNT_B5R4);
+}
+
+#define DEFINE_B4R1(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d) { \
+        return helper_b4r1(rm_psychro_##name, a, b, c, d); \
+    }
+#define DEFINE_B5R1(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e) { \
+        return helper_b5r1(rm_psychro_##name, a, b, c, d, e); \
+    }
+#define DEFINE_B6R1(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e, double f); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e, double f) { \
+        return helper_b6r1(rm_psychro_##name, a, b, c, d, e, f); \
+    }
+#define DEFINE_B7R6(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e, double f, double g); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e, double f, double g) { \
+        return helper_b7r6(rm_psychro_##name, a, b, c, d, e, f, g); \
+    }
+#define DEFINE_B6R5(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e, double f); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e, double f) { \
+        return helper_b6r5(rm_psychro_##name, a, b, c, d, e, f); \
+    }
+#define DEFINE_B6R4(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e, double f); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e, double f) { \
+        return helper_b6r4(rm_psychro_##name, a, b, c, d, e, f); \
+    }
+#define DEFINE_B4R4(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d) { \
+        return helper_b4r4(rm_psychro_##name, a, b, c, d); \
+    }
+#define DEFINE_B5R4(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double e) { \
+        return helper_b5r4(rm_psychro_##name, a, b, c, d, e); \
+    }
+
+#define DEFINE_UDF(name, id, shape, args, help, ...) DEFINE_##shape(name)
 XLL_UDF_LIST(DEFINE_UDF)
 
 #include "uncertain.h"
 
 /* The arguments of xlfRegister. TYPE_ is Q, one B per input, and $ (thread safe).
  * NULL: the module name (the first), the function type (the sixth), else no value. */
-#define UDF_ROW(name, id, shape, args, help, h1, h2, h3)                    \
+#define UDF_ROW(name, id, shape, args, help, ...)                    \
     {NULL, #name, TYPE_##shape, id, args, NULL, "ricemath psychro", NULL, \
-     NULL, help, h1, h2, h3},
+     NULL, help, __VA_ARGS__},
 static const char *const udfs[][REGISTER_COUNT] = {XLL_UDF_LIST(UDF_ROW)};
 
 /* Make a counted string of the ASCII texts `prefix` and `source`, cut at TEXT_MAX characters. */
@@ -240,7 +340,7 @@ XLL_EXPORT int WINAPI xlAutoOpen(void) {
         registered &= register_udf(&module, udfs[i], REGISTER_COUNT);
     }
     for (size_t i = 0; i < ARRAY_LEN(uncertain_udfs); ++i) {
-        registered &= register_udf(&module, uncertain_udfs[i], REGISTER_MAX);
+        registered &= register_udf(&module, uncertain_udfs[i], UNCERTAIN_REGISTER_COUNT);
     }
     XLOPER12 *pointers[1] = {&module};
     (void)excel12v(xlFree, 1, pointers, NULL);
