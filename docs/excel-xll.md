@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin](https://github.com/ricemath/ricemath-psychro/blob/main/kotlin/README.md) | [PHP](https://github.com/ricemath/ricemath-psychro/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-psychro/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-psychro/blob/main/vb/README.md)
 
-The XLL is a Windows desktop add-in for 64-bit Excel. It gives 184 worksheet functions named `PSYCHRO.<ID>`. Each function calls the C library of this repository. You give temperatures, pressures and humidity values, and the cell shows the air property. The XLL runs inside Excel and needs no web server; the Office.js add-in (`docs/excel.md`) also offers process functions.
+The XLL is a Windows desktop add-in for 64-bit Excel. It gives 204 worksheet functions named `PSYCHRO.<ID>`. Each function calls the C library of this repository. You give temperatures, pressures and humidity values, and the cell shows the air property. The XLL runs inside Excel and needs no web server; both this add-in and the Office.js add-in (`docs/excel.md`) offer air-process functions.
 
 The XLL is not signed and it is not published. You build it from this repository.
 
@@ -43,7 +43,7 @@ PSYCHRO.SAT_VAP_PRES(-1e+30) = #NUM!
 
 ## Functions
 
-There are 184 scalar and bundle functions. The core psychrometric names have a prefix that gives the unit system and number type; the twelve comfort functions below use explicit units:
+There are 204 scalar and bundle functions. The core psychrometric names have a prefix that gives the unit system and number type; the twelve comfort functions below use explicit units:
 
 | Prefix | Units | Number type | C function ends with |
 |---|---|---|---|
@@ -2148,6 +2148,33 @@ These scalar functions use explicit temperature units in their names or argument
 | `PSYCHRO.HUMIDEX_FROM_RH` | t_c, rel_hum | `rm_psychro_humidex_from_rh` | Humidex number from air temperature and relative humidity. |
 | `PSYCHRO.HEAT_INDEX_IN_FITTED_RANGE` | t_f, rel_hum | `rm_psychro_heat_index_in_fitted_range` | Returns 1 inside the heat-index fitted range, else 0; NaN gives 0. |
 | `PSYCHRO.HUMIDEX_BAND` | humidex | `rm_psychro_humidex_band` | Humidex band: 0 under 20, 1 below 30, 2 below 40, 3 through 45, 4 above 45. NaN gives 0. |
+
+### Air-process functions
+
+Inputs follow the C argument order. SI uses degC, kg/s, J/kg and Pa; IP uses degF, lb/s, Btu/lb and psi. Heat flows are W (SI) or Btu/s (IP). Volume flows are m3/s or ft3/s. Humidity ratios and fractions are dimensionless. Multiple results spill into one row in C field order; fog is 1 or 0. Invalid inputs give the same `#NUM!` error as core functions. These functions have no `_U` companion.
+
+| Excel name | Arguments | C function | Result |
+|---|---|---|---|
+| `PSYCHRO.SI_MIX_STREAMS` | m1, t1, w1, m2, t2, w2, pressure | `rm_psychro_mix_streams_si` | Mixes two moist-air streams. In SI units. Row: dry_air_flow (kg/s), t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1), fog (1 when liquid water forms, else 0). |
+| `PSYCHRO.SI_MIX_FRACTION_FOR_TEMPERATURE` | t1, w1, t2, w2, t_target, pressure | `rm_psychro_mix_fraction_for_temperature_si` | Dry-air mass fraction of stream 1 that gives a target dry-bulb temperature. In SI units. Mass fraction of stream 1, dimensionless (1). |
+| `PSYCHRO.SI_MIX_FRACTION_FOR_HUMIDITY` | w1, w2, w_target | `rm_psychro_mix_fraction_for_humidity_si` | Dry-air mass fraction of stream 1 that gives a target humidity ratio. In SI units. Mass fraction of stream 1, dimensionless (1). |
+| `PSYCHRO.SI_SENSIBLE_HEAT` | m, t_in, t_out, w, pressure | `rm_psychro_sensible_heat_si` | Sensible heat flow that heats or cools a moist-air stream. In SI units. Sensible heat flow, in W. |
+| `PSYCHRO.SI_COIL_LOADS` | m, t_in, w_in, t_out, w_out, t_condensate | `rm_psychro_coil_loads_si` | Loads of a cooling coil that dehumidifies a moist-air stream. In SI units. Row: condensate_flow (kg/s), total, sensible, latent (W), sensible_heat_ratio (1). |
+| `PSYCHRO.SI_HUMIDIFY_STEAM` | m, t_in, w_in, steam_flow, steam_enthalpy, pressure | `rm_psychro_humidify_steam_si` | State of moist air after steam injection. In SI units. Row: t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1). |
+| `PSYCHRO.SI_HUMIDIFY_ADIABATIC` | t_in, w_in, effectiveness, pressure | `rm_psychro_humidify_adiabatic_si` | State of moist air after adiabatic humidification. In SI units. Row: t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1). |
+| `PSYCHRO.SI_COIL_BYPASS` | t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure | `rm_psychro_coil_bypass_si` | State of moist air that leaves a cooling coil with a bypass factor. In SI units. Row: t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1). |
+| `PSYCHRO.SI_BYPASS_FACTOR_OF` | h_in, h_out, h_adp | `rm_psychro_bypass_factor_of_si` | Bypass factor of a coil from three enthalpies. In SI units. Bypass factor, dimensionless (1). |
+| `PSYCHRO.SI_DRY_AIR_MASS_FLOW` | volume_flow, t, w, pressure | `rm_psychro_dry_air_mass_flow_si` | Dry-air mass flow from a volume flow. In SI units. Dry-air mass flow, in kg/s. |
+| `PSYCHRO.MIX_STREAMS` | m1, t1, w1, m2, t2, w2, pressure | `rm_psychro_mix_streams_ip` | Mixes two moist-air streams. In IP units. Row: dry_air_flow (lb/s), t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1), fog (1 when liquid water forms, else 0). |
+| `PSYCHRO.MIX_FRACTION_FOR_TEMPERATURE` | t1, w1, t2, w2, t_target, pressure | `rm_psychro_mix_fraction_for_temperature_ip` | Dry-air mass fraction of stream 1 that gives a target dry-bulb temperature. In IP units. Mass fraction of stream 1, dimensionless (1). |
+| `PSYCHRO.MIX_FRACTION_FOR_HUMIDITY` | w1, w2, w_target | `rm_psychro_mix_fraction_for_humidity_ip` | Dry-air mass fraction of stream 1 that gives a target humidity ratio. In IP units. Mass fraction of stream 1, dimensionless (1). |
+| `PSYCHRO.SENSIBLE_HEAT` | m, t_in, t_out, w, pressure | `rm_psychro_sensible_heat_ip` | Sensible heat flow that heats or cools a moist-air stream. In IP units. Sensible heat flow, in Btu/s. |
+| `PSYCHRO.COIL_LOADS` | m, t_in, w_in, t_out, w_out, t_condensate | `rm_psychro_coil_loads_ip` | Loads of a cooling coil that dehumidifies a moist-air stream. In IP units. Row: condensate_flow (lb/s), total, sensible, latent (Btu/s), sensible_heat_ratio (1). |
+| `PSYCHRO.HUMIDIFY_STEAM` | m, t_in, w_in, steam_flow, steam_enthalpy, pressure | `rm_psychro_humidify_steam_ip` | State of moist air after steam injection. In IP units. Row: t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1). |
+| `PSYCHRO.HUMIDIFY_ADIABATIC` | t_in, w_in, effectiveness, pressure | `rm_psychro_humidify_adiabatic_ip` | State of moist air after adiabatic humidification. In IP units. Row: t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1). |
+| `PSYCHRO.COIL_BYPASS` | t_in, w_in, t_apparatus_dew_point, bypass_factor, pressure | `rm_psychro_coil_bypass_ip` | State of moist air that leaves a cooling coil with a bypass factor. In IP units. Row: t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1). |
+| `PSYCHRO.BYPASS_FACTOR_OF` | h_in, h_out, h_adp | `rm_psychro_bypass_factor_of_ip` | Bypass factor of a coil from three enthalpies. In IP units. Bypass factor, dimensionless (1). |
+| `PSYCHRO.DRY_AIR_MASS_FLOW` | volume_flow, t, w, pressure | `rm_psychro_dry_air_mass_flow_ip` | Dry-air mass flow from a volume flow. In IP units. Dry-air mass flow, in lb/s. |
 
 ## Uncertainty
 

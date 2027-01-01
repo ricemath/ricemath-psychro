@@ -430,6 +430,36 @@ struct Limit {
     p: f64,
 }
 
+#[test]
+fn limit_assertions_reject_wrong_quantity_floors_and_solver_scaling() {
+    for variant in ["si", "ip"] {
+        let limit = Limit {
+            variant,
+            t: 25.0,
+            p: 101_325.0,
+        };
+        for (function, want, factor) in [
+            ("vap_pres_from_rel_hum", 1e-6, 0.5),
+            ("hum_ratio_from_t_wet_bulb", 0.0, 0.5),
+            ("t_dew_point_from_vap_pres", 100.0, 4.0),
+        ] {
+            let tol = load_spec(function).tol["L"];
+            assert!(
+                std::panic::catch_unwind(|| {
+                    limit.near(
+                        function,
+                        want + factor * tol,
+                        want,
+                        "audit negative control",
+                    );
+                })
+                .is_err(),
+                "{variant}/{function}: accepts error outside route L"
+            );
+        }
+    }
+}
+
 impl Limit {
     /// The value of `function` for these inputs; the state must have one.
     fn value(&self, function: &str, inputs: &[(&str, f64)], output: &str) -> f64 {
@@ -438,10 +468,15 @@ impl Limit {
 
     /// `got` equals `want` within the route L tolerance of `function`.
     fn near(&self, function: &str, got: f64, want: f64, what: &str) {
-        let tol = load_spec(function).tol["L"];
+        let spec = load_spec(function);
+        let tol = spec.tol["L"];
         let Limit { variant, t, p } = self;
+        let output = spec.raw["variants"][variant]["outputs"][0]["name"]
+            .as_str()
+            .expect("scalar output");
+        let error = measure(&spec, variant, output, got, want);
         assert!(
-            (got - want).abs() <= tol * (want.abs() + 1.0),
+            error <= tol,
             "{variant} t={t} p={p}: {what}: {got:e} vs {want:e}"
         );
     }
