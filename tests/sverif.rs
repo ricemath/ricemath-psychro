@@ -213,7 +213,7 @@ fn recorded_boundary_gaps() -> std::collections::BTreeMap<&'static str, usize> {
         ("F9 total-pressure saturation threshold", 65),
         ("F11 rounded guarded denominators", 23),
         ("F12 rounded atmosphere power base", 5),
-        ("G2 binary neighbor of a decimal range edge", 6),
+        ("G2 binary neighbor of a decimal range edge", 0),
         ("G3 library range where the oracle states none", 38),
         ("G4 f32 overflow returned as infinity", 2),
     ])
