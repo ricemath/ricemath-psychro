@@ -134,7 +134,8 @@ static void process_fixture_line(HMODULE xll, const char *line, unsigned *counts
         (void)snprintf(pattern, sizeof pattern, "\"function\": \"%.*s\"", (int)length, row->name);
         if (strstr(line, pattern) == NULL) { continue; }
         matched = 1;
-        double v[7] = {0}, want[7] = {0};
+        double v[7] = {0};
+        double want[7] = {0};
         int const parsed = process_values(inputs, row->arguments, v) == row->nargs &&
                            process_values(expected, row->outputs, want) == row->count;
         check(parsed, "process fixture fields parsed", row->name);
