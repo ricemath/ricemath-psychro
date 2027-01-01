@@ -226,7 +226,7 @@ for name, identifier, nargs, count, args, help_text in entries:
         ],
     }.get(output_type, [""])
     accesses = ["out." + field + "." if field else "out." for field in fields]
-    for array, member in [("v", "value"), ("u", "std_dev"), ("notes", "note")]:
+    for array, member in (("v", "value"), ("u", "std_dev"), ("notes", "note")):
         values = [access + member for access in accesses]
         if output_type == "rm_psychro_mix_result_u":
             values += ["(double)out.fog" if member == "value" else "0"]
