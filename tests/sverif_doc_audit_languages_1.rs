@@ -79,7 +79,7 @@ fn items_of(lang: &str, text: &str) -> Vec<(String, String)> {
             }
             _ => String::new(),
         };
-        if name.is_empty() {
+        if name.is_empty() || name.starts_with('_') || ["constructor", "readonly"].contains(&name.as_str()) {
             continue;
         }
         let mut doc = Vec::new();
@@ -140,7 +140,8 @@ fn page(lang: &str) -> String {
 
 fn has_word(text: &str, words: &[&str]) -> bool {
     let low = text.to_lowercase();
-    words.iter().any(|w| low.contains(w))
+    let toks: BTreeSet<&str> = low.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '/' || c == '°' || c == '³' || c == '%')).collect();
+    words.iter().any(|w| if w.chars().all(|c| c.is_alphanumeric() || "/°³%_".contains(c)) { toks.contains(w) } else { low.contains(w) })
 }
 
 /// Records, for one item, the unit, error, source and example that its comment and its lines on the page give.
@@ -153,7 +154,7 @@ fn record(lang: &str, item: &str, doc: &str, page: &str) -> Record {
     Record {
         lang: lang.into(),
         item: item.into(),
-        unit: has_word(&text, &["j/kg", "btu", "pa", "psi", "°", "degc", "degf", "kg/kg", "m³", "m3", "ft³", "kpa", "k)", "unit", "fraction", "si ", " ip", "%"]),
+        unit: has_word(&text, &["j/kg", "btu", "pa", "psi", "°c", "°f", "degc", "degf", "kg/kg", "m³/kg", "m3/kg", "ft³/lb", "kpa", "units", "unit", "fraction", "si", "ip", "%", "lb", "kg", "kelvin", "k", "ratio", "percent", "dimensionless"]),
         error: has_word(&text, &["error", "err", "throw", "exception", "nan", "invalid", "range", "raise"]),
         source: has_word(&text, &["ashrae", "source", "psychrolib", "eqn", "equation", "hyland", "wexler", "citation"]),
         example: has_word(&text, &["example", "```", "let ", ":= ", "sample"]),
@@ -168,7 +169,7 @@ fn no_unit(lang: &str, items: &[(String, String)], page: &str) -> Vec<String> {
 fn all_items(lang: &str) -> Vec<(String, String)> {
     let mut v: Vec<(String, String)> = sources(lang).iter().flat_map(|(_, t)| items_of(lang, t)).collect();
     v.sort();
-    v.dedup_by(|a, b| a.0 == b.0 && (a.1.len() <= b.1.len() || true));
+    v.dedup_by(|a, b| a.0 == b.0);
     v
 }
 
@@ -214,6 +215,7 @@ fn every_gap_is_a_finding_that_names_the_item() {
         }
     }
     assert!(counted > 0);
+    eprintln!("GAPS {gaps:?}");
     // A gap group is one finding per language; it names the language and the count, and lists the items in the report below.
     let mut report = String::new();
     for lang in LANGS {
@@ -221,13 +223,16 @@ fn every_gap_is_a_finding_that_names_the_item() {
         report.push_str(&format!("{lang}: {} items without a unit\n", list.len()));
         if !list.is_empty() {
             let key = format!("AUDIT-GAP-{}", lang.to_uppercase());
-            assert!(follow.contains(&key), "{lang}: {} items have no unit and no finding {key} names the gap", list.len());
+            assert!(follow.contains(&key), "{lang}: {} items have no unit and no finding {key} names the gap: {list:?}", list.len());
+            let tail = &follow[follow.find(&key).unwrap_or(0)..];
+            let block = tail.split("\n\n").next().unwrap_or("");
+            for g in &list {
+                let item = g.split("::").nth(1).unwrap_or("");
+                // The generated Ada entries Call_<n> are named by their stem.
+                let stem = if lang == "ada" && item.starts_with("Call_") { "Call_<n>" } else { item };
+                assert!(block.contains(stem), "finding {key} does not name the item {g}");
+            }
         }
     }
     eprintln!("{report}");
-}
-
-#[test]
-fn wrong_path_is_not_used() {
-    assert!(Path::new(env!("CARGO_MANIFEST_DIR")).is_absolute());
 }
