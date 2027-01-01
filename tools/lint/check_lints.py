@@ -181,8 +181,11 @@ def check_markers(root: Path) -> tuple[list[str], int]:
     parts = sorted((root / "tools/lint/baseline.d").glob("*.txt"))
     text = "\n".join(read(x) for x in parts) or read(root / "tools/lint/baseline.txt")
     for line in norm(text):
-        path, _, c = line.rpartition(" ")
-        base[path] = int(c) if c.isdigit() else -1
+        if line.startswith("-"):
+            base.pop(line[1:], None)
+        else:
+            path, _, c = line.rpartition(" ")
+            base[path] = int(c) if c.isdigit() else -1
     f += [f"{x}: {counts.get(x, 0)} exceptions, baseline {base.get(x, 0)}"
           for x in sorted(set(base) | set(counts)) if base.get(x, 0) != counts.get(x, 0)]
     return f, sum(counts.values())
