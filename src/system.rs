@@ -608,7 +608,17 @@ impl System {
         ])?;
         check_not_negative("hum_ratio", hum_ratio)?;
         check_pressure(pressure)?;
-        let pw = Self::pw_from_hum_ratio(hum_ratio, pressure);
+        let mut pw = Self::pw_from_hum_ratio(hum_ratio, pressure);
+        // Preserve an exact forward endpoint match: rounding the humidity ratio
+        // can otherwise reconstruct a pressure just outside the inverse domain.
+        for endpoint in [self.pws_min, self.pws_max] {
+            if (pw < self.pws_min || pw > self.pws_max)
+                && Self::hum_ratio_from_pw(endpoint, pressure)
+                    .is_ok_and(|w| w.to_bits() == floor_hum_ratio(hum_ratio).to_bits())
+            {
+                pw = endpoint;
+            }
+        }
         self.dew_point_from_pw(t_dry_bulb, pw, "hum_ratio")
     }
 

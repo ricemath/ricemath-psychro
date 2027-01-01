@@ -3,3 +3,4 @@ Read repository guidance and the F7/D3.4 evidence before changing code.
 Reproduce the named failing tests first, preserve rounded inclusive endpoint limits, and run focused checks.
 The factory will run the whole gate; this session will not run it.
 Endpoint constants and independent replay are already implemented; retained review failures involve saturation humidity-ratio round trips in the IP solvers. Reproducing both C regression tests and inspecting the shared conversion formulas before choosing a fix.
+The C brackets test passes; the C boundaries test and the new Rust fixed-pressure regression fail at the IP upper endpoint (2000 psi). Exact binary-input analysis confirms the rounded humidity ratio reconstructs pressure one ulp high. Preserve an exact match to the forward endpoint ratio in the dew-point chain; retain strict direct-pressure neighbor rejection and add humidity-neighbor checks.
