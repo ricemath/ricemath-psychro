@@ -1,9 +1,10 @@
 /* One line for each UDF:
- * X(name, id, shape, argument names, function help, help of argument 1, 2, 3); name is the C
+ * X(name, id, shape, argument names, function help, help of each argument); name is the C
  * function without rm_psychro_, id the Excel name after PSYCHRO. Shapes: B1R1, B2R1, B3R1 one
  * value from 1, 2 or 3 inputs; B3R7 a row of 7 from 3 inputs. I1R1 and I2R1
  * convert an integer result to one Excel number from 1 or 2 double inputs.
- * TYPE_ is the registration text. */
+ * BnRm process shapes take n doubles and return m columns, flattening C structs
+ * in field order (fog becomes 0 or 1). TYPE_ is the registration text. */
 #ifndef RICEMATH_PSYCHRO_UDF_LIST_H
 #define RICEMATH_PSYCHRO_UDF_LIST_H
 #define COUNT_I1R1 1
@@ -12,6 +13,30 @@
 #define NARGS_I2R1 2
 #define TYPE_I1R1 "QB$"
 #define TYPE_I2R1 "QBB$"
+#define COUNT_B4R1 1
+#define NARGS_B4R1 4
+#define TYPE_B4R1 "QBBBB$"
+#define COUNT_B5R1 1
+#define NARGS_B5R1 5
+#define TYPE_B5R1 "QBBBBB$"
+#define COUNT_B6R1 1
+#define NARGS_B6R1 6
+#define TYPE_B6R1 "QBBBBBB$"
+#define COUNT_B7R6 6
+#define NARGS_B7R6 7
+#define TYPE_B7R6 "QBBBBBBB$"
+#define COUNT_B6R5 5
+#define NARGS_B6R5 6
+#define TYPE_B6R5 "QBBBBBB$"
+#define COUNT_B6R4 4
+#define NARGS_B6R4 6
+#define TYPE_B6R4 "QBBBBBB$"
+#define COUNT_B4R4 4
+#define NARGS_B4R4 4
+#define TYPE_B4R4 "QBBBB$"
+#define COUNT_B5R4 4
+#define NARGS_B5R4 5
+#define TYPE_B5R4 "QBBBBB$"
 #define COUNT_B1R1 1
 #define COUNT_B2R1 1
 #define COUNT_B3R1 1
@@ -249,6 +274,28 @@ static inline int32_t widen(int32_t status, const float *fl, double *out, int co
     X(heat_index_in_fitted_range, "HEAT_INDEX_IN_FITTED_RANGE", I2R1, "t_f,rel_hum", "Returns 1 inside the heat-index fitted range, else 0; NaN gives 0.", "Air temperature in degF.", "Relative humidity fraction, 0 to 1.", NULL) \
     X(humidex_band, "HUMIDEX_BAND", I1R1, "humidex", "Humidex band: 0 under 20, 1 below 30, 2 below 40, 3 through 45, 4 above 45. NaN gives 0.", "Humidex number.", NULL, NULL)
 
-#define XLL_UDF_LIST(X) XLL_CORE_UDF_LIST(X) XLL_COMFORT_UDF_LIST(X)
+#define XLL_PROCESS_UDF_LIST(X) \
+    X(mix_streams_si, "SI_MIX_STREAMS", B7R6, "m1,t1,w1,m2,t2,w2,pressure", "Mixes two moist-air streams. In SI units. Row: dry_air_flow (kg/s), t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1), fog (1 when liquid water forms, else 0).", "Dry-air mass flow of stream 1, in kg/s.", "Dry-bulb temperature of stream 1, in degC.", "Humidity ratio of stream 1, in kg/kg.", "Dry-air mass flow of stream 2, in kg/s.", "Dry-bulb temperature of stream 2, in degC.", "Humidity ratio of stream 2, in kg/kg.", "Total pressure in Pa, above 0.") \
+    X(mix_fraction_for_temperature_si, "SI_MIX_FRACTION_FOR_TEMPERATURE", B6R1, "t1,w1,t2,w2,t_target,pressure", "Dry-air mass fraction of stream 1 that gives a target dry-bulb temperature. In SI units. Mass fraction of stream 1, dimensionless (1).", "Dry-bulb temperature of stream 1, in degC.", "Humidity ratio of stream 1, in kg/kg.", "Dry-bulb temperature of stream 2, in degC.", "Humidity ratio of stream 2, in kg/kg.", "Target dry-bulb temperature, in degC.", "Total pressure in Pa, above 0.") \
+    X(mix_fraction_for_humidity_si, "SI_MIX_FRACTION_FOR_HUMIDITY", B3R1, "w1,w2,w_target", "Dry-air mass fraction of stream 1 that gives a target humidity ratio. In SI units. Mass fraction of stream 1, dimensionless (1).", "Humidity ratio of stream 1, in kg/kg.", "Humidity ratio of stream 2, in kg/kg.", "Target humidity ratio, in kg/kg.") \
+    X(sensible_heat_si, "SI_SENSIBLE_HEAT", B5R1, "m,t_in,t_out,w,pressure", "Sensible heat flow that heats or cools a moist-air stream. In SI units. Sensible heat flow, in W.", "Dry-air mass flow, in kg/s.", "Inlet dry-bulb temperature, in degC.", "Outlet dry-bulb temperature, in degC.", "Humidity ratio, in kg/kg.", "Total pressure in Pa, above 0.") \
+    X(coil_loads_si, "SI_COIL_LOADS", B6R5, "m,t_in,w_in,t_out,w_out,t_condensate", "Loads of a cooling coil that dehumidifies a moist-air stream. In SI units. Row: condensate_flow (kg/s), total, sensible, latent (W), sensible_heat_ratio (1).", "Dry-air mass flow, in kg/s.", "Inlet dry-bulb temperature, in degC.", "Inlet humidity ratio, in kg/kg.", "Outlet dry-bulb temperature, in degC.", "Outlet humidity ratio, in kg/kg.", "Condensate temperature, in degC.") \
+    X(humidify_steam_si, "SI_HUMIDIFY_STEAM", B6R4, "m,t_in,w_in,steam_flow,steam_enthalpy,pressure", "State of moist air after steam injection. In SI units. Row: t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1).", "Dry-air mass flow, in kg/s.", "Inlet dry-bulb temperature, in degC.", "Inlet humidity ratio, in kg/kg.", "Steam mass flow, in kg/s.", "Steam enthalpy, in J/kg.", "Total pressure in Pa, above 0.") \
+    X(humidify_adiabatic_si, "SI_HUMIDIFY_ADIABATIC", B4R4, "t_in,w_in,effectiveness,pressure", "State of moist air after adiabatic humidification. In SI units. Row: t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1).", "Inlet dry-bulb temperature, in degC.", "Inlet humidity ratio, in kg/kg.", "Saturation effectiveness, 0 to 1.", "Total pressure in Pa, above 0.") \
+    X(coil_bypass_si, "SI_COIL_BYPASS", B5R4, "t_in,w_in,t_apparatus_dew_point,bypass_factor,pressure", "State of moist air that leaves a cooling coil with a bypass factor. In SI units. Row: t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1).", "Inlet dry-bulb temperature, in degC.", "Inlet humidity ratio, in kg/kg.", "Apparatus dew-point temperature, in degC.", "Bypass factor, 0 to 1.", "Total pressure in Pa, above 0.") \
+    X(bypass_factor_of_si, "SI_BYPASS_FACTOR_OF", B3R1, "h_in,h_out,h_adp", "Bypass factor of a coil from three enthalpies. In SI units. Bypass factor, dimensionless (1).", "Inlet enthalpy, in J/kg.", "Outlet enthalpy, in J/kg.", "Enthalpy at the apparatus dew point, in J/kg.") \
+    X(dry_air_mass_flow_si, "SI_DRY_AIR_MASS_FLOW", B4R1, "volume_flow,t,w,pressure", "Dry-air mass flow from a volume flow. In SI units. Dry-air mass flow, in kg/s.", "Volume flow, in m3/s.", "Dry-bulb temperature, in degC.", "Humidity ratio, in kg/kg.", "Total pressure in Pa, above 0.") \
+    X(mix_streams_ip, "MIX_STREAMS", B7R6, "m1,t1,w1,m2,t2,w2,pressure", "Mixes two moist-air streams. In IP units. Row: dry_air_flow (lb/s), t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1), fog (1 when liquid water forms, else 0).", "Dry-air mass flow of stream 1, in lb/s.", "Dry-bulb temperature of stream 1, in degF.", "Humidity ratio of stream 1, in kg/kg.", "Dry-air mass flow of stream 2, in lb/s.", "Dry-bulb temperature of stream 2, in degF.", "Humidity ratio of stream 2, in kg/kg.", "Total pressure in psi, above 0.") \
+    X(mix_fraction_for_temperature_ip, "MIX_FRACTION_FOR_TEMPERATURE", B6R1, "t1,w1,t2,w2,t_target,pressure", "Dry-air mass fraction of stream 1 that gives a target dry-bulb temperature. In IP units. Mass fraction of stream 1, dimensionless (1).", "Dry-bulb temperature of stream 1, in degF.", "Humidity ratio of stream 1, in kg/kg.", "Dry-bulb temperature of stream 2, in degF.", "Humidity ratio of stream 2, in kg/kg.", "Target dry-bulb temperature, in degF.", "Total pressure in psi, above 0.") \
+    X(mix_fraction_for_humidity_ip, "MIX_FRACTION_FOR_HUMIDITY", B3R1, "w1,w2,w_target", "Dry-air mass fraction of stream 1 that gives a target humidity ratio. In IP units. Mass fraction of stream 1, dimensionless (1).", "Humidity ratio of stream 1, in kg/kg.", "Humidity ratio of stream 2, in kg/kg.", "Target humidity ratio, in kg/kg.") \
+    X(sensible_heat_ip, "SENSIBLE_HEAT", B5R1, "m,t_in,t_out,w,pressure", "Sensible heat flow that heats or cools a moist-air stream. In IP units. Sensible heat flow, in Btu/s.", "Dry-air mass flow, in lb/s.", "Inlet dry-bulb temperature, in degF.", "Outlet dry-bulb temperature, in degF.", "Humidity ratio, in kg/kg.", "Total pressure in psi, above 0.") \
+    X(coil_loads_ip, "COIL_LOADS", B6R5, "m,t_in,w_in,t_out,w_out,t_condensate", "Loads of a cooling coil that dehumidifies a moist-air stream. In IP units. Row: condensate_flow (lb/s), total, sensible, latent (Btu/s), sensible_heat_ratio (1).", "Dry-air mass flow, in lb/s.", "Inlet dry-bulb temperature, in degF.", "Inlet humidity ratio, in kg/kg.", "Outlet dry-bulb temperature, in degF.", "Outlet humidity ratio, in kg/kg.", "Condensate temperature, in degF.") \
+    X(humidify_steam_ip, "HUMIDIFY_STEAM", B6R4, "m,t_in,w_in,steam_flow,steam_enthalpy,pressure", "State of moist air after steam injection. In IP units. Row: t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1).", "Dry-air mass flow, in lb/s.", "Inlet dry-bulb temperature, in degF.", "Inlet humidity ratio, in kg/kg.", "Steam mass flow, in lb/s.", "Steam enthalpy, in Btu/lb.", "Total pressure in psi, above 0.") \
+    X(humidify_adiabatic_ip, "HUMIDIFY_ADIABATIC", B4R4, "t_in,w_in,effectiveness,pressure", "State of moist air after adiabatic humidification. In IP units. Row: t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1).", "Inlet dry-bulb temperature, in degF.", "Inlet humidity ratio, in kg/kg.", "Saturation effectiveness, 0 to 1.", "Total pressure in psi, above 0.") \
+    X(coil_bypass_ip, "COIL_BYPASS", B5R4, "t_in,w_in,t_apparatus_dew_point,bypass_factor,pressure", "State of moist air that leaves a cooling coil with a bypass factor. In IP units. Row: t_dry_bulb (degF), hum_ratio (kg/kg), enthalpy (Btu/lb), rel_hum (1).", "Inlet dry-bulb temperature, in degF.", "Inlet humidity ratio, in kg/kg.", "Apparatus dew-point temperature, in degF.", "Bypass factor, 0 to 1.", "Total pressure in psi, above 0.") \
+    X(bypass_factor_of_ip, "BYPASS_FACTOR_OF", B3R1, "h_in,h_out,h_adp", "Bypass factor of a coil from three enthalpies. In IP units. Bypass factor, dimensionless (1).", "Inlet enthalpy, in Btu/lb.", "Outlet enthalpy, in Btu/lb.", "Enthalpy at the apparatus dew point, in Btu/lb.") \
+    X(dry_air_mass_flow_ip, "DRY_AIR_MASS_FLOW", B4R1, "volume_flow,t,w,pressure", "Dry-air mass flow from a volume flow. In IP units. Dry-air mass flow, in lb/s.", "Volume flow, in ft3/s.", "Dry-bulb temperature, in degF.", "Humidity ratio, in kg/kg.", "Total pressure in psi, above 0.")
+
+#define XLL_UDF_LIST(X) XLL_CORE_UDF_LIST(X) XLL_COMFORT_UDF_LIST(X) XLL_PROCESS_UDF_LIST(X)
 
 #endif
