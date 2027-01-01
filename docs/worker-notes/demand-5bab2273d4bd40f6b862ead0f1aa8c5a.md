@@ -3,3 +3,5 @@ Reproduce retained documentation and conditional-site audit failures first.
 Correct generator metadata or narrowly scoped audit evidence, then run focused endpoint and port checks.
 The factory runs the whole gate; this session runs only relevant checks.
 The retained documentation-link fix is already present. Initial mw-test selected no Rust tests; rerun with --full to disable Python selection.
+Reproduced audits: documentation passes 6/6; conditional-site audit fails on eight new endpoint records and two stale records.
+Update only F7-related audit evidence; retain every comparison and the strict source scanner.
