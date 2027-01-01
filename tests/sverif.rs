@@ -186,17 +186,8 @@ fn fresh_oracle_points() {
     }
     check_inventory(&coverage);
     // The recorded contract gaps of docs/sverif/report.md (F1 matrices). A change in any count
-<<<<<<< HEAD
-    // means a gap closed or a new disagreement appeared: update the report with the test.
-    let expected = std::collections::BTreeMap::from([
-        ("G2 binary neighbor of a decimal range edge", 0),
-        ("G3 library range where the oracle states none", 38),
-        ("G4 f32 overflow returned as infinity", 2),
-    ]);
-=======
     // means a gap closed or a new disagreement appeared: update its followup with the test.
     let expected = recorded_boundary_gaps();
->>>>>>> 6e03d76d3008ab8101304ec031ec5b4221a488f5
     assert_eq!(gaps, expected, "recorded F1 contract gaps changed");
     eprintln!("fresh references: compared {compared:?}; unavailable {unavailable:?}");
     if FRESH

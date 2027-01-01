@@ -757,24 +757,15 @@ def collect(upstream: object) -> list[str]:
 
 def check_existing() -> None:
     """Reevaluate recorded O digits without writing the generated table."""
-<<<<<<< HEAD
-    rows = (
-        (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[1:]
-    )
-    for row in rows:
-        cells = row.split("\t")
-        args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
-        args = {name: float(value) for name, value in args.items()}
-        result = rounded_domain.evaluate(cells[1], cells[0], args, cells[2])
-=======
     rows = (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[1:]
     for cells in unpack_rows(rows):
         row = "\t".join(cells)
         args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
         args = {name: float(value) for name, value in args.items()}
-        evaluate = core_evaluate if cells[3].startswith(CORE_PREFIXES) else pm.evaluate
-        result = evaluate(cells[1], cells[0], args)
->>>>>>> 6e03d76d3008ab8101304ec031ec5b4221a488f5
+        if cells[3].startswith(CORE_PREFIXES):
+            result = core_evaluate(cells[1], cells[0], args)
+        else:
+            result = rounded_domain.evaluate(cells[1], cells[0], args, cells[2])
         if cells[7] == "!error":
             if result[0] != "error" or f"{result[1]}:{result[2]}" != cells[8]:
                 message = f"oracle error changed: {row}; reevaluated {result!r}"
@@ -850,12 +841,8 @@ def main() -> None:
     version = fx.UPSTREAM_COMMIT if upstream else "none"
     header = (
         f"# generator: tools/sverif/fresh_points.py v4 {dt.datetime.now(dt.UTC).date()} "
-<<<<<<< HEAD
-        f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}\n"
-=======
         f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}; "
         "aligned | vectors, comma-separated bundle outputs\n"
->>>>>>> 6e03d76d3008ab8101304ec031ec5b4221a488f5
     )
     destination.write_text(header + "\n".join(rows) + "\n")
     print(f"{len(rows)} outputs")
