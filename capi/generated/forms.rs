@@ -12,7 +12,7 @@ pub struct RmRatio {
     pub den: i64,
 }
 
-#[expect(clippy::cast_possible_truncation, reason = "this is the one rounding of a `_f32` form")]
+#[expect(clippy::cast_possible_truncation, reason = "rounding binary64 to binary32 requires a narrowing cast")]
 const fn narrow(x: f64) -> Option<f32> {
     let y = x as f32;
     if y.is_finite() || !x.is_finite() { Some(y) } else { None }
