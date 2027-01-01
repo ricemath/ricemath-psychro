@@ -8,9 +8,6 @@ struct Item {
     page: String,
 }
 
-/// The dimensions of the audit: unit (D6.1), error (D6.2), source (D6.3), example (D6.5), accuracy (D6.7).
-const DIMENSIONS: [&str; 5] = ["unit", "error", "source", "example", "accuracy"];
-
 fn read(path: &str) -> Option<String> {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).ok()
 }
@@ -24,20 +21,62 @@ fn has_unit(page: &str) -> bool {
     has_any(
         page,
         &[
-            "degc", "degf", " pa", "psi", "kg", "lb/", "btu", "j/kg", "fraction", "percent", "%", "kpa", "ratio",
-            "unitless", "dimensionless", "in k", "/s", "/h", "km", "mph",
+            "degc",
+            "degf",
+            " pa",
+            "psi",
+            "kg",
+            "lb/",
+            "btu",
+            "j/kg",
+            "fraction",
+            "percent",
+            "%",
+            "kpa",
+            "ratio",
+            "unitless",
+            "dimensionless",
+            "in k",
+            "/s",
+            "/h",
+            "km",
+            "mph",
         ],
     )
 }
 
 fn has_error(page: &str) -> bool {
-    has_any(page, &["error", "exception", "status", "throw", "nan", "out_of_range", "reject"])
+    has_any(
+        page,
+        &[
+            "error",
+            "exception",
+            "status",
+            "throw",
+            "nan",
+            "out_of_range",
+            "reject",
+        ],
+    )
 }
 
 fn has_source(page: &str) -> bool {
     has_any(
         page,
-        &["source", "ashrae", "psychrolib", "handbook", "cited", "citation", "see also", "steadman", "rothfusz", "siple", "masterton", "formula from"],
+        &[
+            "source",
+            "ashrae",
+            "psychrolib",
+            "handbook",
+            "cited",
+            "citation",
+            "see also",
+            "steadman",
+            "rothfusz",
+            "siple",
+            "masterton",
+            "formula from",
+        ],
     )
 }
 
@@ -46,7 +85,17 @@ fn has_example(page: &str) -> bool {
 }
 
 fn has_claim(page: &str) -> bool {
-    has_any(page, &["accura", "within ", "ulp", "tolerance", "relative error", "±"])
+    has_any(
+        page,
+        &[
+            "accura",
+            "within ",
+            "ulp",
+            "tolerance",
+            "relative error",
+            "±",
+        ],
+    )
 }
 
 /// The dimensions for which a page has a gap. A page with an accuracy claim needs a source for it.
@@ -76,7 +125,10 @@ fn sections(text: &str, marker: &str, stop: &[&str], name_of: fn(&str) -> String
     let mut open = false;
     for line in text.lines() {
         if line.starts_with(marker) {
-            items.push(Item { name: name_of(line), page: String::new() });
+            items.push(Item {
+                name: name_of(line),
+                page: String::new(),
+            });
             open = true;
         } else if stop.iter().any(|s| line.starts_with(s)) {
             open = false;
@@ -91,7 +143,11 @@ fn sections(text: &str, marker: &str, stop: &[&str], name_of: fn(&str) -> String
 }
 
 fn word_after(line: &str) -> String {
-    line.split_whitespace().nth(1).unwrap_or("").trim_matches('`').to_string()
+    line.split_whitespace()
+        .nth(1)
+        .unwrap_or("")
+        .trim_matches('`')
+        .to_string()
 }
 
 fn csharp_items() -> Vec<Item> {
@@ -109,7 +165,10 @@ fn csharp_items() -> Vec<Item> {
                 let name = before.split_whitespace().last().unwrap_or("").to_string();
                 let sig = rest.split(')').next().unwrap_or("");
                 let prec = if sig.contains("float") { "f32" } else { "f64" };
-                items.push(Item { name: format!("{name}.{prec}"), page: std::mem::take(&mut doc) });
+                items.push(Item {
+                    name: format!("{name}.{prec}"),
+                    page: core::mem::take(&mut doc),
+                });
             } else {
                 doc.clear();
             }
@@ -120,7 +179,10 @@ fn csharp_items() -> Vec<Item> {
 
 fn perl_items() -> Vec<Item> {
     let mut items = Vec::new();
-    for file in ["perl/lib/Math/RiceMath/Psychro.pm", "perl/lib/Math/RiceMath/Psychro/Comfort.pm"] {
+    for file in [
+        "perl/lib/Math/RiceMath/Psychro.pm",
+        "perl/lib/Math/RiceMath/Psychro/Comfort.pm",
+    ] {
         if let Some(text) = read(file) {
             items.extend(sections(&text, "=head2 ", &["=head1", "=cut"], word_after));
         }
@@ -156,7 +218,11 @@ fn fortran_items() -> Vec<Item> {
     names
         .into_iter()
         .map(|name| {
-            let page = pages.iter().find(|p| p.name == name).map(|p| p.page.clone()).unwrap_or_default();
+            let page = pages
+                .iter()
+                .find(|p| p.name == name)
+                .map(|p| p.page.clone())
+                .unwrap_or_default();
             Item { name, page }
         })
         .collect()
@@ -164,24 +230,36 @@ fn fortran_items() -> Vec<Item> {
 
 fn matlab_items() -> Vec<Item> {
     let mut items = Vec::new();
-    let Ok(dir) = std::fs::read_dir(format!("{}/matlab/generated/+ricemath", env!("CARGO_MANIFEST_DIR"))) else {
+    let Ok(dir) = std::fs::read_dir(format!(
+        "{}/matlab/generated/+ricemath",
+        env!("CARGO_MANIFEST_DIR")
+    )) else {
         return items;
     };
     for sub in dir.flatten() {
-        let Ok(files) = std::fs::read_dir(sub.path()) else { continue };
+        let Ok(files) = std::fs::read_dir(sub.path()) else {
+            continue;
+        };
         for f in files.flatten() {
             let path = f.path();
             if path.extension().and_then(|e| e.to_str()) != Some("m") {
                 continue;
             }
             let text = std::fs::read_to_string(&path).unwrap_or_default();
-            let page: String = text
+            let mut page = String::new();
+            for l in text
                 .lines()
                 .skip(1)
                 .take_while(|l| l.trim_start().starts_with('%'))
-                .map(|l| format!("{l}\n"))
-                .collect();
-            let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+            {
+                page.push_str(l);
+                page.push('\n');
+            }
+            let name = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("")
+                .to_string();
             items.push(Item { name, page });
         }
     }
@@ -191,7 +269,11 @@ fn matlab_items() -> Vec<Item> {
 
 fn excel_items() -> Vec<Item> {
     let mut items = Vec::new();
-    for file in ["excel/src/functions.ts", "excel/src/comfort.ts", "excel/src/comfort_uncertain.ts"] {
+    for file in [
+        "excel/src/functions.ts",
+        "excel/src/comfort.ts",
+        "excel/src/comfort_uncertain.ts",
+    ] {
         let Some(text) = read(file) else { continue };
         let mut doc = String::new();
         for line in text.lines() {
@@ -201,7 +283,10 @@ fn excel_items() -> Vec<Item> {
                 doc.push('\n');
             } else if let Some(rest) = t.strip_prefix("export function ") {
                 let name = rest.split('(').next().unwrap_or("").to_string();
-                items.push(Item { name, page: std::mem::take(&mut doc) });
+                items.push(Item {
+                    name,
+                    page: core::mem::take(&mut doc),
+                });
             } else {
                 doc.clear();
             }
@@ -211,11 +296,16 @@ fn excel_items() -> Vec<Item> {
 }
 
 fn xll_items() -> Vec<Item> {
-    let Some(text) = read("excel-xll/src/udf_list.h") else { return Vec::new() };
+    let Some(text) = read("excel-xll/src/udf_list.h") else {
+        return Vec::new();
+    };
     text.lines()
         .filter_map(|l| {
             let rest = l.trim().strip_prefix("X(")?;
-            Some(Item { name: rest.split(',').next()?.trim().to_string(), page: l.to_string() })
+            Some(Item {
+                name: rest.split(',').next()?.trim().to_string(),
+                page: l.to_string(),
+            })
         })
         .collect()
 }
@@ -249,20 +339,39 @@ fn audit() -> Audit {
 /// The line of a finding: `AUDIT-GAP <lang> <dim>: names` or `AUDIT-GAP <lang> <dim>: all except names`.
 fn finding_line(lang: &str, dim: &str, all: &[String], gap: &BTreeSet<String>) -> String {
     if gap.len() * 2 > all.len() {
-        let ok: Vec<&str> = all.iter().filter(|n| !gap.contains(*n)).map(String::as_str).collect();
-        format!("AUDIT-GAP {lang} {dim}: all except {}", ok.join(" ")).trim_end().to_string()
+        let ok: Vec<&str> = all
+            .iter()
+            .filter(|n| !gap.contains(*n))
+            .map(String::as_str)
+            .collect();
+        format!("AUDIT-GAP {lang} {dim}: all except {}", ok.join(" "))
+            .trim_end()
+            .to_string()
     } else {
-        format!("AUDIT-GAP {lang} {dim}: {}", gap.iter().cloned().collect::<Vec<_>>().join(" "))
+        format!(
+            "AUDIT-GAP {lang} {dim}: {}",
+            gap.iter().cloned().collect::<Vec<_>>().join(" ")
+        )
     }
 }
 
 #[test]
 fn an_item_with_no_unit_in_its_page_is_named() {
     let pages = [
-        ("with_unit", "Density of dry air, in kg/m3. Error: status. Source: ASHRAE. Example: call"),
-        ("no_unit", "Density of dry air. Error: status. Source: ASHRAE. Example: call"),
+        (
+            "with_unit",
+            "Density of dry air, in kg/m3. Error: status. Source: ASHRAE. Example: call",
+        ),
+        (
+            "no_unit",
+            "Density of dry air. Error: status. Source: ASHRAE. Example: call",
+        ),
     ];
-    let named: Vec<&str> = pages.iter().filter(|(_, p)| gaps(p).contains(&"unit")).map(|(n, _)| *n).collect();
+    let named: Vec<&str> = pages
+        .iter()
+        .filter(|(_, p)| gaps(p).contains(&"unit"))
+        .map(|(n, _)| *n)
+        .collect();
     assert_eq!(named, vec!["no_unit"]);
     let empty = gaps("");
     for d in ["unit", "error", "source", "example"] {
@@ -270,7 +379,10 @@ fn an_item_with_no_unit_in_its_page_is_named() {
     }
     let all = vec!["a".to_string(), "b".to_string(), "c".to_string()];
     let gap: BTreeSet<String> = ["a".to_string(), "b".to_string()].into();
-    assert_eq!(finding_line("x", "unit", &all, &gap), "AUDIT-GAP x unit: all except c");
+    assert_eq!(
+        finding_line("x", "unit", &all, &gap),
+        "AUDIT-GAP x unit: all except c"
+    );
     let gap: BTreeSet<String> = ["c".to_string()].into();
     assert_eq!(finding_line("x", "unit", &all, &gap), "AUDIT-GAP x unit: c");
 }
@@ -289,16 +401,26 @@ fn every_public_item_has_units_errors_sources_and_an_example_or_a_finding() {
     let print = std::env::var("SVERIF_AUDIT_PRINT").is_ok();
     let mut missing = Vec::new();
     for (lang, (all, by_dim)) in &found {
-        assert!(!all.is_empty(), "no public item found for {lang}: the audit reads nothing");
+        assert!(
+            !all.is_empty(),
+            "no public item found for {lang}: the audit reads nothing"
+        );
         for (dim, gap) in by_dim {
             let want = finding_line(lang, dim, all, gap);
             if print {
                 println!("{want}");
             }
             if !followups.lines().any(|l| l == want) {
-                missing.push(format!("{lang} {dim}: {} items lack it and no finding names exactly them", gap.len()));
+                missing.push(format!(
+                    "{lang} {dim}: {} items lack it and no finding names exactly them",
+                    gap.len()
+                ));
             }
         }
     }
-    assert!(missing.is_empty(), "gaps with no finding:\n{}", missing.join("\n"));
+    assert!(
+        missing.is_empty(),
+        "gaps with no finding:\n{}",
+        missing.join("\n")
+    );
 }
