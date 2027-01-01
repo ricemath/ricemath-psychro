@@ -430,6 +430,23 @@ struct Limit {
     p: f64,
 }
 
+#[test]
+fn limit_assertions_reject_wrong_quantity_floors_and_solver_scaling() {
+    for variant in ["si", "ip"] {
+        let limit = Limit { variant, t: 25.0, p: 101_325.0 };
+        for (function, want, factor) in [
+            ("vap_pres_from_rel_hum", 0.0, 0.5),
+            ("hum_ratio_from_t_wet_bulb", 0.0, 0.5),
+            ("t_dew_point_from_vap_pres", 100.0, 4.0),
+        ] {
+            let tol = load_spec(function).tol["L"];
+            assert!(std::panic::catch_unwind(|| {
+                limit.near(function, want + factor * tol, want, "audit negative control");
+            }).is_err(), "{variant}/{function}: accepts error outside route L");
+        }
+    }
+}
+
 impl Limit {
     /// The value of `function` for these inputs; the state must have one.
     fn value(&self, function: &str, inputs: &[(&str, f64)], output: &str) -> f64 {
