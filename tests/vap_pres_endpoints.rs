@@ -147,7 +147,7 @@ fn saturated_endpoints_survive_humidity_ratio_at_fixed_pressure() {
                 wet(high, ratio, pressure).is_ok(),
                 "wet at {end}, {ratio:?}"
             );
-            if end == high {
+            if end.to_bits() == high.to_bits() {
                 let outside = f64::from_bits(ratio.to_bits() + 1);
                 let error = dew(high, outside, pressure).unwrap_err();
                 assert_eq!(
