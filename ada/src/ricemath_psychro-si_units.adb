@@ -112,10 +112,17 @@ is
       end;
    end Hum_Ratio_From_Pw;
    function Pw_From_Hum_Ratio (Hum_Ratio, Pressure : Real) return Real is
-      W : constant Real := Floor_Hum (Hum_Ratio);
+      W      : constant Real := Floor_Hum (Hum_Ratio);
+      Direct : constant Real := Pressure * W / (Molar_Ratio + W);
    begin
-      --  Form the bounded fraction first to preserve halves and avoid overflow.
-      return Pressure * (W / (Molar_Ratio + W));
+      --  Equal denominator terms give an exact half at saturation endpoints.
+      if W = Molar_Ratio then
+         return Pressure / 2.0;
+      end if;
+      return
+        (if Finite (Direct)
+         then Direct
+         else Pressure * (W / (Molar_Ratio + W)));
    end Pw_From_Hum_Ratio;
    function Sat_Vap_Pres (T_Dry_Bulb : Real) return Value
    is (Pws (T_Dry_Bulb, "t_dry_bulb"));

@@ -526,10 +526,18 @@ impl System {
     /// Vapour pressure from a humidity ratio and a pressure that were checked.
     fn pw_from_hum_ratio(hum_ratio: f64, pressure: f64) -> f64 {
         let w = floor_hum_ratio(hum_ratio);
-        // Form the fraction first: it is at most one, so the product cannot overflow.
-        // At w == MOLAR_MASS_RATIO it is exactly one half; multiplying first can
-        // round an endpoint pressure upward before the division restores the scale.
-        pressure * (w / (MOLAR_MASS_RATIO + w))
+        // Equal masses in the denominator give an exact half. Preserve that identity
+        // before the product can round a saturation endpoint outside its inverse range.
+        if w == MOLAR_MASS_RATIO {
+            return pressure / 2.0;
+        }
+        let direct = pressure * w / (MOLAR_MASS_RATIO + w);
+        if direct.is_finite() {
+            direct
+        } else {
+            // The product overflowed; w / (m + w) is at most one.
+            pressure * (w / (MOLAR_MASS_RATIO + w))
+        }
     }
 
     pub(crate) fn hum_ratio_from_vap_pres(vap_pres: f64, pressure: f64) -> Value {
