@@ -72,3 +72,25 @@ func TestSaturatedUpperEndpointHumidityRoundTrip(t *testing.T) {
 		requireSystemSuccess(t, err)
 	}
 }
+
+// Given fixed total pressures, endpoint humidity ratios stay invertible while the next upper ratio is rejected.
+func TestFixedPressureEndpointHumidityRoundTrip(t *testing.T) {
+	for _, s := range []*System{SI, IP} {
+		pressure := 10_000_000.0
+		if s == IP {
+			pressure = 2_000
+		}
+		for _, end := range []float64{s.tMin, s.tMax} {
+			hum, err := s.SatHumRatio(end, pressure)
+			requireSystemSuccess(t, err)
+			_, err = s.TDewPointFromHumRatio(s.tMax, hum, pressure)
+			requireSystemSuccess(t, err)
+			_, err = s.TWetBulbFromHumRatio(s.tMax, hum, pressure)
+			requireSystemSuccess(t, err)
+			if end == s.tMax {
+				_, err = s.TDewPointFromHumRatio(s.tMax, math.Nextafter(hum, math.Inf(1)), pressure)
+				assertSystemError(t, err, ErrOutOfRange, "hum_ratio")
+			}
+		}
+	}
+}

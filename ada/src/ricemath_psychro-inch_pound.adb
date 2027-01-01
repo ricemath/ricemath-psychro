@@ -593,6 +593,22 @@ is
       C : Value := Check ("t_dry_bulb", Dry, "hum_ratio", Hum, "pressure", P);
    begin
       C := (if C.Ok then Vap_Pres_From_Hum_Ratio (Hum, P) else C);
+      if C.Ok and then (C.Data < Pws_Min or else C.Data > Pws_Max) then
+         --  Preserve exact forward endpoint ratios before reconstruction rounds outside.
+         for Upper in Boolean loop
+            declare
+               Endpoint : constant Real := (if Upper then Pws_Max else Pws_Min);
+            begin
+            declare
+               W : constant Value := Hum_Ratio_From_Pw (Endpoint, P);
+            begin
+               if W.Ok and then W.Data = Floor_Hum (Hum) then
+                  C := Good (Endpoint);
+               end if;
+            end;
+            end;
+         end loop;
+      end if;
       return (if C.Ok then Dew (Dry, C.Data, "hum_ratio") else C);
    end T_Dew_Point_From_Hum_Ratio;
    --  W = ((a - b wet) Ws - c (dry - wet)) / (a + d dry - e wet), lb/lb.

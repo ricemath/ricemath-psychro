@@ -120,13 +120,17 @@ fn saturated_endpoints_survive_humidity_ratio_at_fixed_pressure() {
     type Case = (f64, f64, f64, Dew<f64>, Inverse, Inverse);
     let cases: [Case; 2] = [
         (
-            -100.0, 200.0, 10_000_000.0,
+            -100.0,
+            200.0,
+            10_000_000.0,
             si::sat_hum_ratio,
             si::t_dew_point_from_hum_ratio,
             si::t_wet_bulb_from_hum_ratio,
         ),
         (
-            -148.0, 392.0, 2_000.0,
+            -148.0,
+            392.0,
+            2_000.0,
             ip::sat_hum_ratio,
             ip::t_dew_point_from_hum_ratio,
             ip::t_wet_bulb_from_hum_ratio,
@@ -135,8 +139,22 @@ fn saturated_endpoints_survive_humidity_ratio_at_fixed_pressure() {
     for (low, high, pressure, sat_ratio, dew, wet) in cases {
         for end in [low, high] {
             let ratio = sat_ratio(end, pressure).unwrap();
-            assert!(dew(high, ratio, pressure).is_ok(), "dew at {end}, {ratio:?}");
-            assert!(wet(high, ratio, pressure).is_ok(), "wet at {end}, {ratio:?}");
+            assert!(
+                dew(high, ratio, pressure).is_ok(),
+                "dew at {end}, {ratio:?}"
+            );
+            assert!(
+                wet(high, ratio, pressure).is_ok(),
+                "wet at {end}, {ratio:?}"
+            );
+            if end == high {
+                let outside = f64::from_bits(ratio.to_bits() + 1);
+                let error = dew(high, outside, pressure).unwrap_err();
+                assert_eq!(
+                    (error.kind(), error.input()),
+                    (ErrorKind::OutOfRange, "hum_ratio")
+                );
+            }
         }
     }
 }
