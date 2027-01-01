@@ -296,11 +296,8 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
         );
     }
 
-    if language == "excel-xll"
-        && (header.ends_with("_comfort.h") || header.ends_with("_comfort_uncertain.h"))
-        && (header.ends_with("_comfort_uncertain.h") || single)
-    {
-        return Some("XLL comfort f32 forms and measured comfort/process forms are absent");
+    if language == "excel-xll" && header.ends_with("_comfort.h") && single {
+        return Some("XLL comfort f32 forms are absent");
     }
     if language == "excel" && single && unit.is_empty() {
         return Some(
@@ -319,6 +316,9 @@ fn missing(language: &str, header: &str, names: &BTreeSet<String>) -> Vec<String
     declarations(header)
         .into_iter()
         .filter(|name| {
+            if language == "excel-xll" && header.ends_with("_comfort_uncertain.h") {
+                return !has(names, name);
+            }
             let mut calculation = name.as_str();
             for suffix in ["_ratio", "_i64", "_propagate", "_u", "_f32", "_u"] {
                 if let Some(base) = calculation.strip_suffix(suffix) {
@@ -463,6 +463,33 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
         assert_eq!(
             absent.into_iter().collect::<BTreeSet<_>>(),
             names.into_iter().collect()
+        );
+    }
+}
+
+#[test]
+fn given_xll_measured_comfort_names_when_removed_then_each_missing_export_is_reported() {
+    if !repo_present() {
+        return;
+    }
+    let header = "ricemath_psychro_comfort_uncertain.h";
+    let expected = declarations(header);
+    assert_eq!(expected.len(), 14);
+    let names = tokens(&language_text("excel-xll"));
+    assert_eq!(missing("excel-xll", header, &names), Vec::<String>::new());
+    for name in expected {
+        assert_eq!(exception("excel-xll", header, &name), None);
+        let mut removed = names.clone();
+        for alias in [
+            name.clone(),
+            format!("rm_psychro_{name}"),
+            format!("psychro_{name}"),
+        ] {
+            removed.remove(&normal(&alias));
+        }
+        assert!(
+            missing("excel-xll", header, &removed).contains(&name),
+            "{name}"
         );
     }
 }

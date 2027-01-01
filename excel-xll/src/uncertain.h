@@ -2,6 +2,7 @@
 #include <float.h>
 #include <string.h>
 #include "ricemath_psychro_uncertain.h"
+#include "ricemath_psychro_comfort_uncertain.h"
 
 static XLOPER12 text(XCHAR buffer[TEXT_MAX + 1], const char *prefix, const char *source);
 

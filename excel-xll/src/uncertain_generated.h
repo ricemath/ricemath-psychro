@@ -4117,3 +4117,304 @@ static const char *const uncertain_udfs[][REGISTER_MAX] = {
     {NULL, "vap_pres_from_t_dew_point_si_f32_u", "QBQ$", "SI32_VAP_PRES_FROM_T_DEW_POINT_U", "t_dew_point,t_dew_point_std_dev", NULL, "ricemath psychro", NULL, NULL, "Rows: value, std_dev, note. Empty standard deviation means exact."},
     {NULL, "vapor_pressure_deficit_si_f32_u", "QBBBQQQ$", "SI32_VAPOR_PRESSURE_DEFICIT_U", "t_dry_bulb,hum_ratio,pressure,t_dry_bulb_std_dev,hum_ratio_std_dev,pressure_std_dev", NULL, "ricemath psychro", NULL, NULL, "Rows: value, std_dev, note. Empty standard deviation means exact."},
 };
+
+XLL_EXPORT XLOPER12 *WINAPI xll_heat_index_f_u(double t_f, double rel_hum, double fit_uncertainty, const XLOPER12 *t_f_std_dev, const XLOPER12 *rel_hum_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_heat_index_f_u(double t_f, double rel_hum, double fit_uncertainty, const XLOPER12 *t_f_std_dev, const XLOPER12 *rel_hum_std_dev) {
+    double t_f_spread = 0;
+    int const t_f_error = std_cell(t_f_std_dev, &t_f_spread);
+    if (t_f_error != 0) { return error_result(t_f_error); }
+    rm_measured const t_f_measured = {t_f, t_f_spread};
+    double rel_hum_spread = 0;
+    int const rel_hum_error = std_cell(rel_hum_std_dev, &rel_hum_spread);
+    if (rel_hum_error != 0) { return error_result(rel_hum_error); }
+    rm_measured const rel_hum_measured = {rel_hum, rel_hum_spread};
+    rm_measured_out out = {0};
+    int32_t const status = rm_psychro_heat_index_f_u(t_f_measured, rel_hum_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_f,rel_hum,fit_uncertainty,t_f_std_dev,rel_hum_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_heat_index_c_u(double t_c, double rel_hum, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *rel_hum_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_heat_index_c_u(double t_c, double rel_hum, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *rel_hum_std_dev) {
+    double t_c_spread = 0;
+    int const t_c_error = std_cell(t_c_std_dev, &t_c_spread);
+    if (t_c_error != 0) { return error_result(t_c_error); }
+    rm_measured const t_c_measured = {t_c, t_c_spread};
+    double rel_hum_spread = 0;
+    int const rel_hum_error = std_cell(rel_hum_std_dev, &rel_hum_spread);
+    if (rel_hum_error != 0) { return error_result(rel_hum_error); }
+    rm_measured const rel_hum_measured = {rel_hum, rel_hum_spread};
+    rm_measured_out out = {0};
+    int32_t const status = rm_psychro_heat_index_c_u(t_c_measured, rel_hum_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_wind_chill_f_u(double t_f, double v_mph, double fit_uncertainty, const XLOPER12 *t_f_std_dev, const XLOPER12 *v_mph_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_wind_chill_f_u(double t_f, double v_mph, double fit_uncertainty, const XLOPER12 *t_f_std_dev, const XLOPER12 *v_mph_std_dev) {
+    double t_f_spread = 0;
+    int const t_f_error = std_cell(t_f_std_dev, &t_f_spread);
+    if (t_f_error != 0) { return error_result(t_f_error); }
+    rm_measured const t_f_measured = {t_f, t_f_spread};
+    double v_mph_spread = 0;
+    int const v_mph_error = std_cell(v_mph_std_dev, &v_mph_spread);
+    if (v_mph_error != 0) { return error_result(v_mph_error); }
+    rm_measured const v_mph_measured = {v_mph, v_mph_spread};
+    rm_measured_out out = {0};
+    int32_t const status = rm_psychro_wind_chill_f_u(t_f_measured, v_mph_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_f,v_mph,fit_uncertainty,t_f_std_dev,v_mph_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_wind_chill_c_u(double t_c, double v_kmh, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *v_kmh_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_wind_chill_c_u(double t_c, double v_kmh, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *v_kmh_std_dev) {
+    double t_c_spread = 0;
+    int const t_c_error = std_cell(t_c_std_dev, &t_c_spread);
+    if (t_c_error != 0) { return error_result(t_c_error); }
+    rm_measured const t_c_measured = {t_c, t_c_spread};
+    double v_kmh_spread = 0;
+    int const v_kmh_error = std_cell(v_kmh_std_dev, &v_kmh_spread);
+    if (v_kmh_error != 0) { return error_result(v_kmh_error); }
+    rm_measured const v_kmh_measured = {v_kmh, v_kmh_spread};
+    rm_measured_out out = {0};
+    int32_t const status = rm_psychro_wind_chill_c_u(t_c_measured, v_kmh_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_c,v_kmh,fit_uncertainty,t_c_std_dev,v_kmh_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_humidex_u(double t_c, double dew_point_c, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *dew_point_c_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_humidex_u(double t_c, double dew_point_c, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *dew_point_c_std_dev) {
+    double t_c_spread = 0;
+    int const t_c_error = std_cell(t_c_std_dev, &t_c_spread);
+    if (t_c_error != 0) { return error_result(t_c_error); }
+    rm_measured const t_c_measured = {t_c, t_c_spread};
+    double dew_point_c_spread = 0;
+    int const dew_point_c_error = std_cell(dew_point_c_std_dev, &dew_point_c_spread);
+    if (dew_point_c_error != 0) { return error_result(dew_point_c_error); }
+    rm_measured const dew_point_c_measured = {dew_point_c, dew_point_c_spread};
+    rm_measured_out out = {0};
+    int32_t const status = rm_psychro_humidex_u(t_c_measured, dew_point_c_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_c,dew_point_c,fit_uncertainty,t_c_std_dev,dew_point_c_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_humidex_from_rh_u(double t_c, double rel_hum, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *rel_hum_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_humidex_from_rh_u(double t_c, double rel_hum, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *rel_hum_std_dev) {
+    double t_c_spread = 0;
+    int const t_c_error = std_cell(t_c_std_dev, &t_c_spread);
+    if (t_c_error != 0) { return error_result(t_c_error); }
+    rm_measured const t_c_measured = {t_c, t_c_spread};
+    double rel_hum_spread = 0;
+    int const rel_hum_error = std_cell(rel_hum_std_dev, &rel_hum_spread);
+    if (rel_hum_error != 0) { return error_result(rel_hum_error); }
+    rm_measured const rel_hum_measured = {rel_hum, rel_hum_spread};
+    rm_measured_out out = {0};
+    int32_t const status = rm_psychro_humidex_from_rh_u(t_c_measured, rel_hum_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_heat_index_f_u_f32(double t_f, double rel_hum, double fit_uncertainty, const XLOPER12 *t_f_std_dev, const XLOPER12 *rel_hum_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_heat_index_f_u_f32(double t_f, double rel_hum, double fit_uncertainty, const XLOPER12 *t_f_std_dev, const XLOPER12 *rel_hum_std_dev) {
+    double t_f_spread = 0;
+    int const t_f_error = std_cell(t_f_std_dev, &t_f_spread);
+    if (t_f_error != 0) { return error_result(t_f_error); }
+    rm_measured_f32 const t_f_measured = {(float)t_f, (float)t_f_spread};
+    double rel_hum_spread = 0;
+    int const rel_hum_error = std_cell(rel_hum_std_dev, &rel_hum_spread);
+    if (rel_hum_error != 0) { return error_result(rel_hum_error); }
+    rm_measured_f32 const rel_hum_measured = {(float)rel_hum, (float)rel_hum_spread};
+    rm_measured_out_f32 out = {0};
+    int32_t const status = rm_psychro_heat_index_f_u_f32(t_f_measured, rel_hum_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_f,rel_hum,fit_uncertainty,t_f_std_dev,rel_hum_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_heat_index_c_u_f32(double t_c, double rel_hum, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *rel_hum_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_heat_index_c_u_f32(double t_c, double rel_hum, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *rel_hum_std_dev) {
+    double t_c_spread = 0;
+    int const t_c_error = std_cell(t_c_std_dev, &t_c_spread);
+    if (t_c_error != 0) { return error_result(t_c_error); }
+    rm_measured_f32 const t_c_measured = {(float)t_c, (float)t_c_spread};
+    double rel_hum_spread = 0;
+    int const rel_hum_error = std_cell(rel_hum_std_dev, &rel_hum_spread);
+    if (rel_hum_error != 0) { return error_result(rel_hum_error); }
+    rm_measured_f32 const rel_hum_measured = {(float)rel_hum, (float)rel_hum_spread};
+    rm_measured_out_f32 out = {0};
+    int32_t const status = rm_psychro_heat_index_c_u_f32(t_c_measured, rel_hum_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_wind_chill_f_u_f32(double t_f, double v_mph, double fit_uncertainty, const XLOPER12 *t_f_std_dev, const XLOPER12 *v_mph_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_wind_chill_f_u_f32(double t_f, double v_mph, double fit_uncertainty, const XLOPER12 *t_f_std_dev, const XLOPER12 *v_mph_std_dev) {
+    double t_f_spread = 0;
+    int const t_f_error = std_cell(t_f_std_dev, &t_f_spread);
+    if (t_f_error != 0) { return error_result(t_f_error); }
+    rm_measured_f32 const t_f_measured = {(float)t_f, (float)t_f_spread};
+    double v_mph_spread = 0;
+    int const v_mph_error = std_cell(v_mph_std_dev, &v_mph_spread);
+    if (v_mph_error != 0) { return error_result(v_mph_error); }
+    rm_measured_f32 const v_mph_measured = {(float)v_mph, (float)v_mph_spread};
+    rm_measured_out_f32 out = {0};
+    int32_t const status = rm_psychro_wind_chill_f_u_f32(t_f_measured, v_mph_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_f,v_mph,fit_uncertainty,t_f_std_dev,v_mph_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_wind_chill_c_u_f32(double t_c, double v_kmh, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *v_kmh_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_wind_chill_c_u_f32(double t_c, double v_kmh, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *v_kmh_std_dev) {
+    double t_c_spread = 0;
+    int const t_c_error = std_cell(t_c_std_dev, &t_c_spread);
+    if (t_c_error != 0) { return error_result(t_c_error); }
+    rm_measured_f32 const t_c_measured = {(float)t_c, (float)t_c_spread};
+    double v_kmh_spread = 0;
+    int const v_kmh_error = std_cell(v_kmh_std_dev, &v_kmh_spread);
+    if (v_kmh_error != 0) { return error_result(v_kmh_error); }
+    rm_measured_f32 const v_kmh_measured = {(float)v_kmh, (float)v_kmh_spread};
+    rm_measured_out_f32 out = {0};
+    int32_t const status = rm_psychro_wind_chill_c_u_f32(t_c_measured, v_kmh_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_c,v_kmh,fit_uncertainty,t_c_std_dev,v_kmh_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_humidex_u_f32(double t_c, double dew_point_c, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *dew_point_c_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_humidex_u_f32(double t_c, double dew_point_c, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *dew_point_c_std_dev) {
+    double t_c_spread = 0;
+    int const t_c_error = std_cell(t_c_std_dev, &t_c_spread);
+    if (t_c_error != 0) { return error_result(t_c_error); }
+    rm_measured_f32 const t_c_measured = {(float)t_c, (float)t_c_spread};
+    double dew_point_c_spread = 0;
+    int const dew_point_c_error = std_cell(dew_point_c_std_dev, &dew_point_c_spread);
+    if (dew_point_c_error != 0) { return error_result(dew_point_c_error); }
+    rm_measured_f32 const dew_point_c_measured = {(float)dew_point_c, (float)dew_point_c_spread};
+    rm_measured_out_f32 out = {0};
+    int32_t const status = rm_psychro_humidex_u_f32(t_c_measured, dew_point_c_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_c,dew_point_c,fit_uncertainty,t_c_std_dev,dew_point_c_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_humidex_from_rh_u_f32(double t_c, double rel_hum, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *rel_hum_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_humidex_from_rh_u_f32(double t_c, double rel_hum, double fit_uncertainty, const XLOPER12 *t_c_std_dev, const XLOPER12 *rel_hum_std_dev) {
+    double t_c_spread = 0;
+    int const t_c_error = std_cell(t_c_std_dev, &t_c_spread);
+    if (t_c_error != 0) { return error_result(t_c_error); }
+    rm_measured_f32 const t_c_measured = {(float)t_c, (float)t_c_spread};
+    double rel_hum_spread = 0;
+    int const rel_hum_error = std_cell(rel_hum_std_dev, &rel_hum_spread);
+    if (rel_hum_error != 0) { return error_result(rel_hum_error); }
+    rm_measured_f32 const rel_hum_measured = {(float)rel_hum, (float)rel_hum_spread};
+    rm_measured_out_f32 out = {0};
+    int32_t const status = rm_psychro_humidex_from_rh_u_f32(t_c_measured, rel_hum_measured, fit_uncertainty, &out);
+    const double v[1] = {out.value};
+    const double u[1] = {out.std_dev};
+    const int32_t notes[1] = {out.note};
+    return uncertain_answer(status, v, u, notes, 1, "t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_mix_streams_si_u(double m1, double t1, double w1, double m2, double t2, double w2, double pressure, const XLOPER12 *m1_std_dev, const XLOPER12 *t1_std_dev, const XLOPER12 *w1_std_dev, const XLOPER12 *m2_std_dev, const XLOPER12 *t2_std_dev, const XLOPER12 *w2_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_mix_streams_si_u(double m1, double t1, double w1, double m2, double t2, double w2, double pressure, const XLOPER12 *m1_std_dev, const XLOPER12 *t1_std_dev, const XLOPER12 *w1_std_dev, const XLOPER12 *m2_std_dev, const XLOPER12 *t2_std_dev, const XLOPER12 *w2_std_dev) {
+    double m1_spread = 0;
+    int const m1_error = std_cell(m1_std_dev, &m1_spread);
+    if (m1_error != 0) { return error_result(m1_error); }
+    rm_measured const m1_measured = {m1, m1_spread};
+    double t1_spread = 0;
+    int const t1_error = std_cell(t1_std_dev, &t1_spread);
+    if (t1_error != 0) { return error_result(t1_error); }
+    rm_measured const t1_measured = {t1, t1_spread};
+    double w1_spread = 0;
+    int const w1_error = std_cell(w1_std_dev, &w1_spread);
+    if (w1_error != 0) { return error_result(w1_error); }
+    rm_measured const w1_measured = {w1, w1_spread};
+    double m2_spread = 0;
+    int const m2_error = std_cell(m2_std_dev, &m2_spread);
+    if (m2_error != 0) { return error_result(m2_error); }
+    rm_measured const m2_measured = {m2, m2_spread};
+    double t2_spread = 0;
+    int const t2_error = std_cell(t2_std_dev, &t2_spread);
+    if (t2_error != 0) { return error_result(t2_error); }
+    rm_measured const t2_measured = {t2, t2_spread};
+    double w2_spread = 0;
+    int const w2_error = std_cell(w2_std_dev, &w2_spread);
+    if (w2_error != 0) { return error_result(w2_error); }
+    rm_measured const w2_measured = {w2, w2_spread};
+    rm_psychro_mix_result_u out = {0};
+    int32_t const status = rm_psychro_mix_streams_si_u(m1_measured, t1_measured, w1_measured, m2_measured, t2_measured, w2_measured, pressure, &out);
+    const double v[6] = {out.dry_air_flow.value, out.t_dry_bulb.value, out.hum_ratio.value, out.enthalpy.value, out.rel_hum.value, (double)out.fog};
+    const double u[6] = {out.dry_air_flow.std_dev, out.t_dry_bulb.std_dev, out.hum_ratio.std_dev, out.enthalpy.std_dev, out.rel_hum.std_dev, 0};
+    const int32_t notes[6] = {out.dry_air_flow.note, out.t_dry_bulb.note, out.hum_ratio.note, out.enthalpy.note, out.rel_hum.note, 0};
+    return uncertain_answer(status, v, u, notes, 6, "m1,t1,w1,m2,t2,w2,pressure,m1_std_dev,t1_std_dev,w1_std_dev,m2_std_dev,t2_std_dev,w2_std_dev");
+}
+
+XLL_EXPORT XLOPER12 *WINAPI xll_coil_loads_si_u(double m, double t_in, double w_in, double t_out, double w_out, double t_condensate, const XLOPER12 *m_std_dev, const XLOPER12 *t_in_std_dev, const XLOPER12 *w_in_std_dev, const XLOPER12 *t_out_std_dev, const XLOPER12 *w_out_std_dev, const XLOPER12 *t_condensate_std_dev);
+XLL_EXPORT XLOPER12 *WINAPI xll_coil_loads_si_u(double m, double t_in, double w_in, double t_out, double w_out, double t_condensate, const XLOPER12 *m_std_dev, const XLOPER12 *t_in_std_dev, const XLOPER12 *w_in_std_dev, const XLOPER12 *t_out_std_dev, const XLOPER12 *w_out_std_dev, const XLOPER12 *t_condensate_std_dev) {
+    double m_spread = 0;
+    int const m_error = std_cell(m_std_dev, &m_spread);
+    if (m_error != 0) { return error_result(m_error); }
+    rm_measured const m_measured = {m, m_spread};
+    double t_in_spread = 0;
+    int const t_in_error = std_cell(t_in_std_dev, &t_in_spread);
+    if (t_in_error != 0) { return error_result(t_in_error); }
+    rm_measured const t_in_measured = {t_in, t_in_spread};
+    double w_in_spread = 0;
+    int const w_in_error = std_cell(w_in_std_dev, &w_in_spread);
+    if (w_in_error != 0) { return error_result(w_in_error); }
+    rm_measured const w_in_measured = {w_in, w_in_spread};
+    double t_out_spread = 0;
+    int const t_out_error = std_cell(t_out_std_dev, &t_out_spread);
+    if (t_out_error != 0) { return error_result(t_out_error); }
+    rm_measured const t_out_measured = {t_out, t_out_spread};
+    double w_out_spread = 0;
+    int const w_out_error = std_cell(w_out_std_dev, &w_out_spread);
+    if (w_out_error != 0) { return error_result(w_out_error); }
+    rm_measured const w_out_measured = {w_out, w_out_spread};
+    double t_condensate_spread = 0;
+    int const t_condensate_error = std_cell(t_condensate_std_dev, &t_condensate_spread);
+    if (t_condensate_error != 0) { return error_result(t_condensate_error); }
+    rm_measured const t_condensate_measured = {t_condensate, t_condensate_spread};
+    rm_psychro_coil_loads_u out = {0};
+    int32_t const status = rm_psychro_coil_loads_si_u(m_measured, t_in_measured, w_in_measured, t_out_measured, w_out_measured, t_condensate_measured, &out);
+    const double v[5] = {out.condensate_flow.value, out.total.value, out.sensible.value, out.latent.value, out.sensible_heat_ratio.value};
+    const double u[5] = {out.condensate_flow.std_dev, out.total.std_dev, out.sensible.std_dev, out.latent.std_dev, out.sensible_heat_ratio.std_dev};
+    const int32_t notes[5] = {out.condensate_flow.note, out.total.note, out.sensible.note, out.latent.note, out.sensible_heat_ratio.note};
+    return uncertain_answer(status, v, u, notes, 5, "m,t_in,w_in,t_out,w_out,t_condensate,m_std_dev,t_in_std_dev,w_in_std_dev,t_out_std_dev,w_out_std_dev,t_condensate_std_dev");
+}
+
+static const char *const comfort_uncertain_udfs[][REGISTER_MAX] = {
+    {NULL, "heat_index_f_u", "QBBBQQ$", "HEAT_INDEX_F_U", "t_f,rel_hum,fit_uncertainty,t_f_std_dev,rel_hum_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Heat index in degF inside the fitted range.", "Air temperature in degF.", "Relative humidity fraction, 0 to 1.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degF. Empty means exact.", "Standard deviation: Relative humidity fraction, 0 to 1. Empty means exact."},
+    {NULL, "heat_index_c_u", "QBBBQQ$", "HEAT_INDEX_C_U", "t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Heat index in degC inside the fitted range.", "Air temperature in degC.", "Relative humidity fraction, 0 to 1.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degC. Empty means exact.", "Standard deviation: Relative humidity fraction, 0 to 1. Empty means exact."},
+    {NULL, "wind_chill_f_u", "QBBBQQ$", "WIND_CHILL_F_U", "t_f,v_mph,fit_uncertainty,t_f_std_dev,v_mph_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Wind chill in degF inside the wind-chill range.", "Air temperature in degF.", "Wind speed in miles per hour.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degF. Empty means exact.", "Standard deviation: Wind speed in miles per hour. Empty means exact."},
+    {NULL, "wind_chill_c_u", "QBBBQQ$", "WIND_CHILL_C_U", "t_c,v_kmh,fit_uncertainty,t_c_std_dev,v_kmh_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Wind chill in degC inside the wind-chill range.", "Air temperature in degC.", "Wind speed in kilometres per hour.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degC. Empty means exact.", "Standard deviation: Wind speed in kilometres per hour. Empty means exact."},
+    {NULL, "humidex_u", "QBBBQQ$", "HUMIDEX_U", "t_c,dew_point_c,fit_uncertainty,t_c_std_dev,dew_point_c_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Humidex number from air and dew-point temperatures.", "Air temperature in degC.", "Dew-point temperature in degC, at most the air temperature.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degC. Empty means exact.", "Standard deviation: Dew-point temperature in degC, at most the air temperature. Empty means exact."},
+    {NULL, "humidex_from_rh_u", "QBBBQQ$", "HUMIDEX_FROM_RH_U", "t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Humidex number from air temperature and relative humidity.", "Air temperature in degC.", "Relative humidity fraction, 0 to 1.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degC. Empty means exact.", "Standard deviation: Relative humidity fraction, 0 to 1. Empty means exact."},
+    {NULL, "heat_index_f_u_f32", "QBBBQQ$", "HEAT_INDEX_F_U_F32", "t_f,rel_hum,fit_uncertainty,t_f_std_dev,rel_hum_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Heat index in degF inside the fitted range.", "Air temperature in degF.", "Relative humidity fraction, 0 to 1.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degF. Empty means exact.", "Standard deviation: Relative humidity fraction, 0 to 1. Empty means exact."},
+    {NULL, "heat_index_c_u_f32", "QBBBQQ$", "HEAT_INDEX_C_U_F32", "t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Heat index in degC inside the fitted range.", "Air temperature in degC.", "Relative humidity fraction, 0 to 1.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degC. Empty means exact.", "Standard deviation: Relative humidity fraction, 0 to 1. Empty means exact."},
+    {NULL, "wind_chill_f_u_f32", "QBBBQQ$", "WIND_CHILL_F_U_F32", "t_f,v_mph,fit_uncertainty,t_f_std_dev,v_mph_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Wind chill in degF inside the wind-chill range.", "Air temperature in degF.", "Wind speed in miles per hour.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degF. Empty means exact.", "Standard deviation: Wind speed in miles per hour. Empty means exact."},
+    {NULL, "wind_chill_c_u_f32", "QBBBQQ$", "WIND_CHILL_C_U_F32", "t_c,v_kmh,fit_uncertainty,t_c_std_dev,v_kmh_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Wind chill in degC inside the wind-chill range.", "Air temperature in degC.", "Wind speed in kilometres per hour.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degC. Empty means exact.", "Standard deviation: Wind speed in kilometres per hour. Empty means exact."},
+    {NULL, "humidex_u_f32", "QBBBQQ$", "HUMIDEX_U_F32", "t_c,dew_point_c,fit_uncertainty,t_c_std_dev,dew_point_c_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Humidex number from air and dew-point temperatures.", "Air temperature in degC.", "Dew-point temperature in degC, at most the air temperature.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degC. Empty means exact.", "Standard deviation: Dew-point temperature in degC, at most the air temperature. Empty means exact."},
+    {NULL, "humidex_from_rh_u_f32", "QBBBQQ$", "HUMIDEX_FROM_RH_U_F32", "t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Humidex number from air temperature and relative humidity.", "Air temperature in degC.", "Relative humidity fraction, 0 to 1.", "Model-fit standard uncertainty, in the result unit; zero means none.", "Standard deviation: Air temperature in degC. Empty means exact.", "Standard deviation: Relative humidity fraction, 0 to 1. Empty means exact."},
+    {NULL, "mix_streams_si_u", "QBBBBBBBQQQQQQ$", "SI_MIX_STREAMS_U", "m1,t1,w1,m2,t2,w2,pressure,m1_std_dev,t1_std_dev,w1_std_dev,m2_std_dev,t2_std_dev,w2_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Mixes two moist-air streams. In SI units. Row: dry_air_flow (kg/s), t_dry_bulb (degC), hum_ratio (kg/kg), enthalpy (J/kg), rel_hum (1), fog (1 when liquid water forms, else 0).", "Dry-air mass flow of stream 1, in kg/s.", "Dry-bulb temperature of stream 1, in degC.", "Humidity ratio of stream 1, in kg/kg.", "Dry-air mass flow of stream 2, in kg/s.", "Dry-bulb temperature of stream 2, in degC.", "Humidity ratio of stream 2, in kg/kg.", "Total pressure in Pa, above 0.", "Standard deviation: Dry-air mass flow of stream 1, in kg/s. Empty means exact.", "Standard deviation: Dry-bulb temperature of stream 1, in degC. Empty means exact.", "Standard deviation: Humidity ratio of stream 1, in kg/kg. Empty means exact.", "Standard deviation: Dry-air mass flow of stream 2, in kg/s. Empty means exact.", "Standard deviation: Dry-bulb temperature of stream 2, in degC. Empty means exact.", "Standard deviation: Humidity ratio of stream 2, in kg/kg. Empty means exact."},
+    {NULL, "coil_loads_si_u", "QBBBBBBQQQQQQ$", "SI_COIL_LOADS_U", "m,t_in,w_in,t_out,w_out,t_condensate,m_std_dev,t_in_std_dev,w_in_std_dev,t_out_std_dev,w_out_std_dev,t_condensate_std_dev", NULL, "ricemath psychro", NULL, NULL, "Independent uncertainties; rows: value, std_dev, warning. Loads of a cooling coil that dehumidifies a moist-air stream. In SI units. Row: condensate_flow (kg/s), total, sensible, latent (W), sensible_heat_ratio (1).", "Dry-air mass flow, in kg/s.", "Inlet dry-bulb temperature, in degC.", "Inlet humidity ratio, in kg/kg.", "Outlet dry-bulb temperature, in degC.", "Outlet humidity ratio, in kg/kg.", "Condensate temperature, in degC.", "Standard deviation: Dry-air mass flow, in kg/s. Empty means exact.", "Standard deviation: Inlet dry-bulb temperature, in degC. Empty means exact.", "Standard deviation: Inlet humidity ratio, in kg/kg. Empty means exact.", "Standard deviation: Outlet dry-bulb temperature, in degC. Empty means exact.", "Standard deviation: Outlet humidity ratio, in kg/kg. Empty means exact.", "Standard deviation: Condensate temperature, in degC. Empty means exact."},
+};

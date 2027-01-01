@@ -1,0 +1,1 @@
+- Add all 14 C comfort/process measured functions to the XLL, with argument help, value/deviation/warning spill rows, fixture replay, and explicit language coverage.
