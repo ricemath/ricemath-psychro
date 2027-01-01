@@ -13,3 +13,4 @@ Both C inverse regressions pass (5 tests). Report check initially failed because
 Named oracle endpoint and hardening tests each pass without ignore; C inverse regressions pass all five tests.
 Report matches a fresh 10404/10404-row run; docsgen verifies 50 current pages. Ada passes all 13 tests.
 The combined filtered-test command rejected two name filters; rerunning each named criterion separately passed. Independent oracle reproduction remains running.
+All completed focused checks pass; report/site and Go/Ada evidence is recorded in the repaired F7 finding. Final audit rerun checks the edited evidence register.
