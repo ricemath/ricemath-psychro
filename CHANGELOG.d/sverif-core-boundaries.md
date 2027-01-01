@@ -1,1 +1,2 @@
 - Add independently generated format-limit, saturation-pressure, triple-point-gap, guarded-denominator, atmosphere-power-root and round-trip projection cells, with complete Rust comparisons and coverage checks. Record four boundary disagreement findings with named ignored regression tests; keep implementation and tolerances unchanged.
+- Simplify oracle probe dictionary merges and set copying to satisfy Refurb without changing formulas, thresholds or generated values.
