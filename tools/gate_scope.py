@@ -60,7 +60,9 @@ CORE = re.compile(
 TOGETHER = re.compile(
     r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
 )
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
+TEXT_FILES = {"AGENTS.md", "README.md", "CHANGELOG.md"}
+RUST = "rust"
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -71,24 +73,44 @@ END = re.compile(
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
+    if name.startswith(NEUTRAL) or name in TEXT_FILES:
         return ""
+    if name.startswith("tests/"):
+        return RUST
+    if name.startswith("tools/gate.d/"):
+        path = ROOT / name
+        return part_owner(path.read_text()) if path.is_file() else None
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            own = (
+                rf"(docs/{stem}(?:[-/].+|\.md)|tools/{stem}/.+|tools/gen_{stem}\.\w+|"
+                rf"tools/(?:language_gaps|lint)/(?:baseline\.d/)?{stem}(?:[./_-].+))"
+            )
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith("docs/"):
+        return ""
     return None
+
+
+def part_owner(text: str) -> str | None:
+    """A changed gate part must name exactly one language in all its step titles."""
+    titles = STEP.findall(text) if "\n" not in text else [
+        match[1] for line in text.splitlines() if (match := STEP.match(line))
+    ]
+    owners = {language(title) for title in titles}
+    return owners.pop() if len(owners) == 1 and None not in owners else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
+    # Include consumers of the changed language, then all prerequisites transitively.
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
@@ -166,6 +188,11 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
+def step_language(title: str) -> str | None:
+    """Repository Python lint scans tools/ and tests/, so it always runs."""
+    return None if title == "Python lint v1" else language(title)
+
+
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
@@ -174,8 +201,8 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         for i, (title, _) in enumerate(parts[:-1])
         if title
         and (
-            language(title) not in {None, *langs}
-            or CORE.match(title)
+            step_language(title) not in {None, *langs}
+            or (RUST not in langs and CORE.match(title))
             or TOGETHER.search(title)
         )
     }
@@ -193,9 +220,31 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    # This lint runner already accepts a list of languages; avoid its --all mode in reviews.
+    lint_langs = " ".join(sorted(langs - {RUST}))
+    short = short.replace(
+        "sh tools/lint.sh --all", f"sh tools/lint.sh {lint_langs}" if lint_langs else ":"
+    )
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
+
+
+def scoped_gate(text: str, langs: set[str]) -> tuple[str, list[str]]:
+    """Scope the main gate and each sourced part without changing the merge gate."""
+    short, left_out = shorten(text, langs)
+    loop = re.compile(
+        r"^for part in tools/gate\.d/\[0-9\]\[0-9\]-\*\.sh; do\n.*?^done$",
+        re.MULTILINE | re.DOTALL,
+    )
+    if not loop.search(short):
+        raise ValueError("gate part loop is not recognized")
+    parts = []
+    for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        body, skipped = shorten(path.read_text(), langs)
+        parts.append(f"(\n{body}\n)\n")
+        left_out.extend(skipped)
+    return loop.sub(lambda _: "".join(parts), short), left_out
 
 
 async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
@@ -233,7 +282,7 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
@@ -241,7 +290,7 @@ def self_test() -> int:
         if kept(files) != want
     ]
     for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+        short, left_out = scoped_gate(text, kept([LANGUAGES[lang][1][0] + "file"]) or set())
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
         if any(language(title) == lang for title in left_out):
@@ -259,7 +308,7 @@ def main() -> int:
     langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs)
+    short, left_out = scoped_gate(GATE.read_text(), langs)
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
