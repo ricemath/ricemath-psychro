@@ -1,7 +1,8 @@
 //! Audit of the documents of each public item of the Python, wasm, Go, Ada, R and Java bindings (D6.1, D6.2, D6.3, D6.5, D6.7).
 #![cfg(test)]
+use core::fmt::Write as _;
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 const LANGS: [&str; 6] = ["python", "wasm", "go", "ada", "r", "java"];
 
@@ -12,8 +13,8 @@ struct Record {
     item: String,
     unit: bool,
     error: bool,
-    source: bool,
-    example: bool,
+    /// Source and example flags.
+    more: [bool; 2],
 }
 
 fn root() -> PathBuf {
@@ -28,12 +29,18 @@ fn files(dir: &str, ext: &[&str]) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let mut stack = vec![root().join(dir)];
     while let Some(d) = stack.pop() {
-        let Ok(rd) = std::fs::read_dir(&d) else { continue };
+        let Ok(rd) = std::fs::read_dir(&d) else {
+            continue;
+        };
         for e in rd.flatten() {
             let p = e.path();
             if p.is_dir() {
                 stack.push(p);
-            } else if p.extension().and_then(|x| x.to_str()).is_some_and(|x| ext.contains(&x)) {
+            } else if p
+                .extension()
+                .and_then(|x| x.to_str())
+                .is_some_and(|x| ext.contains(&x))
+            {
                 out.push(p);
             }
         }
@@ -44,11 +51,17 @@ fn files(dir: &str, ext: &[&str]) -> Vec<PathBuf> {
 
 fn is_comment(l: &str) -> bool {
     let t = l.trim_start();
-    t.starts_with("//") || t.starts_with("--") || t.starts_with("#") || t.starts_with('*') || t.starts_with("/*")
+    t.starts_with("//")
+        || t.starts_with("--")
+        || t.starts_with('#')
+        || t.starts_with('*')
+        || t.starts_with("/*")
 }
 
 fn ident(s: &str) -> String {
-    s.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect()
+    s.chars()
+        .take_while(|c| c.is_alphanumeric() || *c == '_')
+        .collect()
 }
 
 /// Reads the public items of one file: (item name, doc comment directly above or inside the line block).
@@ -60,14 +73,25 @@ fn items_of(lang: &str, text: &str) -> Vec<(String, String)> {
         let name = match lang {
             "python" if l.starts_with("def ") => ident(&l[4..]),
             "wasm" if t.starts_with("export declare function ") => ident(&t[24..]),
-            "wasm" if l.starts_with("  ") && !l.starts_with("   ") && t.contains('(') && !is_comment(l) => ident(t),
+            "wasm"
+                if l.starts_with("  ")
+                    && !l.starts_with("   ")
+                    && t.contains('(')
+                    && !is_comment(l) =>
+            {
+                ident(t)
+            }
             "go" if l.starts_with("func ") => {
                 let rest = match l.find(") ") {
                     Some(p) if l.starts_with("func (") => &l[p + 2..],
                     _ => &l[5..],
                 };
                 let n = ident(rest);
-                if n.chars().next().is_some_and(char::is_uppercase) { n } else { String::new() }
+                if n.chars().next().is_some_and(char::is_uppercase) {
+                    n
+                } else {
+                    String::new()
+                }
             }
             "ada" if l.starts_with("   function ") || l.starts_with("   procedure ") => {
                 ident(t.split_whitespace().nth(1).unwrap_or(""))
@@ -79,7 +103,10 @@ fn items_of(lang: &str, text: &str) -> Vec<(String, String)> {
             }
             _ => String::new(),
         };
-        if name.is_empty() || name.starts_with('_') || ["constructor", "readonly"].contains(&name.as_str()) {
+        if name.is_empty()
+            || name.starts_with('_')
+            || ["constructor", "readonly"].contains(&name.as_str())
+        {
             continue;
         }
         let mut doc = Vec::new();
@@ -128,7 +155,11 @@ fn page(lang: &str) -> String {
         "wasm" => vec!["docs/wasm.md".into(), "wasm/js/README.md".into()],
         "go" => vec!["docs/go.md".into(), "go/README.md".into()],
         "ada" => vec!["docs/ada.md".into()],
-        "r" => vec!["r/README.md".into(), "r/man/ricemathpsychro-functions.Rd".into(), "r/man/ricemathpsychro-comfort.Rd".into()],
+        "r" => vec![
+            "r/README.md".into(),
+            "r/man/ricemathpsychro-functions.Rd".into(),
+            "r/man/ricemathpsychro-comfort.Rd".into(),
+        ],
         _ => vec!["java/README.md".into(), "java/FUNCTIONS.part.md".into()],
     };
     for r in rels {
@@ -140,8 +171,20 @@ fn page(lang: &str) -> String {
 
 fn has_word(text: &str, words: &[&str]) -> bool {
     let low = text.to_lowercase();
-    let toks: BTreeSet<&str> = low.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '/' || c == '°' || c == '³' || c == '%')).collect();
-    words.iter().any(|w| if w.chars().all(|c| c.is_alphanumeric() || "/°³%_".contains(c)) { toks.contains(w) } else { low.contains(w) })
+    let toks: BTreeSet<&str> = low
+        .split(|c: char| {
+            !(c.is_alphanumeric() || c == '_' || c == '/' || c == '°' || c == '³' || c == '%')
+        })
+        .collect();
+    words.iter().any(|w| {
+        if w.chars()
+            .all(|c| c.is_alphanumeric() || "/°³%_".contains(c))
+        {
+            toks.contains(w)
+        } else {
+            low.contains(w)
+        }
+    })
 }
 
 /// Records, for one item, the unit, error, source and example that its comment and its lines on the page give.
@@ -154,20 +197,83 @@ fn record(lang: &str, item: &str, doc: &str, page: &str) -> Record {
     Record {
         lang: lang.into(),
         item: item.into(),
-        unit: has_word(&text, &["j/kg", "btu", "pa", "psi", "°c", "°f", "degc", "degf", "kg/kg", "m³/kg", "m3/kg", "ft³/lb", "kpa", "units", "unit", "fraction", "si", "ip", "%", "lb", "kg", "kelvin", "k", "ratio", "percent", "dimensionless"]),
-        error: has_word(&text, &["error", "err", "throw", "exception", "nan", "invalid", "range", "raise"]),
-        source: has_word(&text, &["ashrae", "source", "psychrolib", "eqn", "equation", "hyland", "wexler", "citation"]),
-        example: has_word(&text, &["example", "```", "let ", ":= ", "sample"]),
+        unit: has_word(
+            &text,
+            &[
+                "j/kg",
+                "btu",
+                "pa",
+                "psi",
+                "°c",
+                "°f",
+                "degc",
+                "degf",
+                "kg/kg",
+                "m³/kg",
+                "m3/kg",
+                "ft³/lb",
+                "kpa",
+                "units",
+                "unit",
+                "fraction",
+                "si",
+                "ip",
+                "%",
+                "lb",
+                "kg",
+                "kelvin",
+                "k",
+                "ratio",
+                "percent",
+                "dimensionless",
+            ],
+        ),
+        error: has_word(
+            &text,
+            &[
+                "error",
+                "err",
+                "throw",
+                "exception",
+                "nan",
+                "invalid",
+                "range",
+                "raise",
+            ],
+        ),
+        more: [
+            has_word(
+                &text,
+                &[
+                    "ashrae",
+                    "source",
+                    "psychrolib",
+                    "eqn",
+                    "equation",
+                    "hyland",
+                    "wexler",
+                    "citation",
+                ],
+            ),
+            has_word(&text, &["example", "```", "let ", ":= ", "sample"]),
+        ],
     }
 }
 
-/// Lists the items whose record lacks a unit in the copy of the page. Returns "lang::item".
+/// Lists the items whose record lacks a unit in the copy of the page. Returns `lang::item`.
 fn no_unit(lang: &str, items: &[(String, String)], page: &str) -> Vec<String> {
-    items.iter().filter(|(n, d)| !record(lang, n, d, page).unit).map(|(n, _)| format!("{lang}::{n}")).collect()
+    items
+        .iter()
+        .filter(|(n, d)| !record(lang, n, d, page).unit)
+        .map(|(n, _)| format!("{lang}::{n}"))
+        .collect()
 }
 
 fn all_items(lang: &str) -> Vec<(String, String)> {
-    let mut v: Vec<(String, String)> = sources(lang).iter().flat_map(|(_, t)| items_of(lang, t)).collect();
+    let mut v: Vec<(String, String)> = sources(lang)
+        .iter()
+        .flat_map(|(_, t)| items_of(lang, t))
+        .collect();
     v.sort();
     v.dedup_by(|a, b| a.0 == b.0);
     v
@@ -176,7 +282,17 @@ fn all_items(lang: &str) -> Vec<(String, String)> {
 #[test]
 fn every_language_has_public_items_to_audit() {
     for lang in LANGS {
-        if !root().join(match lang { "python" => "python", "wasm" => "wasm", "go" => "go", "ada" => "ada", "r" => "r", _ => "java" }).exists() {
+        if !root()
+            .join(match lang {
+                "python" => "python",
+                "wasm" => "wasm",
+                "go" => "go",
+                "ada" => "ada",
+                "r" => "r",
+                _ => "java",
+            })
+            .exists()
+        {
             eprintln!("{lang}: folder absent in the unpacked package; audit skipped");
             continue;
         }
@@ -190,9 +306,12 @@ fn item_with_no_unit_in_a_copy_of_its_page_is_named() {
     // Given a public item whose page copy has no unit, the audit names it.
     let items = vec![("fake_item_xyz".to_string(), String::new())];
     let copy = "Page copy. fake_item_xyz does a thing.\n";
-    assert_eq!(no_unit("go", &items, copy), vec!["go::fake_item_xyz".to_string()]);
+    assert_eq!(
+        no_unit("go", &items, copy),
+        vec!["go::fake_item_xyz".to_string()]
+    );
     let with_unit = "fake_item_xyz returns a value in Pa.\n";
-    assert!(no_unit("go", &items, with_unit).is_empty());
+    assert_eq!(no_unit("go", &items, with_unit).len(), 0);
 }
 
 #[test]
@@ -211,7 +330,7 @@ fn every_gap_is_a_finding_that_names_the_item() {
             if !r.unit {
                 gaps.insert(format!("{}::{}", r.lang, r.item));
             }
-            let _ = (r.error, r.source, r.example);
+            let _ = (r.error, r.more);
         }
     }
     assert!(counted > 0);
@@ -219,18 +338,32 @@ fn every_gap_is_a_finding_that_names_the_item() {
     // A gap group is one finding per language; it names the language and the count, and lists the items in the report below.
     let mut report = String::new();
     for lang in LANGS {
-        let list: Vec<&String> = gaps.iter().filter(|g| g.starts_with(&format!("{lang}::"))).collect();
-        report.push_str(&format!("{lang}: {} items without a unit\n", list.len()));
+        let list: Vec<&String> = gaps
+            .iter()
+            .filter(|g| g.starts_with(&format!("{lang}::")))
+            .collect();
+        let _ = writeln!(report, "{lang}: {} items without a unit", list.len());
         if !list.is_empty() {
             let key = format!("AUDIT-GAP-{}", lang.to_uppercase());
-            assert!(follow.contains(&key), "{lang}: {} items have no unit and no finding {key} names the gap: {list:?}", list.len());
+            assert!(
+                follow.contains(&key),
+                "{lang}: {} items have no unit and no finding {key} names the gap: {list:?}",
+                list.len()
+            );
             let tail = &follow[follow.find(&key).unwrap_or(0)..];
             let block = tail.split("\n\n").next().unwrap_or("");
             for g in &list {
                 let item = g.split("::").nth(1).unwrap_or("");
                 // The generated Ada entries Call_<n> are named by their stem.
-                let stem = if lang == "ada" && item.starts_with("Call_") { "Call_<n>" } else { item };
-                assert!(block.contains(stem), "finding {key} does not name the item {g}");
+                let stem = if lang == "ada" && item.starts_with("Call_") {
+                    "Call_<n>"
+                } else {
+                    item
+                };
+                assert!(
+                    block.contains(stem),
+                    "finding {key} does not name the item {g}"
+                );
             }
         }
     }
