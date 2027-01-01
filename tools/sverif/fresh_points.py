@@ -270,6 +270,8 @@ def fixture_inputs() -> set:
     """Read fixture tuples without invoking the library."""
     seen = set()
     for path in sorted((ROOT / "tests/fixtures").glob("*/*.jsonl")):
+        if path.stem not in {f["name"] for f in fx.FUNCTIONS}:
+            continue
         for line in path.read_text().splitlines()[1:]:
             row = json.loads(line)
             seen.update(
@@ -540,7 +542,8 @@ def core_evaluate(unit: str, name: str, args: dict) -> tuple:
     if name in guarded:
         absolute = t + k["zero_offset"]
         column = absolute + mp.mpf(k["lapse_half"]) * args.get("altitude", 0) / 2
-        if absolute <= 0 or (name in ("sea_level_pressure", "station_pressure") and column <= 0):
+        invalid = column <= 0 if name in ("sea_level_pressure", "station_pressure") else absolute <= 0
+        if invalid:
             return "error", "out_of_range", "t_dry_bulb"
     if name == "hum_ratio_from_enthalpy_and_t_dry_bulb":
         a, b = ("2501", "1.86") if unit == "si" else ("1061", "0.444")

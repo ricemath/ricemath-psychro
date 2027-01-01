@@ -796,3 +796,46 @@ fn signed_zero_negative_and_specific_hum_ends_are_present() {
     }
     assert!(missing.is_empty(), "{}", missing.join("\n"));
 }
+
+
+/// Given format limits for every input, when evaluated, then the spec oracle agrees.
+#[test]
+fn core_format_limits_agree_with_oracle() {
+    let found = matrix_disagreements("m-format-");
+    assert!(found.is_empty(), "F8 format: {} cells {found:?}", found.len());
+}
+
+/// Given total-pressure saturation neighbors, when evaluated, then conflicts agree.
+#[test]
+fn core_saturation_pressure_neighbors_agree_with_oracle() {
+    let found = matrix_disagreements("m-pressure-");
+    assert!(found.is_empty(), "F9 saturation: {} cells {found:?}", found.len());
+}
+
+/// Given triple-point inverse-gap pressures, when evaluated, then the generalized inverse agrees.
+#[test]
+fn core_triple_point_gap_agrees_with_oracle() {
+    let found = matrix_disagreements("m-gap-");
+    assert!(found.is_empty(), "F10 gap: {} cells {found:?}", found.len());
+}
+
+/// Given each guarded denominator's neighbors, when evaluated, then errors and values agree.
+#[test]
+fn core_guarded_denominators_agree_with_oracle() {
+    let found = matrix_disagreements("m-guard-");
+    assert!(found.is_empty(), "F11 guards: {} cells {found:?}", found.len());
+}
+
+/// Given the standard-atmosphere power root, when neighbors run, then values and errors agree.
+#[test]
+fn core_power_base_zero_agrees_with_oracle() {
+    let found = matrix_disagreements("m-power-");
+    assert!(found.is_empty(), "F12 power: {} cells {found:?}", found.len());
+}
+
+/// Given information-losing inverses, when round trips run, then oracle projections agree.
+#[test]
+fn core_round_trip_projections_agree_with_oracle() {
+    let found = matrix_disagreements("m-project-");
+    assert!(found.is_empty(), "F13 projections: {} cells {found:?}", found.len());
+}

@@ -4,3 +4,4 @@ Compare every generated cell in Rust; record disagreements as named ignored test
 Run focused tests and affected gate checks; whole gate belongs to factory.
 Read six missing requirements and existing matrix collector; CodeGraph index is empty, using direct repository reads.
 Added format limits, saturation-pressure, inverse-gap, denominator, power-root and projection probes; now generating independent results.
+Generator initially encountered non-psychrometric fixture rows; restricted fixture inventory to the 45 oracle functions. Added six focused disagreement tests before classification.
