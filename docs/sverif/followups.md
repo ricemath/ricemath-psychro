@@ -78,7 +78,11 @@ validation of the physical model. Route T carries its own table bounds; I/U/C an
 hard-coded property/helper assertions still need individual semantic comparisons.
 BOUND records below conservatively name every comparison/tolerance-helper site in Rust
 integration sources, including structural comparisons. They are findings awaiting that
-semantic review, not certificates that a hard-coded bound is within a spec. No bound was widened.
+semantic review, not certificates that a hard-coded bound is within a spec. No bound was widened. A concrete defect in `tests/routes.rs::near` was repaired: it
+used a floor of 1 for every quantity and relative error for solver temperatures; it now
+reads the scalar output and route L bound from the spec and uses `common::measure`.
+`limit_assertions_reject_wrong_quantity_floors_and_solver_scaling` rejects the formerly
+accepted humidity/pressure/solver errors; `route_l_known_limits` retains every original case.
 The count is source lines with a candidate expression, not a count of numerical assertions.
 
 D7.4: SKIP records below list reasons for control-flow exclusions in Rust integration
@@ -92,9 +96,12 @@ passing an inventory does not count skipped execution as validation.
 D7.5: repaired for included fixture-edge identifiers by
 `every_spec_edge_has_an_assertion_or_a_stated_exclusion`: each selected row is replayed
 at f64 and f32, each function accounts for all S01-S14, and inclusions cannot also be exclusions.
-S12 maps to `edge_cases::s12_batch_input_has_one_result_per_element`;
+S12/S14 also execute for every function, variant and precision in
+`nonfixture_edges_are_asserted_for_every_function_and_precision`: empty/single/mixed
+scalar maps preserve results and errors, and all oracle calls repeat with identical bits.
+S12 additionally maps to `edge_cases::s12_batch_input_has_one_result_per_element`;
 S14 maps to `edge_cases::s14_results_are_deterministic_and_exact_functions_are_bit_exact`.
-Those source assertions prove scalar mapping and local repeatability only. Full S12 batch API
+These assertions prove scalar mapping and local repeatability only. Full S12 batch API
 coverage and S14 architecture/profile equality remain separate evidence in `tests/batch.rs`,
 `tests/batch_kernels.rs`, `tests/determinism.rs` and the architecture steps of `tools/gate.sh`.
 Stated spec exclusions retain their original reason and substitute coverage; S13 is checked

@@ -439,7 +439,7 @@ fn limit_assertions_reject_wrong_quantity_floors_and_solver_scaling() {
             p: 101_325.0,
         };
         for (function, want, factor) in [
-            ("vap_pres_from_rel_hum", 0.0, 0.5),
+            ("vap_pres_from_rel_hum", 1e-6, 0.5),
             ("hum_ratio_from_t_wet_bulb", 0.0, 0.5),
             ("t_dew_point_from_vap_pres", 100.0, 4.0),
         ] {
