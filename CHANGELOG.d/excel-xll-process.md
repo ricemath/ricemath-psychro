@@ -1,0 +1,2 @@
+- Add all 20 SI/IP air-process XLL functions, with argument help, structured result rows and fixture replay coverage.
+- Keep generated uncertainty wrappers limited to the core propagation ABI, with an inventory regression test.

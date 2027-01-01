@@ -12,7 +12,7 @@ struct replay_row {
     int nargs;
     int count;
 };
-#define REPLAY_ROW(name, id, shape, args, help, h1, h2, h3) {#name, NARGS_##shape, COUNT_##shape},
+#define REPLAY_ROW(name, id, shape, args, help, ...) {#name, NARGS_##shape, COUNT_##shape},
 static const struct replay_row replay_rows[] = {XLL_UDF_LIST(REPLAY_ROW)};
 
 struct replay_totals {
@@ -125,7 +125,7 @@ static int replay_line(union udf_fn fn, const struct replay_row *row, char *fiel
     if (in_count != row->nargs || out_count < 0) {
         return 1;
     }
-    double v[3] = {0.0, 0.0, 0.0};
+    double v[REPLAY_VALUES] = {0.0};
     for (int i = 0; i < in_count; ++i) {
         v[i] = from_bits(in[i]);
     }
