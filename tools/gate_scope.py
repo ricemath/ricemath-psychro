@@ -153,6 +153,13 @@ def sections(text: str) -> list[tuple[str, str]]:
 def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
+    # Setup can include an if-block (for example an Ada PATH or Go cache probe).
+    for at in range(2, len(lines)):
+        if lines[at - 1].strip() or not re.match(r"(?:export )?[A-Za-z_]\w*=", lines[at]):
+            continue
+        step, setup = "".join(lines[:at]), "".join(lines[at:])
+        if (PATH.search(setup) or "()" in setup) and valid(step) and valid(setup):
+            return [(title, step), ("", setup)]
     at = len(lines)
     while at > 1 and SETUP.match(lines[at - 1]):
         at -= 1
@@ -184,7 +191,7 @@ def uses(later: str, name: str) -> bool:
 
 def folders(body: str) -> set[str]:
     """Return the build folders that the lines name, for example target/wasm."""
-    named = set(re.findall(r"\btarget/([\w.-]+)", body)) - {"release", "debug"}
+    named = set(re.findall(r"\btarget/([\w.-]+)", body)) - {"release", "debug", "gate"}
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
@@ -277,6 +284,38 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def test_steps(text: str) -> list[str]:
+    """Check actual and synthetic scoped steps, including tests-only changes."""
+    errors = []
+    # Given a small gate, when it is scoped, then only selected language steps,
+    # their setup dependencies, and repository checks survive, including the final step.
+    sample = (
+        '#!/bin/bash\nstep "repository check"\ntrue\n'
+        'step "cargo test (library)"\ntrue\n'
+        'step "Go: tests"\ntrue\n'
+        'step "Python lint v1"\ntrue\n'
+        'step "Perl: tests"\ntrue\n'
+        'step "repository pages"\ntrue\n'
+        'step "Swift: final step"\ntrue\n'
+    )
+    for langs in ({"perl"}, {RUST}, set()):
+        short, skipped = shorten(sample, langs)
+        want = {"Go: tests", "Swift: final step"}
+        if "perl" not in langs:
+            want.add("Perl: tests")
+        if RUST not in langs:
+            want.add("cargo test (library)")
+        if set(skipped) != want or not valid(short):
+            errors.append(f"synthetic gate {langs}: wrong steps: {skipped}")
+    for langs in ({RUST}, set()):
+        short, skipped = scoped_gate(text, langs)
+        if not valid(short) or any(step_language(t) for t, _ in sections(short)):
+            errors.append(f"{langs}: unrelated language step retained")
+        if RUST in langs and "cargo test (library and spec checker)" in skipped:
+            errors.append("tests-only change omitted Rust tests")
+    return errors
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
@@ -319,7 +358,7 @@ def self_test() -> int:
         ('step "Go: build"\ntrue\nstep "Go: test"\ntrue\n', "go"),
         ('step "unnamed check"\ntrue\n', None),
         ('step "Go: test"\ntrue\nstep "Python: test"\ntrue\n', None),
-        ('# no step title\ntrue\n', None),
+        ("# no step title\ntrue\n", None),
     ):
         if part_owner(body) != want:
             errors.append(f"gate part {body!r}: wrong owner")
@@ -331,32 +370,7 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
-    # Given a small gate, when it is scoped, then only selected language steps,
-    # their setup dependencies, and repository checks survive, including the final step.
-    sample = (
-        '#!/bin/bash\nstep "repository check"\ntrue\n'
-        'step "cargo test (library)"\ntrue\n'
-        'step "Go: tests"\ntrue\n'
-        'step "Python lint v1"\ntrue\n'
-        'step "Perl: tests"\ntrue\n'
-        'step "repository pages"\ntrue\n'
-        'step "Swift: final step"\ntrue\n'
-    )
-    for langs in ({"perl"}, {RUST}, set()):
-        short, skipped = shorten(sample, langs)
-        want = {"Go: tests", "Swift: final step"}
-        if "perl" not in langs:
-            want.add("Perl: tests")
-        if RUST not in langs:
-            want.add("cargo test (library)")
-        if set(skipped) != want or not valid(short):
-            errors.append(f"synthetic gate {langs}: wrong steps: {skipped}")
-    for langs in ({RUST}, set()):
-        short, skipped = scoped_gate(text, langs)
-        if not valid(short) or any(step_language(t) for t, _ in sections(short)):
-            errors.append(f"{langs}: unrelated language step retained")
-        if RUST in langs and "cargo test (library and spec checker)" in skipped:
-            errors.append("tests-only change omitted Rust tests")
+    errors.extend(test_steps(text))
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
