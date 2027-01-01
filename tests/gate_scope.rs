@@ -51,7 +51,7 @@ fn merge_gate_without_review_base_stays_whole() {
     let Ok(out) = Command::new("python3")
         .arg("-I")
         .arg(script)
-        .arg("unused-scoped-gate.sh")
+        .arg("target/unused-scoped-gate.sh")
         .env_remove("SKYBUILD_REVIEW_BASE")
         .current_dir(root)
         .output()
@@ -59,7 +59,7 @@ fn merge_gate_without_review_base_stays_whole() {
         return;
     };
     assert_eq!(out.status.code(), Some(3));
-    assert!(out.stdout.is_empty());
-    assert!(out.stderr.is_empty());
-    assert!(!root.join("unused-scoped-gate.sh").exists());
+    assert_eq!(out.stdout, [] as [u8; 0]);
+    assert_eq!(out.stderr, [] as [u8; 0]);
+    assert!(!root.join("target/unused-scoped-gate.sh").exists());
 }

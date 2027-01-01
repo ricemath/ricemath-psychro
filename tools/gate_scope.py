@@ -81,25 +81,27 @@ def owner(name: str) -> str | None:
     if name.startswith("tools/gate.d/"):
         path = ROOT / name
         return part_owner(path.read_text()) if path.is_file() else None
+    matches = []
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
             own = (
-                rf"(docs/{stem}(?:[-/].+|\.md)|tools/{stem}/.+|tools/gen_{stem}\.\w+|"
+                rf"(docs/{stem}(?:[-/].+|\.md)|tools/{stem}(?:[-_/].+)|"
+                rf"tools/(?:gen|check|test|build)_{stem}(?:[_.-].+)|"
                 rf"tools/(?:language_gaps|lint)/(?:baseline\.d/)?{stem}(?:[./_-].+))"
             )
             if re.fullmatch(own, name):
-                return lang
+                matches.append((len(stem), lang))
+    if matches:
+        return max(matches)[1]
     return "" if name.startswith("docs/") else None
 
 
 def part_owner(text: str) -> str | None:
     """Return the single language named by every step of a changed gate part."""
-    titles = [
-        match[1] for line in text.splitlines() if (match := STEP.match(line))
-    ]
-    owners = {language(title) for title in titles}
+    titles = [match[1] for line in text.splitlines() if (match := STEP.match(line))]
+    owners = {step_language(title) for title in titles}
     return owners.pop() if len(owners) == 1 and None not in owners else None
 
 
@@ -110,7 +112,8 @@ def kept(changed: list[str]) -> set[str] | None:
         return None
     langs = {str(x) for x in owners if x}
     # Include consumers of the changed language, then all prerequisites transitively.
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -155,7 +158,9 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     lines = body.splitlines(keepends=True)
     # Setup can include an if-block (for example an Ada PATH or Go cache probe).
     for at in range(2, len(lines)):
-        if lines[at - 1].strip() or not re.match(r"(?:export )?[A-Za-z_]\w*=", lines[at]):
+        if lines[at - 1].strip() or not re.match(
+            r"(?:export )?[A-Za-z_]\w*=", lines[at]
+        ):
             continue
         step, setup = "".join(lines[:at]), "".join(lines[at:])
         if (PATH.search(setup) or "()" in setup) and valid(step) and valid(setup):
@@ -230,7 +235,8 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     # This lint runner already accepts a list of languages; avoid its --all mode in reviews.
     lint_langs = " ".join(sorted(langs - {RUST}))
     short = short.replace(
-        "sh tools/lint.sh --all", f"sh tools/lint.sh {lint_langs}" if lint_langs else ":"
+        "sh tools/lint.sh --all",
+        f"sh tools/lint.sh {lint_langs}" if lint_langs else ":",
     )
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
@@ -338,6 +344,10 @@ def self_test() -> int:
             (["docs/perl.md"], {"perl"}),
             (["docs/python-release.md"], {"python"}),
             (["tools/gen_perl.py"], {"perl"}),
+            (["tools/gen_python_forms.py"], {"python"}),
+            (["tools/wasm-replay/smoke.mjs"], {"wasm", "excel", "sheets", "xll"}),
+            (["docs/excel-xll.md"], {"xll", "excel", "wasm"}),
+            (["tools/gen_excel_xll.py"], {"xll", "excel", "wasm"}),
             (["tools/language_gaps/perl.txt"], {"perl"}),
             (["tools/lint/perl.toml"], {"perl"}),
             (["tools/lint/baseline.d/perl-forms.txt"], {"perl"}),
@@ -363,7 +373,10 @@ def self_test() -> int:
         if part_owner(body) != want:
             errors.append(f"gate part {body!r}: wrong owner")
     for lang in LANGUAGES:
-        short, left_out = scoped_gate(text, kept([LANGUAGES[lang][1][0] + "file"]) or set())
+        selected = kept([LANGUAGES[lang][1][0] + "file"]) or set()
+        short, left_out = scoped_gate(text, selected)
+        if any(step_language(t) not in {None, *selected} for t, _ in sections(short)):
+            errors.append(f"{lang}: unrelated language step retained")
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
         if any(language(title) == lang for title in left_out):
