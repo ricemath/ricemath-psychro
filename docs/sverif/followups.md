@@ -55,7 +55,7 @@ CRITERIA:
 
 KEY_TAIL: SVERIF-FIX-R4-5-DOC-AUDIT
 TITLE: Complete the documentation and test audits
-STATUS: cannot be closed in this repository in this run: the audit of every public item of each language is larger than the 40-minute session; it stays a separate task.
+STATUS: partly repaired for C#, Fortran, COBOL, Perl, MATLAB, Excel and XLL (D6.1, D6.2, D6.3, D6.5, D6.7): `cargo test --offline --test sverif_doc_audit_languages_2` reads every public item and fails when a gap has no AUDIT-GAP line below. The gaps are not repaired: a repair writes new document text, which this task may not do. Each AUDIT-GAP line names the items with a gap in one dimension (unit, error, source, example, accuracy); `all except` names the items that have it. Spec edge cases (D7.3 to D7.5) stay open.
 SIZE: m
 DEPENDS_ON: none
 TEXT: Finding F1: D6.1, D6.2, D6.3, D6.5, D6.7, D7.3, D7.4 and D7.5. No ignored tests to turn on. Audit f32 and binding items, accuracy claims, every assertion tolerance, every conditional or skipped test, and each included spec edge case. A wrong document becomes a new finding.
@@ -66,3 +66,24 @@ CRITERIA:
 1. Given every public item of each language, when the audit in tests/sverif.rs runs, then units, errors, sources and an example are recorded or a finding names the gap.
 2. Given every spec edge-case identifier, when the audit runs, then it maps to an assertion or a stated exclusion.
 3. Given the change, when tools/gate.sh runs, then it exits 0 with GATE GREEN.
+AUDIT-GAP cobol source: all except hum_ratio_from_t_dew_point t_wet_bulb_from_t_dew_point vap_pres_from_t_dew_point
+AUDIT-GAP csharp error: Psychro.f64 Version.f64
+AUDIT-GAP csharp example: all except
+AUDIT-GAP csharp source: all except
+AUDIT-GAP csharp unit: Psychro.f64
+AUDIT-GAP excel error: all except
+AUDIT-GAP excel example: all except
+AUDIT-GAP excel source: all except dry_air_density dry_air_enthalpy dry_air_volume hum_ratio_from_enthalpy_and_t_dry_bulb hum_ratio_from_t_wet_bulb moist_air_density moist_air_enthalpy moist_air_volume sea_level_pressure standard_atm_pressure standard_atm_temperature station_pressure t_dew_point_from_vap_pres si_sea_level_pressure si_standard_atm_pressure si_standard_atm_temperature si_station_pressure ip32_t_dew_point_from_vap_pres si32_sea_level_pressure si32_standard_atm_pressure si32_standard_atm_temperature si32_station_pressure
+AUDIT-GAP excel unit: humidex_band
+AUDIT-GAP fortran error: all except psychro_heat_index_c psychro_heat_index_c_or_air psychro_heat_index_f psychro_heat_index_f_or_air psychro_heat_index_in_fitted_range psychro_humidex psychro_humidex_band psychro_humidex_from_rh psychro_wind_chill_c psychro_wind_chill_c_or_air psychro_wind_chill_f psychro_wind_chill_f_or_air
+AUDIT-GAP fortran example: all except
+AUDIT-GAP fortran source: all except
+AUDIT-GAP fortran unit: all except psychro_heat_index_c psychro_heat_index_c_or_air psychro_heat_index_f psychro_heat_index_f_or_air psychro_heat_index_in_fitted_range psychro_humidex psychro_humidex_from_rh psychro_wind_chill_c psychro_wind_chill_c_or_air psychro_wind_chill_f psychro_wind_chill_f_or_air
+AUDIT-GAP matlab error: version
+AUDIT-GAP matlab example: all except
+AUDIT-GAP matlab source: all except
+AUDIT-GAP perl source: all except hum_ratio_from_t_dew_point_ip t_wet_bulb_from_t_dew_point_ip vap_pres_from_t_dew_point_ip hum_ratio_from_t_dew_point_si t_wet_bulb_from_t_dew_point_si vap_pres_from_t_dew_point_si hum_ratio_from_t_dew_point_ip32 t_wet_bulb_from_t_dew_point_ip32 vap_pres_from_t_dew_point_ip32 hum_ratio_from_t_dew_point_si32 t_wet_bulb_from_t_dew_point_si32 vap_pres_from_t_dew_point_si32
+AUDIT-GAP xll error: all except heat_index_in_fitted_range humidex_band
+AUDIT-GAP xll example: all except
+AUDIT-GAP xll source: all except
+AUDIT-GAP xll unit: humidex_band

@@ -220,8 +220,10 @@ fn xll_items() -> Vec<Item> {
         .collect()
 }
 
-/// Gaps of every language: language, dimension, and the names of the items.
-fn audit() -> (BTreeMap<(&'static str, &'static str), Vec<String>>, BTreeMap<&'static str, usize>) {
+/// Per language: all item names, and per dimension the names with a gap.
+type Audit = BTreeMap<&'static str, (Vec<String>, BTreeMap<&'static str, BTreeSet<String>>)>;
+
+fn audit() -> Audit {
     let langs: [(&str, Vec<Item>); 7] = [
         ("csharp", csharp_items()),
         ("fortran", fortran_items()),
@@ -231,18 +233,27 @@ fn audit() -> (BTreeMap<(&'static str, &'static str), Vec<String>>, BTreeMap<&'s
         ("excel", excel_items()),
         ("xll", xll_items()),
     ];
-    let mut found = BTreeMap::new();
-    let mut counts = BTreeMap::new();
+    let mut out = Audit::new();
     for (lang, items) in langs {
-        counts.insert(lang, items.len());
+        let mut by_dim: BTreeMap<&'static str, BTreeSet<String>> = BTreeMap::new();
         for it in &items {
             for g in gaps(&it.page) {
-                let dim = DIMENSIONS.iter().find(|d| **d == g).unwrap();
-                found.entry((lang, *dim)).or_insert_with(Vec::new).push(it.name.clone());
+                by_dim.entry(g).or_default().insert(it.name.clone());
             }
         }
+        out.insert(lang, (items.into_iter().map(|i| i.name).collect(), by_dim));
     }
-    (found, counts)
+    out
+}
+
+/// The line of a finding: `AUDIT-GAP <lang> <dim>: names` or `AUDIT-GAP <lang> <dim>: all except names`.
+fn finding_line(lang: &str, dim: &str, all: &[String], gap: &BTreeSet<String>) -> String {
+    if gap.len() * 2 > all.len() {
+        let ok: Vec<&str> = all.iter().filter(|n| !gap.contains(*n)).map(String::as_str).collect();
+        format!("AUDIT-GAP {lang} {dim}: all except {}", ok.join(" ")).trim_end().to_string()
+    } else {
+        format!("AUDIT-GAP {lang} {dim}: {}", gap.iter().cloned().collect::<Vec<_>>().join(" "))
+    }
 }
 
 #[test]
@@ -257,11 +268,15 @@ fn an_item_with_no_unit_in_its_page_is_named() {
     for d in ["unit", "error", "source", "example"] {
         assert!(empty.contains(&d), "empty page has no {d}");
     }
+    let all = vec!["a".to_string(), "b".to_string(), "c".to_string()];
+    let gap: BTreeSet<String> = ["a".to_string(), "b".to_string()].into();
+    assert_eq!(finding_line("x", "unit", &all, &gap), "AUDIT-GAP x unit: all except c");
+    let gap: BTreeSet<String> = ["c".to_string()].into();
+    assert_eq!(finding_line("x", "unit", &all, &gap), "AUDIT-GAP x unit: c");
 }
 
 #[test]
 fn every_public_item_has_units_errors_sources_and_an_example_or_a_finding() {
-    let (found, counts) = audit();
     let Some(followups) = read("docs/sverif/followups.md") else {
         eprintln!("docs/sverif/followups.md is absent in the unpacked package; audit skipped");
         return;
@@ -270,34 +285,19 @@ fn every_public_item_has_units_errors_sources_and_an_example_or_a_finding() {
         eprintln!("the binding folders are absent in the unpacked package; audit skipped");
         return;
     }
-    for (lang, n) in &counts {
-        assert!(*n > 0, "no public item found for {lang}: the audit reads nothing");
-    }
+    let found = audit();
+    let print = std::env::var("SVERIF_AUDIT_PRINT").is_ok();
     let mut missing = Vec::new();
-    for ((lang, dim), names) in &found {
-        let total = counts[lang];
-        let line = followups
-            .lines()
-            .find(|l| l.starts_with(&format!("AUDIT-GAP {lang} {dim}:")))
-            .unwrap_or("");
-        if line.is_empty() {
-            missing.push(format!("{lang} {dim}: no AUDIT-GAP line for {} items", names.len()));
-        } else if names.len() == total {
-            if !line.contains(" all ") {
-                missing.push(format!("{lang} {dim}: all {total} items lack it, the line must say `all`"));
+    for (lang, (all, by_dim)) in &found {
+        assert!(!all.is_empty(), "no public item found for {lang}: the audit reads nothing");
+        for (dim, gap) in by_dim {
+            let want = finding_line(lang, dim, all, gap);
+            if print {
+                println!("{want}");
             }
-        } else {
-            for n in names {
-                if !line.contains(n.as_str()) {
-                    missing.push(format!("{lang} {dim}: item {n} is not named"));
-                }
+            if !followups.lines().any(|l| l == want) {
+                missing.push(format!("{lang} {dim}: {} items lack it and no finding names exactly them", gap.len()));
             }
-        }
-    }
-    if std::env::var("SVERIF_AUDIT_PRINT").is_ok() {
-        for ((lang, dim), names) in &found {
-            let all = if names.len() == counts[lang] { " all " } else { " " };
-            eprintln!("AUDIT-GAP {lang} {dim}:{all}({} of {}) {}", names.len(), counts[lang], if all == " all " { String::new() } else { names.join(" ") });
         }
     }
     assert!(missing.is_empty(), "gaps with no finding:\n{}", missing.join("\n"));
