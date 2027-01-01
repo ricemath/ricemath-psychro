@@ -2,7 +2,7 @@
 #![cfg(test)]
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -248,8 +248,8 @@ fn c_items(text: &str) -> Vec<(String, String)> {
 }
 
 /// Names of the findings: a gap is closed when its item is named in the finding.
-fn finding_text() -> String {
-    read("docs/sverif/followups.md").unwrap_or_default()
+fn finding_text_at(base: &Path) -> Option<String> {
+    Some(fs::read_to_string(base.join("docs/sverif/followups.md")).unwrap_or_default())
 }
 
 fn example_text() -> String {
@@ -264,6 +264,17 @@ fn example_text() -> String {
         }
     }
     s
+}
+
+#[test]
+fn absent_findings_are_distinct_from_an_empty_register() {
+    // The package retains tests/ but omits the repository's documentation tree.
+    let package_root = root().join("tests");
+    assert!(!package_root.join("docs/sverif/followups.md").exists());
+    assert!(
+        finding_text_at(&package_root).is_none(),
+        "an absent findings register must skip the repository audit"
+    );
 }
 
 #[test]
@@ -318,7 +329,10 @@ fn every_public_rust_item_has_its_documents_or_a_finding() {
         "audit found {} public functions",
         items.len()
     );
-    let f = finding_text();
+    let Some(f) = finding_text_at(&root()) else {
+        eprintln!("docs/sverif/followups.md is absent in the unpacked package: audit skipped");
+        return;
+    };
     let mut open = Vec::new();
     for it in &items {
         let g = rust_gaps(it);
@@ -341,7 +355,10 @@ fn every_public_rust_item_has_its_documents_or_a_finding() {
 fn every_c_header_item_has_its_documents_or_a_finding() {
     let mut total = 0;
     let ex = example_text();
-    let f = finding_text();
+    let Some(f) = finding_text_at(&root()) else {
+        eprintln!("docs/sverif/followups.md is absent in the unpacked package: audit skipped");
+        return;
+    };
     let mut open = std::collections::BTreeMap::new();
     for h in HEADERS {
         let Some(text) = read(&format!("capi/generated/{h}")) else {
