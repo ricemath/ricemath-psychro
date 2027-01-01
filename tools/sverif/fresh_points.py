@@ -495,7 +495,7 @@ def format_limit_probes(f: dict, _unit: str, width: str, base: dict) -> Iterator
     for n, _ in f["inputs"]:
         for tag, value in (("subnormal", smallest), ("normal", normal), ("finite", largest)):
             for sign in (-1, 1):
-                yield f"m-format-{n}-{tag}-{sign}", {**base, n: sign * value}
+                yield f"m-format-{n}-{tag}-{sign}", base | {n: sign * value}
 
 
 def saturation_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
@@ -516,12 +516,12 @@ def saturation_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tu
         )
     ):
         for rh in (0.0, 1.0) if "rel_hum" in base else (None,):
-            args = base if rh is None else {**base, "rel_hum": rh}
+            args = base if rh is None else base | {"rel_hum": rh}
             edge = model.pws(args[temperature])
             if rh is not None and name == "hum_ratio_from_rel_hum":
                 edge *= rh
             for label, value in neighbors(f"m-pressure-saturation-rh{rh}", float(edge), width):
-                yield label, {**args, "pressure": value}
+                yield label, args | {"pressure": value}
 
 
 def inverse_gap_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
@@ -537,7 +537,7 @@ def inverse_gap_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[t
         water = model.pws_branch(k["t_triple"], "water")
         for tag, pressure in (("ice", ice), ("middle", (ice + water) / 2), ("water", water)):
             for label, value in neighbors(f"m-gap-{tag}", float(pressure), width):
-                args = {**base, "t_dry_bulb": float(k["t_triple"] + 5)}
+                args = base | {"t_dry_bulb": float(k["t_triple"] + 5)}
                 if name.endswith("vap_pres"):
                     args["vap_pres"] = value
                 elif name.endswith("rel_hum"):
@@ -547,7 +547,7 @@ def inverse_gap_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[t
                         pm.EPS_RATIO * value / (mp.mpf(args["pressure"]) - value)
                     )
                 yield label, args
-                yield label + "-cap", {**args, "t_dry_bulb": float(k["t_triple"] - 5)}
+                yield label + "-cap", args | {"t_dry_bulb": float(k["t_triple"] - 5)}
 
 
 def denominator_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
@@ -556,18 +556,18 @@ def denominator_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[t
     name = f["name"]
     if name in ("dry_air_density", "dry_air_volume", "moist_air_density", "moist_air_volume"):
         for label, value in neighbors("m-guard-absolute", float(-k["zero_offset"]), width):
-            yield label, {**base, "t_dry_bulb": value}
+            yield label, base | {"t_dry_bulb": value}
     if name == "hum_ratio_from_enthalpy_and_t_dry_bulb":
         a, b = ("2501", "1.86") if unit == "si" else ("1061", "0.444")
         for label, value in neighbors("m-guard-enthalpy", float(-mp.mpf(a) / mp.mpf(b)), width):
-            yield label, {**base, "t_dry_bulb": value}
+            yield label, base | {"t_dry_bulb": value}
     if name in ("sea_level_pressure", "station_pressure"):
         # Both the dry-bulb guard and the mean-column guard have independent cells.
         for label, value in neighbors("m-guard-absolute", float(-k["zero_offset"]), width):
-            yield label, {**base, "t_dry_bulb": value}
+            yield label, base | {"t_dry_bulb": value}
         root = -2 * (mp.mpf(base["t_dry_bulb"]) + k["zero_offset"]) / mp.mpf(k["lapse_half"])
         for label, value in neighbors("m-guard-column", float(root), width):
-            yield label, {**base, "altitude": value}
+            yield label, base | {"altitude": value}
 
 
 def power_projection_probes(
