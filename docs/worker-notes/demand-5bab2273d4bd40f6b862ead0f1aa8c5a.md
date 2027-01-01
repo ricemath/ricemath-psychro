@@ -14,3 +14,6 @@ Named oracle endpoint and hardening tests each pass without ignore; C inverse re
 Report matches a fresh 10404/10404-row run; docsgen verifies 50 current pages. Ada passes all 13 tests.
 The combined filtered-test command rejected two name filters; rerunning each named criterion separately passed. Independent oracle reproduction remains running.
 All completed focused checks pass; report/site and Go/Ada evidence is recorded in the repaired F7 finding. Final audit rerun checks the edited evidence register.
+Final documentation and conditional-site audits pass 12/12 after the evidence update. User-text and lint checks pass; no new lint exception.
+Independent 50-digit oracle reproduction is the only running check; the task code and retained-review correction are complete.
+Independent endpoint generator output matches committed endpoint evidence byte for byte.
