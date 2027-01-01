@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "ricemath_psychro.h"
+#include "ricemath_psychro_comfort.h"
 #include "udf_list.h"
 #include "xll_abi.h"
 #define XLL_EXPORT __declspec(dllexport)
@@ -113,6 +114,32 @@ static XLOPER12 *helper_f7(rm_f7 fn, double a, double b, double c) {
     return answer(widen(status, fl, out, COUNT_F3R7), out, COUNT_F3R7);
 }
 
+/* Integer C outputs use the same numeric cells and error mapping as real outputs. */
+typedef int32_t (*rm_i1)(double, int32_t *);
+typedef int32_t (*rm_i2)(double, double, int32_t *);
+
+static XLOPER12 *helper_i1(rm_i1 fn, double a) {
+    int32_t whole = 0;
+    int32_t const status = fn(a, &whole);
+    double const out = (double)whole;
+    return answer(status, &out, COUNT_I1R1);
+}
+
+static XLOPER12 *helper_i2(rm_i2 fn, double a, double b) {
+    int32_t whole = 0;
+    int32_t const status = fn(a, b, &whole);
+    double const out = (double)whole;
+    return answer(status, &out, COUNT_I2R1);
+}
+
+#define DEFINE_I1R1(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a) { return helper_i1(rm_psychro_##name, a); }
+#define DEFINE_I2R1(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b); \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b) { \
+        return helper_i2(rm_psychro_##name, a, b); \
+    }
 #define DEFINE_B1R1(name)                                                                    \
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a);                                        \
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a) { return helper_b1(rm_psychro_##name, a); }
