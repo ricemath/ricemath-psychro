@@ -13,6 +13,7 @@ import asyncio
 import os
 import re
 import sys
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -90,14 +91,12 @@ def owner(name: str) -> str | None:
             )
             if re.fullmatch(own, name):
                 return lang
-    if name.startswith("docs/"):
-        return ""
-    return None
+    return "" if name.startswith("docs/") else None
 
 
 def part_owner(text: str) -> str | None:
-    """A changed gate part must name exactly one language in all its step titles."""
-    titles = STEP.findall(text) if "\n" not in text else [
+    """Return the single language named by every step of a changed gate part."""
+    titles = [
         match[1] for line in text.splitlines() if (match := STEP.match(line))
     ]
     owners = {language(title) for title in titles}
@@ -130,6 +129,7 @@ def language(title: str) -> str | None:
     return found[0] if len(found) == 1 and not listed else None
 
 
+@cache
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (title, lines) for the start, for each step and for the end of the gate."""
     out = [("", "")]
@@ -198,7 +198,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     parts = sections(text)
     out = {
         i
-        for i, (title, _) in enumerate(parts[:-1])
+        for i, (title, _) in enumerate(parts)
         if title
         and (
             step_language(title) not in {None, *langs}
@@ -238,7 +238,8 @@ def scoped_gate(text: str, langs: set[str]) -> tuple[str, list[str]]:
         re.MULTILINE | re.DOTALL,
     )
     if not loop.search(short):
-        raise ValueError("gate part loop is not recognized")
+        message = "gate part loop is not recognized"
+        raise ValueError(message)
     parts = []
     for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
         body, skipped = shorten(path.read_text(), langs)
@@ -270,6 +271,7 @@ def changed_files(base: str) -> list[str]:
     return [] if code else out.splitlines()
 
 
+@cache
 def valid(text: str) -> bool:
     """Tell whether the shell can read the text."""
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
@@ -308,7 +310,10 @@ def main() -> int:
     langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = scoped_gate(GATE.read_text(), langs)
+    try:
+        short, left_out = scoped_gate(GATE.read_text(), langs)
+    except (OSError, ValueError):
+        return WHOLE
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
