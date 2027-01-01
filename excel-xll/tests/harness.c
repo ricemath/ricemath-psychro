@@ -211,10 +211,10 @@ XLL_CORE_UDF_LIST(DEFINE_TEST)
 
 #define RUN_TEST(name, id, shape, args, help, h1, h2, h3) test_##name(xll), ++rows;
 
-#include "replay.c" // NOLINT(bugprone-suspicious-include) reason: the harness is one translation unit; replay.c uses its static helpers
+#include "replay.h"
 #include "uncertain.h"
 #include "comfort.h"
-#include "docs.c" // NOLINT(bugprone-suspicious-include) reason: the harness is one translation unit; docs.c uses its static helpers
+#include "docs.h"
 
 /* Numeric C exports end in _ip, _si, _ip_f32 or _si_f32. Error helpers and callbacks are not UDFs. */
 #define UDF_NAME(name, id, shape, args, help, h1, h2, h3) #name,

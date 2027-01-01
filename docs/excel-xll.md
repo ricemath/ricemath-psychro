@@ -2218,7 +2218,7 @@ Run `tools/gate.sh`. It builds the static library of `capi/` for the target `x86
 - gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more (see `tools/gate.sh`).
 - `clang-tidy` and `cppcheck` check `excel-xll/src/xll.c` and `excel-xll/tests/harness.c`.
 - The harness `target/xll/harness.exe` runs under wine. The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine does not ask for Mono or Gecko.
-- The harness loads the XLL, records its registrations, calls each UDF, compares the result bit for bit with the C function, replays the fixture results, and checks this document (`excel-xll/tests/docs.c`). It prints the first differing example line.
+- The harness loads the XLL, records its registrations, calls each UDF, compares the result bit for bit with the C function, replays the fixture results, and checks this document (`excel-xll/tests/docs.h`). It prints the first differing example line.
 - Exception syntax: `// NOLINT(<check>): <reason>` and `// cppcheck-suppress <id> ; <reason>`.
 
 ---
