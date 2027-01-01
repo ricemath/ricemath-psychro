@@ -526,7 +526,7 @@ impl System {
     /// Vapour pressure from a humidity ratio and a pressure that were checked.
     fn pw_from_hum_ratio(hum_ratio: f64, pressure: f64) -> f64 {
         let w = floor_hum_ratio(hum_ratio);
-        // Equal masses in the denominator give an exact half. Preserve that identity
+        // Equal denominator terms give an exact half. Preserve that identity
         // before the product can round a saturation endpoint outside its inverse range.
         if w.to_bits() == MOLAR_MASS_RATIO.to_bits() {
             return pressure / 2.0;
