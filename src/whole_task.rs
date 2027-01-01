@@ -182,6 +182,9 @@ pub struct AirStateU {
 /// pressure deficit and density come from exact derivatives with respect to the three original
 /// inputs (they are not independent of each other).
 ///
+/// Units are as in [`air_state`]: `t_dry_bulb` in degC, `pressure` in Pa, relative humidity as a
+/// fraction, humidity ratio in kg/kg. Each standard deviation has the unit of its value.
+///
 /// # Errors
 ///
 /// The error of [`air_state`] ([`UncertainError::Plain`]) or a bad standard deviation.

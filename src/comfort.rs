@@ -248,7 +248,7 @@ pub fn heat_index_c(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
 /// # Arguments
 ///
 /// * `t_f`: air temperature in degF.
-/// * `rel_hum`: relative humidity as a fraction from 0 to 1.
+/// * `rel_hum`: relative humidity, unit fraction, from 0 to 1.
 ///
 /// # Returns
 ///
@@ -295,7 +295,7 @@ pub fn heat_index_f_or_air(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
 /// # Arguments
 ///
 /// * `t_c`: air temperature in degC.
-/// * `rel_hum`: relative humidity as a fraction from 0 to 1.
+/// * `rel_hum`: relative humidity, unit fraction, from 0 to 1.
 ///
 /// # Returns
 ///

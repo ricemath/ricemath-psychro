@@ -951,6 +951,9 @@ fn unc(value: f64, std_dev: f64) -> Uncertain<f64> {
 ///
 /// Same units as [`mix_streams`]; `pressure` is exact. The values have the bits of the plain
 /// function. The relative humidity has a standard deviation too.
+/// Flows are in kg/s of dry air, temperatures in degC, humidity ratios in kg/kg and `pressure` in
+/// Pa. The result has the same units, with enthalpy in J/kg; each standard deviation has the unit
+/// of its value.
 ///
 /// # Errors
 ///
@@ -1027,6 +1030,8 @@ pub fn mix_streams_u(
 /// # Usage
 ///
 /// Same units as [`coil_loads`]. The values have the bits of the plain function.
+/// The flow is in kg/s of dry air, temperatures in degC, humidity ratios in kg/kg. Loads are in W
+/// and the condensate flow is in kg/s; each standard deviation has the unit of its value.
 ///
 /// # Errors
 ///
