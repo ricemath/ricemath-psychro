@@ -34,6 +34,42 @@ fn repo_present() -> bool {
     true
 }
 
+#[test]
+fn given_xll_uncertainty_wrappers_when_checked_then_only_core_propagation_is_used() {
+    if !repo_present() {
+        return;
+    }
+    let inventory = fs::read_to_string(root().join("excel-xll/src/udf_list.h")).unwrap();
+    let core = inventory
+        .split_once("#define XLL_CORE_UDF_LIST(X)")
+        .unwrap()
+        .1
+        .split("\n#define ")
+        .next()
+        .unwrap();
+    let expected: BTreeSet<_> = core
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("X("))
+        .map(|line| format!("rm_psychro_{}_propagate", line.split(',').next().unwrap()))
+        .collect();
+    let generated = fs::read_to_string(root().join("excel-xll/src/uncertain_generated.h")).unwrap();
+    let actual: BTreeSet<_> = generated
+        .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+        .filter(|name| name.starts_with("rm_psychro_") && name.ends_with("_propagate"))
+        .map(str::to_owned)
+        .collect();
+    assert!(!expected.is_empty());
+    assert_eq!(actual, expected);
+    let abi =
+        fs::read_to_string(root().join("capi/generated/ricemath_psychro_uncertain.h")).unwrap();
+    for name in actual {
+        assert!(
+            abi.contains(&format!("{name}(")),
+            "missing core ABI: {name}"
+        );
+    }
+}
+
 fn normal(name: &str) -> String {
     name.chars()
         .filter(|c| *c != '_')
@@ -262,9 +298,9 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
 
     if language == "excel-xll"
         && (header.ends_with("_comfort.h") || header.ends_with("_comfort_uncertain.h"))
-        && (matches!(unit, "si" | "ip") || single)
+        && (header.ends_with("_comfort_uncertain.h") || single)
     {
-        return Some("XLL process registrations and comfort f32 forms are absent");
+        return Some("XLL comfort f32 forms and measured comfort/process forms are absent");
     }
     if language == "excel" && single && unit.is_empty() {
         return Some(
@@ -391,7 +427,24 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
         "heat_index_in_fitted_range",
         "humidex_band",
     ];
-    for name in names {
+    let mut names = names.map(str::to_owned).to_vec();
+    for base in [
+        "mix_streams",
+        "mix_fraction_for_temperature",
+        "mix_fraction_for_humidity",
+        "sensible_heat",
+        "coil_loads",
+        "humidify_steam",
+        "humidify_adiabatic",
+        "coil_bypass",
+        "bypass_factor_of",
+        "dry_air_mass_flow",
+    ] {
+        for unit in ["si", "ip"] {
+            names.push(format!("{base}_{unit}"));
+        }
+    }
+    for name in &names {
         assert_eq!(
             exception("excel-xll", "ricemath_psychro_comfort.h", name),
             None
@@ -409,9 +462,7 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
         let absent = missing("excel-xll", "ricemath_psychro_comfort.h", &BTreeSet::new());
         assert_eq!(
             absent.into_iter().collect::<BTreeSet<_>>(),
-            names.map(str::to_owned).into()
+            names.into_iter().collect()
         );
     }
-    assert!(exception("excel-xll", "ricemath_psychro_comfort.h", "mix_streams_si").is_some());
-    assert!(exception("excel-xll", "ricemath_psychro_comfort.h", "mix_streams_ip").is_some());
 }

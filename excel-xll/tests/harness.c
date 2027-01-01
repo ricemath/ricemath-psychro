@@ -52,7 +52,7 @@ __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XL
         }
         size_t const length = strlen(seen[seen_count][0]);
         int const measured = length >= 2 && strcmp(seen[seen_count][0] + length - 2, "_u") == 0;
-        check(count == (measured ? 16 : 13), "registration argument count", seen[seen_count][0]);
+        check(count == (measured ? 16 : 17), "registration argument count", seen[seen_count][0]);
         ++seen_count;
     } else if (xlfn == xlCoerce && count >= 1 && result != NULL) {
         *result = *opers[0];
@@ -81,12 +81,16 @@ static uint64_t bits(double value) {
     return pattern;
 }
 
-/* A UDF takes one, two or three doubles. */
+/* A UDF takes one to seven doubles. */
 union udf_fn {
     FARPROC generic;
     XLOPER12 *(*one)(double);
     XLOPER12 *(*two)(double, double);
     XLOPER12 *(*three)(double, double, double);
+    XLOPER12 *(*four)(double, double, double, double);
+    XLOPER12 *(*five)(double, double, double, double, double);
+    XLOPER12 *(*six)(double, double, double, double, double, double);
+    XLOPER12 *(*seven)(double, double, double, double, double, double, double);
 };
 
 static const XLOPER12 *call_udf(union udf_fn fn, int nargs, const double *v) {
@@ -99,6 +103,18 @@ static const XLOPER12 *call_udf(union udf_fn fn, int nargs, const double *v) {
     }
     if (nargs == 3 && fn.three != NULL) {
         return fn.three(v[0], v[1], v[2]);
+    }
+    if (nargs == 4 && fn.four != NULL) {
+        return fn.four(v[0], v[1], v[2], v[3]);
+    }
+    if (nargs == 5 && fn.five != NULL) {
+        return fn.five(v[0], v[1], v[2], v[3], v[4]);
+    }
+    if (nargs == 6 && fn.six != NULL) {
+        return fn.six(v[0], v[1], v[2], v[3], v[4], v[5]);
+    }
+    if (nargs == 7 && fn.seven != NULL) {
+        return fn.seven(v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
     }
     return &none; /* no such UDF: the caller's check of the result type fails */
 }
@@ -214,6 +230,7 @@ XLL_CORE_UDF_LIST(DEFINE_TEST)
 #include "replay.h"
 #include "uncertain.h"
 #include "comfort.h"
+#include "process.h"
 #include "docs.h"
 
 /* Numeric C exports end in _ip, _si, _ip_f32 or _si_f32. Error helpers and callbacks are not UDFs. */
@@ -308,9 +325,9 @@ int main(int argc, char **argv) {
     check(open.automatic != NULL && open.automatic() == 1,"returns 1", "xlAutoOpen");
     size_t rows = 0;
     XLL_CORE_UDF_LIST(RUN_TEST)
-    size_t const comfort_count = check_comfort(xll);
-    check(seen_count == rows * 2 + comfort_count, "one registration for each row", "xlAutoOpen");
-    rows += comfort_count;
+    size_t const extra_count = check_comfort(xll) + check_process(xll);
+    check(seen_count == rows * 2 + extra_count, "one registration for each row", "xlAutoOpen");
+    rows += extra_count;
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
     check_uncertain_reference(xll);
     check_uncertain_cells(xll);
