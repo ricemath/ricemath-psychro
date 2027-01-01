@@ -9,3 +9,26 @@ Grade B. Open rows:
 - F12 (B), D3.21: atmosphere power base; fails `tests/sverif.rs::core_power_base_zero_agrees_with_oracle` (ignored).
 
 Closed in recheck 6: F7 (D3.4 is yes), F6.
+
+Open C header gaps found by `tests/sverif_doc_audit_core.rs::every_c_header_item_has_its_documents_or_a_finding` (grade B, each needs a header doc fix in a later row):
+
+- F13 (B): C-GAP ricemath_psychro.h no document
+- F13 (B): C-GAP ricemath_psychro.h no example
+- F13 (B): C-GAP ricemath_psychro.h no source
+- F13 (B): C-GAP ricemath_psychro_comfort.h no document
+- F13 (B): C-GAP ricemath_psychro_comfort.h no errors
+- F13 (B): C-GAP ricemath_psychro_comfort.h no source
+- F13 (B): C-GAP ricemath_psychro_comfort_uncertain.h no document
+- F13 (B): C-GAP ricemath_psychro_comfort_uncertain.h no errors
+- F13 (B): C-GAP ricemath_psychro_comfort_uncertain.h no source
+- F13 (B): C-GAP ricemath_psychro_forms.h no document
+- F13 (B): C-GAP ricemath_psychro_forms.h no errors
+- F13 (B): C-GAP ricemath_psychro_forms.h no example
+- F13 (B): C-GAP ricemath_psychro_forms.h no source
+- F13 (B): C-GAP ricemath_psychro_uncertain.h no document
+- F13 (B): C-GAP ricemath_psychro_uncertain.h no errors
+- F13 (B): C-GAP ricemath_psychro_uncertain.h no example
+- F13 (B): C-GAP ricemath_psychro_uncertain.h no source
+- F13 (B): C-GAP ricemath_psychro_uncertain.h no unit
+- F13 (B): C-GAP ricemath_psychro_whole_task.h no errors
+- F13 (B): C-GAP ricemath_psychro_whole_task.h no source
