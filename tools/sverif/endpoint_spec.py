@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = (
     "The displayed bounds are rounded to 7 digits. For each caller type (f64 or f32), "
-    "the inclusive inverse limits are the correctly rounded saturation pressures of the "
+    "the inclusive inverse limits are the correctly rounded saturation pressures (sat_vap_pres) of the "
     "two temperature endpoints, computed from the published decimal formula at 50 digits "
     "and rounded once. An outward-rounded endpoint remains accepted; the next value "
     "outside either limit is refused. This also applies to inverse calls in composite "

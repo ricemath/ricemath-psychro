@@ -181,7 +181,8 @@ fn fixture_output_bits_match_committed_hash() {
     assert_eq!(
         // Correctly rounded endpoint pressures and inclusive caller-type inverse limits;
         // fixtures_replay and vap_pres_endpoints validate the changed results independently.
-        digest.0, 0x028f_9ec6_2bbd_ebc3,
+        digest.0,
+        0x028f_9ec6_2bbd_ebc3,
         "fixture output bits changed; investigate before updating the baseline"
     );
 }
