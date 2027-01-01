@@ -1,0 +1,1 @@
+- Review gates recognize language tools, gate parts and documentation; test-only changes run Rust and repository checks, while core and unknown paths retain the whole gate.
