@@ -353,10 +353,10 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
 
 /// Conservative inventory: every comparison and tolerance-helper call, every control exclusion.
 /// This intentionally overreports structural comparisons rather than certifying numerical ones.
-fn sites(text: &str) -> BTreeMap<(String, &'static str), usize> {
+fn sites(text: &str) -> BTreeMap<(String, &'static str), Vec<String>> {
     let code = code_only(text);
     let mut function = "module".to_owned();
-    let mut out = BTreeMap::new();
+    let mut out: BTreeMap<(String, &'static str), Vec<String>> = BTreeMap::new();
     let lines: Vec<_> = code.lines().collect();
     for (index, line) in lines.iter().enumerate() {
         if line.trim_start().starts_with("#[ignore") {
@@ -388,7 +388,9 @@ fn sites(text: &str) -> BTreeMap<(String, &'static str), usize> {
             .iter()
             .any(|w| matches!(*w, "return" | "continue" | "ignore" | "cfg" | "cfg_attr"))
         {
-            *out.entry((function.clone(), "SKIP")).or_default() += 1;
+            out.entry((function.clone(), "SKIP"))
+                .or_default()
+                .push(line.split_whitespace().collect::<Vec<_>>().join(" "));
         }
         if line.contains("<=")
             || line.contains(">=")
@@ -398,7 +400,9 @@ fn sites(text: &str) -> BTreeMap<(String, &'static str), usize> {
                 .any(|w| matches!(*w, "tol" | "bound" | "tolerance" | "close" | "near" | "abs"))
             || (line.contains('<') && !line.contains("->"))
         {
-            *out.entry((function.clone(), "BOUND")).or_default() += 1;
+            out.entry((function.clone(), "BOUND"))
+                .or_default()
+                .push(line.split_whitespace().collect::<Vec<_>>().join(" "));
         }
     }
     out
@@ -427,8 +431,14 @@ fn every_conditional_and_tolerance_site_is_listed() {
         if relative == "tests/sverif_test_audit.rs" {
             continue;
         }
-        for ((function, kind), count) in sites(&fs::read_to_string(path).expect("test source")) {
-            let key = format!("{kind} {relative}::{function} ({count})");
+        for ((function, kind), expressions) in
+            sites(&fs::read_to_string(path).expect("test source"))
+        {
+            let key = format!(
+                "{kind} {relative}::{function} ({}) [{}]",
+                expressions.len(),
+                expressions.join(" ; ")
+            );
             assert!(actual.insert(key.clone()), "duplicate audit key {key}");
         }
     }
@@ -456,7 +466,18 @@ fn every_conditional_and_tolerance_site_is_listed() {
 fn scanner_ignores_comments_and_literals_but_keeps_real_exclusions() {
     let text = "// return;\n/* nested /* continue */ cfg */\nfn probe() {\nlet s = r##\"return; cfg\"##;\nlet t = \"ignore \\\" return\";\nreturn;\n}\n";
     let found = sites(text);
-    assert_eq!(found.get(&("probe".to_owned(), "SKIP")), Some(&1));
+    assert_eq!(
+        found.get(&("probe".to_owned(), "SKIP")).map(Vec::len),
+        Some(1)
+    );
     assert_eq!(found.len(), 1);
     assert_eq!(code_only(text).lines().count(), text.lines().count());
+    let original = sites("fn check() { assert!(error <= 1e-12); }");
+    let widened = sites("fn check() { assert!(error <= 1e-6); }");
+    assert_ne!(
+        original, widened,
+        "changing a bound must invalidate the source record"
+    );
+    let ignored = sites("fn before() {}\n#[ignore = \"defect\"]\nfn after() {}");
+    assert!(ignored.contains_key(&("after".to_owned(), "SKIP")));
 }
