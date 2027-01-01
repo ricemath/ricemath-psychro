@@ -206,7 +206,7 @@ case "$tree" in
     ricemath-psychro*) ;;
     *) echo "cargo tree gave no tree for ricemath-psychro" >&2; exit 1 ;;
 esac
-if printf '%s\n' "$tree" | grep -qi pyo3; then
+if grep -qi pyo3 <<<"$tree"; then
     echo "pyo3 found in the dependency tree of ricemath-psychro" >&2
     exit 1
 fi
@@ -221,7 +221,7 @@ if ! pkg=$(cargo package --offline --allow-dirty --list 2>"$pkg_err"); then
 fi
 rm -f "$pkg_err"
 for need in spec/psychro/sat_vap_pres.yaml src/si.rs Cargo.toml README.md LICENSE-MIT LICENSE-APACHE src/lib.rs; do
-    if ! printf '%s\n' "$pkg" | grep -qx "$need"; then
+    if ! grep -qx -- "$need" <<<"$pkg"; then
         echo "cargo package --list does not hold $need (check the include list in Cargo.toml)" >&2
         exit 1
     fi
@@ -563,7 +563,7 @@ pyright_out=$(PYTHONPATH=python pyright --verifytypes pyrmathpsychro --ignoreext
   printf '%s\n' "$pyright_out" >&2
   fail "pyright --verifytypes failed for pyrmathpsychro"
 }
-printf '%s\n' "$pyright_out" | grep -q 'Type completeness score: 100%' || {
+grep -q 'Type completeness score: 100%' <<<"$pyright_out" || {
   printf '%s\n' "$pyright_out" >&2
   fail "pyright --verifytypes reports less than 100 percent for pyrmathpsychro"
 }
@@ -633,7 +633,7 @@ for f in $perl_files; do
 done
 for f in $perl_pms; do
   pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || fail "podchecker failed: $f"
-  if printf '%s\n' "$pod_out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then
+  if grep -q '^\*\*\* \(ERROR\|WARNING\)' <<<"$pod_out"; then
     printf '%s\n' "$pod_out" >&2
     fail "podchecker reported a problem: $f"
   fi
