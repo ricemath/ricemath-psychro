@@ -8,6 +8,9 @@
  * arguments and return m rows of value, std_dev, warning. TYPE_ is the registration text. */
 #ifndef RICEMATH_PSYCHRO_UDF_LIST_H
 #define RICEMATH_PSYCHRO_UDF_LIST_H
+#define TYPE_U5R1 "QBBBQQ$"
+#define TYPE_U12R5 "QBBBBBBQQQQQQ$"
+#define TYPE_U13R6 "QBBBBBBBQQQQQQ$"
 #define COUNT_I1R1 1
 #define COUNT_I2R1 1
 #define NARGS_I1R1 1

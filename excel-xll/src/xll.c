@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "ricemath_psychro.h"
 #include "ricemath_psychro_comfort.h"

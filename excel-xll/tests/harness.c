@@ -55,7 +55,8 @@ __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XL
         int const comfort_measured = length >= 6 && strcmp(seen[seen_count][0] + length - 6, "_u_f32") == 0;
         int const extended = strchr(seen[seen_count][1], 'Q') != NULL &&
                              (measured || comfort_measured) && count != 16;
-        int const expected = extended ? 10 + (int)strlen(seen[seen_count][1]) - 2 : measured ? 16 : 17;
+        int expected = measured ? 16 : 17;
+        if (extended) { expected = 10 + (int)strlen(seen[seen_count][1]) - 2; }
         check(count == expected, "registration argument count", seen[seen_count][0]);
         ++seen_count;
     } else if (xlfn == xlCoerce && count >= 1 && result != NULL) {

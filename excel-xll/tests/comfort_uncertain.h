@@ -95,6 +95,22 @@ static void measured_scalar_case(HMODULE xll, size_t k, double a, double b,
     }
 }
 
+static int measured_parse(const char *line, char name[NAME_MAX_LEN], double *v) {
+    size_t const length = strcspn(line, " \t");
+    if (length == 0 || length >= NAME_MAX_LEN) { return 0; }
+    memcpy(name, line, length);
+    name[length] = '\0';
+    if (!has_suffix(name, length, "_u")) { return 0; }
+    const char *cursor = line + length;
+    for (size_t i = 0; i < 6; ++i) {
+        char *end = NULL;
+        v[i] = strtod(cursor, &end);
+        if (cursor == end) { return 0; }
+        cursor = end;
+    }
+    return strspn(cursor, " \t\r\n") == strlen(cursor);
+}
+
 static void measured_comfort_fixtures(HMODULE xll) {
     FILE *file = fopen("tests/fixtures/comfort/comfort.tsv", "r");
     check(file != NULL, "measured comfort fixture opened", "comfort uncertainty");
@@ -103,15 +119,14 @@ static void measured_comfort_fixtures(HMODULE xll) {
     unsigned counts[6] = {0};
     while (fgets(line, sizeof line, file) != NULL) {
         char name[NAME_MAX_LEN];
-        double a, b, sa, sb, fit, want;
-        if (line[0] == '#' || sscanf(line, "%63s %lf %lf %lf %lf %lf %lf",
-            name, &a, &b, &sa, &sb, &fit, &want) != 7) { continue; }
+        double v[6] = {0};
+        if (line[0] == '#' || !measured_parse(line, name, v)) { continue; }
         for (size_t k = 0; k < ARRAY_LEN(measured_scalars); ++k) {
             char fixture_name[NAME_MAX_LEN];
             (void)snprintf(fixture_name, sizeof fixture_name, "%s_u", measured_scalars[k].name);
             if (strcmp(name, fixture_name) != 0) { continue; }
             ++counts[k];
-            measured_scalar_case(xll, k, a, b, sa, sb, fit, want, 1);
+            measured_scalar_case(xll, k, v[0], v[1], v[2], v[3], v[4], v[5], 1);
         }
     }
     check(ferror(file) == 0, "measured comfort fixture read", "comfort uncertainty");
@@ -135,21 +150,8 @@ static const XLOPER12 *measured_process_call(union measured_fn fn, int mix,
                    &s[0], &s[1], &s[2], &s[3], &s[4], &s[5]);
 }
 
-static void measured_process_case(HMODULE xll, int mix, double *v) {
-    const char *key = mix ? "xll_mix_streams_si_u" : "xll_coil_loads_si_u";
-    union measured_fn const fn = {.generic = GetProcAddress(xll, key)};
-    check(fn.generic != NULL, "measured process export", key);
-    if (fn.generic == NULL) { return; }
-    rm_measured m[6];
-    XLOPER12 s[6];
-    for (size_t i = 0; i < ARRAY_LEN(m); ++i) {
-        /* The same input deviations as process() in tests/c/capi_comfort_u.c. */
-        double const sd = mix ? (i % 3 == 0 ? 0.01 : i % 3 == 1 ? 0.2 : 0.0002)
-                             : (i == 0 ? 0.01 : i == 2 || i == 4 ? 0.0002 : i == 5 ? 0.5 : 0.2);
-        m[i] = (rm_measured){v[i], sd};
-        s[i] = (XLOPER12){.val = {.num = sd}, .xltype = xltypeNum};
-    }
-    rm_measured_out expected[6] = {0};
+static int32_t measured_process_expected(int mix, const rm_measured *m,
+                                          const double *v, rm_measured_out *expected) {
     int32_t status;
     if (mix) {
         rm_psychro_mix_result_u out = {0};
@@ -163,12 +165,11 @@ static void measured_process_case(HMODULE xll, int mix, double *v) {
         expected[0] = out.condensate_flow; expected[1] = out.total;
         expected[2] = out.sensible; expected[3] = out.latent; expected[4] = out.sensible_heat_ratio;
     }
-    const XLOPER12 *got = measured_process_call(fn, mix, v, s);
-    check(status == 0, "C accepts measured process inputs", key);
-    if (status != 0) { measured_error(got, xlerrNum, key); return; }
-    for (int i = 0; i < (mix ? 6 : 5); ++i) {
-        measured_row(got, i, expected[i].value, expected[i].std_dev, expected[i].note, key);
-    }
+    return status;
+}
+
+static void measured_process_errors(union measured_fn fn, int mix, double *v,
+                                     XLOPER12 *s, const char *key) {
     for (int i = 0; i < (mix ? 7 : 6); ++i) {
         double const saved = v[i];
         v[i] = NAN;
@@ -182,7 +183,7 @@ static void measured_process_case(HMODULE xll, int mix, double *v) {
         measured_error(measured_process_call(fn, mix, v, s), xlerrValue, key);
         s[i].xltype = xltypeMissing;
     }
-    got = measured_process_call(fn, mix, v, s);
+    const XLOPER12 *got = measured_process_call(fn, mix, v, s);
     check(got->xltype == xltypeMulti, "process blank spreads accepted", key);
     if (got->xltype == xltypeMulti) {
         for (int i = 0; i < (mix ? 6 : 5); ++i) {
@@ -190,6 +191,33 @@ static void measured_process_case(HMODULE xll, int mix, double *v) {
                   "process blank spreads exact", key);
         }
     }
+}
+
+static void measured_process_case(HMODULE xll, int mix, double *v) {
+    const char *key = mix ? "xll_mix_streams_si_u" : "xll_coil_loads_si_u";
+    union measured_fn const fn = {.generic = GetProcAddress(xll, key)};
+    check(fn.generic != NULL, "measured process export", key);
+    if (fn.generic == NULL) { return; }
+    static const double spreads[2][6] = {
+        {0.01, 0.2, 0.0002, 0.01, 0.2, 0.0002},
+        {0.01, 0.2, 0.0002, 0.2, 0.0002, 0.5}};
+    rm_measured m[6];
+    XLOPER12 s[6];
+    for (size_t i = 0; i < ARRAY_LEN(m); ++i) {
+        /* The same input deviations as process() in tests/c/capi_comfort_u.c. */
+        double const sd = spreads[mix ? 0 : 1][i];
+        m[i] = (rm_measured){v[i], sd};
+        s[i] = (XLOPER12){.val = {.num = sd}, .xltype = xltypeNum};
+    }
+    rm_measured_out expected[6] = {0};
+    int32_t const status = measured_process_expected(mix, m, v, expected);
+    const XLOPER12 *got = measured_process_call(fn, mix, v, s);
+    check(status == 0, "C accepts measured process inputs", key);
+    if (status != 0) { measured_error(got, xlerrNum, key); return; }
+    for (int i = 0; i < (mix ? 6 : 5); ++i) {
+        measured_row(got, i, expected[i].value, expected[i].std_dev, expected[i].note, key);
+    }
+    measured_process_errors(fn, mix, v, s, key);
 }
 
 static void measured_process_fixtures(HMODULE xll) {
@@ -216,9 +244,7 @@ static void measured_process_fixtures(HMODULE xll) {
 }
 
 #define MEASURED_REGISTER(name, id, shape, args, help, ...) \
-    check_registered("xll_" #name, "PSYCHRO." id, \
-        strncmp(#name, "mix_streams", 11) == 0 ? "QBBBBBBBQQQQQQ$" : \
-        strncmp(#name, "coil_loads", 10) == 0 ? "QBBBBBBQQQQQQ$" : "QBBBQQ$");
+    check_registered("xll_" #name, "PSYCHRO." id, TYPE_##shape);
 static size_t check_comfort_uncertain(HMODULE xll) {
     XLL_COMFORT_UNCERTAIN_UDF_LIST(MEASURED_REGISTER)
     measured_comfort_fixtures(xll);
