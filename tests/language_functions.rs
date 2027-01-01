@@ -52,8 +52,7 @@ fn given_xll_uncertainty_wrappers_when_checked_then_only_core_propagation_is_use
         .filter_map(|line| line.trim().strip_prefix("X("))
         .map(|line| format!("rm_psychro_{}_propagate", line.split(',').next().unwrap()))
         .collect();
-    let generated = fs::read_to_string(root().join("excel-xll/src/uncertain_generated.h"))
-        .unwrap();
+    let generated = fs::read_to_string(root().join("excel-xll/src/uncertain_generated.h")).unwrap();
     let actual: BTreeSet<_> = generated
         .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
         .filter(|name| name.starts_with("rm_psychro_") && name.ends_with("_propagate"))
@@ -61,10 +60,13 @@ fn given_xll_uncertainty_wrappers_when_checked_then_only_core_propagation_is_use
         .collect();
     assert!(!expected.is_empty());
     assert_eq!(actual, expected);
-    let abi = fs::read_to_string(root().join("capi/generated/ricemath_psychro_uncertain.h"))
-        .unwrap();
+    let abi =
+        fs::read_to_string(root().join("capi/generated/ricemath_psychro_uncertain.h")).unwrap();
     for name in actual {
-        assert!(abi.contains(&format!("{name}(")), "missing core ABI: {name}");
+        assert!(
+            abi.contains(&format!("{name}(")),
+            "missing core ABI: {name}"
+        );
     }
 }
 
@@ -447,14 +449,12 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
             exception("excel-xll", "ricemath_psychro_comfort.h", name),
             None
         );
-        assert!(
-            exception(
-                "excel-xll",
-                "ricemath_psychro_comfort.h",
-                &format!("{name}_f32")
-            )
-            .is_some()
-        );
+        assert!(exception(
+            "excel-xll",
+            "ricemath_psychro_comfort.h",
+            &format!("{name}_f32")
+        )
+        .is_some());
     }
     if repo_present() {
         let absent = missing("excel-xll", "ricemath_psychro_comfort.h", &BTreeSet::new());
