@@ -42,13 +42,19 @@ fn rust_items(rel: &str, text: &str) -> Vec<Item> {
     let mut items = Vec::new();
     for (i, l) in lines.iter().enumerate() {
         let t = l.trim_start();
-        let Some(rest) = t.strip_prefix("pub fn ").or_else(|| t.strip_prefix("pub const fn ")) else {
+        let Some(rest) = t
+            .strip_prefix("pub fn ")
+            .or_else(|| t.strip_prefix("pub const fn "))
+        else {
             continue;
         };
         if l.len() - t.len() > 4 {
             continue;
         }
-        let name: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+        let name: String = rest
+            .chars()
+            .take_while(|c| c.is_alphanumeric() || *c == '_')
+            .collect();
         let mut doc = Vec::new();
         let mut j = i;
         while j > 0 {
@@ -85,14 +91,17 @@ fn section<'a>(doc: &'a str, name: &str) -> Option<&'a str> {
     let key = format!("# {name}");
     let at = doc.find(&key)?;
     let body = &doc[at + key.len()..];
-    let end = body.find("\n # ").or_else(|| body.find("\n# ")).unwrap_or(body.len());
+    let end = body
+        .find("\n # ")
+        .or_else(|| body.find("\n# "))
+        .unwrap_or(body.len());
     Some(&body[..end])
 }
 
 /// Words that name a unit; a document that holds none names no unit.
 const UNIT_WORDS: [&str; 16] = [
-    "degC", "degF", " Pa", "psi", " kg", " lb", "J/kg", "Btu", " W", "m3", "kJ", "fraction", "km/h", "mph",
-    "no unit", "in 1",
+    "degC", "degF", " Pa", "psi", " kg", " lb", "J/kg", "Btu", " W", "m3", "kJ", "fraction",
+    "km/h", "mph", "no unit", "in 1",
 ];
 
 /// Accessors of the error type and of the batch plumbing: no physical quantity, so no unit or source.
@@ -107,7 +116,8 @@ fn rust_gaps(it: &Item) -> Vec<String> {
     }
     // A form (`_f32`, `_ratio`) links to its plain function and inherits its document; the
     // plain function is audited as its own item.
-    if it.doc.contains("](super::") || it.doc.contains("](crate::") || it.doc.contains("[`super::") {
+    if it.doc.contains("](super::") || it.doc.contains("](crate::") || it.doc.contains("[`super::")
+    {
         if it.returns_result && section(&it.doc, "Errors").is_none() {
             g.push(format!("{who}: no errors"));
         }
@@ -127,7 +137,10 @@ fn rust_gaps(it: &Item) -> Vec<String> {
             None => {}
         }
     }
-    if section(&it.doc, "Returns").is_none() && !has_unit_word && !ACCESSORS.contains(&it.name.as_str()) {
+    if section(&it.doc, "Returns").is_none()
+        && !has_unit_word
+        && !ACCESSORS.contains(&it.name.as_str())
+    {
         g.push(format!("{who}: no unit of the result"));
     }
     if it.returns_result && section(&it.doc, "Errors").is_none() {
@@ -151,7 +164,11 @@ fn all_rust_items() -> Option<Vec<Item>> {
     let mut all = Vec::new();
     for d in RUST_DIRS {
         for p in files_in(d, "rs") {
-            let rel = p.strip_prefix(root()).ok()?.to_string_lossy().replace('\\', "/");
+            let rel = p
+                .strip_prefix(root())
+                .ok()?
+                .to_string_lossy()
+                .replace('\\', "/");
             all.push(rust_items(&rel, &fs::read_to_string(&p).ok()?));
         }
     }
@@ -161,8 +178,15 @@ fn all_rust_items() -> Option<Vec<Item>> {
 /// Gaps of one C declaration comment: units, errors, source, example.
 fn c_gaps(name: &str, comment: &str, header_has_codes: bool, example_found: bool) -> Vec<String> {
     let mut g = Vec::new();
-    let io = comment.lines().filter(|l| l.contains(" Input ") || l.contains(" Output ")).count();
-    let unit = comment.lines().filter(|l| l.contains(" Input ") || l.contains(" Output ")).filter(|l| !l.contains("unit ")).count();
+    let io = comment
+        .lines()
+        .filter(|l| l.contains(" Input ") || l.contains(" Output "))
+        .count();
+    let unit = comment
+        .lines()
+        .filter(|l| l.contains(" Input ") || l.contains(" Output "))
+        .filter(|l| !l.contains("unit "))
+        .count();
     if io > 0 && unit > 0 {
         g.push(format!("{name}: no unit in {unit} input or output lines"));
     }
@@ -195,11 +219,20 @@ fn c_items(text: &str) -> Vec<(String, String)> {
     let lines: Vec<&str> = text.lines().collect();
     let mut out = Vec::new();
     for (i, l) in lines.iter().enumerate() {
-        if l.starts_with(' ') || l.starts_with('/') || l.starts_with('#') || !l.contains("rm_psychro_") || !l.contains('(') {
+        if l.starts_with(' ')
+            || l.starts_with('/')
+            || l.starts_with('#')
+            || !l.contains("rm_psychro_")
+            || !l.contains('(')
+        {
             continue;
         }
         let head = l.split('(').next().unwrap_or("");
-        let name = head.rsplit(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap_or("").to_string();
+        let name = head
+            .rsplit(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .next()
+            .unwrap_or("")
+            .to_string();
         let mut c = Vec::new();
         if i > 0 && lines[i - 1].trim_end().ends_with("*/") {
             let mut j = i - 1;
@@ -238,13 +271,21 @@ fn item_without_unit_is_named_by_the_audit() {
     let it = Item {
         file: "src/x.rs".into(),
         name: "demo".into(),
-        doc: "Demo.\n\n# Arguments\n\n* `t`: Temperature.\n\n# Returns\n\nA value in degC.\n".into(),
+        doc: "Demo.\n\n# Arguments\n\n* `t`: Temperature.\n\n# Returns\n\nA value in degC.\n"
+            .into(),
         returns_result: false,
         inputs: 1,
     };
     let g = rust_gaps(&it);
-    assert!(g.iter().any(|m| m.contains("demo") && m.contains("no unit")), "{g:?}");
-    let ok = Item { doc: it.doc.replace("Temperature.", "Temperature, in degC."), ..it };
+    assert!(
+        g.iter()
+            .any(|m| m.contains("demo") && m.contains("no unit")),
+        "{g:?}"
+    );
+    let ok = Item {
+        doc: it.doc.replace("Temperature.", "Temperature, in degC."),
+        ..it
+    };
     assert!(!rust_gaps(&ok).iter().any(|m| m.contains("no unit")));
 }
 
@@ -252,8 +293,17 @@ fn item_without_unit_is_named_by_the_audit() {
 fn c_item_without_unit_is_named_by_the_audit() {
     let c = " * Input t: Temperature.\n * Citation: x";
     let g = c_gaps("rm_psychro_demo", c, true, true);
-    assert!(g.iter().any(|m| m.contains("rm_psychro_demo") && m.contains("no unit")), "{g:?}");
-    let ok = c_gaps("rm_psychro_demo", " * Input t: T; unit degC.\n * Citation: x", true, true);
+    assert!(
+        g.iter()
+            .any(|m| m.contains("rm_psychro_demo") && m.contains("no unit")),
+        "{g:?}"
+    );
+    let ok = c_gaps(
+        "rm_psychro_demo",
+        " * Input t: T; unit degC.\n * Citation: x",
+        true,
+        true,
+    );
     assert!(ok.is_empty(), "{ok:?}");
 }
 
@@ -263,16 +313,28 @@ fn every_public_rust_item_has_its_documents_or_a_finding() {
         eprintln!("src/ is absent in the unpacked package: audit skipped");
         return;
     };
-    assert!(items.len() > 100, "audit found {} public functions", items.len());
+    assert!(
+        items.len() > 100,
+        "audit found {} public functions",
+        items.len()
+    );
     let f = finding_text();
     let mut open = Vec::new();
     for it in &items {
         let g = rust_gaps(it);
-        if !g.is_empty() && !f.contains(&format!("{}::{}", it.file, it.name)) && !f.contains(&format!("`{}`", it.name)) {
+        if !g.is_empty()
+            && !f.contains(&format!("{}::{}", it.file, it.name))
+            && !f.contains(&format!("`{}`", it.name))
+        {
             open.extend(g);
         }
     }
-    assert!(open.is_empty(), "{} gaps with no finding in docs/sverif/followups.md:\n{}", open.len(), open.join("\n"));
+    assert!(
+        open.is_empty(),
+        "{} gaps with no finding in docs/sverif/followups.md:\n{}",
+        open.len(),
+        open.join("\n")
+    );
 }
 
 #[test]
@@ -280,7 +342,7 @@ fn every_c_header_item_has_its_documents_or_a_finding() {
     let mut total = 0;
     let ex = example_text();
     let f = finding_text();
-    let mut open = Vec::new();
+    let mut open = std::collections::BTreeMap::new();
     for h in HEADERS {
         let Some(text) = read(&format!("capi/generated/{h}")) else {
             eprintln!("{h} is absent in the unpacked package: audit skipped");
@@ -292,17 +354,31 @@ fn every_c_header_item_has_its_documents_or_a_finding() {
             for m in c_gaps(&name, &comment, codes, ex.contains(&name)) {
                 if !f.contains(&name) {
                     let cat = m.split_once(": ").map_or("", |x| x.1);
-                    let cat = cat.split(" (").next().unwrap_or("").split(" in ").next().unwrap_or("");
+                    let cat = cat
+                        .split(" (")
+                        .next()
+                        .unwrap_or("")
+                        .split(" in ")
+                        .next()
+                        .unwrap_or("");
                     // A finding names a header and a kind of gap: `C-GAP <header> <kind>`.
                     let key = format!("C-GAP {h} {cat}");
                     if !f.contains(&key) {
-                        open.push(format!("needs a line: {key} (first item: {m})"));
-                        open.dedup_by(|a, b| a.split(" (first").next() == b.split(" (first").next());
+                        open.insert(key.clone(), m.clone());
                     }
                 }
             }
         }
     }
     assert!(total == 0 || total > 50, "audit found {total} C functions");
-    assert!(open.is_empty(), "{} gaps with no finding:\n{}", open.len(), open.join("\n"));
+    let lines: Vec<String> = open
+        .iter()
+        .map(|(k, m)| format!("needs a line: {k} (first item: {m})"))
+        .collect();
+    assert!(
+        open.is_empty(),
+        "{} kinds of gap with no finding:\n{}",
+        open.len(),
+        lines.join("\n")
+    );
 }

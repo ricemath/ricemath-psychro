@@ -55,7 +55,30 @@ CRITERIA:
 
 KEY_TAIL: SVERIF-FIX-R4-5-DOC-AUDIT
 TITLE: Complete the documentation and test audits
-STATUS: cannot be closed in this repository in this run: the audit of every public item of each language is larger than the 40-minute session; it stays a separate task.
+STATUS: partly repaired for D6.1, D6.2, D6.3, D6.5 and D6.7 (Rust and C headers): `cargo test --offline --test sverif_doc_audit_core` records, for each public function of Rust (f64 and f32) and of the six C headers, units, errors, sources and an example, and fails for a gap that is not named below. The gaps are open findings, not repaired; D7.3, D7.4 and D7.5 are not part of this audit and stay open.
+FINDING-RUST-GAP: no unit in the document of `src/comfort.rs::heat_index_f_or_air`, `src/comfort.rs::heat_index_c_or_air`, `src/ip32.rs::standard_atm_temperature`, `src/ip32.rs::t_fahrenheit_from_t_rankine`, `src/process.rs::mix_streams_u`, `src/process.rs::coil_loads_u`, `src/whole_task.rs::air_state_u`.
+FINDING-C-GAP: the functions of each C header below have no comment of their own or lack the kind of gap named; a C header has no example in its comments and the return codes are in the first header only.
+C-GAP ricemath_psychro.h no document
+C-GAP ricemath_psychro.h no example
+C-GAP ricemath_psychro.h no source
+C-GAP ricemath_psychro_comfort.h no document
+C-GAP ricemath_psychro_comfort.h no errors
+C-GAP ricemath_psychro_comfort.h no source
+C-GAP ricemath_psychro_comfort_uncertain.h no document
+C-GAP ricemath_psychro_comfort_uncertain.h no errors
+C-GAP ricemath_psychro_comfort_uncertain.h no example
+C-GAP ricemath_psychro_comfort_uncertain.h no source
+C-GAP ricemath_psychro_forms.h no document
+C-GAP ricemath_psychro_forms.h no errors
+C-GAP ricemath_psychro_forms.h no example
+C-GAP ricemath_psychro_forms.h no source
+C-GAP ricemath_psychro_uncertain.h no document
+C-GAP ricemath_psychro_uncertain.h no errors
+C-GAP ricemath_psychro_uncertain.h no example
+C-GAP ricemath_psychro_uncertain.h no source
+C-GAP ricemath_psychro_uncertain.h no unit
+C-GAP ricemath_psychro_whole_task.h no errors
+C-GAP ricemath_psychro_whole_task.h no source
 SIZE: m
 DEPENDS_ON: none
 TEXT: Finding F1: D6.1, D6.2, D6.3, D6.5, D6.7, D7.3, D7.4 and D7.5. No ignored tests to turn on. Audit f32 and binding items, accuracy claims, every assertion tolerance, every conditional or skipped test, and each included spec edge case. A wrong document becomes a new finding.
