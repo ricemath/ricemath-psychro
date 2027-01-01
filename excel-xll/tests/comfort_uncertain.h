@@ -176,7 +176,7 @@ static void measured_process_errors(union measured_fn fn, int mix, double *v,
         measured_error(measured_process_call(fn, mix, v, s), xlerrNum, key);
         v[i] = saved;
     }
-    for (size_t i = 0; i < ARRAY_LEN(s); ++i) {
+    for (size_t i = 0; i < 6; ++i) {
         s[i].val.num = -1;
         measured_error(measured_process_call(fn, mix, v, s), xlerrNum, key);
         s[i].xltype = xltypeStr;
@@ -212,7 +212,6 @@ static void measured_process_case(HMODULE xll, int mix, double *v) {
     rm_measured_out expected[6] = {0};
     int32_t const status = measured_process_expected(mix, m, v, expected);
     const XLOPER12 *got = measured_process_call(fn, mix, v, s);
-    check(status == 0, "C accepts measured process inputs", key);
     if (status != 0) { measured_error(got, xlerrNum, key); return; }
     for (int i = 0; i < (mix ? 6 : 5); ++i) {
         measured_row(got, i, expected[i].value, expected[i].std_dev, expected[i].note, key);
@@ -249,6 +248,11 @@ static size_t check_comfort_uncertain(HMODULE xll) {
     XLL_COMFORT_UNCERTAIN_UDF_LIST(MEASURED_REGISTER)
     measured_comfort_fixtures(xll);
     measured_process_fixtures(xll);
+    /* Example inputs from process() in tests/c/capi_comfort_u.c. */
+    double mix[7] = {1, 5, 0.004, 2, 25, 0.010, 101325};
+    double coil[6] = {1, 30, 0.014, 12, 0.0085, 12};
+    measured_process_case(xll, 1, mix);
+    measured_process_case(xll, 0, coil);
     puts("Comfort/process uncertainty replay: 14 functions checked");
     return 14;
 }

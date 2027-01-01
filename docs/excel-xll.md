@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin](https://github.com/ricemath/ricemath-psychro/blob/main/kotlin/README.md) | [PHP](https://github.com/ricemath/ricemath-psychro/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-psychro/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-psychro/blob/main/vb/README.md)
 
-The XLL is a Windows desktop add-in for 64-bit Excel. It gives 204 worksheet functions named `PSYCHRO.<ID>`. Each function calls the C library of this repository. You give temperatures, pressures and humidity values, and the cell shows the air property. The XLL runs inside Excel and needs no web server; both this add-in and the Office.js add-in (`docs/excel.md`) offer air-process functions.
+The XLL is a Windows desktop add-in for 64-bit Excel. It gives 204 plain worksheet functions and 186 functions with uncertainty named `PSYCHRO.<ID>`. Each function calls the C library of this repository. You give temperatures, pressures and humidity values, and the cell shows the air property. The XLL runs inside Excel and needs no web server; both this add-in and the Office.js add-in (`docs/excel.md`) offer air-process functions.
 
 The XLL is not signed and it is not published. You build it from this repository.
 
@@ -43,7 +43,7 @@ PSYCHRO.SAT_VAP_PRES(-1e+30) = #NUM!
 
 ## Functions
 
-There are 204 scalar and bundle functions. The core psychrometric names have a prefix that gives the unit system and number type; the twelve comfort functions below use explicit units:
+There are 204 plain scalar and bundle functions. The core psychrometric names have a prefix that gives the unit system and number type; the twelve comfort functions below use explicit units:
 
 | Prefix | Units | Number type | C function ends with |
 |---|---|---|---|

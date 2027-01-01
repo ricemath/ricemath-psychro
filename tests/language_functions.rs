@@ -464,3 +464,30 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
         );
     }
 }
+
+#[test]
+fn given_xll_measured_comfort_names_when_removed_then_each_missing_export_is_reported() {
+    if !repo_present() {
+        return;
+    }
+    let header = "ricemath_psychro_comfort_uncertain.h";
+    let expected = declarations(header);
+    assert_eq!(expected.len(), 14);
+    let names = tokens(&language_text("excel-xll"));
+    assert!(missing("excel-xll", header, &names).is_empty());
+    for name in expected {
+        assert_eq!(exception("excel-xll", header, &name), None);
+        let mut removed = names.clone();
+        for alias in [
+            name.clone(),
+            format!("rm_psychro_{name}"),
+            format!("psychro_{name}"),
+        ] {
+            removed.remove(&normal(&alias));
+        }
+        assert!(
+            missing("excel-xll", header, &removed).contains(&name),
+            "{name}"
+        );
+    }
+}
