@@ -613,8 +613,9 @@ impl System {
         // can otherwise reconstruct a pressure just outside the inverse domain.
         for endpoint in [self.pws_min, self.pws_max] {
             if (pw < self.pws_min || pw > self.pws_max)
-                && Self::hum_ratio_from_pw(endpoint, pressure)
-                    .is_ok_and(|w| w.to_bits() == floor_hum_ratio(hum_ratio).to_bits())
+                && Self::hum_ratio_from_pw(endpoint, pressure).is_ok_and(|w| {
+                    w > MIN_HUM_RATIO && w.to_bits() == floor_hum_ratio(hum_ratio).to_bits()
+                })
             {
                 pw = endpoint;
             }

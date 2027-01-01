@@ -597,15 +597,16 @@ is
          --  Preserve exact forward endpoint ratios before reconstruction rounds outside.
          for Upper in Boolean loop
             declare
-               Endpoint : constant Real := (if Upper then Pws_Max else Pws_Min);
+               Endpoint : constant Real :=
+                 (if Upper then Pws_Max else Pws_Min);
+               W        : constant Value := Hum_Ratio_From_Pw (Endpoint, P);
             begin
-            declare
-               W : constant Value := Hum_Ratio_From_Pw (Endpoint, P);
-            begin
-               if W.Ok and then W.Data = Floor_Hum (Hum) then
+               if W.Ok
+                 and then W.Data > Min_Hum
+                 and then W.Data = Floor_Hum (Hum)
+               then
                   C := Good (Endpoint);
                end if;
-            end;
             end;
          end loop;
       end if;

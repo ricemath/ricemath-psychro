@@ -67,7 +67,7 @@ func (s *System) TDewPointFromHumRatio(tDryBulb, humRatio, pressure float64) (fl
 	for _, endpoint := range []float64{s.pwsMin, s.pwsMax} {
 		if pw < s.pwsMin || pw > s.pwsMax {
 			w, err := humRatioFromPw(endpoint, pressure)
-			if err == nil && w == floorHumRatio(humRatio) {
+			if err == nil && w > minHumRatio && w == floorHumRatio(humRatio) {
 				pw = endpoint
 			}
 		}

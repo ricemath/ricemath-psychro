@@ -76,5 +76,21 @@ package body Endpoint_Checks is
          Assert (P64.T_Wet_Bulb_From_Hum_Ratio
                    (392.0, Hum.Data, Pressure).Ok, "IP endpoint wet round trip");
       end;
+      --  Given fixed pressure, accept the endpoint ratio but reject its next neighbor.
+      declare
+         Pressure : constant Long_Float := 2_000.0;
+         Hum : constant P64.Value := P64.Sat_Hum_Ratio (392.0, Pressure);
+         Outside : constant Long_Float := Long_Float'Adjacent (Hum.Data, Long_Float'Last);
+         V : P64.Value;
+      begin
+         Assert (Hum.Ok, "IP fixed-pressure endpoint humidity");
+         Assert (P64.T_Dew_Point_From_Hum_Ratio
+                   (392.0, Hum.Data, Pressure).Ok, "IP fixed-pressure dew round trip");
+         Assert (P64.T_Wet_Bulb_From_Hum_Ratio
+                   (392.0, Hum.Data, Pressure).Ok, "IP fixed-pressure wet round trip");
+         V := P64.T_Dew_Point_From_Hum_Ratio (392.0, Outside, Pressure);
+         Assert (not V.Ok and then V.Failure.Kind = Ricemath_Psychro.Out_Of_Range,
+                 "IP next humidity ratio outside endpoint");
+      end;
    end Run;
 end Endpoint_Checks;
