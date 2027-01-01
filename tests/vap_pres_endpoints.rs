@@ -111,3 +111,29 @@ fn saturated_upper_endpoint_survives_humidity_ratio_round_trip() {
         assert!(wet(high, hum, pressure).is_ok(), "wet at {high}: {hum:?}");
     }
 }
+
+#[test]
+fn saturated_endpoints_survive_humidity_ratio_at_fixed_pressure() {
+    // Given saturation at each range end and a fixed total pressure, when its
+    // humidity ratio is inverted, then the dew and wet bulb solvers accept it.
+    for (low, high, pressure, sat_ratio, dew, wet) in [
+        (
+            -100.0, 200.0, 10_000_000.0,
+            si::sat_hum_ratio as fn(f64, f64) -> Result<f64, Error>,
+            si::t_dew_point_from_hum_ratio as fn(f64, f64, f64) -> Result<f64, Error>,
+            si::t_wet_bulb_from_hum_ratio as fn(f64, f64, f64) -> Result<f64, Error>,
+        ),
+        (
+            -148.0, 392.0, 2_000.0,
+            ip::sat_hum_ratio,
+            ip::t_dew_point_from_hum_ratio,
+            ip::t_wet_bulb_from_hum_ratio,
+        ),
+    ] {
+        for end in [low, high] {
+            let ratio = sat_ratio(end, pressure).unwrap();
+            assert!(dew(high, ratio, pressure).is_ok(), "dew at {end}, {ratio:?}");
+            assert!(wet(high, ratio, pressure).is_ok(), "wet at {end}, {ratio:?}");
+        }
+    }
+}
