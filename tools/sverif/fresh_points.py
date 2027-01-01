@@ -452,11 +452,101 @@ def matrix_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[
     for n, kind in f["inputs"]:
         yield from generic_probes(f, (n, kind), unit, width, base)
         yield from threshold_probes(f, n, unit, width, base)
+    yield from core_boundary_probes(f, unit, width, base)
     root = cancellation_root(f, unit)
     if root is not None:
         for label, value in neighbors("m-cancel", root, width):
             yield label, {f["inputs"][0][0]: value}
 
+
+
+def core_boundary_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+    """Derive D3.3/11/14/20/21 cells from format limits and the cited oracle formulas."""
+    k, mp = pm.CONSTANTS[unit], mpmath.mp
+    smallest, normal, largest = (
+        (math.ulp(0.0), sys.float_info.min, sys.float_info.max)
+        if width == "f64" else
+        (2.0 ** -149, 2.0 ** -126, float.fromhex("0x1.fffffep+127"))
+    )
+    for n, _ in f["inputs"]:
+        for tag, value in (("subnormal", smallest), ("normal", normal), ("finite", largest)):
+            for sign in (-1, 1):
+                yield f"m-format-{n}-{tag}-{sign}", {**base, n: sign * value}
+    name = f["name"]
+    model = pm.Model(unit)
+    # Each saturation-dependent pressure conflict, including the RH-zero path.
+    temperature = next((n for n in ("t_wet_bulb", "t_dew_point", "t_dry_bulb") if n in base), None)
+    if "pressure" in base and temperature is not None and name not in (
+        "dry_air_density", "dry_air_volume", "moist_air_density", "moist_air_volume",
+        "t_dry_bulb_from_moist_air_volume_and_hum_ratio",
+    ):
+        for rh in ((0.0, 1.0) if "rel_hum" in base else (None,)):
+            args = base if rh is None else {**base, "rel_hum": rh}
+            edge = model.pws(args[temperature])
+            if rh is not None and name == "hum_ratio_from_rel_hum":
+                edge *= rh
+            for label, value in neighbors(f"m-pressure-saturation-rh{rh}", float(edge), width):
+                yield label, {**args, "pressure": value}
+    if name in ("t_dew_point_from_vap_pres", "t_dew_point_from_rel_hum", "t_dew_point_from_hum_ratio"):
+        ice = model.pws_branch(k["t_triple"], "ice")
+        water = model.pws_branch(k["t_triple"], "water")
+        for tag, pressure in (("ice", ice), ("middle", (ice + water) / 2), ("water", water)):
+            for label, value in neighbors(f"m-gap-{tag}", float(pressure), width):
+                args = {**base, "t_dry_bulb": float(k["t_triple"] + 5)}
+                if name.endswith("vap_pres"):
+                    args["vap_pres"] = value
+                elif name.endswith("rel_hum"):
+                    args["rel_hum"] = float(mp.mpf(value) / model.pws(args["t_dry_bulb"]))
+                else:
+                    args["hum_ratio"] = float(pm.EPS_RATIO * value / (mp.mpf(args["pressure"]) - value))
+                yield label, args
+    if name in ("dry_air_density", "dry_air_volume", "moist_air_density", "moist_air_volume"):
+        for label, value in neighbors("m-guard-absolute", float(-k["zero_offset"]), width):
+            yield label, {**base, "t_dry_bulb": value}
+    if name == "hum_ratio_from_enthalpy_and_t_dry_bulb":
+        a, b = ("2501", "1.86") if unit == "si" else ("1061", "0.444")
+        for label, value in neighbors("m-guard-enthalpy", float(-mp.mpf(a) / mp.mpf(b)), width):
+            yield label, {**base, "t_dry_bulb": value}
+    if name in ("sea_level_pressure", "station_pressure"):
+        # Both the dry-bulb guard and the mean-column guard have independent cells.
+        for label, value in neighbors("m-guard-absolute", float(-k["zero_offset"]), width):
+            yield label, {**base, "t_dry_bulb": value}
+        root = -2 * (mp.mpf(base["t_dry_bulb"]) + k["zero_offset"]) / mp.mpf(k["lapse_half"])
+        for label, value in neighbors("m-guard-column", float(root), width):
+            yield label, {**base, "altitude": value}
+    if name == "standard_atm_pressure":
+        root = 1 / mp.mpf(k["std_p_k"])
+        for label, value in neighbors("m-power-zero", float(root), width):
+            yield label, {"altitude": value}
+    if name == "hum_ratio_from_specific_hum":
+        # W -> q -> W' projects W below the floor onto the floor, at either width.
+        for i, w in enumerate((0.0, float(pm.MIN_HUM_RATIO / 2), float(pm.MIN_HUM_RATIO * 2))):
+            q = model.specific_hum_from_hum_ratio(w)["specific_hum"]
+            yield f"m-project-floor-{i}", {"specific_hum": float(q)}
+    if name == "vap_pres_from_t_dew_point":
+        # Supersaturated vapour pressure -> capped dew point -> saturation pressure.
+        db = float(k["t_triple"] + 7)
+        pw = model.pws(db) * mp.mpf("1.25")
+        td = model.t_dew_point_from_vap_pres(db, pw)["t_dew_point"]
+        yield "m-project-cap", {"t_dew_point": float(td)}
+
+
+def core_evaluate(unit: str, name: str, args: dict) -> tuple:
+    """Apply the specs' additional guards absent from the historical formula oracle."""
+    mp, k = mpmath.mp, pm.CONSTANTS[unit]
+    guarded = ("dry_air_density", "dry_air_volume", "moist_air_density", "moist_air_volume",
+               "sea_level_pressure", "station_pressure")
+    t = mp.mpf(args.get("t_dry_bulb", 0))
+    if name in guarded:
+        absolute = t + k["zero_offset"]
+        column = absolute + mp.mpf(k["lapse_half"]) * args.get("altitude", 0) / 2
+        if absolute <= 0 or (name in ("sea_level_pressure", "station_pressure") and column <= 0):
+            return "error", "out_of_range", "t_dry_bulb"
+    if name == "hum_ratio_from_enthalpy_and_t_dry_bulb":
+        a, b = ("2501", "1.86") if unit == "si" else ("1061", "0.444")
+        if mp.mpf(a) + mp.mpf(b) * t <= 0:
+            return "error", "out_of_range", "t_dry_bulb"
+    return pm.evaluate(unit, name, args)
 
 def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
     """Record the oracle result or the oracle error of every matrix cell."""
@@ -477,7 +567,7 @@ def collect_matrix(f: dict, unit: str, width: str, fixtures: set) -> list[str]:
         done.add(label)
         if not all(math.isfinite(v) for v in args.values()):
             continue
-        result = pm.evaluate(unit, f["name"], args)
+        result = (core_evaluate if label.startswith(("m-format-", "m-pressure-", "m-gap-", "m-guard-", "m-power-", "m-project-")) else pm.evaluate)(unit, f["name"], args)
         inputs = [f"{n}={v!r}" for n, v in args.items()]
         prefix = [f["name"], unit, width, label, *inputs, *(["-"] * (3 - len(inputs)))]
         if result[0] == "ok":
@@ -506,7 +596,8 @@ def check_existing() -> None:
         cells = row.split("\t")
         args = dict(item.split("=", 1) for item in cells[4:7] if item != "-")
         args = {name: float(value) for name, value in args.items()}
-        result = pm.evaluate(cells[1], cells[0], args)
+        evaluate = core_evaluate if cells[3].startswith(("m-format-", "m-pressure-", "m-gap-", "m-guard-", "m-power-", "m-project-")) else pm.evaluate
+        result = evaluate(cells[1], cells[0], args)
         if cells[7] == "!error":
             if result[0] != "error" or f"{result[1]}:{result[2]}" != cells[8]:
                 message = f"oracle error changed: {row}; reevaluated {result!r}"
@@ -553,7 +644,7 @@ def main() -> None:
     destination = ROOT / "tests/sverif/generated/fresh_points.tsv"
     version = fx.UPSTREAM_COMMIT if upstream else "none"
     header = (
-        f"# generator: tools/sverif/fresh_points.py v3 {dt.datetime.now(dt.UTC).date()} "
+        f"# generator: tools/sverif/fresh_points.py v4 {dt.datetime.now(dt.UTC).date()} "
         f"mpmath {mpmath.__version__} upstream {version}; precision {pm.WORKING_DIGITS}\n"
     )
     destination.write_text(header + "\n".join(rows) + "\n")

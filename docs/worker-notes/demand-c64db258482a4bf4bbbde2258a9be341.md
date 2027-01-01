@@ -3,3 +3,4 @@ Add independently computed boundary and round-trip cells without changing implem
 Compare every generated cell in Rust; record disagreements as named ignored tests.
 Run focused tests and affected gate checks; whole gate belongs to factory.
 Read six missing requirements and existing matrix collector; CodeGraph index is empty, using direct repository reads.
+Added format limits, saturation-pressure, inverse-gap, denominator, power-root and projection probes; now generating independent results.
