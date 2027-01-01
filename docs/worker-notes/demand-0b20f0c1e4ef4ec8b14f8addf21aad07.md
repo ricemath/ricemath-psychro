@@ -10,3 +10,4 @@ Focused oracle, hardening and fixture suites pass (18, 9 and 5 tests); Go tests 
 Final C API rerun passes all three retained regression tests. Rust clippy, Rust/Go/Ada formatting, exact-number checks and Go fixture replay pass; completing Ada rerun and remaining Rust regression checks.
 Ada AUnit rerun passes 13 tests; Rust f32, mutation and determinism suites pass, including the existing committed fixture hash. Go vet passes; finishing no-default-feature and language lint checks before handoff.
 No-default-feature endpoint/hardening tests pass (13); GNATcheck passes using the configured tool location; Go race regressions and golangci-lint pass. Full gate remains reserved for factory validation.
+Handoff: exact half-pressure fix and Rust/Go/Ada regressions are complete; focused suites, formatters, clippy, GNATcheck and bibliography checks pass. No tolerance or fixture changed in this continuation; full gate must run in the factory.
