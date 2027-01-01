@@ -1,1 +1,1 @@
-- Tools: `tools/gate_scope.py` lets a review (`SKYBUILD_REVIEW_BASE` set to the base commit) run only the gate steps of the languages the change touched. The merge gate is unchanged. A failing shorter gate falls back to the whole gate. Test: `tests/gate_scope.rs` (runs `--self-test`).
+- Review gates recognize language tools, gate parts and documentation; test-only changes run Rust and repository checks, while core and unknown paths retain the whole gate.
