@@ -1,0 +1,3 @@
+- Plan: replace 'printf ... | grep -q' in tools/gate.sh and tools/gate.d/ with here-string grep (no pipe), so grep -q cannot cause a pipefail false negative.
+- Then test old vs new package-list check 1000x with the real list.
+- 03:27 edits done in gate.sh (4 sites); 1000x package-list test: old 0/1000 not found, new 0/1000 (real list did not trigger the race here). Next: focused check of the edited lines, commit.

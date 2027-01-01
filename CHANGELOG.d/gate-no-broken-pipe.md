@@ -1,0 +1,1 @@
+- tools/gate.sh: the pyo3, package-list, pyright and POD checks read their text with grep on a here-string instead of printf piped into grep -q, so a broken pipe under pipefail cannot report a found pattern as missing.
