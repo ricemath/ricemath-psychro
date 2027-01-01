@@ -674,6 +674,7 @@ pub fn t_dew_point_from_t_wet_bulb_ratio(
     super::t_dew_point_from_t_wet_bulb(number::real(t_dry_bulb, "t_dry_bulb")?, number::real(t_wet_bulb, "t_wet_bulb")?, number::real(pressure, "pressure")?)
 }
 
+/// [`t_dew_point_from_vap_pres`](super::t_dew_point_from_vap_pres) with `f32` numbers.
 /// Dew point with inclusive saturation limits rounded in the caller type.
 /// Calculates in `f64` and rounds the result one time.
 ///

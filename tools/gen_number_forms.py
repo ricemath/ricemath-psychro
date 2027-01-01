@@ -357,6 +357,7 @@ def f32_form(f: Function, module: str = "") -> str:
     """Return the text of `name_f32`."""
     if module in ("si", "ip") and f.name == "t_dew_point_from_vap_pres":
         return (
+            f"/// [`{f.name}`](super::{f.name}) with `f32` numbers.\n"
             "/// Dew point with inclusive saturation limits rounded in the caller type.\n"
             "/// Calculates in `f64` and rounds the result one time.\n"
             "///\n/// # Errors\n"
