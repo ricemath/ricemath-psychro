@@ -1,0 +1,1 @@
+- Compute vapor pressure from humidity ratio as pressure times the bounded humidity fraction in Rust, Go and Ada. This avoids an intermediate rounding above the correctly rounded IP upper endpoint: saturated endpoint dew/wet-bulb inversions and the C API solver-bracket regression now succeed without widening the inverse domain or any tolerance.

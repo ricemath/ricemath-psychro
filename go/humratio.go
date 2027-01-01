@@ -1,7 +1,5 @@
 package psychro
 
-import "math"
-
 func humRatioFromPw(vapPres, pressure float64) (float64, error) {
 	if vapPres >= pressure {
 		return 0, &Error{Kind: InconsistentInputs, Input: "pressure"}
@@ -16,11 +14,7 @@ func humRatioFromPw(vapPres, pressure float64) (float64, error) {
 // pwFromHumRatio takes a humidity ratio and a pressure that were checked.
 func pwFromHumRatio(humRatio, pressure float64) float64 {
 	w := floorHumRatio(humRatio)
-	direct := pressure * w / (molarMassRatio + w)
-	if !math.IsInf(direct, 0) && !math.IsNaN(direct) {
-		return direct
-	}
-	// The product overflowed; w/(m+w) is at most 1, so this order cannot.
+	// Form the bounded fraction first to avoid overflow and preserve exact halves.
 	return pressure * (w / (molarMassRatio + w))
 }
 

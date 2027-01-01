@@ -64,5 +64,17 @@ package body Endpoint_Checks is
          end;
       end loop;
       Ada.Text_IO.Close (File);
+      --  Given a saturated upper endpoint at twice its pressure, both inverse
+      --  chains accept the humidity ratio without rounding pressure out of range.
+      declare
+         Pressure : constant Long_Float := 2.0 * P64.Sat_Vap_Pres (392.0).Data;
+         Hum : constant P64.Value := P64.Sat_Hum_Ratio (392.0, Pressure);
+      begin
+         Assert (Hum.Ok, "IP saturated upper endpoint humidity");
+         Assert (P64.T_Dew_Point_From_Hum_Ratio
+                   (392.0, Hum.Data, Pressure).Ok, "IP endpoint dew round trip");
+         Assert (P64.T_Wet_Bulb_From_Hum_Ratio
+                   (392.0, Hum.Data, Pressure).Ok, "IP endpoint wet round trip");
+      end;
    end Run;
 end Endpoint_Checks;

@@ -89,10 +89,20 @@ fn saturated_upper_endpoint_survives_humidity_ratio_round_trip() {
     type Inverse = fn(f64, f64, f64) -> Result<f64, Error>;
     type Case = (Pws<f64>, Dew<f64>, Inverse, Inverse, f64);
     let cases: [Case; 2] = [
-        (si::sat_vap_pres, si::sat_hum_ratio,
-         si::t_dew_point_from_hum_ratio, si::t_wet_bulb_from_hum_ratio, 200.0),
-        (ip::sat_vap_pres, ip::sat_hum_ratio,
-         ip::t_dew_point_from_hum_ratio, ip::t_wet_bulb_from_hum_ratio, 392.0),
+        (
+            si::sat_vap_pres,
+            si::sat_hum_ratio,
+            si::t_dew_point_from_hum_ratio,
+            si::t_wet_bulb_from_hum_ratio,
+            200.0,
+        ),
+        (
+            ip::sat_vap_pres,
+            ip::sat_hum_ratio,
+            ip::t_dew_point_from_hum_ratio,
+            ip::t_wet_bulb_from_hum_ratio,
+            392.0,
+        ),
     ];
     for (sat, ratio, dew, wet, high) in cases {
         let pressure = 2.0 * sat(high).unwrap();

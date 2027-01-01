@@ -60,15 +60,15 @@ func TestRoundedVapPresEndpoints(t *testing.T) {
 
 // Given saturated upper endpoints, humidity conversion must preserve an invertible state.
 func TestSaturatedUpperEndpointHumidityRoundTrip(t *testing.T) {
-    for _, s := range []*System{SI, IP} {
-        pw, err := s.SatVapPres(s.tMax)
-        requireSystemSuccess(t, err)
-        pressure := 2 * pw
-        hum, err := s.SatHumRatio(s.tMax, pressure)
-        requireSystemSuccess(t, err)
-        _, err = s.TDewPointFromHumRatio(s.tMax, hum, pressure)
-        requireSystemSuccess(t, err)
-        _, err = s.TWetBulbFromHumRatio(s.tMax, hum, pressure)
-        requireSystemSuccess(t, err)
-    }
+	for _, s := range []*System{SI, IP} {
+		pw, err := s.SatVapPres(s.tMax)
+		requireSystemSuccess(t, err)
+		pressure := 2 * pw
+		hum, err := s.SatHumRatio(s.tMax, pressure)
+		requireSystemSuccess(t, err)
+		_, err = s.TDewPointFromHumRatio(s.tMax, hum, pressure)
+		requireSystemSuccess(t, err)
+		_, err = s.TWetBulbFromHumRatio(s.tMax, hum, pressure)
+		requireSystemSuccess(t, err)
+	}
 }
