@@ -1,0 +1,1 @@
+- Record the Rust and C documentation audit's collection declarations and early exits in the F1 source audit, with explicit package-availability and remaining parser-coverage findings.

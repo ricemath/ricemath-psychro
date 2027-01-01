@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-psychro/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-psychro/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-psychro/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-psychro/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-psychro/blob/main/docs/c-api.md) | [Ada](https://github.com/ricemath/ricemath-psychro/blob/main/docs/ada.md) | [Excel](https://github.com/ricemath/ricemath-psychro/blob/main/docs/excel.md) | [R](https://github.com/ricemath/ricemath-psychro/blob/main/r/README.md) | [COBOL](https://github.com/ricemath/ricemath-psychro/blob/main/cobol/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-psychro/blob/main/csharp/README.md) | [Perl](https://github.com/ricemath/ricemath-psychro/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-psychro/blob/main/java/README.md) | [Fortran](https://github.com/ricemath/ricemath-psychro/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-psychro/blob/main/docs/matlab.md) | [Kotlin](https://github.com/ricemath/ricemath-psychro/blob/main/kotlin/README.md) | [PHP](https://github.com/ricemath/ricemath-psychro/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-psychro/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-psychro/blob/main/vb/README.md)
 
-The XLL is a Windows desktop add-in for 64-bit Excel. It gives 204 worksheet functions named `PSYCHRO.<ID>`. Each function calls the C library of this repository. You give temperatures, pressures and humidity values, and the cell shows the air property. The XLL runs inside Excel and needs no web server; both this add-in and the Office.js add-in (`docs/excel.md`) offer air-process functions.
+The XLL is a Windows desktop add-in for 64-bit Excel. It gives 204 plain worksheet functions and 186 functions with uncertainty named `PSYCHRO.<ID>`. Each function calls the C library of this repository. You give temperatures, pressures and humidity values, and the cell shows the air property. The XLL runs inside Excel and needs no web server; both this add-in and the Office.js add-in (`docs/excel.md`) offer air-process functions.
 
 The XLL is not signed and it is not published. You build it from this repository.
 
@@ -43,7 +43,7 @@ PSYCHRO.SAT_VAP_PRES(-1e+30) = #NUM!
 
 ## Functions
 
-There are 204 scalar and bundle functions. The core psychrometric names have a prefix that gives the unit system and number type; the twelve comfort functions below use explicit units:
+There are 204 plain scalar and bundle functions. The core psychrometric names have a prefix that gives the unit system and number type; the twelve comfort functions below use explicit units:
 
 | Prefix | Units | Number type | C function ends with |
 |---|---|---|---|
@@ -2179,8 +2179,7 @@ Inputs follow the C argument order. SI uses degC, kg/s, J/kg and Pa; IP uses deg
 ## Uncertainty
 
 Each core psychrometric function has a companion with `_U` at the end.
-The twelve comfort functions above return scalar results and have no `_U` companion.
-The same name cannot work because a cell holds one number.
+Six comfort indices also have measured `_U` and `_U_F32` companions, and SI mixing and coil loads have `_U` companions. These 14 functions are listed below.
 
 | Plain formula | With independent standard deviations |
 |---|---|
@@ -2200,12 +2199,39 @@ If no output is available, the call returns `#NUM!`. Nominal inputs outside thei
 `#NUM!`. The Office.js add-in includes the reason in the error message. The XLL uses Excel's
 numeric error cell; Excel's C error values cannot carry a custom message.
 
-All 45 functions in the Rust API already have Excel equivalents. No additional function is in scope.
+All 45 core psychrometric functions have Excel equivalents.
 The prefixes and precision of the plain call also apply to `_U`; f32 calls round inputs and results
 in the same way as their plain companions.
 
 The method is first order. Near a corner, the larger +/- is given with a `near_limit` warning.
 See [numbers with an uncertainty](https://github.com/ricemath/ricemath-psychro/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the same terms and worked examples in each language.
+
+
+### Comfort and process functions with uncertainty
+
+Supply nominal inputs first, then `fit_uncertainty` for a comfort index (in the result unit),
+or exact pressure for mixing, then each measured input standard deviation. Blank spreads mean exact.
+`_U_F32` rounds measured inputs and outputs to 32-bit floats; fit uncertainty stays a double.
+Each output occupies a row of value, std_dev, warning. Mixing rows are dry_air_flow, t_dry_bulb,
+hum_ratio, enthalpy, rel_hum, fog; fog has zero deviation and an empty warning. Coil rows are
+condensate_flow, total, sensible, latent, sensible_heat_ratio. Units match the plain functions.
+
+| Excel name | Arguments | C function | Output rows |
+|---|---|---|---|
+| `PSYCHRO.HEAT_INDEX_F_U` | `t_f,rel_hum,fit_uncertainty,t_f_std_dev,rel_hum_std_dev` | `rm_psychro_heat_index_f_u` | 1 |
+| `PSYCHRO.HEAT_INDEX_C_U` | `t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev` | `rm_psychro_heat_index_c_u` | 1 |
+| `PSYCHRO.WIND_CHILL_F_U` | `t_f,v_mph,fit_uncertainty,t_f_std_dev,v_mph_std_dev` | `rm_psychro_wind_chill_f_u` | 1 |
+| `PSYCHRO.WIND_CHILL_C_U` | `t_c,v_kmh,fit_uncertainty,t_c_std_dev,v_kmh_std_dev` | `rm_psychro_wind_chill_c_u` | 1 |
+| `PSYCHRO.HUMIDEX_U` | `t_c,dew_point_c,fit_uncertainty,t_c_std_dev,dew_point_c_std_dev` | `rm_psychro_humidex_u` | 1 |
+| `PSYCHRO.HUMIDEX_FROM_RH_U` | `t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev` | `rm_psychro_humidex_from_rh_u` | 1 |
+| `PSYCHRO.HEAT_INDEX_F_U_F32` | `t_f,rel_hum,fit_uncertainty,t_f_std_dev,rel_hum_std_dev` | `rm_psychro_heat_index_f_u_f32` | 1 |
+| `PSYCHRO.HEAT_INDEX_C_U_F32` | `t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev` | `rm_psychro_heat_index_c_u_f32` | 1 |
+| `PSYCHRO.WIND_CHILL_F_U_F32` | `t_f,v_mph,fit_uncertainty,t_f_std_dev,v_mph_std_dev` | `rm_psychro_wind_chill_f_u_f32` | 1 |
+| `PSYCHRO.WIND_CHILL_C_U_F32` | `t_c,v_kmh,fit_uncertainty,t_c_std_dev,v_kmh_std_dev` | `rm_psychro_wind_chill_c_u_f32` | 1 |
+| `PSYCHRO.HUMIDEX_U_F32` | `t_c,dew_point_c,fit_uncertainty,t_c_std_dev,dew_point_c_std_dev` | `rm_psychro_humidex_u_f32` | 1 |
+| `PSYCHRO.HUMIDEX_FROM_RH_U_F32` | `t_c,rel_hum,fit_uncertainty,t_c_std_dev,rel_hum_std_dev` | `rm_psychro_humidex_from_rh_u_f32` | 1 |
+| `PSYCHRO.SI_MIX_STREAMS_U` | `m1,t1,w1,m2,t2,w2,pressure,m1_std_dev,t1_std_dev,w1_std_dev,m2_std_dev,t2_std_dev,w2_std_dev` | `rm_psychro_mix_streams_si_u` | 6 |
+| `PSYCHRO.SI_COIL_LOADS_U` | `m,t_in,w_in,t_out,w_out,t_condensate,m_std_dev,t_in_std_dev,w_in_std_dev,t_out_std_dev,w_out_std_dev,t_condensate_std_dev` | `rm_psychro_coil_loads_si_u` | 5 |
 
 ## Errors
 

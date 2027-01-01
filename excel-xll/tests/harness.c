@@ -52,7 +52,12 @@ __declspec(dllexport) int MdCallBack12(int xlfn, int count, XLOPER12 **opers, XL
         }
         size_t const length = strlen(seen[seen_count][0]);
         int const measured = length >= 2 && strcmp(seen[seen_count][0] + length - 2, "_u") == 0;
-        check(count == (measured ? 16 : 17), "registration argument count", seen[seen_count][0]);
+        int const comfort_measured = length >= 6 && strcmp(seen[seen_count][0] + length - 6, "_u_f32") == 0;
+        int const extended = strchr(seen[seen_count][1], 'Q') != NULL &&
+                             (measured || comfort_measured) && count != 16;
+        int expected = measured ? 16 : 17;
+        if (extended) { expected = 10 + (int)strlen(seen[seen_count][1]) - 2; }
+        check(count == expected, "registration argument count", seen[seen_count][0]);
         ++seen_count;
     } else if (xlfn == xlCoerce && count >= 1 && result != NULL) {
         *result = *opers[0];
@@ -231,6 +236,7 @@ XLL_CORE_UDF_LIST(DEFINE_TEST)
 #include "uncertain.h"
 #include "comfort.h"
 #include "process.h"
+#include "comfort_uncertain.h"
 #include "docs.h"
 
 /* Numeric C exports end in _ip, _si, _ip_f32 or _si_f32. Error helpers and callbacks are not UDFs. */
@@ -325,7 +331,7 @@ int main(int argc, char **argv) {
     check(open.automatic != NULL && open.automatic() == 1,"returns 1", "xlAutoOpen");
     size_t rows = 0;
     XLL_CORE_UDF_LIST(RUN_TEST)
-    size_t const extra_count = check_comfort(xll) + check_process(xll);
+    size_t const extra_count = check_comfort(xll) + check_process(xll) + check_comfort_uncertain(xll);
     check(seen_count == rows * 2 + extra_count, "one registration for each row", "xlAutoOpen");
     rows += extra_count;
     check(close.automatic != NULL && close.automatic() == 1,"returns 1", "xlAutoClose");
