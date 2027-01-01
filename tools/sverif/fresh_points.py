@@ -292,12 +292,12 @@ def regime_candidates(f: dict, unit: str, base: dict) -> Iterator[tuple[str, dic
             for n, _ in f["inputs"]:
                 if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point"):
                     value = float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031
-                    yield f"{threshold}-{sign}", {**base, n: value}
+                    yield f"{threshold}-{sign}", base | {n: value}
             # Fallback: all temperatures on one side, so ordering rules still hold.
             temps = [n for n, _ in f["inputs"] if n in ("t_dry_bulb", "t_wet_bulb", "t_dew_point")]
             if len(temps) > 1:
                 value = float(pm.CONSTANTS[unit][threshold]) + sign * 0.000031
-                yield f"{threshold}-{sign}", {**base, **dict.fromkeys(temps, value)}
+                yield f"{threshold}-{sign}", base | dict.fromkeys(temps, value)
 
 
 def candidates(f: dict, unit: str) -> Iterator[tuple[str, dict]]:
@@ -317,7 +317,7 @@ def candidates(f: dict, unit: str) -> Iterator[tuple[str, dict]]:
                 # Near, but distinct from, the endpoint at either caller width.
                 direction = 1 if side == 0 else -1
                 value = edge + direction * max(abs(edge), 1) * 0.0000031
-                yield f"edge-{n}-{side}", {**base, n: value}
+                yield f"edge-{n}-{side}", base | {n: value}
     yield from regime_candidates(f, unit, base)
     for i in range(100):
         yield f"interior-{i}", {n: v * (0.91 + i * 0.0017) for n, v in base.items()}
@@ -436,17 +436,17 @@ def generic_probes(
     n, kind = inp
     big, tiny = (1e300, 1e-300) if width == "f64" else (1e30, 1e-30)
     for value, tag in ((0.0, "zero+"), (-0.0, "zero-")):
-        yield f"m-{tag}-{n}", {**base, n: value}
+        yield f"m-{tag}-{n}", base | {n: value}
     for value in (big, -big, tiny, -tiny):
-        yield f"m-extreme-{n}-{value:g}", {**base, n: value}
+        yield f"m-extreme-{n}-{value:g}", base | {n: value}
         # A fixture can hold the extreme itself; one decade inward is the fallback cell.
         inward = value / 10 if abs(value) > 1 else value * 10
-        yield f"m-extreme-{n}-{value:g}{ALT}", {**base, n: inward}
+        yield f"m-extreme-{n}-{value:g}{ALT}", base | {n: inward}
     bounds = gf.stated_range(f, n, kind, unit)
     for side in (0, 1):
         if bounds is not None and bounds[side] is not None:
             for label, value in neighbors(f"m-edge-{n}-{side}", bounds[side], width):
-                yield label, {**base, n: value}
+                yield label, base | {n: value}
 
 
 def threshold_probes(
@@ -463,14 +463,14 @@ def threshold_probes(
         temps = [m for m, _ in f["inputs"] if m in temp_names]
         for threshold in ("t_freeze", "t_triple"):
             for label, value in neighbors(f"m-{threshold}-{n}", float(k[threshold]), width):
-                yield label, {**base, n: value}
-                yield label + "-chain", {**base, **dict.fromkeys(temps, value)}
+                yield label, base | {n: value}
+                yield label + "-chain", base | dict.fromkeys(temps, value)
     edges = {"hum_ratio": ("m-floor", float(pm.MIN_HUM_RATIO)), "rel_hum": ("m-one", 1.0)}
     if n == "vap_pres" and "pressure" in base:
         edges[n] = ("m-saturation", base["pressure"])
     if n in edges:
         for label, value in neighbors(*edges[n], width):
-            yield label, {**base, n: value}
+            yield label, base | {n: value}
 
 
 def matrix_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
@@ -703,7 +703,7 @@ def unpack_rows(rows: list[str]) -> Iterator[list[str]]:
 def collect(upstream: object) -> list[str]:
     """Collect six successful probes per function, units and width."""
     seen, rows = fixture_inputs(), []
-    fixtures = set(seen)
+    fixtures = seen.copy()
     for f in fx.FUNCTIONS:
         for unit in gf.variants_of(f):
             for width in ("f64", "f32"):
