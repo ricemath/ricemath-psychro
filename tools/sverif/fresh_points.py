@@ -342,6 +342,18 @@ def output_rows(
     prefix: list[str], result: tuple, upstream: object, other: dict | None
 ) -> list[str]:
     """Format one successful probe as table rows."""
+    if prefix[3].startswith(CORE_PREFIXES) and len(result[1]) > 1:
+        # One physical cell holds all bundle fields; the Rust reader expands every comparison.
+        return [
+            "\t".join(
+                [
+                    *prefix,
+                    ",".join(result[1]),
+                    ",".join(pm.fmt(v, 17) for v in result[1].values()),
+                    "unavailable:no-upstream",
+                ]
+            )
+        ]
     return [
         "\t".join([*prefix, output, pm.fmt(value, 17), upstream_value(upstream, other, output)])
         for output, value in result[1].items()
@@ -473,7 +485,7 @@ def matrix_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[
             yield label, {f["inputs"][0][0]: value}
 
 
-def format_limit_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
+def format_limit_probes(f: dict, _unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
     """Derive D3.3/11/14/20/21 cells from format limits and the cited oracle formulas."""
     smallest, normal, largest = (
         (math.ulp(0.0), sys.float_info.min, sys.float_info.max)
@@ -558,7 +570,7 @@ def denominator_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[t
 
 
 def power_projection_probes(
-    f: dict, unit: str, width: str, base: dict
+    f: dict, unit: str, width: str, _base: dict
 ) -> Iterator[tuple[str, dict]]:
     """Derive the atmosphere power root and lossy round-trip projections."""
     k, mp = pm.CONSTANTS[unit], mpmath.mp
@@ -681,10 +693,11 @@ def check_existing() -> None:
         if result[0] != "ok":
             message = f"oracle rejected recorded input: {row}"
             raise ValueError(message)
-        expected = float(pm.fmt(result[1][cells[7]], 17))
-        if expected != float(cells[8]):
-            message = f"oracle digits changed: {row}; reevaluated {expected!r}"
-            raise ValueError(message)
+        for output, text in zip(cells[7].split(","), cells[8].split(","), strict=True):
+            expected = float(pm.fmt(result[1][output], 17))
+            if expected != float(text):
+                message = f"oracle digits changed: {row}; reevaluated {expected!r}"
+                raise ValueError(message)
     print(f"{len(rows)} recorded O outputs reproduced; mpmath {mpmath.__version__}")
 
 

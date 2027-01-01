@@ -126,11 +126,11 @@ fn fresh_oracle_points() {
         .into_iter()
         .map(|name| (name.clone(), load_spec(&name)))
         .collect();
-    for line in FRESH.lines().skip(1) {
-        let cells: Vec<_> = line.split('\t').collect();
+    for cells in table() {
+        let line = cells.join("\t");
         let (name, unit, width) = (cells[0], cells[1], cells[2]);
         let args = inputs(&cells);
-        reject_fixture_overlap(&fixtures, name, unit, width, &args, line);
+        reject_fixture_overlap(&fixtures, name, unit, width, &args, &line);
         let spec = &specs[name];
         let result = call(&cells, &args);
         coverage.insert((name, unit, width));
@@ -219,7 +219,18 @@ fn table() -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .skip(1)
-        .map(|l| l.split('\t').collect())
+        .flat_map(|l| {
+            let cells: Vec<_> = l.split('\t').collect();
+            let names: Vec<_> = cells[7].split(',').collect();
+            let values: Vec<_> = cells[8].split(',').collect();
+            assert_eq!(names.len(), values.len(), "bundle outputs");
+            names.into_iter().zip(values).map(move |(name, value)| {
+                let mut c = cells.clone();
+                c[7] = name;
+                c[8] = value;
+                c
+            })
+        })
         .collect()
 }
 
