@@ -246,7 +246,8 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
             body for k, (_, body) in enumerate(parts) if k > i and k not in out
         )
         body = parts[i][1]
-        shared = folders(body) & folders(later)
+        built = set(re.findall(r"(?:--target[ =]|mkdir -p target/)([\w.-]+)", body))
+        shared = built & folders(later)
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
