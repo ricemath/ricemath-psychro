@@ -1,0 +1,2 @@
+- Add a standard-library exact-decimal checker with in-memory Rust lexer regressions and an isolated gate step; initially check 12 unchanged handwritten Rust files.
+- Document exact-number arithmetic, citation and exception marks, and the nine deferred source files containing 152 existing inexact decimal literals.
