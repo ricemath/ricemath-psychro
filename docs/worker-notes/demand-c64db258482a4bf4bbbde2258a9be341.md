@@ -12,3 +12,5 @@ Recorded 86 format, 65 saturation, 23 guard and 5 power disagreements from faili
 Aligned signed-input vectors keep every scalar check while keeping additions below 3000 lines. Added public f64 saturation-equality checks; running clippy and final generated-data tests next.
 Final table contains 11956 physical rows with all vector and bundle fields expanded by readers. Followup records the four failing regression tests; checking oracle reproduction, Rust tests and affected lint gates.
 Oracle reproduction still runs; focused lint checks pass. Strengthened coverage to require each denominator, RH-zero saturation neighbors, and every inverse-gap boundary/cap combination at both widths.
+Complete sverif test file passed: 22 passed, 5 ignored, 0 filtered; 14.96 seconds. Final clippy passed after extracting coverage helper. Whole gate remains reserved for factory.
+All final Rust and lint checks are green; waiting for independent reproduction of the full generated table. No report, implementation, tolerance or live service changed.
