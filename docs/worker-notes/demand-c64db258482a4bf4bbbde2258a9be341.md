@@ -14,3 +14,4 @@ Final table contains 11956 physical rows with all vector and bundle fields expan
 Oracle reproduction still runs; focused lint checks pass. Strengthened coverage to require each denominator, RH-zero saturation neighbors, and every inverse-gap boundary/cap combination at both widths.
 Complete sverif test file passed: 22 passed, 5 ignored, 0 filtered; 14.96 seconds. Final clippy passed after extracting coverage helper. Whole gate remains reserved for factory.
 All final Rust and lint checks are green; waiting for independent reproduction of the full generated table. No report, implementation, tolerance or live service changed.
+Finished: 11956 recorded oracle rows reproduced with mpmath 1.3.0; complete Rust file passed 22 tests with 5 documented ignores. Final coverage helper passed separately; clippy, rustfmt, ruff, lint-standard and diff checks passed. All six boundary families are written; factory must run the full gate.
