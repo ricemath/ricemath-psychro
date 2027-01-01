@@ -55,7 +55,7 @@ CRITERIA:
 
 KEY_TAIL: SVERIF-FIX-R4-5-DOC-AUDIT
 TITLE: Complete the documentation and test audits
-STATUS: cannot be closed in this repository in this run: the audit of every public item of each language is larger than the 40-minute session; it stays a separate task.
+STATUS: D6 documentation work stays separate. F1 test audit D7.3/D7.4/D7.5 now has executable evidence in tests/sverif_test_audit.rs; remaining gaps are listed below. No grade is assigned here.
 SIZE: m
 DEPENDS_ON: none
 TEXT: Finding F1: D6.1, D6.2, D6.3, D6.5, D6.7, D7.3, D7.4 and D7.5. No ignored tests to turn on. Audit f32 and binding items, accuracy claims, every assertion tolerance, every conditional or skipped test, and each included spec edge case. A wrong document becomes a new finding.
@@ -66,3 +66,45 @@ CRITERIA:
 1. Given every public item of each language, when the audit in tests/sverif.rs runs, then units, errors, sources and an example are recorded or a finding names the gap.
 2. Given every spec edge-case identifier, when the audit runs, then it maps to an assertion or a stated exclusion.
 3. Given the change, when tools/gate.sh runs, then it exits 0 with GATE GREEN.
+
+<!-- F1 TEST AUDIT -->
+F1 test audit (D7.3, D7.4, D7.5): `cargo test --offline --test sverif_test_audit`.
+
+D7.3: shared replay policy repaired/checked by `replay_tolerances_and_normalization_match_each_spec`
+and `replay_rejects_widened_route_bounds`: raw YAML route bounds, quantity floors,
+SI/IP solver normalization, f32 spacing, NaN handling and negative controls for O/X/L/M.
+The exception list must stay empty. This is an audit of test policy, not independent
+validation of the physical model. Route T carries its own table bounds; I/U/C and
+hard-coded property/helper assertions still need individual semantic comparisons.
+BOUND records below conservatively name every comparison/tolerance-helper site in Rust
+integration sources, including structural comparisons. They are findings awaiting that
+semantic review, not certificates that a hard-coded bound is within a spec. No bound was widened.
+The count is source lines with a candidate expression, not a count of numerical assertions.
+
+D7.4: SKIP records below list reasons for control-flow exclusions in Rust integration
+sources (return/continue/cfg/cfg_attr/ignore, including helper control flow).
+`every_conditional_and_tolerance_site_is_listed` rejects missing or stale records.
+The F7 ignore remains an open defect with failing oracle endpoint cells; it is not a pass.
+The ignored plain-API writer is a manual data-writing utility, not a disabled validation.
+Missing tools, package-only omissions and build opt-ins are availability exclusions;
+passing an inventory does not count skipped execution as validation.
+
+D7.5: repaired for included fixture-edge identifiers by
+`every_spec_edge_has_an_assertion_or_a_stated_exclusion`: each selected row is replayed
+at f64 and f32, each function accounts for all S01-S14, and inclusions cannot also be exclusions.
+S12 maps to `edge_cases::s12_batch_input_has_one_result_per_element`;
+S14 maps to `edge_cases::s14_results_are_deterministic_and_exact_functions_are_bit_exact`.
+Those source assertions prove scalar mapping and local repeatability only. Full S12 batch API
+coverage and S14 architecture/profile equality remain separate evidence in `tests/batch.rs`,
+`tests/batch_kernels.rs`, `tests/determinism.rs` and the architecture steps of `tools/gate.sh`.
+Stated spec exclusions retain their original reason and substitute coverage; S13 is checked
+by `tests/f32_api.rs` and `tests/fixtures_replay.rs`, not removed from the API contract.
+
+Remaining audit boundary: inline src/ unit tests, non-Rust binding tests, test build configuration
+and implicit data filtering need separate semantic review; this root-integration-source scanner
+cannot prove completeness for other languages or arbitrary Rust macro-generated control flow.
+This finding cannot be fully closed by claiming that source labels alone prove coverage.
+The new audit itself is covered by its scanner regression and focused execution, and is omitted
+from its own source catalogue to avoid self-referential records. In the unpacked package,
+repository-only evidence is unavailable with an explicit message; spec/fixture checks still run.
+
