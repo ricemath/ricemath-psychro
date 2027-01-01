@@ -34,6 +34,40 @@ fn repo_present() -> bool {
     true
 }
 
+#[test]
+fn given_xll_uncertainty_wrappers_when_checked_then_only_core_propagation_is_used() {
+    if !repo_present() {
+        return;
+    }
+    let inventory = fs::read_to_string(root().join("excel-xll/src/udf_list.h")).unwrap();
+    let core = inventory
+        .split_once("#define XLL_CORE_UDF_LIST(X)")
+        .unwrap()
+        .1
+        .split("\n#define ")
+        .next()
+        .unwrap();
+    let expected: BTreeSet<_> = core
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("X("))
+        .map(|line| format!("rm_psychro_{}_propagate", line.split(',').next().unwrap()))
+        .collect();
+    let generated = fs::read_to_string(root().join("excel-xll/src/uncertain_generated.h"))
+        .unwrap();
+    let actual: BTreeSet<_> = generated
+        .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+        .filter(|name| name.starts_with("rm_psychro_") && name.ends_with("_propagate"))
+        .map(str::to_owned)
+        .collect();
+    assert!(!expected.is_empty());
+    assert_eq!(actual, expected);
+    let abi = fs::read_to_string(root().join("capi/generated/ricemath_psychro_uncertain.h"))
+        .unwrap();
+    for name in actual {
+        assert!(abi.contains(&format!("{name}(")), "missing core ABI: {name}");
+    }
+}
+
 fn normal(name: &str) -> String {
     name.chars()
         .filter(|c| *c != '_')
