@@ -2199,7 +2199,7 @@ If no output is available, the call returns `#NUM!`. Nominal inputs outside thei
 `#NUM!`. The Office.js add-in includes the reason in the error message. The XLL uses Excel's
 numeric error cell; Excel's C error values cannot carry a custom message.
 
-All 45 functions in the Rust API already have Excel equivalents. No additional function is in scope.
+All 45 core psychrometric functions have Excel equivalents.
 The prefixes and precision of the plain call also apply to `_U`; f32 calls round inputs and results
 in the same way as their plain companions.
 
