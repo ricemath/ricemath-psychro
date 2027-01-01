@@ -547,6 +547,7 @@ def inverse_gap_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[t
                         pm.EPS_RATIO * value / (mp.mpf(args["pressure"]) - value)
                     )
                 yield label, args
+                yield label + "-cap", {**args, "t_dry_bulb": float(k["t_triple"] - 5)}
 
 
 def denominator_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
@@ -594,6 +595,8 @@ def power_projection_probes(
 
 def core_boundary_probes(f: dict, unit: str, width: str, base: dict) -> Iterator[tuple[str, dict]]:
     """Combine the six independently derived boundary families."""
+    sg = importlib.import_module("specgen")
+    base = {n: sg.to_f32(v) if width == "f32" else v for n, v in base.items()}
     for generator in (
         format_limit_probes,
         saturation_probes,

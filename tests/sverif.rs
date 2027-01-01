@@ -1033,3 +1033,44 @@ fn core_boundary_families_cover_both_widths() {
         }
     }
 }
+
+/// Given a public saturation result, when used as total pressure at saturation,
+/// then the exact equality is rejected by every direct saturation-dependent contract.
+#[test]
+fn core_public_saturation_equality_rejects_conflicts() {
+    let mut seen = std::collections::BTreeSet::new();
+    for c in fresh_rows().filter(|c| {
+        c[2] == "f64"
+            && matches!(
+                c[0],
+                "sat_hum_ratio"
+                    | "sat_air_enthalpy"
+                    | "degree_of_saturation"
+                    | "hum_ratio_from_rel_hum"
+                    | "hum_ratio_from_t_dew_point"
+            )
+    }) {
+        if !seen.insert((c[0], c[1])) {
+            continue;
+        }
+        let mut args = inputs(&c);
+        let temp = args
+            .get("t_dew_point")
+            .copied()
+            .unwrap_or(args.get("t_dry_bulb").copied().unwrap_or(0.0));
+        let mut sat = c.clone();
+        sat[0] = "sat_vap_pres";
+        let pressure = direct_call(&sat, &Args::from([("t_dry_bulb".to_owned(), temp)]))
+            .expect("saturation pressure")["sat_vap_pres"];
+        args.insert("pressure".to_owned(), pressure);
+        if args.contains_key("rel_hum") {
+            args.insert("rel_hum".to_owned(), 1.0);
+        }
+        let error = direct_call(&c, &args).expect_err("equality rejected");
+        assert_eq!(
+            (error.kind().as_str(), error.input()),
+            ("inconsistent_inputs", "pressure")
+        );
+    }
+    assert_eq!(seen.len(), 10);
+}

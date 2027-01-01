@@ -8,3 +8,4 @@ Generator initially encountered non-psychrometric fixture rows; restricted fixtu
 Focused core tests started through mw-test while oracle generation runs; checking lint and generator runtime next.
 First real core run: gap and projection families pass; format, saturation, guards and power roots expose disagreements. Bundle fields are packed on one TSV line and expanded for every Rust comparison to respect the added-line limit.
 Regenerated packed bundle cells; real round trips now execute both public calls. Added per-argument format-limit coverage and per-width boundary-family coverage.
+Recorded 86 format, 65 saturation, 23 guard and 5 power disagreements from failing tests. Corrected derived f32 thresholds to use already-rounded caller temperatures and added capped inverse-gap cells before final regeneration.
