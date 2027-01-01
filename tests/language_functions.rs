@@ -262,9 +262,9 @@ fn exception(language: &str, header: &str, name: &str) -> Option<&'static str> {
 
     if language == "excel-xll"
         && (header.ends_with("_comfort.h") || header.ends_with("_comfort_uncertain.h"))
-        && (matches!(unit, "si" | "ip") || single)
+        && (header.ends_with("_comfort_uncertain.h") || single)
     {
-        return Some("XLL process registrations and comfort f32 forms are absent");
+        return Some("XLL comfort f32 forms and measured comfort/process forms are absent");
     }
     if language == "excel" && single && unit.is_empty() {
         return Some(
@@ -391,7 +391,13 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
         "heat_index_in_fitted_range",
         "humidex_band",
     ];
-    for name in names {
+    let mut names = names.map(str::to_owned).to_vec();
+    for base in ["mix_streams", "mix_fraction_for_temperature", "mix_fraction_for_humidity",
+                 "sensible_heat", "coil_loads", "humidify_steam", "humidify_adiabatic",
+                 "coil_bypass", "bypass_factor_of", "dry_air_mass_flow"] {
+        for unit in ["si", "ip"] { names.push(format!("{base}_{unit}")); }
+    }
+    for name in &names {
         assert_eq!(
             exception("excel-xll", "ricemath_psychro_comfort.h", name),
             None
@@ -409,9 +415,7 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
         let absent = missing("excel-xll", "ricemath_psychro_comfort.h", &BTreeSet::new());
         assert_eq!(
             absent.into_iter().collect::<BTreeSet<_>>(),
-            names.map(str::to_owned).into()
+            names.into_iter().collect()
         );
     }
-    assert!(exception("excel-xll", "ricemath_psychro_comfort.h", "mix_streams_si").is_some());
-    assert!(exception("excel-xll", "ricemath_psychro_comfort.h", "mix_streams_ip").is_some());
 }
