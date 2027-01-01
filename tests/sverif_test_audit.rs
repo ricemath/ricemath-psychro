@@ -146,6 +146,79 @@ fn check_exclusions(spec: &common::Spec) -> usize {
     exclusions.len()
 }
 
+type Observation = Result<Vec<(String, u64)>, (String, String)>;
+
+fn observation(variant: &str, name: &str, args: &common::Args, single: bool) -> Observation {
+    let result = if single {
+        common::replay32::call32(variant, name, args)
+    } else {
+        common::call(variant, name, args)
+    }
+    .expect("public function");
+    result
+        .map(|outputs| {
+            outputs
+                .into_iter()
+                .map(|(name, value)| (name, value.to_bits()))
+                .collect()
+        })
+        .map_err(|error| (error.kind().as_str().to_owned(), error.input().to_owned()))
+}
+
+/// S12/S14 have no fixture labels: assert their scalar-map and repeatability contracts per API.
+#[test]
+fn nonfixture_edges_are_asserted_for_every_function_and_precision() {
+    for name in common::spec_names() {
+        let spec = common::load_spec(&name);
+        let rows = common::read_rows(&root().join(format!("tests/fixtures/oracle/{name}.jsonl")));
+        for variant in spec.raw["variants"].as_object().expect("variants").keys() {
+            let valid = rows
+                .iter()
+                .find(|row| {
+                    row["variant"] == *variant && row["route"] == "O" && row.get("error").is_none()
+                })
+                .expect("valid input");
+            let args = common::args_of(&valid["inputs"]);
+            let mut invalid = args.clone();
+            *invalid.values_mut().next().expect("input") = f64::NAN;
+            for single in [false, true] {
+                let call = |a: &common::Args| observation(variant, &name, a, single);
+                let empty: Vec<Observation> =
+                    core::iter::empty::<&common::Args>().map(call).collect();
+                assert!(empty.is_empty(), "{name}/{variant}: S12 empty");
+                let first = call(&args);
+                assert!(first.is_ok(), "{name}/{variant}: valid input");
+                let singleton: Vec<_> = [&args].into_iter().map(call).collect();
+                assert_eq!(
+                    singleton,
+                    [first.clone()],
+                    "{name}/{variant}: S12 singleton"
+                );
+                let mixed: Vec<_> = [&args, &invalid, &args].into_iter().map(call).collect();
+                assert_eq!(mixed.len(), 3, "{name}/{variant}: S12 length");
+                assert_eq!(mixed.first(), Some(&first));
+                assert!(mixed.get(1).expect("invalid element").is_err());
+                assert_eq!(
+                    mixed.last(),
+                    Some(&first),
+                    "{name}/{variant}: S12 error isolation"
+                );
+                for row in rows
+                    .iter()
+                    .filter(|row| row["variant"] == *variant && row["route"] == "O")
+                {
+                    let inputs = common::args_of(&row["inputs"]);
+                    assert_eq!(
+                        call(&inputs),
+                        call(&inputs),
+                        "{name}/{variant}: S14 output/error bits"
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// Independently encode the quantity floors specified by docs/spec-format.md.
 fn floor(quantity: &str) -> f64 {
     match quantity {
