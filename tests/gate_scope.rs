@@ -45,21 +45,19 @@ fn gate_scope_self_test_passes() {
 fn merge_gate_without_review_base_stays_whole() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let script = root.join("tools/gate_scope.py");
-    if !script.exists() {
-        return;
+    let run = script.exists().then(|| {
+        Command::new("python3")
+            .arg("-I")
+            .arg(&script)
+            .arg("target/unused-scoped-gate.sh")
+            .env_remove("SKYBUILD_REVIEW_BASE")
+            .current_dir(root)
+            .output()
+    });
+    if let Some(Ok(out)) = run {
+        assert_eq!(out.status.code(), Some(3));
+        assert_eq!(out.stdout, []);
+        assert_eq!(out.stderr, []);
+        assert!(!root.join("target/unused-scoped-gate.sh").exists());
     }
-    let Ok(out) = Command::new("python3")
-        .arg("-I")
-        .arg(script)
-        .arg("target/unused-scoped-gate.sh")
-        .env_remove("SKYBUILD_REVIEW_BASE")
-        .current_dir(root)
-        .output()
-    else {
-        return;
-    };
-    assert_eq!(out.status.code(), Some(3));
-    assert_eq!(out.stdout, []);
-    assert_eq!(out.stderr, []);
-    assert!(!root.join("target/unused-scoped-gate.sh").exists());
 }
