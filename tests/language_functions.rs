@@ -449,12 +449,14 @@ fn given_xll_comfort_names_when_removed_then_no_exception_hides_them() {
             exception("excel-xll", "ricemath_psychro_comfort.h", name),
             None
         );
-        assert!(exception(
-            "excel-xll",
-            "ricemath_psychro_comfort.h",
-            &format!("{name}_f32")
-        )
-        .is_some());
+        assert!(
+            exception(
+                "excel-xll",
+                "ricemath_psychro_comfort.h",
+                &format!("{name}_f32")
+            )
+            .is_some()
+        );
     }
     if repo_present() {
         let absent = missing("excel-xll", "ricemath_psychro_comfort.h", &BTreeSet::new());
