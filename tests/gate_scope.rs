@@ -1,5 +1,7 @@
 //! Given the gate of the repository, when `python3 -I tools/gate_scope.py --self-test` runs, then
 //! it exits with 0 and prints `gate_scope self-test: ok`.
+//! The self-test covers language prerequisites, Rust-only tests, language gate parts and lint
+//! files, neutral pages, repository checks, and conservative fallback for unknown/core paths.
 
 use std::path::Path;
 use std::process::Command;
@@ -36,4 +38,28 @@ fn gate_scope_self_test_passes() {
         stdout.contains("gate_scope self-test: ok"),
         "unexpected output: {stdout}"
     );
+}
+
+/// Given no review base, when the selector runs, then it requests the unchanged whole gate.
+#[test]
+fn merge_gate_without_review_base_stays_whole() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let script = root.join("tools/gate_scope.py");
+    if !script.exists() {
+        return;
+    }
+    let Ok(out) = Command::new("python3")
+        .arg("-I")
+        .arg(script)
+        .arg("unused-scoped-gate.sh")
+        .env_remove("SKYBUILD_REVIEW_BASE")
+        .current_dir(root)
+        .output()
+    else {
+        return;
+    };
+    assert_eq!(out.status.code(), Some(3));
+    assert!(out.stdout.is_empty());
+    assert!(out.stderr.is_empty());
+    assert!(!root.join("unused-scoped-gate.sh").exists());
 }
