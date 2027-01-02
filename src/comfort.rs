@@ -245,6 +245,15 @@ pub fn heat_index_c(t_c: f64, rel_hum: f64) -> Result<f64, Error> {
 ///
 /// Use it for a display that must always show a number. Inputs are as for [`heat_index_f`].
 ///
+/// # Arguments
+///
+/// * `t_f`: air temperature in degF.
+/// * `rel_hum`: relative humidity, unit fraction, from 0 to 1.
+///
+/// # Returns
+///
+/// The heat index in degF, or `t_f` in degF outside the fitted range.
+///
 /// # Errors
 ///
 /// [`ErrorKind::NonFinite`] and, for `rel_hum` outside 0 to 1, [`ErrorKind::OutOfRange`]. The
@@ -282,6 +291,15 @@ pub fn heat_index_f_or_air(t_f: f64, rel_hum: f64) -> Result<f64, Error> {
 /// # Usage
 ///
 /// Use it for a display that must always show a number. Inputs are as for [`heat_index_c`].
+///
+/// # Arguments
+///
+/// * `t_c`: air temperature in degC.
+/// * `rel_hum`: relative humidity, unit fraction, from 0 to 1.
+///
+/// # Returns
+///
+/// The heat index in degC, or `t_c` in degC outside the fitted range.
 ///
 /// # Errors
 ///

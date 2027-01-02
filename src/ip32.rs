@@ -1662,6 +1662,14 @@ pub fn standard_atm_pressure(altitude: f32) -> Result<f32, Error> {
 /// Inputs widen to f64 and results round once to f32. The spec allows the greater
 /// of its f64 tolerance and 2 f32 ULPs; use the f64 counterpart for finer precision.
 ///
+/// # Arguments
+///
+/// * `altitude`: height above sea level in ft.
+///
+/// # Returns
+///
+/// The standard-atmosphere temperature in degF.
+///
 /// # Errors
 ///
 /// * [`crate::ErrorKind::NonFinite`] if any input is `NaN` or infinite.
@@ -2152,6 +2160,14 @@ pub fn t_dry_bulb_from_moist_air_volume_and_hum_ratio(
 /// `t_rankine` is in degR; any finite value is accepted, with no range check.
 /// Do not pass Kelvin or apply the Celsius conversion factor.
 /// Computes in f64 and rounds once; use the f64 counterpart for tighter accuracy.
+///
+/// # Arguments
+///
+/// * `t_rankine`: absolute temperature in degR.
+///
+/// # Returns
+///
+/// The temperature in degF.
 ///
 /// # Errors
 ///
