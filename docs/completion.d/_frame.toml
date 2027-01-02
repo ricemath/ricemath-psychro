@@ -7,7 +7,7 @@ attributes = ["lang.rust", "lang.go", "lang.python", "lang.js", "lang.c", "lang.
 
 [[entries]]
 value = "yes"
-revision = "ec0622bd4610bc9d0bc9dd8d2593f78a7a958929"
+revision = "5bd24d5a5c3816c2bb2c1d23d0725c2a15f74839"
 attributes = ["reg.crates", "reg.pypi", "reg.npm", "reg.go", "reg.c", "reg.maven"]
 
 [[entries]]
