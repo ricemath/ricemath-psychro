@@ -1,0 +1,64 @@
+template = 1
+
+[[entries]]
+value = "yes"
+revision = "5bd24d5a5c3816c2bb2c1d23d0725c2a15f74839"
+attributes = ["lang.rust", "lang.go", "lang.python", "lang.js", "lang.c", "lang.r", "lang.perl", "lang.java", "lang.ada", "lang.kotlin", "lang.fortran", "lang.matlab", "lang.csharp", "lang.excel", "lang.xll", "lang.php", "lang.swift", "lang.vb", "lang.cobol", "form.rust.f32", "form.rust.ratio", "form.rust.u", "page.go", "page.python", "page.js", "page.c", "page.r", "page.perl", "page.java", "page.ada", "page.kotlin", "page.fortran", "page.matlab", "page.csharp", "page.excel", "page.xll", "page.php", "page.swift", "page.vb", "page.cobol", "page.text", "page.examples", "page.guides", "page.pictures", "page.calculator", "mut", "gate", "lint", "uncertainty"]
+
+[[entries]]
+value = "yes"
+revision = "5bd24d5a5c3816c2bb2c1d23d0725c2a15f74839"
+attributes = ["reg.crates", "reg.pypi", "reg.npm", "reg.go", "reg.c", "reg.maven"]
+
+[[entries]]
+value = "no"
+deferred = true
+reason = "decision of the owner"
+source = "ricemathplan/08-owner-decisions.md (owner, 2027-01-01); words: \"do not file rows before additional crates beyond this first set of 20, I want to see how the first 20 crates work out.\""
+attributes = ["lang.blood", "form.blood.f32", "form.blood.ratio", "form.blood.i64", "form.blood.u", "form.blood.propagate", "random.blood", "page.blood"]
+
+[[entries]]
+value = "no"
+attributes = ["page.wiki", "page.related", "page.apify", "public", "main-is-release", "form.rust.i64", "form.rust.propagate", "form.go.f32", "form.go.ratio", "form.go.i64", "form.go.u", "form.go.propagate", "form.python.f32", "form.python.ratio", "form.python.i64", "form.python.u", "form.python.propagate", "form.js.f32", "form.js.ratio", "form.js.i64", "form.js.u", "form.js.propagate", "form.c.f32", "form.c.ratio", "form.c.i64", "form.c.u", "form.c.propagate", "form.r.u", "form.r.propagate", "form.perl.ratio", "form.perl.i64", "form.perl.u", "form.perl.propagate", "form.java.f32", "form.java.ratio", "form.java.i64", "form.java.u", "form.java.propagate", "form.ada.f32", "form.ada.ratio", "form.ada.i64", "form.ada.u", "form.ada.propagate", "form.kotlin.f32", "form.kotlin.ratio", "form.kotlin.i64", "form.kotlin.u", "form.kotlin.propagate", "form.fortran.f32", "form.fortran.ratio", "form.fortran.i64", "form.fortran.u", "form.fortran.propagate", "form.matlab.f32", "form.matlab.ratio", "form.matlab.i64", "form.matlab.u", "form.matlab.propagate", "form.csharp.f32", "form.csharp.ratio", "form.csharp.i64", "form.csharp.u", "form.csharp.propagate", "form.excel.u", "form.xll.u", "form.php.ratio", "form.php.i64", "form.php.u", "form.php.propagate", "form.swift.f32", "form.swift.ratio", "form.swift.i64", "form.swift.u", "form.swift.propagate", "form.cobol.f32", "form.cobol.ratio", "form.cobol.i64", "form.cobol.u", "form.cobol.propagate", "random.table", "random.rust", "random.go", "random.python", "random.js", "random.c", "random.r", "random.perl", "random.java", "random.ada", "random.kotlin", "random.fortran", "random.matlab", "random.csharp", "random.excel", "random.xll", "random.php", "random.swift", "random.vb", "random.cobol", "page.rust", "reg.cpan", "reg.alire", "reg.cran", "reg.nuget", "hw.linux_x86", "hw.linux_arm", "hw.mac_arm", "hw.mac_x86", "hw.win_x86", "hw.win_arm", "hw.musl_x86", "hw.musl_arm", "hw.armv7", "hw.i686", "hw.s390x", "hw.riscv", "hw.ppc", "hand"]
+
+[[entries]]
+value = "na"
+reason = "R has one real type (double)"
+source = "ricemathplan/118-number-forms-all-languages-and-random-input-rows-2027-01-01.md (technical, not confirmed by the owner, 2027-01-01)"
+attributes = ["form.r.f32"]
+
+[[entries]]
+value = "na"
+reason = "R has no 64-bit integer in the base language"
+source = "ricemathplan/118-number-forms-all-languages-and-random-input-rows-2027-01-01.md (technical, not confirmed by the owner, 2027-01-01)"
+attributes = ["form.r.ratio", "form.r.i64"]
+
+[[entries]]
+value = "na"
+reason = "no 32-bit float; a value would go to double and back"
+source = "ricemathplan/118-number-forms-all-languages-and-random-input-rows-2027-01-01.md (technical, not confirmed by the owner, 2027-01-01)"
+attributes = ["form.perl.f32", "form.php.f32"]
+
+[[entries]]
+value = "na"
+reason = "a worksheet cell is a double"
+source = "ricemathplan/118-number-forms-all-languages-and-random-input-rows-2027-01-01.md (technical, not confirmed by the owner, 2027-01-01)"
+attributes = ["form.excel.f32", "form.xll.f32"]
+
+[[entries]]
+value = "na"
+reason = "a cell cannot hold a 64-bit integer or a ratio"
+source = "ricemathplan/118-number-forms-all-languages-and-random-input-rows-2027-01-01.md (technical, not confirmed by the owner, 2027-01-01)"
+attributes = ["form.excel.ratio", "form.excel.i64", "form.xll.ratio", "form.xll.i64"]
+
+[[entries]]
+value = "na"
+reason = "it takes arrays of partial derivatives; not practical as a worksheet function"
+source = "ricemathplan/118-number-forms-all-languages-and-random-input-rows-2027-01-01.md (technical, not confirmed by the owner, 2027-01-01)"
+attributes = ["form.excel.propagate", "form.xll.propagate"]
+
+[[entries]]
+value = "na"
+reason = "the vb/ folder uses the C# package and has no functions of its own"
+source = "ricemathplan/118-number-forms-all-languages-and-random-input-rows-2027-01-01.md (technical, not confirmed by the owner, 2027-01-01)"
+attributes = ["form.vb.f32", "form.vb.ratio", "form.vb.i64", "form.vb.u", "form.vb.propagate"]
