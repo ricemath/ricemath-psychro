@@ -37,3 +37,4 @@ swift/.build/
 
 # Left-over output of the Go gate
 /go/gate_out.log
+/docs/completion.toml
